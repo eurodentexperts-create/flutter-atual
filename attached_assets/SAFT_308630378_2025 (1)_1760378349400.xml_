@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AuditFile xmlns="urn:OECD:StandardAuditFile-Tax:PT_1.04_01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Header>
+    <AuditFileVersion>1.04_01</AuditFileVersion>
+    <CompanyID>308630378</CompanyID>
+    <TaxRegistrationNumber>308630378</TaxRegistrationNumber>
+    <TaxAccountingBasis>F</TaxAccountingBasis>
+    <CompanyName>Alexsandro Rodrigues de Figueiredo</CompanyName>
+    <CompanyAddress>
+      <AddressDetail>Av Dr Francisco Sa carneiro 261 4b </AddressDetail>
+      <City>Leiria  - PORTUGAL</City>
+      <PostalCode>2415-794</PostalCode>
+      <Country>PT</Country>
+    </CompanyAddress>
+    <FiscalYear>2025</FiscalYear>
+    <StartDate>2025-10-13</StartDate>
+    <EndDate>2025-10-13</EndDate>
+    <CurrencyCode>EUR</CurrencyCode>
+    <DateCreated>2025-10-13</DateCreated>
+    <TaxEntity>Global</TaxEntity>
+    <ProductCompanyTaxID>308630378</ProductCompanyTaxID>
+    <SoftwareCertificateNumber>0</SoftwareCertificateNumber>
+    <ProductID>GSA/1.0</ProductID>
+    <ProductVersion>1.0</ProductVersion>
+  </Header>
+  <MasterFiles>
+    <Customer>
+      <CustomerID>12</CustomerID>
+      <AccountID>Desconhecido</AccountID>
+      <CustomerTaxID>246726041</CustomerTaxID>
+      <CompanyName>Martins Automobile</CompanyName>
+      <BillingAddress>
+        <AddressDetail>HERMANN-STAUDINGER-STR, 11</AddressDetail>
+        <City>WALDSHUT-TIENGEN - ALEMANHA</City>
+        <PostalCode>79761</PostalCode>
+        <Country>DE</Country>
+      </BillingAddress>
+      <SelfBillingIndicator>0</SelfBillingIndicator>
+    </Customer>
+    <TaxTable>
+      <TaxTableEntry>
+        <TaxType>IVA</TaxType>
+        <TaxCountryRegion>PT</TaxCountryRegion>
+        <TaxCode>ISE</TaxCode>
+        <Description>IVA Isento</Description>
+        <TaxPercentage>0.00</TaxPercentage>
+      </TaxTableEntry>
+    </TaxTable>
+  </MasterFiles>
+  <SourceDocuments>
+    <SalesInvoices>
+      <NumberOfEntries>1</NumberOfEntries>
+      <TotalDebit>192.50</TotalDebit>
+      <TotalCredit>0.00</TotalCredit>
+      <Invoice>
+        <InvoiceNo>FT 2025/004</InvoiceNo>
+        <DocumentStatus>
+          <InvoiceStatus>N</InvoiceStatus>
+          <InvoiceStatusDate>2025-10-13T17:15:41.000Z</InvoiceStatusDate>
+          <SourceID>Admin</SourceID>
+          <SourceBilling>P</SourceBilling>
+        </DocumentStatus>
+        <Hash>0</Hash>
+        <InvoiceDate>2025-10-13</InvoiceDate>
+        <InvoiceType>FT</InvoiceType>
+        <SpecialRegimes>
+          <SelfBillingIndicator>0</SelfBillingIndicator>
+          <CashVATSchemeIndicator>0</CashVATSchemeIndicator>
+          <ThirdPartiesBillingIndicator>0</ThirdPartiesBillingIndicator>
+        </SpecialRegimes>
+        <SourceID>Admin</SourceID>
+        <SystemEntryDate>2025-10-13T17:15:41.000Z</SystemEntryDate>
+        <CustomerID>12</CustomerID>
+        <Line>
+          <LineNumber>1</LineNumber>
+          <ProductCode>SERV</ProductCode>
+          <ProductDescription>OS #461 - 12/10/2025 - Teste faturas  - Teste | Serviço: Granizo - 55 AW</ProductDescription>
+          <Quantity>1</Quantity>
+          <UnitOfMeasure>UN</UnitOfMeasure>
+          <UnitPrice>192.50</UnitPrice>
+          <TaxPointDate>2025-10-13</TaxPointDate>
+          <Description>OS #461 - 12/10/2025 - Teste faturas  - Teste | Serviço: Granizo - 55 AW</Description>
+          <DebitAmount>192.50</DebitAmount>
+          <Tax>
+            <TaxType>IVA</TaxType>
+            <TaxCountryRegion>PT</TaxCountryRegion>
+            <TaxCode>ISE</TaxCode>
+            <TaxPercentage>0.00</TaxPercentage>
+          </Tax>
+          <TaxExemptionReason>Art.º 40º do CIVA</TaxExemptionReason>
+          <SettlementAmount>0.00</SettlementAmount>
+        </Line>
+        <DocumentTotals>
+          <TaxPayable>0.00</TaxPayable>
+          <NetTotal>192.50</NetTotal>
+          <GrossTotal>192.50</GrossTotal>
+        </DocumentTotals>
+      </Invoice>
+    </SalesInvoices>
+  </SourceDocuments>
+</AuditFile>

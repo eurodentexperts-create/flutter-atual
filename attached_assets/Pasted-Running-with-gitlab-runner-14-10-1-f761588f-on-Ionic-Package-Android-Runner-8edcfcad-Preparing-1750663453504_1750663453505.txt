@@ -1,0 +1,284 @@
+Running with gitlab-runner 14.10.1 (f761588f)
+  on Ionic Package Android Runner 8edcfcad
+Preparing the "kubernetes" executor
+Using Kubernetes namespace: ionic-runners
+Using Kubernetes executor with image 319312831725.dkr.ecr.us-west-2.amazonaws.com/appflow-runners/linux:2025.01 ...
+Using attach strategy to execute scripts...
+Preparing environment
+Waiting for pod ionic-runners/runner-8edcfcad-project-0-concurrent-8kqg54 to be running, status is Pending
+Running on runner-8edcfcad-project-0-concurrent-8kqg54 via gitlab-runner-57c5549486-866f4...
+
+Getting source from Git repository
+$ pre-clone
+[07:19:38]: Cloning repository...
+Fetching changes...
+Initialized empty Git repository in /builds/rgatiramossas/GSA-app/.git/
+Created fresh repository.
+Checking out 944b7a41 as main...
+
+Updating/initializing submodules...
+$ setup-fastlane
+[07:19:40]: Cloning complete...
+Fetching latest build process code...
+Cloning into '/builds/appflow-runners'...
+
+Executing "step_script" stage of the job script
+$ pre-build
+[07:19:42]: Building project....
+$ run "fetch-updates"
+Checking for build process updates...
+$ run "build-android"
+[07:19:45]: ---------------------------------
+[07:19:45]: --- Step: add_extra_platforms ---
+[07:19:45]: ---------------------------------
+[07:19:45]: Setting '[:web]' as extra SupportedPlatforms
+/builds/rgatiramossas/GSA-app/fastlane/outsystems/errors/detectors/pdm_plugins.rb:6: warning: character class has '-' without escape
+/builds/rgatiramossas/GSA-app/fastlane/outsystems/errors/detectors/pdm_plugins.rb:13: warning: character class has '-' without escape
+[07:19:45]: ------------------------------
+[07:19:45]: --- Step: default_platform ---
+[07:19:45]: ------------------------------
+[07:19:45]: Driving the lane 'android build_capacitor' 🚀
+[07:19:45]: ---------------------------------
+[07:19:45]: --- Step: prepare_environment ---
+[07:19:45]: ---------------------------------
+[07:19:45]: Setting default environment variables to tidy up logs. These can be overridden by setting them in Appflow.
+[07:19:45]: 
+[07:19:45]: Set COREPACK_ENABLE_AUTO_PIN=0 (Suppress yarn warnings)
+[07:19:45]: -------------------------
+[07:19:45]: --- Step: sentry_init ---
+[07:19:45]: -------------------------
+[07:19:45]: ----------------------------
+[07:19:45]: --- Step: begin_building ---
+[07:19:45]: ----------------------------
+[07:19:45]: Began building @ 2025-06-23T07:19:45
+[07:19:45]: ---------------------------
+[07:19:45]: --- Step: build_summary ---
+[07:19:45]: ---------------------------
+
++---------------------------------------------------+
+|                   Build Summary                   |
++---------------------+-----------------------------+
+| Runners Revision    | 145131b                     |
+| Job ID              | 10246646                    |
+| Node.js version     | v20.18.2                    |
+| Cordova CLI version | 12.0.0 (cordova-lib@12.0.2) |
+| npm version         | 10.8.2                      |
+| yarn version        | 1.22.22                     |
++---------------------+-----------------------------+
+
+[07:19:46]: No build credential specified
+[07:19:46]: ---------------------------
+[07:19:46]: --- Step: set_ionic_cli ---
+[07:19:46]: ---------------------------
+[07:19:47]: Preinstalled @ionic/cli compatible with project `custom`
+[07:19:47]: ------------------------------------
+[07:19:47]: --- Step: detect_package_manager ---
+[07:19:47]: ------------------------------------
+[07:19:47]: Detecting package manager
+[07:19:47]: Defaulting to npm
+[07:19:47]: ---------------------------------
+[07:19:47]: --- Step: add_git_credentials ---
+[07:19:47]: ---------------------------------
+[07:19:47]: Writing git-credentials files
+[07:19:47]: git-credentials successfully added to project
+[07:19:47]: --------------------------------
+[07:19:47]: --- Step: get_appflow_config ---
+[07:19:47]: --------------------------------
+[07:19:47]: Checking for appflow.config.json
+[07:19:47]: Appflow config not detected
+[07:19:47]: --------------------------------
+[07:19:47]: --- Step: dependency_install ---
+[07:19:47]: --------------------------------
+[07:19:47]: Installing Dependencies (in /builds/rgatiramossas/GSA-app)
+[07:19:47]: $ npm ci --quiet 
+[07:19:56]: ▸ npm error code ERESOLVE
+[07:19:56]: ▸ npm error ERESOLVE unable to resolve dependency tree
+[07:19:56]: ▸ npm error
+[07:19:56]: ▸ npm error While resolving: gsa-automotive@1.0.0
+[07:19:56]: ▸ npm error Found: drizzle-orm@undefined
+[07:19:56]: ▸ npm error node_modules/drizzle-orm
+[07:19:56]: ▸ npm error   drizzle-orm@"^0.39.7" from the root project
+[07:19:56]: ▸ npm error
+[07:19:56]: ▸ npm error Could not resolve dependency:
+[07:19:56]: ▸ npm error peer drizzle-orm@">=0.23.13" from drizzle-zod@0.5.1
+[07:19:56]: ▸ npm error node_modules/drizzle-zod
+[07:19:56]: ▸ npm error   drizzle-zod@"^0.5.1" from the root project
+[07:19:56]: ▸ npm error
+[07:19:56]: ▸ npm error Fix the upstream dependency conflict, or retry
+[07:19:56]: ▸ npm error this command with --force or --legacy-peer-deps
+[07:19:56]: ▸ npm error to accept an incorrect (and potentially broken) dependency resolution.
+[07:19:56]: ▸ npm error
+[07:19:56]: ▸ npm error
+[07:19:56]: ▸ npm error For a full report see:
+[07:19:56]: ▸ npm error /root/.npm/_logs/2025-06-23T07_19_47_796Z-eresolve-report.txt
+[07:19:56]: ▸ npm error A complete log of this run can be found in: /root/.npm/_logs/2025-06-23T07_19_47_796Z-debug-0.log
+[07:19:56]: `npm ci` failed falling back to `npm install`
+[07:19:56]: $ npm install --quiet
+[07:20:00]: ▸ npm error code ERESOLVE
+[07:20:00]: ▸ npm error ERESOLVE unable to resolve dependency tree
+[07:20:00]: ▸ npm error
+[07:20:00]: ▸ npm error While resolving: gsa-automotive@1.0.0
+[07:20:00]: ▸ npm error Found: drizzle-orm@undefined
+[07:20:00]: ▸ npm error node_modules/drizzle-orm
+[07:20:00]: ▸ npm error   drizzle-orm@"^0.39.7" from the root project
+[07:20:00]: ▸ npm error
+[07:20:00]: ▸ npm error Could not resolve dependency:
+[07:20:00]: ▸ npm error peer drizzle-orm@">=0.23.13" from drizzle-zod@0.5.1
+[07:20:00]: ▸ npm error node_modules/drizzle-zod
+[07:20:00]: ▸ npm error   drizzle-zod@"^0.5.1" from the root project
+[07:20:00]: ▸ npm error
+[07:20:00]: ▸ npm error Fix the upstream dependency conflict, or retry
+[07:20:00]: ▸ npm error this command with --force or --legacy-peer-deps
+[07:20:00]: ▸ npm error to accept an incorrect (and potentially broken) dependency resolution.
+[07:20:00]: ▸ npm error
+[07:20:00]: ▸ npm error
+[07:20:00]: ▸ npm error For a full report see:
+[07:20:00]: ▸ npm error /root/.npm/_logs/2025-06-23T07_19_56_386Z-eresolve-report.txt
+[07:20:00]: ▸ npm error A complete log of this run can be found in: /root/.npm/_logs/2025-06-23T07_19_56_386Z-debug-0.log
+[07:20:00]: -------------------------
+[07:20:00]: --- Step: upload_logs ---
+[07:20:00]: -------------------------
+[07:20:02]: Unable to upload package list log. Skipping.
+[07:20:03]: --------------------------------------
+[07:20:03]: --- Step: sentry_capture_exception ---
+[07:20:03]: --------------------------------------
++------------------------------------------------+
+|                  Lane Context                  |
++----------------------+-------------------------+
+| DEFAULT_PLATFORM     | ios                     |
+| PLATFORM_NAME        | android                 |
+| LANE_NAME            | android build_capacitor |
+| IONIC_CLI_VERSION    | 7.2.0                   |
+| NODE_PACKAGE_MANAGER | npm                     |
++----------------------+-------------------------+
+[07:20:03]: Exit status of command 'npm install --quiet' was 1 instead of 0.
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: gsa-automotive@1.0.0
+npm error Found: drizzle-orm@undefined
+npm error node_modules/drizzle-orm
+npm error   drizzle-orm@"^0.39.7" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer drizzle-orm@">=0.23.13" from drizzle-zod@0.5.1
+npm error node_modules/drizzle-zod
+npm error   drizzle-zod@"^0.5.1" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry
+npm error this command with --force or --legacy-peer-deps
+npm error to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /root/.npm/_logs/2025-06-23T07_19_56_386Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /root/.npm/_logs/2025-06-23T07_19_56_386Z-debug-0.log
+
+
++-----------------------------------------------+
+|               fastlane summary                |
++------+--------------------------+-------------+
+| Step | Action                   | Time (in s) |
++------+--------------------------+-------------+
+| 1    | add_extra_platforms      | 0           |
+| 2    | default_platform         | 0           |
+| 3    | prepare_environment      | 0           |
+| 4    | sentry_init              | 0           |
+| 5    | begin_building           | 0           |
+| 6    | build_summary            | 1           |
+| 7    | set_ionic_cli            | 1           |
+| 8    | detect_package_manager   | 0           |
+| 9    | add_git_credentials      | 0           |
+| 10   | get_appflow_config       | 0           |
+| 💥   | dependency_install       | 12          |
+| 12   | upload_logs              | 2           |
+| 13   | sentry_capture_exception | 0           |
++------+--------------------------+-------------+
+
+[07:20:03]: fastlane finished with errors
+/usr/local/bundle/bin/fastlane: [!] Exit status of command 'npm install --quiet' was 1 instead of 0. (FastlaneCore::Interface::FastlaneShellError)
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: gsa-automotive@1.0.0
+npm error Found: drizzle-orm@undefined
+npm error node_modules/drizzle-orm
+npm error   drizzle-orm@"^0.39.7" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer drizzle-orm@">=0.23.13" from drizzle-zod@0.5.1
+npm error node_modules/drizzle-zod
+npm error   drizzle-zod@"^0.5.1" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry
+npm error this command with --force or --legacy-peer-deps
+npm error to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /root/.npm/_logs/2025-06-23T07_19_56_386Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /root/.npm/_logs/2025-06-23T07_19_56_386Z-debug-0.log
+
+/usr/local/bundle/gems/fastlane-2.225.0/fastlane_core/lib/fastlane_core/ui/interface.rb:153:in `shell_error!': Exit status of command 'npm ci --quiet ' was 1 instead of 0. (FastlaneCore::Interface::FastlaneShellError)
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: gsa-automotive@1.0.0
+npm error Found: drizzle-orm@undefined
+npm error node_modules/drizzle-orm
+npm error   drizzle-orm@"^0.39.7" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer drizzle-orm@">=0.23.13" from drizzle-zod@0.5.1
+npm error node_modules/drizzle-zod
+npm error   drizzle-zod@"^0.5.1" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry
+npm error this command with --force or --legacy-peer-deps
+npm error to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /root/.npm/_logs/2025-06-23T07_19_47_796Z-eresolve-report.txt
+npm error A complete log of this run can be found in: /root/.npm/_logs/2025-06-23T07_19_47_796Z-debug-0.log
+
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane_core/lib/fastlane_core/ui/ui.rb:17:in `method_missing'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/helper/sh_helper.rb:80:in `sh_control_output'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/helper/sh_helper.rb:12:in `sh'
+	from /builds/rgatiramossas/GSA-app/fastlane/actions/dependency_install.rb:85:in `run_install_npm_dep'
+	from /builds/rgatiramossas/GSA-app/fastlane/actions/dependency_install.rb:31:in `run'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:263:in `block (2 levels) in execute_action'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/actions/actions_helper.rb:69:in `execute_action'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:255:in `block in execute_action'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:229:in `chdir'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:229:in `execute_action'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:157:in `trigger_action_by_name'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/fast_file.rb:159:in `method_missing'
+	from /builds/rgatiramossas/GSA-app/fastlane/utils/setup_build.rb:9:in `setup_node_build'
+	from android.Fastfile:24:in `block (2 levels) in parsing_binding'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/lane.rb:41:in `call'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:49:in `block in execute'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:45:in `chdir'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/runner.rb:45:in `execute'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/lane_manager.rb:46:in `cruise_lane'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/command_line_handler.rb:34:in `handle'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/commands_generator.rb:110:in `block (2 levels) in run'
+	from /usr/local/bundle/gems/commander-4.6.0/lib/commander/command.rb:187:in `call'
+	from /usr/local/bundle/gems/commander-4.6.0/lib/commander/command.rb:157:in `run'
+	from /usr/local/bundle/gems/commander-4.6.0/lib/commander/runner.rb:444:in `run_active_command'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane_core/lib/fastlane_core/ui/fastlane_runner.rb:124:in `run!'
+	from /usr/local/bundle/gems/commander-4.6.0/lib/commander/delegates.rb:18:in `run!'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/commands_generator.rb:363:in `run'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/commands_generator.rb:43:in `start'
+	from /usr/local/bundle/gems/fastlane-2.225.0/fastlane/lib/fastlane/cli_tools_distributor.rb:123:in `take_off'
+	from /usr/local/bundle/gems/fastlane-2.225.0/bin/fastlane:23:in `<top (required)>'
+	from /usr/local/bundle/bin/fastlane:25:in `load'
+	from /usr/local/bundle/bin/fastlane:25:in `<main>'
+
+Running after_script
+Running after script...
+$ run "clean-up"
+
+Cleaning up project directory and file based variables
+
+ERROR: Job failed: command terminated with exit code 1

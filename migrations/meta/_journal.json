@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1759586699834,
+      "tag": "0000_same_living_lightning",
+      "breakpoints": true
+    }
+  ]
+}

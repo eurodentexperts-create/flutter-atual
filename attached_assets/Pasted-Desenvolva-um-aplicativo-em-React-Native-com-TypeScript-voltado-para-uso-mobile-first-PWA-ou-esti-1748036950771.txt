@@ -1,0 +1,129 @@
+Desenvolva um aplicativo em React Native, com TypeScript, voltado para uso mobile-first (PWA ou estilo app nativo). A interface deve ser totalmente responsiva, moderna e otimizada para smartphones, já que será usada 99% do tempo em dispositivos móveis.
+
+🔐 Perfis de Usuário
+Implemente um sistema de autenticação com 3 níveis de acesso:
+
+Administrador: acesso total a todas as funcionalidades, podendo visualizar, criar, editar e excluir qualquer dado.
+
+Técnico: pode visualizar e registrar apenas suas próprias Ordens de Serviço (OS).
+
+Gestor: pode visualizar todas as OS e orçamentos da equipe sob sua responsabilidade.
+
+Utilize autenticação baseada em JWT e mantenha a sessão do usuário com AsyncStorage.
+
+🧭 Navegação Principal
+Utilize um menu fixo inferior com 4 abas:
+
+Painel
+
+Clientes
+
+Serviços
+
+Orçamentos (a página ainda não será implementada, apenas reserve o botão)
+
+📊 Painel (Dashboard)
+Esta será a página inicial do app. Deve conter cards com gráficos interativos que exibem métricas e dados de desempenho da equipe.
+
+Os dados podem ser mockados inicialmente
+
+Use bibliotecas como react-native-chart-kit ou victory-native para os gráficos
+
+Exemplo de métricas: número de OS por técnico, serviços finalizados na semana, ticket médio, etc.
+
+👥 Clientes
+Listagem:
+
+Exibir nome e local de cada cliente
+
+Cada cliente deve ter uma página de detalhes individual, com:
+
+Informações principais (nome, local)
+
+Histórico de Ordens de Serviço
+
+Histórico de Orçamentos (placeholder)
+
+Botões para editar e excluir o cliente
+
+Cadastro de cliente:
+
+Nome (obrigatório)
+
+Local (obrigatório)
+
+🛠️ Serviços (Ordens de Serviço)
+Listagem de OS:
+
+Mostrar resumo com cliente, tipo de serviço, valor e data
+
+Cada OS leva a uma página de detalhes, com:
+
+Todos os campos preenchidos
+
+Botões para editar e excluir (restrito a quem criou ou ao administrador)
+
+Cadastro de nova OS:
+
+Cliente: obrigatório (dropdown puxado do banco)
+
+Veículo: obrigatório
+
+Placa e Chassi: campos manuais. Regra:
+
+Se Placa for preenchida, Chassi se torna opcional, e vice-versa
+
+Data: preenchida automaticamente com a data atual, mas pode ser editada
+
+Técnico responsável:
+
+Preenchido automaticamente com o usuário logado
+
+Não editável, exceto para administradores
+
+Tipo de serviço (obrigatório): opções
+
+Amassado de Rua
+
+Granizo
+
+Outros
+
+Valor do serviço (€): obrigatório
+
+Valor administrativo (€): visível e editável apenas para o administrador
+
+Imagens: upload de até 6 imagens via câmera ou galeria
+
+🔧 Backend & Integração
+Conecte-se a um banco de dados MySQL externo
+
+Use uma API REST criada em Node.js + Express ou Laravel
+
+Requisitos:
+
+Autenticação JWT
+
+CRUD completo para Clientes, OS e Usuários
+
+Verificação de permissões conforme o perfil do usuário
+
+Segurança e eficiência na sincronização dos dados
+
+🧱 Extras Técnicos
+Navegação: React Navigation com navegação por abas (bottom tab)
+
+Armazenamento local: AsyncStorage
+
+Gerenciamento de estado: Context API ou Redux Toolkit
+
+Estilização: preferencialmente com styled-components ou Tailwind para React Native
+
+Interface inspirada em design clean e mobile-first (bordas arredondadas, tipografia clara, UX amigável)
+
+✅ Observações Finais
+Código limpo e modular
+
+Estrutura escalável (possibilidade de adicionar módulos futuros como orçamentos, notificações, etc.)
+
+Organização clara das pastas (ex: screens, components, services, context, hooks, api, types)

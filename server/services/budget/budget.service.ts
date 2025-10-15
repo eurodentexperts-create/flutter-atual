@@ -1,0 +1,218 @@
+import { eq, desc, sql } from "drizzle-orm";
+import { budgets, clients, type Budget, type InsertBudget, type Client } from "@shared/schema";
+import { BaseService } from "../base.service";
+import type { BudgetWithClient } from "../types";
+import type { PaginationParams, PaginatedResponse } from "../types/pagination";
+import { createPaginatedResponse } from "../types/pagination";
+
+export class BudgetService extends BaseService {
+  async getAll(): Promise<BudgetWithClient[]> {
+    try {
+      // Exclude heavy blob columns (vehicleImage, images) for performance
+      const allBudgets = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .orderBy(desc(budgets.createdAt));
+
+      return allBudgets.map(budget => ({
+        ...budget,
+        vehicleImage: null,
+        images: null,
+        client: budget.client
+      }));
+    } catch (error) {
+      this.logError('Error getting all budgets', error);
+      throw error;
+    }
+  }
+
+  async getAllPaginated(params: PaginationParams): Promise<PaginatedResponse<BudgetWithClient>> {
+    try {
+      // Count total records
+      const [countResult] = await this.db.select({ count: sql<number>`count(*)` })
+        .from(budgets);
+      const total = Number(countResult.count);
+
+      // Fetch paginated data (exclude heavy blob columns vehicleImage and images for performance)
+      const offset = (params.page - 1) * params.limit;
+      const paginatedBudgets = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .orderBy(desc(budgets.createdAt))
+        .limit(params.limit)
+        .offset(offset);
+
+      const mappedBudgets = paginatedBudgets.map(budget => ({
+        ...budget,
+        vehicleImage: null,
+        images: null,
+        client: budget.client
+      }));
+
+      this.log('Budgets fetched (paginated)', { page: params.page, limit: params.limit, total });
+      return createPaginatedResponse(mappedBudgets, total, params);
+    } catch (error) {
+      this.logError('Error getting paginated budgets', error);
+      throw error;
+    }
+  }
+
+  async getById(id: number): Promise<BudgetWithClient | undefined> {
+    try {
+      const [budget] = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          vehicleImage: budgets.vehicleImage,
+          images: budgets.images,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .where(eq(budgets.id, id));
+
+      if (!budget) return undefined;
+
+      return {
+        ...budget,
+        client: budget.client
+      };
+    } catch (error) {
+      this.logError('Error getting budget by ID', error);
+      throw error;
+    }
+  }
+
+  async getByClient(clientId: number): Promise<BudgetWithClient[]> {
+    try {
+      // Exclude heavy blob columns (vehicleImage, images) for performance
+      const clientBudgets = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .where(eq(budgets.clientId, clientId))
+        .orderBy(desc(budgets.createdAt));
+
+      return clientBudgets.map(budget => ({
+        ...budget,
+        vehicleImage: null,
+        images: null,
+        client: budget.client
+      }));
+    } catch (error) {
+      this.logError('Error getting budgets by client', error);
+      throw error;
+    }
+  }
+
+  async create(insertBudget: InsertBudget): Promise<Budget> {
+    try {
+      await this.db.insert(budgets).values(insertBudget);
+      const [budget] = await this.db.select().from(budgets).orderBy(desc(budgets.id)).limit(1);
+      
+      this.log('Budget created successfully', { budgetId: budget.id });
+      return budget;
+    } catch (error) {
+      this.logError('Error creating budget', error);
+      throw error;
+    }
+  }
+
+  async update(id: number, updateData: Partial<InsertBudget>): Promise<Budget | undefined> {
+    try {
+      await this.db.update(budgets).set(updateData).where(eq(budgets.id, id));
+      const [updatedBudget] = await this.db.select().from(budgets).where(eq(budgets.id, id));
+      
+      if (updatedBudget) {
+        this.log('Budget updated successfully', { budgetId: id });
+      }
+      return updatedBudget || undefined;
+    } catch (error) {
+      this.logError('Error updating budget', error);
+      return undefined;
+    }
+  }
+
+  async delete(id: number): Promise<boolean> {
+    try {
+      await this.db.delete(budgets).where(eq(budgets.id, id));
+      this.log('Budget deleted successfully', { budgetId: id });
+      return true;
+    } catch (error) {
+      this.logError('Error deleting budget', error);
+      return false;
+    }
+  }
+}
+
+export const budgetService = new BudgetService();

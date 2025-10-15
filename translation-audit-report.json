@@ -1,0 +1,16 @@
+{
+  "summary": {
+    "ptBR": 996,
+    "de": 1042,
+    "es": 1261,
+    "missingInDE": 0,
+    "missingInES": 4
+  },
+  "missingInDE": [],
+  "missingInES": [
+    "finances.categories.bonus",
+    "finances.categories.displacement",
+    "finances.categories.supplies",
+    "finances.types.income"
+  ]
+}

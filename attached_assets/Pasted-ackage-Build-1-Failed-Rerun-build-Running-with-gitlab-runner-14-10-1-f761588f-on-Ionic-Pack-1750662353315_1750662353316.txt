@@ -1,0 +1,254 @@
+ackage Build #1
+Failed
+Rerun build
+Running with gitlab-runner 14.10.1 (f761588f)
+  on Ionic Package Android Runner 8edcfcad
+Preparing the "kubernetes" executor
+Using Kubernetes namespace: ionic-runners
+Using Kubernetes executor with image 319312831725.dkr.ecr.us-west-2.amazonaws.com/appflow-runners/linux:2025.01 ...
+Using attach strategy to execute scripts...
+Preparing environment
+Waiting for pod ionic-runners/runner-8edcfcad-project-0-concurrent-4lvb9k to be running, status is Pending
+Running on runner-8edcfcad-project-0-concurrent-4lvb9k via gitlab-runner-57c5549486-866f4...
+
+Getting source from Git repository
+$ pre-clone
+[07:04:49]: Cloning repository...
+Fetching changes...
+Initialized empty Git repository in /builds/rgatiramossas/GSA-app/.git/
+Created fresh repository.
+Checking out a364ceaa as main...
+
+Updating/initializing submodules...
+$ setup-fastlane
+[07:04:51]: Cloning complete...
+Fetching latest build process code...
+Cloning into '/builds/appflow-runners'...
+
+Executing "step_script" stage of the job script
+$ pre-build
+[07:04:53]: Building project....
+$ run "fetch-updates"
+Checking for build process updates...
+$ run "build-android"
+[07:04:55]: ---------------------------------
+[07:04:55]: --- Step: add_extra_platforms ---
+[07:04:55]: ---------------------------------
+[07:04:55]: Setting '[:web]' as extra SupportedPlatforms
+/builds/rgatiramossas/GSA-app/fastlane/outsystems/errors/detectors/pdm_plugins.rb:6: warning: character class has '-' without escape
+/builds/rgatiramossas/GSA-app/fastlane/outsystems/errors/detectors/pdm_plugins.rb:13: warning: character class has '-' without escape
+[07:04:55]: ------------------------------
+[07:04:55]: --- Step: default_platform ---
+[07:04:55]: ------------------------------
+[07:04:55]: Driving the lane 'android build_capacitor' 🚀
+[07:04:55]: ---------------------------------
+[07:04:55]: --- Step: prepare_environment ---
+[07:04:55]: ---------------------------------
+[07:04:55]: Setting default environment variables to tidy up logs. These can be overridden by setting them in Appflow.
+[07:04:55]: 
+[07:04:55]: Set COREPACK_ENABLE_AUTO_PIN=0 (Suppress yarn warnings)
+[07:04:55]: -------------------------
+[07:04:55]: --- Step: sentry_init ---
+[07:04:55]: -------------------------
+[07:04:55]: ----------------------------
+[07:04:55]: --- Step: begin_building ---
+[07:04:55]: ----------------------------
+[07:04:55]: Began building @ 2025-06-23T07:04:55
+[07:04:55]: ---------------------------
+[07:04:55]: --- Step: build_summary ---
+[07:04:55]: ---------------------------
+
++---------------------------------------------------+
+|                   Build Summary                   |
++---------------------+-----------------------------+
+| Runners Revision    | 145131b                     |
+| Job ID              | 10246611                    |
+| Node.js version     | v20.18.2                    |
+| Cordova CLI version | 12.0.0 (cordova-lib@12.0.2) |
+| npm version         | 10.8.2                      |
+| yarn version        | 1.22.22                     |
++---------------------+-----------------------------+
+
+[07:04:57]: No build credential specified
+[07:04:57]: ---------------------------
+[07:04:57]: --- Step: set_ionic_cli ---
+[07:04:57]: ---------------------------
+[07:04:58]: Preinstalled @ionic/cli compatible with project `custom`
+[07:04:58]: ------------------------------------
+[07:04:58]: --- Step: detect_package_manager ---
+[07:04:58]: ------------------------------------
+[07:04:58]: Detecting package manager
+[07:04:58]: Defaulting to npm
+[07:04:58]: ---------------------------------
+[07:04:58]: --- Step: add_git_credentials ---
+[07:04:58]: ---------------------------------
+[07:04:58]: Writing git-credentials files
+[07:04:58]: git-credentials successfully added to project
+[07:04:58]: --------------------------------
+[07:04:58]: --- Step: get_appflow_config ---
+[07:04:58]: --------------------------------
+[07:04:58]: Checking for appflow.config.json
+[07:04:58]: Appflow config not detected
+[07:04:58]: --------------------------------
+[07:04:58]: --- Step: dependency_install ---
+[07:04:58]: --------------------------------
+[07:04:58]: Installing Dependencies (in /builds/rgatiramossas/GSA-app)
+[07:04:58]: $ npm ci --quiet 
+[07:05:00]: ▸ npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+[07:05:01]: ▸ npm warn deprecated npmlog@6.0.2: This package is no longer supported.
+[07:05:01]: ▸ npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+[07:05:01]: ▸ npm warn deprecated are-we-there-yet@3.0.1: This package is no longer supported.
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+[07:05:01]: ▸ npm warn deprecated q@1.5.1: You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
+[07:05:01]: ▸ npm warn deprecated
+[07:05:01]: ▸ npm warn deprecated (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
+[07:05:01]: ▸ npm warn deprecated gauge@4.0.4: This package is no longer supported.
+[07:05:02]: ▸ npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+[07:05:03]: ▸ npm warn deprecated crypto@1.0.1: This package is no longer supported. It's now a built-in Node module. If you've depended on crypto, you should switch to the one that's built-in.
+[07:05:03]: ▸ npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+[07:05:03]: ▸ npm warn deprecated fstream@1.0.12: This package is no longer supported.
+[07:05:04]: ▸ npm warn deprecated @npmcli/move-file@1.1.2: This functionality has been moved to @npmcli/fs
+[07:05:04]: ▸ npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+[07:05:04]: ▸ npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+[07:05:05]: ▸ npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+[07:05:15]: ▸ added 985 packages, and audited 986 packages in 17s
+[07:05:15]: ▸ 111 packages are looking for funding
+[07:05:15]: ▸ run `npm fund` for details
+[07:05:15]: ▸ 9 vulnerabilities (1 low, 8 moderate)
+[07:05:15]: ▸ To address issues that do not require attention, run:
+[07:05:15]: ▸ npm audit fix
+[07:05:15]: ▸ To address all issues (including breaking changes), run:
+[07:05:15]: ▸ npm audit fix --force
+[07:05:15]: ▸ Run `npm audit` for details.
+[07:05:15]: -------------------------------------
+[07:05:15]: --- Step: create_capacitor_config ---
+[07:05:15]: -------------------------------------
+[07:05:15]: Created capacitor.config.json from capacitor.config.ts/js
+[07:05:15]: -------------------------
+[07:05:15]: --- Step: get_web_dir ---
+[07:05:15]: -------------------------
+[07:05:15]: webDir is `dist`
+[07:05:15]: -----------------------------------
+[07:05:15]: --- Step: modify_cap_web_config ---
+[07:05:15]: -----------------------------------
+[07:05:15]: No custom native config detected.
+[07:05:15]: ---------------------------
+[07:05:15]: --- Step: set_java_home ---
+[07:05:15]: ---------------------------
+[07:05:15]: Try to detect the android gradle plugin version
+[07:05:16]: Project Android Gradle Plug-in version is 8.7.2: set Java to 21
+[07:05:16]: ---------------------------
+[07:05:16]: --- Step: build_pro_app ---
+[07:05:16]: ---------------------------
+[07:05:16]: Building app from /builds/rgatiramossas/GSA-app
+[07:05:16]: Build script detected...
+[07:05:16]: $ npm run build
+[07:05:16]: ▸ > rest-express@1.0.0 build
+[07:05:16]: ▸ > vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+[07:05:16]: ▸ vite v5.4.19 building for production...
+[07:05:16]: ▸ transforming...
+[07:05:16]: ▸ Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+[07:05:16]: ▸ npx update-browserslist-db@latest
+[07:05:16]: ▸ Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[07:05:30]: ▸ ✓ 3371 modules transformed.
+[07:05:31]: ▸ rendering chunks...
+[07:05:31]: ▸ computing gzip size...
+[07:05:31]: ▸ ../dist/public/index.html                              4.39 kB │ gzip:   1.46 kB
+[07:05:31]: ▸ ../dist/public/assets/index-FBG3o3J_.css              83.17 kB │ gzip:  14.22 kB
+[07:05:31]: ▸ ../dist/public/assets/web-CsidcovI.js                  0.12 kB │ gzip:   0.13 kB
+[07:05:31]: ▸ ../dist/public/assets/web-CJIBwX3l.js                  1.15 kB │ gzip:   0.55 kB
+[07:05:31]: ▸ ../dist/public/assets/web-DeDY_qgK.js                  1.25 kB │ gzip:   0.58 kB
+[07:05:31]: ▸ ../dist/public/assets/web-BX-I2sZg.js                  2.44 kB │ gzip:   1.09 kB
+[07:05:31]: ▸ ../dist/public/assets/web-DmBJN76w.js                  8.73 kB │ gzip:   2.97 kB
+[07:05:31]: ▸ ../dist/public/assets/purify.es-BFmuJLeH.js           21.93 kB │ gzip:   8.62 kB
+[07:05:31]: ▸ ../dist/public/assets/index.es-nFmjrV_D.js           149.98 kB │ gzip:  51.24 kB
+[07:05:31]: ▸ ../dist/public/assets/html2canvas.esm-CBrSDip1.js    201.42 kB │ gzip:  48.03 kB
+[07:05:31]: ▸ ../dist/public/assets/index-Cu_RQphl.js            2,537.13 kB │ gzip: 740.69 kB
+[07:05:31]: ▸ 
+[07:05:31]: ▸ (!) Some chunks are larger than 500 kB after minification. Consider:
+[07:05:31]: ▸ - Using dynamic import() to code-split the application
+[07:05:31]: ▸ - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[07:05:31]: ▸ - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[07:05:31]: ▸ ✓ built in 15.30s
+[07:05:32]: ▸ dist/index.js  105.2kb
+[07:05:32]: ▸ ⚡ Done in 10ms
+[07:05:32]: $ ionic info
+[07:05:33]: ▸ [WARN] Error loading @capacitor/ios package.json: Error: Cannot find module '@capacitor/ios/package.json'
+[07:05:33]: ▸ Require stack:
+[07:05:33]: ▸ - /usr/local/nvm/versions/node/v20.18.2/lib/node_modules/@ionic/cli/lib/project/index.js
+[07:05:33]: ▸ - /usr/local/nvm/versions/node/v20.18.2/lib/node_modules/@ionic/cli/lib/index.js
+[07:05:33]: ▸ - /usr/local/nvm/versions/node/v20.18.2/lib/node_modules/@ionic/cli/index.js
+[07:05:33]: ▸ - /usr/local/nvm/versions/node/v20.18.2/lib/node_modules/@ionic/cli/bin/ionic
+[07:05:33]: ▸ Ionic:
+[07:05:33]: ▸ Ionic CLI : 7.2.0 (/usr/local/nvm/versions/node/v20.18.2/lib/node_modules/@ionic/cli)
+[07:05:33]: ▸ Capacitor:
+[07:05:33]: ▸ Capacitor CLI      : 7.2.0
+[07:05:33]: ▸ @capacitor/android : 7.2.0
+[07:05:33]: ▸ @capacitor/core    : 7.2.0
+[07:05:33]: ▸ @capacitor/ios     : not installed
+[07:05:33]: ▸ Utility:
+[07:05:33]: ▸ cordova-res : not installed globally
+[07:05:33]: ▸ native-run  : 2.0.1
+[07:05:33]: ▸ System:
+[07:05:33]: ▸ NodeJS : v20.18.2 (/usr/local/nvm/versions/node/v20.18.2/bin/node)
+[07:05:33]: ▸ npm    : 10.8.2
+[07:05:33]: ▸ OS     : Linux 5.10
+[07:05:33]: -------------------------
+[07:05:33]: --- Step: upload_logs ---
+[07:05:33]: -------------------------
+[07:05:37]: --------------------------------------
+[07:05:37]: --- Step: sentry_capture_exception ---
+[07:05:37]: --------------------------------------
++----------------------------------------------------------+
+|                       Lane Context                       |
++----------------------+-----------------------------------+
+| DEFAULT_PLATFORM     | ios                               |
+| PLATFORM_NAME        | android                           |
+| LANE_NAME            | android build_capacitor           |
+| IONIC_CLI_VERSION    | 7.2.0                             |
+| NODE_PACKAGE_MANAGER | npm                               |
+| CAP_IOS_PATH         | /builds/rgatiramossas/GSA-app/ios |
+| PROJECT_WEB_DIR      | dist                              |
++----------------------+-----------------------------------+
+[07:05:37]: No index.html found in the project web dir (dist).
+
++-----------------------------------------------+
+|               fastlane summary                |
++------+--------------------------+-------------+
+| Step | Action                   | Time (in s) |
++------+--------------------------+-------------+
+| 1    | add_extra_platforms      | 0           |
+| 2    | default_platform         | 0           |
+| 3    | prepare_environment      | 0           |
+| 4    | sentry_init              | 0           |
+| 5    | begin_building           | 0           |
+| 6    | build_summary            | 1           |
+| 7    | set_ionic_cli            | 1           |
+| 8    | detect_package_manager   | 0           |
+| 9    | add_git_credentials      | 0           |
+| 10   | get_appflow_config       | 0           |
+| 11   | dependency_install       | 17          |
+| 12   | create_capacitor_config  | 0           |
+| 13   | get_web_dir              | 0           |
+| 14   | modify_cap_web_config    | 0           |
+| 15   | set_java_home            | 0           |
+| 💥   | build_pro_app            | 17          |
+| 17   | upload_logs              | 3           |
+| 18   | sentry_capture_exception | 0           |
++------+--------------------------+-------------+
+
+[07:05:37]: fastlane finished with errors
+/usr/local/bundle/bin/fastlane: [!] No index.html found in the project web dir (dist). (RuntimeError)
+
+Running after_script
+Running after script...
+$ run "clean-up"
+
+Cleaning up project directory and file based variables
+
+ERROR: Job failed: command terminated with exit code 1

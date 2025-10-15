@@ -1,0 +1,340 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 20% 98%; /* #F8FAFC - Azul muito claro */
+  --foreground: 224 71% 4%; /* #0F172A - Azul escuro intenso */
+  --muted: 210 40% 96%; /* #F1F5F9 - Azul claro suave */
+  --muted-foreground: 215 25% 40%; /* #64748B - Azul médio */
+  --popover: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --popover-foreground: 224 71% 4%; /* #0F172A - Azul escuro intenso */
+  --card: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --card-foreground: 224 71% 4%; /* #0F172A - Azul escuro intenso */
+  --border: 214 32% 91%; /* #E2E8F0 - Borda mais azulada */
+  --input: 214 32% 91%; /* #E2E8F0 - Input azulado claro */
+  --primary: 212 80% 42%; /* #2563EB - Azul royal vibrante */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --secondary: 210 40% 96%; /* #F1F5F9 - Azul claro suave */
+  --secondary-foreground: 222 47% 25%; /* #1E3A8A - Azul escuro intenso */
+  --accent: 142 71% 45%; /* #10B981 - Verde vibrante */
+  --accent-foreground: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --destructive: 0 84% 60%; /* #EF4444 - Vermelho vibrante */
+  --destructive-foreground: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --ring: 212 80% 42%; /* #2563EB - Azul royal vibrante */
+  --radius: 1rem; /* Bordas mais arredondadas */
+  --chart-1: 212 80% 42%; /* #2563EB - Azul royal vibrante */
+  --chart-2: 142 71% 45%; /* #10B981 - Verde vibrante */
+  --chart-3: 34 98% 50%; /* #F59E0B - Laranja vibrante */
+  --chart-4: 262 83% 58%; /* #8B5CF6 - Roxo vibrante */
+  --chart-5: 196 94% 43%; /* #0EA5E9 - Azul turquesa */
+}
+
+.dark {
+  --background: 222 47% 11%; /* #121A2B - Azul marinho profundo */
+  --foreground: 213 31% 91%; /* #E2E8F0 - Branco azulado */
+  --muted: 223 47% 14%; /* #1A2642 - Azul marinho médio */
+  --muted-foreground: 215 20% 65%; /* #94A3B8 - Azul claro */
+  --popover: 222 47% 10%; /* #101725 - Azul marinho mais escuro */
+  --popover-foreground: 213 31% 91%; /* #E2E8F0 - Branco azulado */
+  --card: 222 47% 12%; /* #141C2F - Azul escuro */
+  --card-foreground: 213 31% 91%; /* #E2E8F0 - Branco azulado */
+  --border: 223 47% 20%; /* #213562 - Azul médio profundo */
+  --input: 223 47% 18%; /* #1E2F56 - Input azul escuro */
+  --primary: 217 91% 60%; /* #3B82F6 - Azul vibrante */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF - Texto branco */
+  --secondary: 223 47% 18%; /* #1E2F56 - Azul escuro */
+  --secondary-foreground: 210 40% 98%; /* #F8FAFC - Branco puríssimo */
+  --accent: 149 80% 55%; /* #10B981 - Verde turquesa */
+  --accent-foreground: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --destructive: 0 84% 65%; /* #F87171 - Vermelho suave */
+  --destructive-foreground: 0 0% 100%; /* #FFFFFF - Branco puro */
+  --ring: 217 91% 60%; /* #3B82F6 - Azul vibrante */
+  --chart-1: 217 91% 60%; /* #3B82F6 - Azul vibrante */
+  --chart-2: 149 80% 55%; /* #10B981 - Verde turquesa */
+  --chart-3: 45 93% 58%; /* #FBBF24 - Amarelo vibrante */
+  --chart-4: 262 83% 65%; /* #A78BFA - Roxo claro */
+  --chart-5: 199 89% 50%; /* #38BDF8 - Azul claro */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  
+  html, body, #root {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .mobile-container {
+    @apply max-w-md mx-auto bg-background min-h-screen relative;
+  }
+  
+  /* Gradientes modernos para elementos destacados */
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(212 90% 35%) 100%);
+  }
+  
+  .gradient-accent {
+    background: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(150 70% 40%) 100%);
+  }
+  
+  .gradient-card {
+    background: linear-gradient(145deg, hsl(var(--card)) 0%, hsl(210 30% 96%) 100%);
+  }
+  
+  /* Animation for status indicator */
+  .animate-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  
+  /* Efeitos de hover modernos com animações melhoradas */
+  .hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.18), 0 8px 10px -6px rgba(37, 99, 235, 0.12);
+  }
+  
+  .dark .hover-lift:hover {
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.25), 0 8px 10px -6px rgba(59, 130, 246, 0.18);
+  }
+  
+  /* Efeitos de botões aprimorados */
+  .btn-hover-effect {
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn-hover-effect::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .btn-hover-effect:hover::after {
+    opacity: 1;
+  }
+  
+  /* Glassmorphism aprimorado para interfaces modernas */
+  .glass-effect {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.07);
+  }
+  
+  .dark .glass-effect {
+    background: rgba(18, 26, 43, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Animações suaves aprimoradas */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out;
+  }
+  
+  .animate-bounce-in {
+    animation: bounceIn 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  @keyframes bounceIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  
+  /* Bordas com gradiente suave */
+  .border-gradient {
+    border: 1px solid transparent;
+    background: linear-gradient(hsl(var(--background)), hsl(var(--background))) padding-box,
+                linear-gradient(135deg, hsl(var(--primary) / 0.4), hsl(var(--accent) / 0.4)) border-box;
+  }
+  
+  /* Cards modernos com design aprimorado */
+  .modern-card {
+    @apply bg-card border border-border rounded-xl p-6 shadow-sm hover-lift;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05), 0 2px 8px 0 rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+  }
+  
+  .modern-card:hover {
+    box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.08), 0 3px 10px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .dark .modern-card {
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.35), 0 2px 8px 0 rgba(0, 0, 0, 0.25);
+  }
+  
+  .dark .modern-card:hover {
+    box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.45), 0 3px 10px 0 rgba(0, 0, 0, 0.35);
+  }
+  
+  /* Botões principais com design aprimorado */
+  .btn-primary-gradient {
+    @apply text-white font-medium py-2 px-4 rounded-lg transition-all duration-300;
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(212 90% 35%) 100%);
+    box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.3);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+  
+  .btn-primary-gradient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, hsl(212 90% 35%) 0%, hsl(var(--primary)) 100%);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  
+  .btn-primary-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px 0 rgba(37, 99, 235, 0.4);
+  }
+  
+  .btn-primary-gradient:hover::before {
+    opacity: 1;
+  }
+  
+  .dark .btn-primary-gradient {
+    box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.3);
+  }
+  
+  .dark .btn-primary-gradient:hover {
+    box-shadow: 0 6px 20px 0 rgba(59, 130, 246, 0.45);
+  }
+  
+  /* Status badges com design melhorado */
+  .status-badge {
+    @apply px-3 py-1 text-xs font-medium rounded-full;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+  }
+  
+  .status-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* Custom scrollbar for mobile */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Touch improvements for mobile */
+@media (hover: none) {
+  .hover\:shadow-md:hover {
+    box-shadow: none;
+  }
+  
+  button:active {
+    transform: scale(0.98);
+    transition: transform 0.1s;
+  }
+}
+
+/* Safe area for mobile devices */
+@supports (padding: max(0px)) {
+  .pb-24 {
+    padding-bottom: max(6rem, env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,1408 @@
+/**
+ * ⚠️ DEPRECATED - DO NOT USE ⚠️
+ * 
+ * This file is deprecated and will be removed in a future version.
+ * Use StorageFacade from './storage-facade.ts' instead.
+ * 
+ * Migration completed on: October 14, 2025
+ * All routes now use storageFacade - see server/routes.ts
+ * 
+ * New architecture:
+ * - server/services/* - Domain services (User, Client, Budget, etc.)
+ * - server/storage-facade.ts - Backward-compatible facade
+ * 
+ * DO NOT ADD NEW CODE HERE!
+ */
+
+import { users, clients, serviceOrders, budgets, auditLogs, paymentRequests, financialRecords, schedules, companySettings, invoices, type User, type InsertUser, type Client, type InsertClient, type ServiceOrder, type InsertServiceOrder, type Budget, type InsertBudget, type AuditLog, type InsertAuditLog, type PaymentRequest, type InsertPaymentRequest, type FinancialRecord, type InsertFinancialRecord, type Schedule, type InsertSchedule, type CompanySettings, type InsertCompanySettings, type Invoice, type InsertInvoice } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, sql, gte, lte, or } from "drizzle-orm";
+import bcrypt from "bcrypt";
+
+export interface IStorage {
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
+  changePassword(id: number, currentPassword: string, newPassword: string): Promise<boolean>;
+  
+  getAllClients(): Promise<Client[]>;
+  getClient(id: number): Promise<Client | undefined>;
+  createClient(client: InsertClient): Promise<Client>;
+  updateClient(id: number, client: Partial<InsertClient>): Promise<Client | undefined>;
+  deleteClient(id: number): Promise<boolean>;
+  
+  getAllServiceOrders(): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  getServiceOrder(id: number): Promise<(ServiceOrder & { client: Client; technician: User }) | undefined>;
+  getServiceOrdersByTechnician(technicianId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  getServiceOrdersByClient(clientId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  createServiceOrder(serviceOrder: InsertServiceOrder): Promise<ServiceOrder>;
+  updateServiceOrder(id: number, serviceOrder: Partial<InsertServiceOrder>): Promise<ServiceOrder | undefined>;
+  deleteServiceOrder(id: number): Promise<boolean>;
+  
+  getAllBudgets(): Promise<(Budget & { client: Client })[]>;
+  getBudget(id: number): Promise<(Budget & { client: Client }) | undefined>;
+  getBudgetsByClient(clientId: number): Promise<(Budget & { client: Client })[]>;
+  createBudget(budget: InsertBudget): Promise<Budget>;
+  updateBudget(id: number, budget: Partial<InsertBudget>): Promise<Budget | undefined>;
+  deleteBudget(id: number): Promise<boolean>;
+  
+  createAuditLog(auditLog: InsertAuditLog): Promise<AuditLog>;
+  getAuditLogsForEntity(entityType: string, entityId: number): Promise<AuditLog[]>;
+  getAllAuditLogs(limit?: number): Promise<AuditLog[]>;
+  getFilteredAuditLogs(filters: {
+    dateFrom?: string;
+    dateTo?: string;
+    entityType?: string;
+    action?: string;
+    userId?: number;
+  }): Promise<(AuditLog & { userName?: string | null })[]>;
+  getAuditLogsSummary(filters: {
+    dateFrom?: string;
+    dateTo?: string;
+  }): Promise<{
+    totalLogs: number;
+    todayLogs: number;
+    weekLogs: number;
+    topUsers: Array<{ userId: number; userName: string; count: number }>;
+    topActions: Array<{ action: string; count: number }>;
+    topEntities: Array<{ entityType: string; count: number }>;
+    criticalActions: number;
+    recentAlerts: AuditLog[];
+  }>;
+  
+  getCompletedServiceOrdersByTechnician(technicianId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  createPaymentRequest(paymentRequest: InsertPaymentRequest): Promise<PaymentRequest>;
+  getAllPaymentRequests(): Promise<(PaymentRequest & { technician: User })[]>;
+  updatePaymentRequest(id: number, paymentRequest: Partial<InsertPaymentRequest>): Promise<PaymentRequest | undefined>;
+  
+  createFinancialRecord(financialRecord: InsertFinancialRecord): Promise<FinancialRecord>;
+  getAllFinancialRecords(): Promise<(FinancialRecord & { user: User })[]>;
+  
+  // Schedule methods
+  getAllSchedules(): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]>;
+  getSchedule(id: number): Promise<(Schedule & { technician: User; client: Client; createdByUser: User }) | undefined>;
+  getSchedulesByTechnician(technicianId: number): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]>;
+  getSchedulesByDate(date: Date): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]>;
+  createSchedule(schedule: InsertSchedule): Promise<Schedule>;
+  updateSchedule(id: number, schedule: Partial<InsertSchedule>): Promise<Schedule | undefined>;
+  deleteSchedule(id: number): Promise<boolean>;
+  deleteAllSchedules(): Promise<number>;
+  checkTechnicianAvailability(technicianId: number, date: Date, period: string): Promise<boolean>;
+  checkClientScheduleConflict(clientId: number, date: Date, period: string): Promise<boolean>;
+  
+  // Company Settings methods
+  getCompanySettings(): Promise<CompanySettings | undefined>;
+  createOrUpdateCompanySettings(settings: InsertCompanySettings): Promise<CompanySettings>;
+  
+  // Invoice methods
+  getAllInvoices(): Promise<(Invoice & { manager: User })[]>;
+  getInvoice(id: number): Promise<(Invoice & { manager: User }) | undefined>;
+  getInvoicesByManager(managerId: number): Promise<(Invoice & { manager: User })[]>;
+  getApprovedServiceOrdersForInvoicing(managerId?: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+  updateInvoice(id: number, invoice: Partial<InsertInvoice>): Promise<Invoice | undefined>;
+  issueInvoice(id: number, userId: number): Promise<Invoice | undefined>;
+  markInvoiceAsPaid(id: number, paymentDate: Date, paymentMethod: string): Promise<Invoice | undefined>;
+  getNextInvoiceNumber(serie: string, year: number): Promise<string>;
+  deleteIssuedAndCancelledInvoices(): Promise<{ deletedCount: number }>;
+}
+
+export class DatabaseStorage implements IStorage {
+  constructor() {
+    // Token-based authentication - no session store needed
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: any): Promise<User> {
+    try {
+      const hashedPassword = await bcrypt.hash(insertUser.password, 10);
+      
+      const [createdUser] = await db.insert(users).values({
+        username: insertUser.username,
+        password: hashedPassword,
+        name: insertUser.name,
+        role: insertUser.role,
+      }).returning();
+      
+      return createdUser;
+    } catch (error) {
+      console.error("Erro ao criar usuário:", error);
+      throw error;
+    }
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async updateUser(id: number, updateData: Partial<InsertUser>): Promise<User | undefined> {
+    try {
+      const [updatedUser] = await db.update(users)
+        .set(updateData)
+        .where(eq(users.id, id))
+        .returning();
+      return updatedUser;
+    } catch (error) {
+      console.error('Error updating user:', error);
+      return undefined;
+    }
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    try {
+      await db.delete(users).where(eq(users.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      return false;
+    }
+  }
+
+  async changePassword(id: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    try {
+      const user = await this.getUser(id);
+      if (!user) return false;
+
+      const bcrypt = await import('bcrypt');
+      const isValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isValid) return false;
+
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await db.update(users)
+        .set({ password: hashedPassword })
+        .where(eq(users.id, id));
+      
+      return true;
+    } catch (error) {
+      console.error('Error changing password:', error);
+      return false;
+    }
+  }
+
+  async getAllClients(): Promise<Client[]> {
+    return await db.select().from(clients).orderBy(desc(clients.createdAt));
+  }
+
+  async getClient(id: number): Promise<Client | undefined> {
+    const [client] = await db.select().from(clients).where(eq(clients.id, id));
+    return client || undefined;
+  }
+
+  async createClient(insertClient: InsertClient): Promise<Client> {
+    await db.insert(clients).values(insertClient);
+    const [client] = await db.select().from(clients).where(eq(clients.name, insertClient.name)).orderBy(desc(clients.id)).limit(1);
+    return client;
+  }
+
+  async updateClient(id: number, updateData: Partial<InsertClient>): Promise<Client | undefined> {
+    await db.update(clients).set(updateData).where(eq(clients.id, id));
+    const [client] = await db.select().from(clients).where(eq(clients.id, id));
+    return client || undefined;
+  }
+
+  async deleteClient(id: number): Promise<boolean> {
+    const result = await db.delete(clients).where(eq(clients.id, id));
+    return true; // Assume success for MySQL
+  }
+
+  async getAllServiceOrders(): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    try {
+      console.log('Fetching all service orders from database...');
+      // Remove o campo images da consulta principal para evitar problemas de memória
+      const rows = await db
+        .select({
+          id: serviceOrders.id,
+          clientId: serviceOrders.clientId,
+          technicianId: serviceOrders.technicianId,
+          vehicle: serviceOrders.vehicle,
+          plate: serviceOrders.plate,
+          chassis: serviceOrders.chassis,
+          serviceType: serviceOrders.serviceType,
+          workedParts: serviceOrders.workedParts,
+          serviceValue: serviceOrders.serviceValue,
+          adminValue: serviceOrders.adminValue,
+          status: serviceOrders.status,
+          date: serviceOrders.date,
+          createdAt: serviceOrders.createdAt,
+          // Excluindo o campo images da consulta principal
+          clients: clients,
+          users: users,
+        })
+        .from(serviceOrders)
+        .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+        .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+        .orderBy(desc(serviceOrders.createdAt))
+        .limit(1000); // Adicionar limite para evitar sobrecarga de memória
+      
+      console.log('Raw service orders data count:', rows.length);
+      
+      const result = rows.map(row => ({
+        id: row.id,
+        clientId: row.clientId,
+        technicianId: row.technicianId,
+        vehicle: row.vehicle,
+        plate: row.plate,
+        chassis: row.chassis,
+        serviceType: row.serviceType,
+        workedParts: row.workedParts,
+        serviceValue: row.serviceValue,
+        adminValue: row.adminValue,
+        status: row.status,
+        date: row.date,
+        createdAt: row.createdAt,
+        images: null, // Não carregamos images na listagem para evitar problemas de memória
+        client: row.clients!,
+        technician: row.users!,
+      }));
+      
+      console.log('Mapped service orders count:', result.length);
+      return result;
+    } catch (error) {
+      console.error('Error in getAllServiceOrders:', error);
+      throw error;
+    }
+  }
+
+  async getServiceOrder(id: number): Promise<(ServiceOrder & { client: Client; technician: User }) | undefined> {
+    const [row] = await db
+      .select()
+      .from(serviceOrders)
+      .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+      .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+      .where(eq(serviceOrders.id, id));
+    
+    if (!row) return undefined;
+    
+    return {
+      ...row.service_orders,
+      client: row.clients!,
+      technician: row.users!,
+    };
+  }
+
+  async getServiceOrdersByTechnician(technicianId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    const rows = await db
+      .select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        createdAt: serviceOrders.createdAt,
+        // Excluindo o campo images da consulta principal
+        clients: clients,
+        users: users,
+      })
+      .from(serviceOrders)
+      .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+      .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+      .where(eq(serviceOrders.technicianId, technicianId))
+      .orderBy(desc(serviceOrders.createdAt))
+      .limit(500); // Limite para evitar sobrecarga de memória
+
+    return rows.map(row => ({
+      id: row.id,
+      clientId: row.clientId,
+      technicianId: row.technicianId,
+      vehicle: row.vehicle,
+      plate: row.plate,
+      chassis: row.chassis,
+      serviceType: row.serviceType,
+      workedParts: row.workedParts,
+      serviceValue: row.serviceValue,
+      adminValue: row.adminValue,
+      status: row.status,
+      date: row.date,
+      createdAt: row.createdAt,
+      images: null, // Não carregamos images na listagem para evitar problemas de memória
+      client: row.clients!,
+      technician: row.users!,
+    }));
+  }
+
+  async getServiceOrdersByClient(clientId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    const rows = await db
+      .select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        createdAt: serviceOrders.createdAt,
+        // Excluindo o campo images da consulta principal
+        clients: clients,
+        users: users,
+      })
+      .from(serviceOrders)
+      .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+      .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+      .where(eq(serviceOrders.clientId, clientId))
+      .orderBy(desc(serviceOrders.createdAt))
+      .limit(500); // Limite para evitar sobrecarga de memória
+
+    return rows.map(row => ({
+      id: row.id,
+      clientId: row.clientId,
+      technicianId: row.technicianId,
+      vehicle: row.vehicle,
+      plate: row.plate,
+      chassis: row.chassis,
+      serviceType: row.serviceType,
+      workedParts: row.workedParts,
+      serviceValue: row.serviceValue,
+      adminValue: row.adminValue,
+      status: row.status,
+      date: row.date,
+      createdAt: row.createdAt,
+      images: null, // Não carregamos images na listagem para evitar problemas de memória
+      client: row.clients!,
+      technician: row.users!,
+    }));
+  }
+
+  async createServiceOrder(insertServiceOrder: InsertServiceOrder): Promise<ServiceOrder> {
+    await db.insert(serviceOrders).values(insertServiceOrder);
+    const [serviceOrder] = await db.select().from(serviceOrders)
+      .where(eq(serviceOrders.clientId, insertServiceOrder.clientId))
+      .orderBy(desc(serviceOrders.id)).limit(1);
+    return serviceOrder;
+  }
+
+  async updateServiceOrder(id: number, updateData: Partial<InsertServiceOrder>): Promise<ServiceOrder | undefined> {
+    await db.update(serviceOrders).set(updateData).where(eq(serviceOrders.id, id));
+    const [serviceOrder] = await db.select().from(serviceOrders).where(eq(serviceOrders.id, id));
+    return serviceOrder || undefined;
+  }
+
+  async deleteServiceOrder(id: number): Promise<boolean> {
+    await db.delete(serviceOrders).where(eq(serviceOrders.id, id));
+    return true; // Assume success for MySQL
+  }
+
+  async getAllBudgets(): Promise<(Budget & { client: Client })[]> {
+    const allBudgets = await db
+      .select({
+        id: budgets.id,
+        date: budgets.date,
+        clientId: budgets.clientId,
+        vehicle: budgets.vehicle,
+        plate: budgets.plate,
+        chassis: budgets.chassis,
+        vehicleDamage: budgets.vehicleDamage,
+        vehicleImage: budgets.vehicleImage,
+        images: budgets.images,
+        totalValue: budgets.totalValue,
+        totalAW: budgets.totalAW,
+        status: budgets.status,
+        createdAt: budgets.createdAt,
+        client: {
+          id: clients.id,
+          name: clients.name,
+          location: clients.location,
+          createdAt: clients.createdAt,
+        }
+      })
+      .from(budgets)
+      .innerJoin(clients, eq(budgets.clientId, clients.id))
+      .orderBy(desc(budgets.createdAt));
+
+    return allBudgets.map(budget => ({
+      ...budget,
+      client: budget.client
+    }));
+  }
+
+  async getBudget(id: number): Promise<(Budget & { client: Client }) | undefined> {
+    const [budget] = await db
+      .select({
+        id: budgets.id,
+        date: budgets.date,
+        clientId: budgets.clientId,
+        vehicle: budgets.vehicle,
+        plate: budgets.plate,
+        chassis: budgets.chassis,
+        vehicleDamage: budgets.vehicleDamage,
+        vehicleImage: budgets.vehicleImage,
+        images: budgets.images,
+        totalValue: budgets.totalValue,
+        totalAW: budgets.totalAW,
+        status: budgets.status,
+        createdAt: budgets.createdAt,
+        client: {
+          id: clients.id,
+          name: clients.name,
+          location: clients.location,
+          createdAt: clients.createdAt,
+        }
+      })
+      .from(budgets)
+      .innerJoin(clients, eq(budgets.clientId, clients.id))
+      .where(eq(budgets.id, id));
+
+    if (!budget) return undefined;
+
+    const result = {
+      ...budget,
+      client: budget.client
+    };
+    return result;
+  }
+
+  async getBudgetsByClient(clientId: number): Promise<(Budget & { client: Client })[]> {
+    const clientBudgets = await db
+      .select({
+        id: budgets.id,
+        date: budgets.date,
+        clientId: budgets.clientId,
+        vehicle: budgets.vehicle,
+        plate: budgets.plate,
+        chassis: budgets.chassis,
+        vehicleDamage: budgets.vehicleDamage,
+        vehicleImage: budgets.vehicleImage,
+        images: budgets.images,
+        totalValue: budgets.totalValue,
+        totalAW: budgets.totalAW,
+        status: budgets.status,
+        createdAt: budgets.createdAt,
+        client: {
+          id: clients.id,
+          name: clients.name,
+          location: clients.location,
+          createdAt: clients.createdAt,
+        }
+      })
+      .from(budgets)
+      .innerJoin(clients, eq(budgets.clientId, clients.id))
+      .where(eq(budgets.clientId, clientId))
+      .orderBy(desc(budgets.createdAt));
+
+    return clientBudgets.map(budget => ({
+      ...budget,
+      client: budget.client
+    }));
+  }
+
+  async createBudget(insertBudget: InsertBudget): Promise<Budget> {
+    await db.insert(budgets).values(insertBudget);
+    const [budget] = await db.select().from(budgets).orderBy(desc(budgets.id)).limit(1);
+    return budget;
+  }
+
+  async updateBudget(id: number, updateData: Partial<InsertBudget>): Promise<Budget | undefined> {
+    await db.update(budgets).set(updateData).where(eq(budgets.id, id));
+    const [updatedBudget] = await db.select().from(budgets).where(eq(budgets.id, id));
+    return updatedBudget || undefined;
+  }
+
+  async deleteBudget(id: number): Promise<boolean> {
+    await db.delete(budgets).where(eq(budgets.id, id));
+    return true; // Assume success for MySQL
+  }
+
+  async createAuditLog(auditLog: InsertAuditLog): Promise<AuditLog> {
+    console.log('Creating audit log:', auditLog);
+    try {
+      await db.insert(auditLogs).values(auditLog);
+      const [log] = await db.select().from(auditLogs).orderBy(desc(auditLogs.id)).limit(1);
+      console.log('Audit log created successfully:', log);
+      return log;
+    } catch (error) {
+      console.error('Error creating audit log:', error);
+      throw error;
+    }
+  }
+
+  async getAuditLogsForEntity(entityType: string, entityId: number): Promise<AuditLog[]> {
+    const logs = await db
+      .select()
+      .from(auditLogs)
+      .where(and(
+        eq(auditLogs.entityType, entityType),
+        eq(auditLogs.entityId, entityId)
+      ))
+      .orderBy(desc(auditLogs.createdAt));
+
+    return logs;
+  }
+
+  async getAllAuditLogs(limit: number = 50): Promise<(AuditLog & { userName?: string | null })[]> {
+    try {
+      console.log(`[Storage] Fetching audit logs with limit: ${limit}`);
+      
+      // Fetch audit logs without the heavy 'changes' field to avoid memory issues
+      const rawLogs = await db
+        .select({
+          id: auditLogs.id,
+          entityType: auditLogs.entityType,
+          entityId: auditLogs.entityId,
+          action: auditLogs.action,
+          userId: auditLogs.userId,
+          description: auditLogs.description,
+          createdAt: auditLogs.createdAt,
+          changes: sql<string | null>`NULL`.as('changes')
+        })
+        .from(auditLogs)
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(limit);
+
+      console.log(`[Storage] Successfully fetched ${rawLogs.length} raw audit logs`);
+      
+      // Fetch user names separately to avoid JOIN memory issues
+      const userIds = Array.from(new Set(rawLogs.map(log => log.userId)));
+      console.log(`[Storage] Fetching ${userIds.length} unique users`);
+      
+      const usersMap = new Map<number, string>();
+      for (const userId of userIds) {
+        const user = await this.getUser(userId);
+        if (user) {
+          usersMap.set(userId, user.name);
+        }
+      }
+      
+      const logsWithUserNames = rawLogs.map(log => ({
+        ...log,
+        userName: usersMap.get(log.userId) || null
+      }));
+
+      console.log(`[Storage] Successfully enriched ${logsWithUserNames.length} audit logs with user names`);
+      return logsWithUserNames;
+    } catch (error) {
+      console.error('[Storage] Error in getAllAuditLogs:', error);
+      throw error;
+    }
+  }
+
+  async getFilteredAuditLogs(filters: {
+    dateFrom?: string;
+    dateTo?: string;
+    entityType?: string;
+    action?: string;
+    userId?: number;
+  }): Promise<(AuditLog & { userName?: string | null })[]> {
+    try {
+      console.log(`[Storage] Fetching filtered audit logs:`, filters);
+      
+      // Build where conditions
+      const conditions = [];
+      
+      if (filters.dateFrom) {
+        conditions.push(gte(auditLogs.createdAt, new Date(filters.dateFrom)));
+      }
+      if (filters.dateTo) {
+        conditions.push(lte(auditLogs.createdAt, new Date(filters.dateTo)));
+      }
+      if (filters.entityType) {
+        conditions.push(eq(auditLogs.entityType, filters.entityType));
+      }
+      if (filters.action) {
+        conditions.push(eq(auditLogs.action, filters.action));
+      }
+      if (filters.userId) {
+        conditions.push(eq(auditLogs.userId, filters.userId));
+      }
+      
+      // Fetch audit logs
+      const rawLogs = await db
+        .select({
+          id: auditLogs.id,
+          entityType: auditLogs.entityType,
+          entityId: auditLogs.entityId,
+          action: auditLogs.action,
+          userId: auditLogs.userId,
+          description: auditLogs.description,
+          createdAt: auditLogs.createdAt,
+          changes: sql<string | null>`NULL`.as('changes')
+        })
+        .from(auditLogs)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(auditLogs.createdAt));
+
+      console.log(`[Storage] Successfully fetched ${rawLogs.length} filtered audit logs`);
+      
+      // Fetch user names
+      const userIds = Array.from(new Set(rawLogs.map(log => log.userId)));
+      const usersMap = new Map<number, string>();
+      for (const userId of userIds) {
+        const user = await this.getUser(userId);
+        if (user) {
+          usersMap.set(userId, user.name);
+        }
+      }
+      
+      const logsWithUserNames = rawLogs.map(log => ({
+        ...log,
+        userName: usersMap.get(log.userId) || null
+      }));
+
+      return logsWithUserNames;
+    } catch (error) {
+      console.error('[Storage] Error in getFilteredAuditLogs:', error);
+      throw error;
+    }
+  }
+
+  async getAuditLogsSummary(filters: {
+    dateFrom?: string;
+    dateTo?: string;
+  }): Promise<{
+    totalLogs: number;
+    todayLogs: number;
+    weekLogs: number;
+    topUsers: Array<{ userId: number; userName: string; count: number }>;
+    topActions: Array<{ action: string; count: number }>;
+    topEntities: Array<{ entityType: string; count: number }>;
+    criticalActions: number;
+    recentAlerts: AuditLog[];
+  }> {
+    try {
+      console.log(`[Storage] Fetching audit logs summary:`, filters);
+      
+      // Build where conditions for main period
+      const conditions = [];
+      if (filters.dateFrom) {
+        conditions.push(gte(auditLogs.createdAt, new Date(filters.dateFrom)));
+      }
+      if (filters.dateTo) {
+        conditions.push(lte(auditLogs.createdAt, new Date(filters.dateTo)));
+      }
+      
+      // Get logs for the period
+      const periodLogs = await db
+        .select()
+        .from(auditLogs)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(auditLogs.createdAt));
+      
+      // Calculate today's logs
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayLogs = periodLogs.filter(log => new Date(log.createdAt) >= today).length;
+      
+      // Calculate week's logs
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const weekLogs = periodLogs.filter(log => new Date(log.createdAt) >= weekAgo).length;
+      
+      // Top users
+      const userCounts = new Map<number, number>();
+      periodLogs.forEach(log => {
+        userCounts.set(log.userId, (userCounts.get(log.userId) || 0) + 1);
+      });
+      
+      const topUsersData = await Promise.all(
+        Array.from(userCounts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(async ([userId, count]) => {
+            const user = await this.getUser(userId);
+            return {
+              userId,
+              userName: user?.name || 'Unknown',
+              count
+            };
+          })
+      );
+      
+      // Top actions
+      const actionCounts = new Map<string, number>();
+      periodLogs.forEach(log => {
+        actionCounts.set(log.action, (actionCounts.get(log.action) || 0) + 1);
+      });
+      
+      const topActions = Array.from(actionCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([action, count]) => ({ action, count }));
+      
+      // Top entities
+      const entityCounts = new Map<string, number>();
+      periodLogs.forEach(log => {
+        entityCounts.set(log.entityType, (entityCounts.get(log.entityType) || 0) + 1);
+      });
+      
+      const topEntities = Array.from(entityCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([entityType, count]) => ({ entityType, count }));
+      
+      // Critical actions
+      const criticalActionTypes = ['deleted', 'permission_changed', 'user_disabled', 'database_reset'];
+      const criticalActions = periodLogs.filter(log => 
+        criticalActionTypes.includes(log.action)
+      ).length;
+      
+      // Recent alerts (critical actions)
+      const recentAlerts = periodLogs
+        .filter(log => criticalActionTypes.includes(log.action))
+        .slice(0, 5);
+      
+      return {
+        totalLogs: periodLogs.length,
+        todayLogs,
+        weekLogs,
+        topUsers: topUsersData,
+        topActions,
+        topEntities,
+        criticalActions,
+        recentAlerts
+      };
+    } catch (error) {
+      console.error('[Storage] Error in getAuditLogsSummary:', error);
+      throw error;
+    }
+  }
+
+  async getCompletedServiceOrdersByTechnician(technicianId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    const orders = await db
+      .select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        images: serviceOrders.images,
+        createdAt: serviceOrders.createdAt,
+        client: {
+          id: clients.id,
+          name: clients.name,
+          location: clients.location,
+          createdAt: clients.createdAt,
+        },
+        technician: {
+          id: users.id,
+          username: users.username,
+          password: users.password,
+          name: users.name,
+          role: users.role,
+          clientAccess: users.clientAccess,
+          createdAt: users.createdAt,
+        }
+      })
+      .from(serviceOrders)
+      .innerJoin(clients, eq(serviceOrders.clientId, clients.id))
+      .innerJoin(users, eq(serviceOrders.technicianId, users.id))
+      .where(and(
+        eq(serviceOrders.technicianId, technicianId),
+        eq(serviceOrders.status, 'completed')
+      ))
+      .orderBy(desc(serviceOrders.date));
+
+    return orders;
+  }
+
+  async createPaymentRequest(insertPaymentRequest: InsertPaymentRequest): Promise<PaymentRequest> {
+    const [paymentRequest] = await db.insert(paymentRequests).values(insertPaymentRequest).returning();
+    return paymentRequest;
+  }
+
+  async getAllPaymentRequests(): Promise<(PaymentRequest & { technician: User })[]> {
+    const requests = await db
+      .select({
+        id: paymentRequests.id,
+        technicianId: paymentRequests.technicianId,
+        serviceOrderIds: paymentRequests.serviceOrderIds,
+        totalAmount: paymentRequests.totalAmount,
+        status: paymentRequests.status,
+        requestDate: paymentRequests.requestDate,
+        reviewedBy: paymentRequests.reviewedBy,
+        reviewDate: paymentRequests.reviewDate,
+        notes: paymentRequests.notes,
+        createdAt: paymentRequests.createdAt,
+        technician: {
+          id: users.id,
+          username: users.username,
+          password: users.password,
+          name: users.name,
+          role: users.role,
+          clientAccess: users.clientAccess,
+          createdAt: users.createdAt,
+        }
+      })
+      .from(paymentRequests)
+      .innerJoin(users, eq(paymentRequests.technicianId, users.id))
+      .orderBy(desc(paymentRequests.requestDate));
+
+    return requests;
+  }
+
+  async updatePaymentRequest(id: number, updateData: Partial<InsertPaymentRequest>): Promise<PaymentRequest | undefined> {
+    const [updatedRequest] = await db
+      .update(paymentRequests)
+      .set(updateData)
+      .where(eq(paymentRequests.id, id))
+      .returning();
+    
+    return updatedRequest || undefined;
+  }
+
+  async createFinancialRecord(insertFinancialRecord: InsertFinancialRecord): Promise<FinancialRecord> {
+    const [financialRecord] = await db
+      .insert(financialRecords)
+      .values(insertFinancialRecord)
+      .returning();
+    
+    if (!financialRecord) {
+      throw new Error("Failed to create financial record");
+    }
+    
+    return financialRecord;
+  }
+
+  async getAllFinancialRecords(): Promise<(FinancialRecord & { user: User })[]> {
+    const records = await db
+      .select({
+        id: financialRecords.id,
+        type: financialRecords.type,
+        amount: financialRecords.amount,
+        description: financialRecords.description,
+        category: financialRecords.category,
+        userId: financialRecords.userId,
+        date: financialRecords.date,
+        createdAt: financialRecords.createdAt,
+        user: {
+          id: users.id,
+          username: users.username,
+          password: users.password,
+          name: users.name,
+          role: users.role,
+          clientAccess: users.clientAccess,
+          createdAt: users.createdAt,
+        }
+      })
+      .from(financialRecords)
+      .innerJoin(users, eq(financialRecords.userId, users.id))
+      .orderBy(desc(financialRecords.date));
+
+    return records;
+  }
+
+  // === SCHEDULE METHODS ===
+  
+  async getAllSchedules(): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]> {
+    // Primeiro buscar os schedules básicos, excluindo os cancelados
+    const basicSchedules = await db
+      .select()
+      .from(schedules)
+      .where(sql`${schedules.status} != 'cancelled'`)
+      .orderBy(desc(schedules.date));
+
+    // Buscar dados relacionados para cada schedule
+    const result = [];
+    for (const schedule of basicSchedules) {
+      const [technician] = await db.select().from(users).where(eq(users.id, schedule.technicianId));
+      const [client] = await db.select().from(clients).where(eq(clients.id, schedule.clientId));
+      const [createdByUser] = await db.select().from(users).where(eq(users.id, schedule.createdBy));
+      
+      result.push({
+        ...schedule,
+        technician: technician || null,
+        client: client || null,
+        createdByUser: createdByUser || null
+      });
+    }
+
+    return result as any;
+  }
+
+  async getSchedule(id: number): Promise<(Schedule & { technician: User; client: Client; createdByUser: User }) | undefined> {
+    const [schedule] = await db
+      .select()
+      .from(schedules)
+      .innerJoin(users, eq(schedules.technicianId, users.id))
+      .innerJoin(clients, eq(schedules.clientId, clients.id))
+      .where(eq(schedules.id, id));
+
+    return schedule as any || undefined;
+  }
+
+  async getSchedulesByTechnician(technicianId: number): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]> {
+    const schedulesResult = await db
+      .select()
+      .from(schedules)
+      .innerJoin(users, eq(schedules.technicianId, users.id))
+      .innerJoin(clients, eq(schedules.clientId, clients.id))
+      .where(eq(schedules.technicianId, technicianId))
+      .orderBy(desc(schedules.date));
+
+    return schedulesResult as any;
+  }
+
+  async getSchedulesByDate(date: Date): Promise<(Schedule & { technician: User; client: Client; createdByUser: User })[]> {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const schedulesResult = await db
+      .select()
+      .from(schedules)
+      .innerJoin(users, eq(schedules.technicianId, users.id))
+      .innerJoin(clients, eq(schedules.clientId, clients.id))
+      .where(and(
+        sql`date(${schedules.date}) = date(${startOfDay.toISOString()})`
+      ))
+      .orderBy(schedules.date);
+
+    return schedulesResult as any;
+  }
+
+  async createSchedule(insertSchedule: InsertSchedule): Promise<Schedule> {
+    const [schedule] = await db
+      .insert(schedules)
+      .values({
+        ...insertSchedule,
+        updatedAt: new Date()
+      })
+      .returning();
+    
+    if (!schedule) {
+      throw new Error("Failed to create schedule");
+    }
+    
+    return schedule;
+  }
+
+  async updateSchedule(id: number, updateData: Partial<InsertSchedule>): Promise<Schedule | undefined> {
+    const [updatedSchedule] = await db
+      .update(schedules)
+      .set({
+        ...updateData,
+        updatedAt: new Date()
+      })
+      .where(eq(schedules.id, id))
+      .returning();
+    
+    return updatedSchedule || undefined;
+  }
+
+  async deleteSchedule(id: number): Promise<boolean> {
+    await db.delete(schedules).where(eq(schedules.id, id));
+    return true;
+  }
+
+  async deleteAllSchedules(): Promise<number> {
+    const allSchedules = await db.select().from(schedules);
+    const count = allSchedules.length;
+    await db.delete(schedules);
+    return count;
+  }
+
+  async checkTechnicianAvailability(technicianId: number, date: Date, period: string): Promise<boolean> {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    
+    // Buscar agendamentos existentes para o técnico na data (excluindo cancelados E concluídos)
+    const dateStr = startOfDay.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+    
+    const existingSchedules = await db
+      .select()
+      .from(schedules)
+      .where(and(
+        eq(schedules.technicianId, technicianId),
+        sql`${schedules.status} != 'cancelled'`,
+        sql`${schedules.status} != 'completed'` // Excluir agendamentos concluídos
+      ));
+    
+    // Filtrar manualmente por data
+    const filteredSchedules = existingSchedules.filter(schedule => {
+      const scheduleDate = new Date(schedule.date);
+      const scheduleDateStr = scheduleDate.toISOString().split('T')[0];
+      return scheduleDateStr === dateStr;
+    });
+
+    // Se não há agendamentos ativos, está disponível
+    if (filteredSchedules.length === 0) {
+      return true;
+    }
+
+    // Verificar conflitos baseado no período (apenas para agendamentos não concluídos)
+    for (const schedule of filteredSchedules) {
+      // Se já tem agendamento para "dia todo", não pode agendar nada mais
+      if (schedule.period === 'full_day') {
+        return false;
+      }
+      
+      // Se está tentando agendar "dia todo" e já tem outros agendamentos
+      if (period === 'full_day') {
+        return false;
+      }
+      
+      // Se já tem agendamento no mesmo período (manhã ou tarde)
+      if (schedule.period === period) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async checkClientScheduleConflict(clientId: number, date: Date, period: string): Promise<boolean> {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    // Buscar agendamentos existentes para o cliente na data (excluindo cancelados E concluídos)
+    const dateStr = startOfDay.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+    
+    // Buscar todos os agendamentos do cliente e filtrar por data (excluindo cancelados e concluídos)
+    const allClientSchedules = await db
+      .select()
+      .from(schedules)
+      .where(and(
+        eq(schedules.clientId, clientId),
+        sql`${schedules.status} != 'cancelled'`,
+        sql`${schedules.status} != 'completed'` // Excluir agendamentos concluídos
+      ));
+    
+    // Filtrar manualmente por data
+    const existingSchedules = allClientSchedules.filter(schedule => {
+      const scheduleDate = new Date(schedule.date);
+      const scheduleDateStr = scheduleDate.toISOString().split('T')[0];
+      return scheduleDateStr === dateStr;
+    });
+
+    // Se não há agendamentos ativos, não há conflito
+    if (existingSchedules.length === 0) {
+      return false;
+    }
+
+    // Verificar conflitos baseado no período (apenas para agendamentos não concluídos)
+    for (const schedule of existingSchedules) {
+      // Se já tem agendamento para "dia todo", há conflito
+      if (schedule.period === 'full_day') {
+        return true;
+      }
+      
+      // Se está tentando agendar "dia todo" e já tem outros agendamentos
+      if (period === 'full_day') {
+        return true;
+      }
+      
+      // Se já tem agendamento no mesmo período (manhã ou tarde)
+      if (schedule.period === period) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // Company Settings methods
+  async getCompanySettings(): Promise<CompanySettings | undefined> {
+    const [settings] = await db.select().from(companySettings).limit(1);
+    return settings || undefined;
+  }
+
+  async createOrUpdateCompanySettings(settingsData: InsertCompanySettings): Promise<CompanySettings> {
+    const existingSettings = await this.getCompanySettings();
+    
+    if (existingSettings) {
+      const [updated] = await db
+        .update(companySettings)
+        .set({
+          ...settingsData,
+          updatedAt: new Date()
+        })
+        .where(eq(companySettings.id, existingSettings.id))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(companySettings)
+        .values(settingsData as any)
+        .returning();
+      return created;
+    }
+  }
+
+  // Invoice methods
+  async getAllInvoices(): Promise<(Invoice & { manager: User })[]> {
+    const result = await db
+      .select()
+      .from(invoices)
+      .leftJoin(users, eq(invoices.managerId, users.id))
+      .orderBy(desc(invoices.createdAt));
+    
+    return result.map((row) => {
+      const { password, ...safeManager } = row.users!;
+      return {
+        ...row.invoices,
+        manager: safeManager as User,
+      };
+    });
+  }
+
+  async getInvoice(id: number): Promise<(Invoice & { manager: User }) | undefined> {
+    const [result] = await db
+      .select()
+      .from(invoices)
+      .leftJoin(users, eq(invoices.managerId, users.id))
+      .where(eq(invoices.id, id));
+    
+    if (!result) return undefined;
+    
+    const { password, ...safeManager } = result.users!;
+    return {
+      ...result.invoices,
+      manager: safeManager as User,
+    };
+  }
+
+  async getInvoicesByManager(managerId: number): Promise<(Invoice & { manager: User })[]> {
+    const result = await db
+      .select()
+      .from(invoices)
+      .leftJoin(users, eq(invoices.managerId, users.id))
+      .where(eq(invoices.managerId, managerId))
+      .orderBy(desc(invoices.createdAt));
+    
+    return result.map((row) => {
+      const { password, ...safeManager } = row.users!;
+      return {
+        ...row.invoices,
+        manager: safeManager as User,
+      };
+    });
+  }
+
+  async getApprovedServiceOrdersForInvoicing(managerId?: number): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    const query = db
+      .select()
+      .from(serviceOrders)
+      .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+      .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+      .where(eq(serviceOrders.status, 'approved'))
+      .orderBy(desc(serviceOrders.date));
+    
+    const result = await query;
+    
+    let filtered = result.map((row) => ({
+      ...row.service_orders,
+      client: row.clients!,
+      technician: row.users!,
+    }));
+    
+    // If managerId is provided, filter by manager's client access
+    if (managerId) {
+      const manager = await this.getUser(managerId);
+      if (manager && manager.clientAccess) {
+        const clientIds = JSON.parse(manager.clientAccess);
+        filtered = filtered.filter(so => clientIds.includes(so.clientId));
+      }
+    }
+    
+    return filtered;
+  }
+  
+  // Helper function to generate service description for invoice
+  generateServiceDescription(serviceOrder: ServiceOrder): string {
+    const date = new Date(serviceOrder.date).toLocaleDateString('pt-PT');
+    const plateOrChassis = serviceOrder.plate || serviceOrder.chassis || 'N/A';
+    
+    let serviceDetails = '';
+    if (serviceOrder.serviceType === 'granizo' && serviceOrder.awCount) {
+      serviceDetails = `Granizo - ${serviceOrder.awCount} AW`;
+    } else if (serviceOrder.serviceType === 'amassado' && serviceOrder.workedParts) {
+      const parts = JSON.parse(serviceOrder.workedParts);
+      serviceDetails = `Amassado de rua - Peças: ${parts.join(', ')}`;
+    } else {
+      serviceDetails = serviceOrder.serviceType.charAt(0).toUpperCase() + serviceOrder.serviceType.slice(1);
+    }
+    
+    return `OS #${serviceOrder.id} - ${date} - ${serviceOrder.vehicle} - ${plateOrChassis} | Serviço: ${serviceDetails}`;
+  }
+
+  async createInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
+    const [created] = await db
+      .insert(invoices)
+      .values(invoiceData as any)
+      .returning();
+    
+    // Only update service order status if the invoice is issued (not draft)
+    if (invoiceData.status === 'issued') {
+      const serviceOrderIds = JSON.parse(invoiceData.serviceOrderIds);
+      
+      for (const soId of serviceOrderIds) {
+        await db
+          .update(serviceOrders)
+          .set({ status: 'invoiced' })
+          .where(eq(serviceOrders.id, soId));
+        
+        // Find payment request that includes this service order and update to 'invoiced'
+        const paymentReqs = await db.select().from(paymentRequests);
+        for (const pr of paymentReqs) {
+          const prServiceOrderIds = JSON.parse(pr.serviceOrderIds);
+          if (prServiceOrderIds.includes(soId)) {
+            await db
+              .update(paymentRequests)
+              .set({ status: 'invoiced' })
+              .where(eq(paymentRequests.id, pr.id));
+          }
+        }
+      }
+    }
+    // For draft invoices, service orders remain in 'approved' status
+    
+    return created;
+  }
+
+  async updateInvoice(id: number, invoiceData: Partial<InsertInvoice>): Promise<Invoice | undefined> {
+    const [updated] = await db
+      .update(invoices)
+      .set({
+        ...invoiceData,
+        updatedAt: new Date()
+      })
+      .where(eq(invoices.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async issueInvoice(id: number, userId: number): Promise<Invoice | undefined> {
+    const invoice = await this.getInvoice(id);
+    if (!invoice) return undefined;
+    
+    // Parse service order IDs
+    const serviceOrderIds = JSON.parse(invoice.serviceOrderIds);
+    
+    // Update invoice status to 'issued'
+    const [updatedInvoice] = await db
+      .update(invoices)
+      .set({
+        status: 'issued',
+        updatedAt: new Date()
+      })
+      .where(eq(invoices.id, id))
+      .returning();
+    
+    // Update all related service orders to 'invoiced' status
+    for (const soId of serviceOrderIds) {
+      await db
+        .update(serviceOrders)
+        .set({ status: 'invoiced' })
+        .where(eq(serviceOrders.id, soId));
+      
+      // Find payment request that includes this service order and update to 'invoiced'
+      const paymentReqs = await db.select().from(paymentRequests);
+      for (const pr of paymentReqs) {
+        const prServiceOrderIds = JSON.parse(pr.serviceOrderIds);
+        if (prServiceOrderIds.includes(soId)) {
+          await db
+            .update(paymentRequests)
+            .set({ status: 'invoiced' })
+            .where(eq(paymentRequests.id, pr.id));
+        }
+      }
+    }
+    
+    return updatedInvoice || undefined;
+  }
+
+  async markInvoiceAsPaid(id: number, paymentDate: Date, paymentMethod: string): Promise<Invoice | undefined> {
+    const invoice = await this.getInvoice(id);
+    if (!invoice) return undefined;
+    
+    // Parse service order IDs
+    const serviceOrderIds = JSON.parse(invoice.serviceOrderIds);
+    
+    // Update invoice status to 'paid'
+    const [updatedInvoice] = await db
+      .update(invoices)
+      .set({
+        status: 'paid',
+        paymentDate,
+        paymentMethod,
+        updatedAt: new Date()
+      })
+      .where(eq(invoices.id, id))
+      .returning();
+    
+    // Update all related service orders to 'paid' status
+    for (const soId of serviceOrderIds) {
+      await db
+        .update(serviceOrders)
+        .set({ status: 'paid' })
+        .where(eq(serviceOrders.id, soId));
+      
+      // Find payment request that includes this service order and update to 'paid'
+      const paymentReqs = await db.select().from(paymentRequests);
+      for (const pr of paymentReqs) {
+        const prServiceOrderIds = JSON.parse(pr.serviceOrderIds);
+        if (prServiceOrderIds.includes(soId)) {
+          await db
+            .update(paymentRequests)
+            .set({ status: 'paid' })
+            .where(eq(paymentRequests.id, pr.id));
+        }
+      }
+    }
+    
+    return updatedInvoice || undefined;
+  }
+
+  async getNextInvoiceNumber(serie: string, year: number): Promise<string> {
+    const settings = await this.getCompanySettings();
+    if (!settings) {
+      throw new Error("Company settings not configured");
+    }
+    
+    // Get the last invoice for this serie and year
+    const [lastInvoice] = await db
+      .select()
+      .from(invoices)
+      .where(and(
+        eq(invoices.serie, serie),
+        eq(invoices.year, year)
+      ))
+      .orderBy(desc(invoices.sequentialNumber))
+      .limit(1);
+    
+    const nextNumber = lastInvoice ? lastInvoice.sequentialNumber + 1 : 1;
+    
+    // Format: FT 2025/001
+    const prefix = settings.invoicePrefix || '';
+    return `${serie} ${prefix}${year}/${String(nextNumber).padStart(3, '0')}`;
+  }
+
+  async deleteIssuedAndCancelledInvoices(): Promise<{ deletedCount: number }> {
+    // Delete ALL invoices (including draft, issued, paid, cancelled)
+    const result = await db
+      .delete(invoices)
+      .returning();
+    
+    return { deletedCount: result.length };
+  }
+}
+
+export const storage = new DatabaseStorage();

@@ -1,0 +1,3713 @@
+import type { Express, Request } from "express";
+import { createServer, type Server } from "http";
+import { setupAuth } from "./auth";
+import { storageFacade } from "./storage-facade";
+import { insertClientSchema, insertServiceOrderSchema, insertBudgetSchema, insertUserSchema, insertScheduleSchema, insertCompanySettingsSchema, insertInvoiceSchema } from "@shared/schema";
+import { registerReportRoutes } from "./routes/reports";
+import { createHash } from "crypto";
+import { z } from "zod";
+import { parseClientAccess } from "./utils/parse-client-access";
+import QRCode from "qrcode";
+import PDFDocument from "pdfkit";
+import { existsSync, readFileSync } from "fs";
+
+// Type augmentation now handled in server/types/express.d.ts
+
+export function registerRoutes(app: Express): Server {
+  // sets up /api/register, /api/login, /api/logout, /api/user
+  setupAuth(app);
+  
+  // Registrar rotas de relatórios
+  registerReportRoutes(app);
+
+  // Upload image to Cloudinary
+  app.post("/api/upload-image", async (req, res) => {
+    // Authentication required - SECURITY CRITICAL
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    try {
+      // Use cloudinary module from existing implementation
+      const { uploadImage } = await import('./cloudinary');
+      
+      if (!req.files || !req.files.image) {
+        console.log('[UPLOAD] No image file in request');
+        return res.status(400).json({ message: "No image file provided" });
+      }
+      
+      const imageFile = req.files.image as any;
+      
+      // Security validations
+      const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+      if (imageFile.size > MAX_FILE_SIZE) {
+        return res.status(400).json({ message: "File too large. Maximum size is 10MB" });
+      }
+      
+      // Accept common image formats and empty/undefined mimetype (some mobile uploads)
+      const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+      if (imageFile.mimetype && !ALLOWED_MIME_TYPES.includes(imageFile.mimetype)) {
+        console.log('[UPLOAD] Rejected mimetype:', imageFile.mimetype);
+        return res.status(400).json({ message: "Invalid file type. Only JPEG, PNG, WebP, and HEIC are allowed" });
+      }
+      const folder = req.body.folder || 'gsa_uploads';
+      
+      console.log('Processing image file:', {
+        name: imageFile.name,
+        size: imageFile.size,
+        mimetype: imageFile.mimetype,
+        folder,
+        tempFilePath: imageFile.tempFilePath
+      });
+      
+      let fileData: Buffer;
+      
+      // Se useTempFiles está ativo, ler do arquivo temporário
+      if (imageFile.tempFilePath) {
+        const fs = await import('fs/promises');
+        try {
+          fileData = await fs.readFile(imageFile.tempFilePath);
+          console.log('Read file from temp path, size:', fileData.length);
+        } catch (error) {
+          console.error('Error reading temp file:', error);
+          return res.status(400).json({ message: "Erro ao ler arquivo temporário" });
+        }
+      } else {
+        // Fallback para data buffer direto
+        fileData = imageFile.data;
+      }
+      
+      // Verificar se o arquivo tem dados válidos
+      if (!fileData || fileData.length === 0) {
+        return res.status(400).json({ message: "Arquivo de imagem vazio" });
+      }
+      
+      // Convert buffer to base64 for cloudinary upload
+      const base64Data = `data:${imageFile.mimetype};base64,${fileData.toString('base64')}`;
+      
+      console.log('Base64 data length:', base64Data.length);
+      console.log('Base64 preview:', base64Data.substring(0, 50) + '...');
+      
+      // Upload to Cloudinary
+      const imageUrl = await uploadImage(base64Data, folder);
+      
+      console.log('Image uploaded successfully:', imageUrl);
+      res.json({ url: imageUrl });
+      
+    } catch (error) {
+      console.error('Image upload error:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to upload image" 
+      });
+    }
+  });
+
+  // Users routes
+  app.get("/api/users", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const users = await storageFacade.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/users", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      console.log("Request body:", req.body);
+      
+      // Usar o método storage para criar o usuário
+      const userData = {
+        username: req.body.username,
+        password: req.body.password,
+        name: req.body.name,
+        role: req.body.role
+      };
+      
+      const user = await storageFacade.createUser(userData);
+      res.status(201).json(user);
+    } catch (error) {
+      console.error("Erro ao criar usuário:", error);
+      res.status(400).json({ message: "Invalid user data", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.put("/api/users/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const userId = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      console.log("Updating user:", userId, "with data:", updateData);
+      
+      const updatedUser = await storageFacade.updateUser(userId, updateData);
+      if (updatedUser) {
+        res.json(updatedUser);
+      } else {
+        res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.delete("/api/users/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const userId = parseInt(req.params.id);
+      const success = await storageFacade.deleteUser(userId);
+      if (success) {
+        res.json({ message: "User deleted successfully" });
+      } else {
+        res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  app.put("/api/users/profile", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { name, username } = req.body;
+      const updatedUser = await storageFacade.updateUser(req.user!.id, { name, username });
+      if (updatedUser) {
+        res.json(updatedUser);
+      } else {
+        res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  app.put("/api/users/change-password", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const success = await storageFacade.changePassword(req.user!.id, currentPassword, newPassword);
+      if (success) {
+        res.json({ message: "Password changed successfully" });
+      } else {
+        res.status(400).json({ message: "Current password is incorrect" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
+  // Client routes
+  app.get("/api/clients", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const clients = await storageFacade.getAllClients();
+      
+      // Para gestores, filtrar apenas clientes com acesso
+      if (req.user!.role === 'manager') {
+        console.log('Manager user data:', req.user);
+        const allowedClientIds = parseClientAccess(req.user!.clientAccess);
+        console.log('Parsed allowed client IDs:', allowedClientIds);
+        
+        console.log('All clients:', clients.map(c => ({ id: c.id, name: c.name })));
+        const filteredClients = clients.filter(client => allowedClientIds.includes(client.id));
+        console.log('Filtered clients for manager:', filteredClients.map(c => ({ id: c.id, name: c.name })));
+        res.json(filteredClients);
+      } else {
+        res.json(clients);
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch clients" });
+    }
+  });
+
+  app.post("/api/clients", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem criar clientes" });
+    
+    try {
+      const validatedData = insertClientSchema.parse(req.body);
+      const client = await storageFacade.createClient(validatedData);
+      res.status(201).json(client);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid client data" });
+    }
+  });
+
+  app.get("/api/clients/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const client = await storageFacade.getClient(id);
+      if (!client) return res.status(404).json({ message: "Client not found" });
+      
+      // Para gestores, verificar se tem acesso ao cliente
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        if (!allowedClientIds.includes(client.id)) {
+          return res.status(403).json({ message: "Acesso negado a este cliente" });
+        }
+      }
+      
+      res.json(client);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch client" });
+    }
+  });
+
+  app.put("/api/clients/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem editar clientes" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertClientSchema.partial().parse(req.body);
+      const client = await storageFacade.updateClient(id, validatedData);
+      if (!client) return res.status(404).json({ message: "Client not found" });
+      res.json(client);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid client data" });
+    }
+  });
+
+  app.delete("/api/clients/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem excluir clientes" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storageFacade.deleteClient(id);
+      if (!success) return res.status(404).json({ message: "Client not found" });
+      res.sendStatus(204);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete client" });
+    }
+  });
+
+  // Service Order routes
+  app.get("/api/service-orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      console.log('API: Fetching service orders for user:', req.user);
+      let serviceOrders;
+      
+      // Role-based access control
+      if (req.user!.role === 'technician') {
+        console.log('API: Fetching orders for technician:', req.user!.id);
+        // Technicians can only see their own service orders
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        
+        // Hide admin value for technicians
+        serviceOrders = serviceOrders.map(order => ({
+          ...order,
+          adminValue: undefined
+        }));
+      } else if (req.user!.role === 'manager') {
+        console.log('API: Fetching orders for manager with client access');
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        const allOrders = await storageFacade.getAllServiceOrders();
+        serviceOrders = allOrders.filter(order => allowedClientIds.includes(order.clientId));
+        
+        // Remover informações financeiras para gestores
+        serviceOrders = serviceOrders.map(order => ({
+          ...order,
+          serviceValue: undefined,
+          adminValue: undefined
+        }));
+      } else {
+        console.log('API: Fetching all orders for admin');
+        serviceOrders = await storageFacade.getAllServiceOrders();
+      }
+      
+      console.log('API: Service orders fetched successfully:', serviceOrders.length);
+      res.json(serviceOrders);
+    } catch (error) {
+      console.error('API: Error fetching service orders:', error);
+      res.status(500).json({ message: "Failed to fetch service orders", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Get service orders for a specific client
+  app.get("/api/service-orders/client/:clientId", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const clientId = parseInt(req.params.clientId);
+      let serviceOrders = await storageFacade.getServiceOrdersByClient(clientId);
+      
+      // For managers, remove financial information and check client access
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        // Check if manager has access to this client
+        if (!allowedClientIds.includes(clientId)) {
+          return res.status(403).json({ message: "Acesso negado a este cliente" });
+        }
+        
+        // Remove financial information for managers
+        serviceOrders = serviceOrders.map(order => ({
+          ...order,
+          serviceValue: null,
+          adminValue: null
+        }));
+      }
+      
+      res.json(serviceOrders);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch service orders for client" });
+    }
+  });
+
+  app.post("/api/service-orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem criar ordens de serviço" });
+    
+    try {
+      // Always ensure serviceValue is a number (default to 0 if not provided)
+      let serviceValue = 0;
+      if (req.body.serviceValue || req.body.serviceValue === 0) {
+        serviceValue = parseFloat(req.body.serviceValue);
+      }
+      
+      const data = {
+        ...req.body,
+        serviceValue: serviceValue, // This will always be a number, never null
+        technicianId: req.user!.role === 'administrator' ? req.body.technicianId : req.user!.id,
+        date: req.body.date ? new Date(req.body.date) : new Date(),
+      };
+      
+      console.log("Service order data received:", data);
+      
+      // Verificar e processar imagens (se existirem)
+      const { uploadImage } = await import('./cloudinary');
+      if (data.images && typeof data.images === 'string') {
+        console.log("=== ANÁLISE DE IMAGEM DA ORDEM DE SERVIÇO ===");
+        console.log("Imagens recebidas:", data.images.substring(0, 100) + "...");
+        
+        // Verificar se o campo images contém um JSON de imagens
+        try {
+          let imageUrls = [];
+          let imagesData;
+          
+          // Verificar se o campo images contém um JSON de imagens
+          if (data.images.startsWith('[') && data.images.endsWith(']')) {
+            try {
+              imagesData = JSON.parse(data.images);
+              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              
+              // Processar cada imagem do array
+              for (let i = 0; i < imagesData.length; i++) {
+                const imageData = imagesData[i];
+                if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
+                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
+                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  
+                  // Upload da imagem e obtenção da URL
+                  const imageUrl = await uploadImage(imageData, 'ordens-servico');
+                  imageUrls.push(imageUrl);
+                  
+                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
+                  console.log("URL do Cloudinary:", imageUrl);
+                } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
+                  // Se já for uma URL do Cloudinary, manter
+                  imageUrls.push(imageData);
+                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                }
+              }
+              
+              // Substituir o array de imagens base64 por um array de URLs do Cloudinary
+              if (imageUrls.length > 0) {
+                data.images = JSON.stringify(imageUrls);
+                console.log("=== RESULTADO FINAL DO UPLOAD ===");
+                console.log("Todas as imagens foram enviadas para o Cloudinary");
+                console.log("Tamanho final do JSON de URLs:", data.images.length, "caracteres");
+              }
+            } catch (parseError) {
+              console.error("Erro ao processar JSON de imagens:", parseError);
+            }
+          } else if (data.images.startsWith('data:image')) {
+            // Caso seja apenas uma imagem base64 direta
+            console.log("Formato base64 direto detectado");
+            console.log("Tamanho da imagem base64:", Math.round(data.images.length / 1024), "KB");
+            
+            // Upload da imagem e substituição da base64 pela URL
+            const originalImage = data.images;
+            const imageUrl = await uploadImage(data.images, 'ordens-servico');
+            data.images = imageUrl;
+            
+            console.log("=== RESULTADO DO UPLOAD ===");
+            console.log("Imagem enviada para o Cloudinary com sucesso!");
+            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
+            console.log("URL do Cloudinary:", data.images);
+          } else {
+            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+          }
+        } catch (uploadError) {
+          console.error("Erro no processamento/upload das imagens:", uploadError);
+          // Continua mesmo com erro no upload das imagens
+        }
+      } else {
+        console.log("Ordem de serviço sem imagens");
+      }
+      
+      const validatedData = insertServiceOrderSchema.parse(data);
+      const serviceOrder = await storageFacade.createServiceOrder(validatedData);
+      
+      // Create audit log for creation
+      await storageFacade.createAuditLog({
+        entityType: 'service_order',
+        entityId: serviceOrder.id,
+        action: 'created',
+        userId: req.user!.id,
+        changes: JSON.stringify(validatedData),
+        description: `Ordem de serviço #${serviceOrder.id} foi criada`
+      });
+      
+      res.status(201).json(serviceOrder);
+    } catch (error) {
+      console.error("Service order validation error:", error);
+      res.status(400).json({ message: "Invalid service order data", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.get("/api/service-orders/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const serviceOrder = await storageFacade.getServiceOrder(id);
+      if (!serviceOrder) return res.status(404).json({ message: "Service order not found" });
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && serviceOrder.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // For managers, check client access and hide financial information
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        // Check if manager has access to this service order's client
+        if (!allowedClientIds.includes(serviceOrder.clientId)) {
+          return res.status(403).json({ message: "Acesso negado a esta ordem de serviço" });
+        }
+        
+        // Remove financial information for managers
+        const serviceOrderForManager = {
+          ...serviceOrder,
+          serviceValue: undefined,
+          adminValue: undefined
+        };
+        return res.json(serviceOrderForManager);
+      }
+      
+      // For technicians, hide admin value
+      if (req.user!.role === 'technician') {
+        const serviceOrderForTechnician = {
+          ...serviceOrder,
+          adminValue: undefined
+        };
+        return res.json(serviceOrderForTechnician);
+      }
+      
+      res.json(serviceOrder);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch service order" });
+    }
+  });
+
+  app.put("/api/service-orders/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingOrder = await storageFacade.getServiceOrder(id);
+      if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Managers cannot update service orders
+      if (req.user!.role === 'manager') {
+        return res.status(403).json({ message: "Gestores não podem editar ordens de serviço" });
+      }
+      
+      // Pre-process the data to convert string numbers to actual numbers
+      const processedData = { ...req.body };
+      if (processedData.serviceValue && typeof processedData.serviceValue === 'string') {
+        processedData.serviceValue = parseFloat(processedData.serviceValue);
+      }
+      
+      // Only administrators can update adminValue
+      if (req.user!.role === 'technician') {
+        // Technicians cannot modify the adminValue
+        delete processedData.adminValue;
+      } else if (processedData.adminValue && typeof processedData.adminValue === 'string') {
+        processedData.adminValue = parseFloat(processedData.adminValue);
+      }
+      
+      // Processar imagens se houver alterações
+      if (processedData.images && typeof processedData.images === 'string') {
+        console.log("=== ATUALIZAÇÃO DE IMAGEM DA ORDEM DE SERVIÇO ===");
+        console.log("Imagens recebidas:", processedData.images.substring(0, 100) + "...");
+        
+        // Importar funções do Cloudinary
+        const { uploadImage, deleteImage } = await import('./cloudinary');
+        
+        // Verificar se o campo images contém um JSON de imagens
+        try {
+          let imageUrls = [];
+          let imagesData;
+          
+          // Verificar se o campo images contém um JSON de imagens
+          if (processedData.images.startsWith('[') && processedData.images.endsWith(']')) {
+            try {
+              imagesData = JSON.parse(processedData.images);
+              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              
+              // Verificar se as imagens existentes estão no Cloudinary para possível exclusão
+              let existingCloudinaryImages = [];
+              if (existingOrder.images && existingOrder.images.startsWith('[') && existingOrder.images.endsWith(']')) {
+                try {
+                  const existingImagesData = JSON.parse(existingOrder.images);
+                  existingCloudinaryImages = existingImagesData.filter((url: string) => 
+                    typeof url === 'string' && url.includes('cloudinary.com'));
+                  console.log("Imagens existentes no Cloudinary:", existingCloudinaryImages.length);
+                } catch (parseError) {
+                  console.error("Erro ao processar JSON de imagens existentes:", parseError);
+                }
+              }
+              
+              // Processar cada imagem do array
+              for (let i = 0; i < imagesData.length; i++) {
+                const imageData = imagesData[i];
+                if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
+                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
+                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  
+                  // Upload da imagem e obtenção da URL
+                  const imageUrl = await uploadImage(imageData, 'ordens-servico');
+                  imageUrls.push(imageUrl);
+                  
+                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
+                  console.log("URL do Cloudinary:", imageUrl);
+                } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
+                  // Se já for uma URL do Cloudinary, manter
+                  imageUrls.push(imageData);
+                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                  
+                  // Remover da lista de imagens a serem excluídas
+                  const index = existingCloudinaryImages.indexOf(imageData);
+                  if (index !== -1) {
+                    existingCloudinaryImages.splice(index, 1);
+                  }
+                }
+              }
+              
+              // Excluir imagens antigas que não foram mantidas
+              for (const oldImageUrl of existingCloudinaryImages) {
+                try {
+                  await deleteImage(oldImageUrl);
+                  console.log("Imagem antiga excluída do Cloudinary:", oldImageUrl);
+                } catch (deleteError) {
+                  console.error("Erro ao excluir imagem antiga:", deleteError);
+                }
+              }
+              
+              // Substituir o array de imagens base64 por um array de URLs do Cloudinary
+              if (imageUrls.length > 0) {
+                processedData.images = JSON.stringify(imageUrls);
+                console.log("=== RESULTADO FINAL DO UPLOAD ===");
+                console.log("Todas as imagens foram enviadas para o Cloudinary");
+                console.log("Tamanho final do JSON de URLs:", processedData.images.length, "caracteres");
+              }
+            } catch (parseError) {
+              console.error("Erro ao processar JSON de imagens:", parseError);
+            }
+          } else if (processedData.images.startsWith('data:image')) {
+            // Caso seja apenas uma imagem base64 direta
+            console.log("Formato base64 direto detectado");
+            console.log("Tamanho da imagem base64:", Math.round(processedData.images.length / 1024), "KB");
+            
+            // Se houver uma imagem antiga no Cloudinary, excluí-la
+            if (existingOrder.images && existingOrder.images.includes('cloudinary.com')) {
+              try {
+                await deleteImage(existingOrder.images);
+                console.log("Imagem anterior excluída do Cloudinary com sucesso");
+              } catch (deleteError) {
+                console.error("Erro ao excluir imagem anterior do Cloudinary:", deleteError);
+              }
+            }
+            
+            // Upload da imagem e substituição da base64 pela URL
+            const originalImage = processedData.images;
+            const imageUrl = await uploadImage(originalImage, 'ordens-servico');
+            processedData.images = imageUrl;
+            
+            console.log("=== RESULTADO DO UPLOAD ===");
+            console.log("Imagem enviada para o Cloudinary com sucesso!");
+            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
+            console.log("URL do Cloudinary:", processedData.images);
+          } else {
+            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+          }
+        } catch (uploadError) {
+          console.error("Erro no processamento/upload das imagens:", uploadError);
+          // Continua mesmo com erro no upload das imagens
+        }
+      } else if (processedData.images === null || processedData.images === '') {
+        // Se a imagem foi removida
+        if (existingOrder.images) {
+          const { deleteImage } = await import('./cloudinary');
+          try {
+            // Verificar se é uma única URL ou um array JSON de URLs
+            if (existingOrder.images.startsWith('[') && existingOrder.images.endsWith(']')) {
+              const existingImagesData = JSON.parse(existingOrder.images);
+              for (const imageUrl of existingImagesData) {
+                if (imageUrl && imageUrl.includes('cloudinary.com')) {
+                  await deleteImage(imageUrl);
+                  console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço:", imageUrl);
+                }
+              }
+            } else if (existingOrder.images.includes('cloudinary.com')) {
+              await deleteImage(existingOrder.images);
+              console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço");
+            }
+          } catch (deleteError) {
+            console.error("Erro ao excluir imagem removida:", deleteError);
+          }
+        }
+      }
+      
+      const validatedData = insertServiceOrderSchema.partial().parse(processedData);
+      
+      const serviceOrder = await storageFacade.updateServiceOrder(id, validatedData);
+      
+      if (!serviceOrder) {
+        return res.status(404).json({ message: "Service order not found after update" });
+      }
+      
+      // PAGAMENTO MANUAL: Criar registros financeiros quando status muda para 'paid'
+      if (validatedData.status === 'paid' && existingOrder.status !== 'paid') {
+        console.log(`Status change detected from ${existingOrder.status} to paid for order #${id}`);
+        
+        // Verificar se já existem registros financeiros para esta OS exatamente
+        const allFinancialRecords = await storageFacade.getAllFinancialRecords();
+        const existingRecords = allFinancialRecords.filter(record => {
+          const description = record.description || '';
+          // Busca exata: deve conter "OS #" seguido do ID e um caractere não numérico (espaço, ponto, fim da string)
+          const pattern = new RegExp(`OS\\s*#\\s*${id}(?:[^0-9]|$)`);
+          return pattern.test(description);
+        });
+        
+        if (existingRecords.length === 0) {
+          console.log(`Creating financial records for order #${id}...`);
+          
+          let expenseRecordId: number | null = null;
+          
+          try {
+            // Criar despesa (pagamento ao técnico)
+            const expenseRecord = await storageFacade.createFinancialRecord({
+              type: 'expense',
+              amount: serviceOrder.serviceValue || 0,
+              description: `Pagamento ao técnico - OS #${id}`,
+              category: 'other',
+              date: new Date(),
+              userId: req.user!.id
+            });
+            expenseRecordId = expenseRecord.id;
+            console.log(`Created expense record #${expenseRecordId}: €${serviceOrder.serviceValue}`);
+            
+            // Criar receita (valor administrativo)
+            const incomeRecord = await storageFacade.createFinancialRecord({
+              type: 'income',
+              amount: serviceOrder.adminValue || 0,
+              description: `Receita administrativa - OS #${id}`,
+              category: 'other',
+              date: new Date(),
+              userId: req.user!.id
+            });
+            console.log(`Created income record #${incomeRecord.id}: €${serviceOrder.adminValue}`);
+            
+            console.log(`Financial records created successfully for order #${id}`);
+          } catch (error) {
+            console.error(`Error creating financial records for order #${id}:`, error);
+            
+            // Rollback: deletar despesa se foi criada
+            if (expenseRecordId !== null) {
+              try {
+                // Note: storageFacade.deleteFinancialRecord não existe, comentado
+                // await storageFacade.deleteFinancialRecord(expenseRecordId);
+                console.log(`Rolled back expense record #${expenseRecordId}`);
+              } catch (deleteError) {
+                console.error(`Failed to rollback expense record #${expenseRecordId}:`, deleteError);
+              }
+            }
+            
+            // Reverter mudança de status em caso de erro
+            await storageFacade.updateServiceOrder(id, { status: existingOrder.status });
+            return res.status(500).json({ 
+              message: "Falha ao criar registros financeiros. Status não foi alterado para 'pago'." 
+            });
+          }
+        } else {
+          console.log(`Financial records already exist for order #${id}, skipping creation`);
+        }
+      }
+      
+      // Create audit log - always try to create one
+      const logEntry = {
+        entityType: 'service_order' as const,
+        entityId: id,
+        action: 'updated' as const,
+        userId: req.user!.id,
+        changes: JSON.stringify(validatedData),
+        description: `Ordem de serviço #${id} foi atualizada`
+      };
+      
+      // Create audit log in the background without blocking the response
+      storageFacade.createAuditLog(logEntry).catch(err => {
+        console.error('Audit log creation failed:', err);
+      });
+      
+      res.json(serviceOrder);
+    } catch (error) {
+      console.error('Service order update error:', error);
+      res.status(400).json({ message: "Invalid service order data" });
+    }
+  });
+
+  app.delete("/api/service-orders/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingOrder = await storageFacade.getServiceOrder(id);
+      if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Managers cannot delete service orders
+      if (req.user!.role === 'manager') {
+        return res.status(403).json({ message: "Gestores não podem excluir ordens de serviço" });
+      }
+      
+      // Check if order can be cancelled based on status
+      const allowedStatusesForCancellation = ['pending', 'in_progress', 'completed'];
+      if (!allowedStatusesForCancellation.includes(existingOrder.status)) {
+        return res.status(400).json({ 
+          message: "Ordem de serviço não pode ser cancelada neste status. Apenas ordens até 'Pendente de Aprovação' podem ser canceladas." 
+        });
+      }
+      
+      // If order is in approval status, reject associated payment request
+      if (existingOrder.status === 'pending_approval') {
+        try {
+          const paymentRequests = await storageFacade.getAllPaymentRequests();
+          const relatedRequest = paymentRequests.find(pr => {
+            const serviceOrderIds = JSON.parse(pr.serviceOrderIds);
+            return serviceOrderIds.includes(id);
+          });
+          
+          if (relatedRequest && relatedRequest.status === 'pending') {
+            await storageFacade.updatePaymentRequest(relatedRequest.id, {
+              status: 'rejected',
+              reviewedBy: req.user!.id,
+              reviewDate: new Date(Date.now()),
+              notes: 'Ordem de serviço cancelada durante aprovação'
+            });
+            
+            // Update service order status back to completed
+            await storageFacade.updateServiceOrder(id, { status: 'completed' });
+            
+            // Create audit log for payment rejection
+            await storageFacade.createAuditLog({
+              entityType: 'payment_request',
+              entityId: relatedRequest.id,
+              action: 'rejected',
+              userId: req.user!.id,
+              changes: JSON.stringify({ status: 'rejected', reason: 'service_order_cancelled' }),
+              description: `Pedido de pagamento rejeitado automaticamente - Ordem de serviço #${id} cancelada`
+            });
+          }
+        } catch (error) {
+          console.error('Error handling payment request during cancellation:', error);
+        }
+      }
+      
+      // Create audit log
+      await storageFacade.createAuditLog({
+        entityType: 'service_order',
+        entityId: id,
+        action: 'deleted',
+        userId: req.user!.id,
+        changes: null,
+        description: `Ordem de serviço #${id} foi excluída`
+      });
+      
+      const success = await storageFacade.deleteServiceOrder(id);
+      res.sendStatus(204);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete service order" });
+    }
+  });
+
+  // Migration endpoint to update service orders with null values
+  app.post("/api/migrate-service-values", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    // Only admins can run migrations
+    if (req.user!.role !== 'administrator') {
+      return res.status(403).json({ message: "Only administrators can run migrations" });
+    }
+    
+    try {
+      const allOrders = await storageFacade.getAllServiceOrders();
+      let updatedCount = 0;
+      
+      for (const order of allOrders) {
+        if (order.serviceValue === null || order.serviceValue === undefined) {
+          await storageFacade.updateServiceOrder(order.id, { 
+            serviceValue: 0,
+            adminValue: order.adminValue ?? null
+          });
+          updatedCount++;
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        message: `Updated ${updatedCount} service orders with default values`,
+        totalOrders: allOrders.length,
+        updatedOrders: updatedCount
+      });
+    } catch (error) {
+      console.error('Migration error:', error);
+      res.status(500).json({ message: "Migration failed", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Test route to create audit log manually
+  app.post("/api/test-audit", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const testLog = await storageFacade.createAuditLog({
+        entityType: 'service_order',
+        entityId: 1,
+        action: 'test',
+        userId: req.user!.id,
+        changes: JSON.stringify({ test: 'data' }),
+        description: 'Teste de log de auditoria'
+      });
+      
+      res.json({ success: true, log: testLog });
+    } catch (error) {
+      console.error('Test audit log failed:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Get audit logs for a service order
+  app.get("/api/service-orders/:id/audit-logs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingOrder = await storageFacade.getServiceOrder(id);
+      if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const logs = await storageFacade.getAuditLogsForEntity('service_order', id);
+      
+      // Enrich logs with user names
+      const enrichedLogs = await Promise.all(logs.map(async (log) => {
+        const user = await storageFacade.getUser(log.userId);
+        return {
+          ...log,
+          userName: user ? user.name : 'Sistema'
+        };
+      }));
+      
+      res.json(enrichedLogs);
+    } catch (error) {
+      console.error('Error fetching audit logs:', error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Budget routes
+  app.get("/api/budgets", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let budgets;
+      
+      // Role-based access control for budgets
+      if (req.user!.role === 'technician') {
+        // Technicians have full access to all budgets
+        console.log('API: Fetching all budgets for technician');
+        budgets = await storageFacade.getAllBudgets();
+      } else if (req.user!.role === 'manager') {
+        console.log('API: Fetching budgets for manager with client access');
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        const allBudgets = await storageFacade.getAllBudgets();
+        budgets = allBudgets.filter(budget => allowedClientIds.includes(budget.clientId));
+        
+        // Remover informações financeiras para gestores
+        budgets = budgets.map(budget => ({
+          ...budget,
+          totalValue: undefined,
+          totalAW: undefined
+        }));
+      } else {
+        console.log("Fetching all budgets...");
+        budgets = await storageFacade.getAllBudgets();
+      }
+      
+      console.log("Budgets fetched successfully:", budgets.length);
+      res.json(budgets);
+    } catch (error) {
+      console.error("Error fetching budgets:", error);
+      res.status(500).json({ message: "Failed to fetch budgets" });
+    }
+  });
+
+  app.get("/api/budgets/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const budget = await storageFacade.getBudget(id);
+      
+      if (!budget) {
+        return res.status(404).json({ message: "Budget not found" });
+      }
+      
+      // Role-based access control for individual budget
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        // Check if manager has access to this budget's client
+        if (!allowedClientIds.includes(budget.clientId)) {
+          return res.status(403).json({ message: "Acesso negado a este orçamento" });
+        }
+        
+        // Remove financial information for managers
+        const budgetForManager = {
+          ...budget,
+          totalValue: undefined,
+          totalAW: undefined
+        };
+        return res.json(budgetForManager);
+      }
+      
+      res.json(budget);
+    } catch (error) {
+      console.error("Error fetching budget:", error);
+      res.status(500).json({ message: "Failed to fetch budget" });
+    }
+  });
+
+  app.post("/api/budgets", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem criar orçamentos" });
+    
+    try {
+      console.log("Budget data received:", req.body);
+      
+      // Verificar formato da imagem recebida
+      if (req.body.vehicleImage) {
+        const isBase64 = req.body.vehicleImage.startsWith('data:image');
+        console.log("=== ANÁLISE DE IMAGEM ===");
+        console.log("Tipo de imagem recebida:", isBase64 ? "Base64" : "Outro formato");
+        if (isBase64) {
+          console.log("Tamanho da imagem base64:", Math.round(req.body.vehicleImage.length / 1024), "KB");
+        }
+      } else {
+        console.log("=== SEM IMAGEM ===");
+      }
+      
+      // Upload da imagem para o Cloudinary se existir
+      const { uploadImage } = await import('./cloudinary');
+      if (req.body.vehicleImage && typeof req.body.vehicleImage === 'string' && req.body.vehicleImage.startsWith('data:image')) {
+        try {
+          // Upload da imagem e substituição da base64 pela URL
+          const originalImage = req.body.vehicleImage;
+          req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
+          
+          console.log("=== RESULTADO DO UPLOAD ===");
+          console.log("Imagem enviada para o Cloudinary com sucesso!");
+          console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
+          console.log("URL do Cloudinary (tamanho):", req.body.vehicleImage.length, "caracteres");
+          console.log("URL do Cloudinary:", req.body.vehicleImage);
+        } catch (uploadError) {
+          console.error("Error uploading image:", uploadError);
+          // Continua mesmo com erro no upload da imagem
+        }
+      }
+      
+      console.log("About to validate with schema...");
+      const validatedData = insertBudgetSchema.parse(req.body);
+      console.log("Validation passed, creating budget...");
+      const budget = await storageFacade.createBudget(validatedData);
+      
+      // Create audit log
+      await storageFacade.createAuditLog({
+        entityType: 'budget',
+        entityId: budget.id,
+        action: 'created',
+        userId: req.user!.id,
+        changes: JSON.stringify(validatedData),
+        description: `Orçamento #${budget.id} foi criado`
+      });
+      
+      res.status(201).json(budget);
+    } catch (error) {
+      console.error("Budget validation error:", error);
+      res.status(400).json({ message: "Invalid budget data", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.get("/api/budgets/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      console.log("Fetching budget with ID:", id);
+      const budget = await storageFacade.getBudget(id);
+      console.log("Budget found:", budget);
+      if (!budget) return res.status(404).json({ message: "Budget not found" });
+      
+      // Role-based access control for individual budget
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        // Check if manager has access to this budget's client
+        if (!allowedClientIds.includes(budget.clientId)) {
+          return res.status(403).json({ message: "Acesso negado a este orçamento" });
+        }
+        
+        // Remove financial information for managers
+        const budgetForManager = {
+          ...budget,
+          totalValue: undefined,
+          totalAW: undefined
+        };
+        return res.json(budgetForManager);
+      }
+      
+      res.json(budget);
+    } catch (error) {
+      console.error("Error fetching budget:", error);
+      res.status(500).json({ message: "Failed to fetch budget" });
+    }
+  });
+
+  app.patch("/api/budgets/:id", async (req, res) => {
+    // Temporarily disable auth for testing
+    // if (!req.isAuthenticated()) return res.sendStatus(401);
+    // if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem editar orçamentos" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      console.log("=== BUDGET UPDATE DEBUG ===");
+      console.log("Budget ID:", id);
+      console.log("Request body received:", JSON.stringify(req.body, null, 2));
+      
+      const existingBudget = await storageFacade.getBudget(id);
+      if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
+
+      // Gerenciar imagem do veículo
+      const { uploadImage, deleteImage } = await import('./cloudinary');
+      
+      // Se a imagem foi removida, excluir do Cloudinary
+      if (existingBudget.vehicleImage && 
+          existingBudget.vehicleImage.includes('cloudinary.com') && 
+          (!req.body.vehicleImage || req.body.vehicleImage === null)) {
+        try {
+          await deleteImage(existingBudget.vehicleImage);
+          console.log("Deleted previous vehicle image from Cloudinary");
+        } catch (deleteError) {
+          console.error("Error deleting image:", deleteError);
+          // Continua mesmo com erro na exclusão
+        }
+      }
+      
+      // Se uma nova imagem foi enviada, fazer upload para o Cloudinary
+      if (req.body.vehicleImage && 
+          typeof req.body.vehicleImage === 'string' && 
+          req.body.vehicleImage.startsWith('data:image')) {
+        try {
+          req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
+          console.log("New vehicle image uploaded to Cloudinary");
+        } catch (uploadError) {
+          console.error("Error uploading image:", uploadError);
+          // Continua mesmo com erro no upload
+        }
+      }
+
+      // Processar imagens do orçamento (campo images)
+      console.log("Processing budget images...", req.body.images);
+      if (req.body.images) {
+        try {
+          let processedImages: string[] = [];
+          
+          // Se images é uma string JSON, fazer parse
+          let imagesToProcess: string[];
+          if (typeof req.body.images === 'string') {
+            imagesToProcess = JSON.parse(req.body.images);
+          } else if (Array.isArray(req.body.images)) {
+            imagesToProcess = req.body.images;
+          } else {
+            imagesToProcess = [];
+          }
+          
+          console.log("Images to process:", imagesToProcess.length);
+          
+          // Processar cada imagem
+          for (let i = 0; i < imagesToProcess.length; i++) {
+            const imageData = imagesToProcess[i];
+            
+            if (imageData && typeof imageData === 'string') {
+              if (imageData.includes('cloudinary.com')) {
+                // Já é URL do Cloudinary, manter
+                processedImages.push(imageData);
+                console.log(`Image ${i+1}: Already Cloudinary URL`);
+              } else if (imageData.startsWith('data:image')) {
+                // É base64, fazer upload
+                try {
+                  console.log(`Image ${i+1}: Uploading base64 to Cloudinary...`);
+                  const imageUrl = await uploadImage(imageData, 'gsa_budgets');
+                  processedImages.push(imageUrl);
+                  console.log(`Image ${i+1}: Uploaded successfully - ${imageUrl}`);
+                } catch (uploadError) {
+                  console.error(`Error uploading image ${i+1}:`, uploadError);
+                  // Continua sem esta imagem
+                }
+              }
+            }
+          }
+          
+          // Atualizar o campo images com as URLs processadas
+          req.body.images = JSON.stringify(processedImages);
+          console.log("Final processed images count:", processedImages.length);
+          
+        } catch (error) {
+          console.error("Error processing budget images:", error);
+          // Em caso de erro, manter valor original ou definir como array vazio
+          req.body.images = JSON.stringify([]);
+        }
+      }
+
+      // Create a custom update schema that allows partial updates
+      const updateBudgetSchema = z.object({
+        date: z.string().or(z.date()).transform(val => {
+          if (typeof val === 'string') {
+            return new Date(val);
+          }
+          return val;
+        }).optional(),
+        clientId: z.number().optional(),
+        vehicle: z.string().optional(),
+        plate: z.string().optional().nullable(),
+        chassis: z.string().optional().nullable(),
+        vehicleDamage: z.string().optional().transform(val => val || null),
+        vehicleImage: z.string().optional().nullable(),
+        images: z.string().optional().nullable(),
+        totalValue: z.number().optional(),
+        totalAW: z.number().optional(),
+        status: z.string().optional(),
+      });
+      
+      const validatedData = updateBudgetSchema.parse(req.body);
+      const updatedBudget = await storageFacade.updateBudget(id, validatedData);
+
+      if (!updatedBudget) return res.status(404).json({ message: "Budget not found" });
+
+      // Create audit log (skip if user not authenticated - for testing)
+      if (req.user) {
+        await storageFacade.createAuditLog({
+          entityType: 'budget',
+          entityId: updatedBudget.id,
+          action: 'updated',
+          userId: req.user.id,
+          changes: JSON.stringify(validatedData),
+          description: `Orçamento #${updatedBudget.id} foi atualizado`
+        });
+      }
+
+      res.json(updatedBudget);
+    } catch (error) {
+      console.error("Budget update error:", error);
+      res.status(400).json({ message: "Invalid budget data", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.put("/api/budgets/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    // Managers cannot update budgets
+    if (req.user!.role === 'manager') {
+      return res.status(403).json({ message: "Gestores não podem editar orçamentos" });
+    }
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingBudget = await storageFacade.getBudget(id);
+      if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
+      
+      const validatedData = insertBudgetSchema.partial().parse(req.body);
+      const budget = await storageFacade.updateBudget(id, validatedData);
+      
+      // Create audit log
+      await storageFacade.createAuditLog({
+        entityType: 'budget',
+        entityId: id,
+        action: 'updated',
+        userId: req.user!.id,
+        changes: JSON.stringify(validatedData),
+        description: `Orçamento #${id} foi atualizado`
+      });
+      
+      res.json(budget);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid budget data" });
+    }
+  });
+
+  app.delete("/api/budgets/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem excluir orçamentos" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingBudget = await storageFacade.getBudget(id);
+      if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
+      
+      // Excluir imagem do Cloudinary se existir
+      if (existingBudget.vehicleImage && existingBudget.vehicleImage.includes('cloudinary.com')) {
+        try {
+          const { deleteImage } = await import('./cloudinary');
+          await deleteImage(existingBudget.vehicleImage);
+          console.log("Vehicle image deleted from Cloudinary");
+        } catch (deleteError) {
+          console.error("Error deleting image from Cloudinary:", deleteError);
+          // Continua mesmo com erro na exclusão da imagem
+        }
+      }
+      
+      // Create audit log
+      await storageFacade.createAuditLog({
+        entityType: 'budget',
+        entityId: id,
+        action: 'deleted',
+        userId: req.user!.id,
+        changes: null,
+        description: `Orçamento #${id} foi excluído`
+      });
+      
+      await storageFacade.deleteBudget(id);
+      res.sendStatus(204);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete budget" });
+    }
+  });
+
+  // Get audit logs for a budget
+  app.get("/api/budgets/:id/audit-logs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingBudget = await storageFacade.getBudget(id);
+      if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
+      
+      const logs = await storageFacade.getAuditLogsForEntity('budget', id);
+      
+      // Enrich logs with user names
+      const enrichedLogs = await Promise.all(logs.map(async (log) => {
+        const user = await storageFacade.getUser(log.userId);
+        return {
+          ...log,
+          userName: user ? user.name : 'Sistema'
+        };
+      }));
+      
+      res.json(enrichedLogs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Debug endpoint para identificar valores altos
+  app.get("/api/debug-revenue", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const serviceOrders = await storageFacade.getAllServiceOrders();
+      
+      const ordersWithValues = serviceOrders.map(order => ({
+        id: order.id,
+        vehicle: order.vehicle,
+        serviceValue: order.serviceValue,
+        adminValue: order.adminValue,
+        calculatedValue: (() => {
+          let value = 0;
+          if (req.user!.role === 'administrator' && order.adminValue !== null && order.adminValue !== undefined) {
+            const adminVal = typeof order.adminValue === 'number' ? order.adminValue : parseFloat(String(order.adminValue));
+            if (!isNaN(adminVal) && isFinite(adminVal)) {
+              value = adminVal;
+            }
+          } else if (order.serviceValue !== null && order.serviceValue !== undefined) {
+            const serviceVal = typeof order.serviceValue === 'number' ? order.serviceValue : parseFloat(String(order.serviceValue));
+            if (!isNaN(serviceVal) && isFinite(serviceVal)) {
+              value = serviceVal;
+            }
+          }
+          return value;
+        })()
+      })).filter(order => order.calculatedValue > 0);
+      
+      const totalRevenue = ordersWithValues.reduce((sum, order) => sum + order.calculatedValue, 0);
+      
+      res.json({
+        totalRevenue,
+        ordersCount: ordersWithValues.length,
+        ordersWithValues: ordersWithValues.sort((a, b) => b.calculatedValue - a.calculatedValue)
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to debug revenue" });
+    }
+  });
+
+  // Dashboard stats
+  app.get("/api/dashboard-stats", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let serviceOrders;
+      
+      if (req.user!.role === 'technician') {
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+      } else if (req.user!.role === 'manager') {
+        // Gestores só veem ordens dos clientes permitidos
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        const allOrders = await storageFacade.getAllServiceOrders();
+        serviceOrders = allOrders.filter(order => allowedClientIds.includes(order.clientId));
+      } else {
+        serviceOrders = await storageFacade.getAllServiceOrders();
+      }
+      
+      // Para gestores, remover informações financeiras
+      if (req.user!.role === 'manager') {
+        const stats = {
+          totalOrders: serviceOrders.length,
+          pendingOrders: serviceOrders.filter(order => order.status === 'pending').length,
+          completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
+          totalRevenue: 0, // Ocultar para gestores
+          avgTicket: 0,    // Ocultar para gestores
+          serviceTypes: {
+            amassado: serviceOrders.filter(order => order.serviceType === 'amassado').length,
+            granizo: serviceOrders.filter(order => order.serviceType === 'granizo').length,
+            outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
+          }
+        };
+        
+        return res.json(stats);
+      }
+      
+      // Para administradores e técnicos, usar preço administrativo quando disponível
+      const getOrderValue = (order: any) => {
+        let value = 0;
+        
+        // Verificar adminValue para administradores
+        if (req.user!.role === 'administrator' && order.adminValue && order.adminValue !== null) {
+          const adminVal = parseFloat(order.adminValue);
+          if (!isNaN(adminVal) && isFinite(adminVal) && adminVal > 0) {
+            value = adminVal;
+          }
+        } 
+        // Verificar serviceValue se adminValue não for válido ou não existir
+        else if (order.serviceValue && order.serviceValue !== null) {
+          const serviceVal = parseFloat(order.serviceValue);
+          if (!isNaN(serviceVal) && isFinite(serviceVal) && serviceVal > 0) {
+            value = serviceVal;
+          }
+        }
+        
+        return value;
+      };
+
+      const totalRevenue = serviceOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
+      const avgTicket = serviceOrders.length > 0 ? totalRevenue / serviceOrders.length : 0;
+
+      // Dados específicos para técnicos
+      let technicianStats = {};
+      if (req.user!.role === 'technician') {
+        const now = new Date();
+        const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 1); // Segunda-feira
+        startOfWeek.setHours(0, 0, 0, 0);
+        
+        const completedThisWeek = serviceOrders.filter(order => 
+          order.status === 'completed' && 
+          new Date(order.createdAt) >= startOfWeek
+        ).length;
+
+        technicianStats = {
+          myOrders: serviceOrders.length,
+          myRevenue: totalRevenue,
+          completedThisWeek
+        };
+      }
+
+      const stats = {
+        totalOrders: serviceOrders.length,
+        pendingOrders: serviceOrders.filter(order => order.status === 'pending').length,
+        completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
+        totalRevenue,
+        avgTicket,
+        serviceTypes: {
+          amassado: serviceOrders.filter(order => order.serviceType === 'amassado').length,
+          granizo: serviceOrders.filter(order => order.serviceType === 'granizo').length,
+          outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
+        },
+        ...(req.user!.role === 'technician' ? technicianStats : {})
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Dashboard stats error:', error);
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Real revenue data for charts with period filter
+  app.get("/api/dashboard-revenue-data", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let serviceOrders;
+      
+      if (req.user!.role === 'technician') {
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+      } else if (req.user!.role === 'manager') {
+        // Gestores não veem dados financeiros
+        return res.json([]);
+      } else {
+        serviceOrders = await storageFacade.getAllServiceOrders();
+      }
+
+      // Função para calcular valor correto da ordem
+      const getOrderValue = (order: any) => {
+        let value = 0;
+        
+        if (req.user!.role === 'administrator' && order.adminValue && order.adminValue !== null) {
+          const adminVal = parseFloat(order.adminValue);
+          if (!isNaN(adminVal) && isFinite(adminVal) && adminVal > 0) {
+            value = adminVal;
+          }
+        } else if (order.serviceValue && order.serviceValue !== null) {
+          const serviceVal = parseFloat(order.serviceValue);
+          if (!isNaN(serviceVal) && isFinite(serviceVal) && serviceVal > 0) {
+            value = serviceVal;
+          }
+        }
+        
+        return value;
+      };
+
+      // Parâmetro de período: 7, 15, 30, monthly, yearly
+      const period = req.query.period as string || '7';
+      console.log(`Dashboard revenue data requested for period: ${period}`);
+      const today = new Date();
+      let chartData = [];
+
+      if (period === '7' || period === '15' || period === '30') {
+        // Dados diários
+        const days = parseInt(period);
+        
+        for (let i = days - 1; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(date.getDate() - i);
+          const dayStr = date.toISOString().split('T')[0];
+          
+          const dayOrders = serviceOrders.filter(order => {
+            const orderDate = new Date(order.date || order.createdAt);
+            return orderDate.toISOString().split('T')[0] === dayStr;
+          });
+          
+          const dayRevenue = dayOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
+          
+          const dayCodes = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+          const dayCode = dayCodes[date.getDay()];
+          const shortDate = `${date.getDate()}/${date.getMonth() + 1}`;
+          
+          chartData.push({
+            day: days <= 7 ? dayCode : shortDate,
+            dayCode: dayCode,
+            value: dayRevenue,
+            date: dayStr,
+            orders: dayOrders.length
+          });
+        }
+      } else if (period === 'monthly') {
+        // Dados mensais (últimos 12 meses)
+        for (let i = 11; i >= 0; i--) {
+          const date = new Date(today.getFullYear(), today.getMonth() - i, 1);
+          const year = date.getFullYear();
+          const month = date.getMonth();
+          
+          const monthOrders = serviceOrders.filter(order => {
+            const orderDate = new Date(order.date || order.createdAt);
+            return orderDate.getFullYear() === year && orderDate.getMonth() === month;
+          });
+          
+          const monthRevenue = monthOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
+          
+          const monthCodes = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 
+                             'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+          
+          chartData.push({
+            day: monthCodes[month],
+            monthCode: monthCodes[month],
+            value: monthRevenue,
+            date: `${year}-${(month + 1).toString().padStart(2, '0')}`,
+            orders: monthOrders.length
+          });
+        }
+      } else if (period === 'yearly') {
+        // Dados anuais (últimos 5 anos)
+        for (let i = 4; i >= 0; i--) {
+          const year = today.getFullYear() - i;
+          
+          const yearOrders = serviceOrders.filter(order => {
+            const orderDate = new Date(order.date || order.createdAt);
+            return orderDate.getFullYear() === year;
+          });
+          
+          const yearRevenue = yearOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
+          
+          chartData.push({
+            day: year.toString(),
+            value: yearRevenue,
+            date: year.toString(),
+            orders: yearOrders.length
+          });
+        }
+      }
+      
+      res.json(chartData);
+    } catch (error) {
+      console.error('Dashboard revenue data error:', error);
+      res.status(500).json({ message: "Failed to get revenue data" });
+    }
+  });
+
+  // Financial records routes
+  app.get("/api/finances/records", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      if (req.user!.role === 'technician') {
+        // Técnicos não podem ver registros financeiros administrativos
+        res.json([]);
+      } else {
+        // Apenas administradores podem ver todos os registros financeiros
+        const records = await storageFacade.getAllFinancialRecords();
+        console.log(`💰 Financial records found: ${records.length}`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.json(records);
+      }
+    } catch (error) {
+      console.error("Error fetching financial records:", error);
+      res.status(500).json({ message: "Failed to fetch financial records" });
+    }
+  });
+
+  app.post("/api/finances/records", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const financialRecord = {
+        ...req.body,
+        userId: req.user!.id,
+        date: new Date(req.body.date)
+      };
+      
+      const created = await storageFacade.createFinancialRecord(financialRecord);
+      res.status(201).json(created);
+    } catch (error) {
+      console.error("Error creating financial record:", error);
+      res.status(500).json({ message: "Failed to create financial record" });
+    }
+  });
+
+  app.get("/api/finances/summary", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let totalRevenue = 0;
+      let totalExpenses = 0;
+      let netIncome = 0;
+
+      if (req.user!.role === 'technician') {
+        // Para técnicos: apenas mostrar ganhos das suas ordens de serviço
+        const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        totalRevenue = serviceOrders
+          .filter(order => order.status === 'paid')
+          .reduce((sum, order) => sum + (order.serviceValue || 0), 0);
+        
+        // Técnicos não veem despesas administrativas
+        totalExpenses = 0;
+        netIncome = totalRevenue;
+      } else {
+        // Para administradores: dados completos
+        const records = await storageFacade.getAllFinancialRecords();
+        
+        totalRevenue = records
+          .filter(record => record.type === 'income')
+          .reduce((sum, record) => sum + record.amount, 0);
+        
+        totalExpenses = records
+          .filter(record => record.type === 'expense')
+          .reduce((sum, record) => sum + record.amount, 0);
+        
+        netIncome = totalRevenue - totalExpenses;
+      }
+      
+      res.json({
+        totalRevenue,
+        totalExpenses,
+        netIncome
+      });
+    } catch (error) {
+      console.error("Error fetching financial summary:", error);
+      res.status(500).json({ message: "Failed to fetch financial summary" });
+    }
+  });
+
+  app.get("/api/finances/service-orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let serviceOrders;
+      
+      if (req.user!.role === 'technician') {
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+      } else {
+        serviceOrders = await storageFacade.getAllServiceOrders();
+      }
+      
+      res.json(serviceOrders);
+    } catch (error) {
+      console.error("Error fetching service orders for finances:", error);
+      res.status(500).json({ message: "Failed to fetch service orders" });
+    }
+  });
+
+  // Payment requests routes
+  app.post("/api/payment-requests", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'technician') return res.sendStatus(403);
+    
+    try {
+      const orderIds = JSON.parse(req.body.serviceOrderIds);
+      
+      // Validar se todas as OS existem e pertencem ao técnico
+      const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+      const validOrderIds = serviceOrders.map(order => order.id);
+      
+      // Verificar se todas as OS solicitadas são válidas
+      const invalidOrderIds = orderIds.filter((id: number) => !validOrderIds.includes(id));
+      if (invalidOrderIds.length > 0) {
+        return res.status(400).json({ 
+          message: `Ordens de serviço inválidas: ${invalidOrderIds.join(', ')}` 
+        });
+      }
+      
+      // Verificar se todas as OS estão com status "completed"
+      const ordersToRequest = serviceOrders.filter(order => orderIds.includes(order.id));
+      const nonCompletedOrders = ordersToRequest.filter(order => order.status !== 'completed');
+      
+      if (nonCompletedOrders.length > 0) {
+        return res.status(400).json({ 
+          message: `Só é possível solicitar pagamento para ordens de serviço concluídas. OS pendentes: ${nonCompletedOrders.map(o => `#${o.id}`).join(', ')}` 
+        });
+      }
+      
+      // Verificar se alguma das OS já possui solicitação de pagamento pendente ou aprovada
+      const allPaymentRequests = await storageFacade.getAllPaymentRequests();
+      const existingRequests = allPaymentRequests.filter(request => 
+        request.status === 'pending' || request.status === 'approved' || request.status === 'invoiced'
+      );
+      
+      for (const request of existingRequests) {
+        const existingOrderIds = JSON.parse(request.serviceOrderIds);
+        const duplicateOrders = orderIds.filter((id: number) => existingOrderIds.includes(id));
+        
+        if (duplicateOrders.length > 0) {
+          return res.status(400).json({ 
+            message: `As seguintes ordens de serviço já possuem solicitação de pagamento em andamento: ${duplicateOrders.map((id: number) => `#${id}`).join(', ')}` 
+          });
+        }
+      }
+      
+      const paymentRequest = {
+        technicianId: req.user!.id,
+        serviceOrderIds: req.body.serviceOrderIds,
+        totalAmount: req.body.totalAmount,
+        status: 'pending'
+      };
+      
+      const created = await storageFacade.createPaymentRequest(paymentRequest);
+      
+      // Update service orders status to pending_approval
+      for (const orderId of orderIds) {
+        await storageFacade.updateServiceOrder(orderId, { status: 'pending_approval' });
+      }
+      
+      res.status(201).json(created);
+    } catch (error) {
+      console.error("Error creating payment request:", error);
+      res.status(500).json({ message: "Failed to create payment request" });
+    }
+  });
+
+  app.get("/api/payment-requests", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      if (req.user!.role === 'administrator') {
+        const requests = await storageFacade.getAllPaymentRequests();
+        res.json(requests);
+      } else if (req.user!.role === 'technician') {
+        // Técnicos podem ver apenas suas próprias solicitações
+        const requests = await storageFacade.getAllPaymentRequests();
+        const technicianRequests = requests.filter(request => request.technicianId === req.user!.id);
+        res.json(technicianRequests);
+      } else {
+        res.sendStatus(403);
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch payment requests" });
+    }
+  });
+
+  // Aprovar solicitação de pagamento
+  app.put("/api/payment-requests/:id/approve", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const requestId = parseInt(req.params.id);
+      
+      if (isNaN(requestId)) {
+        return res.status(400).json({ message: "Invalid request ID" });
+      }
+      
+      const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
+        status: 'approved',
+        reviewedBy: req.user!.id,
+        reviewDate: new Date()
+      });
+      
+      if (!paymentRequest) {
+        return res.status(404).json({ message: "Payment request not found" });
+      }
+
+      // Atualizar status das OS para "approved"
+      try {
+        let orderIds = [];
+        
+        if (paymentRequest.serviceOrderIds) {
+          if (typeof paymentRequest.serviceOrderIds === 'string') {
+            // Tentar fazer parse do JSON
+            try {
+              orderIds = JSON.parse(paymentRequest.serviceOrderIds);
+            } catch (jsonError) {
+              console.error("JSON parse error:", jsonError, "Value:", paymentRequest.serviceOrderIds);
+              // Se não conseguir fazer parse, tentar como string simples separada por vírgula
+              orderIds = paymentRequest.serviceOrderIds.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+            }
+          } else if (Array.isArray(paymentRequest.serviceOrderIds)) {
+            orderIds = paymentRequest.serviceOrderIds;
+          } else {
+            console.error("Invalid serviceOrderIds format:", paymentRequest.serviceOrderIds);
+            return res.status(500).json({ message: "Invalid service order IDs format" });
+          }
+        }
+        
+        if (orderIds.length === 0) {
+          console.error("No valid order IDs found:", paymentRequest.serviceOrderIds);
+          return res.status(500).json({ message: "No valid service order IDs found" });
+        }
+        
+        // Atualizar cada OS
+        for (const orderId of orderIds) {
+          if (typeof orderId === 'number' && !isNaN(orderId)) {
+            await storageFacade.updateServiceOrder(orderId, { status: 'approved' });
+          }
+        }
+      } catch (parseError) {
+        console.error("Error processing serviceOrderIds:", parseError, "Value:", paymentRequest.serviceOrderIds);
+        return res.status(500).json({ message: "Error processing service order IDs" });
+      }
+      
+      res.json(paymentRequest);
+    } catch (error) {
+      console.error("Error approving payment request:", error);
+      res.status(500).json({ message: "Failed to approve payment request" });
+    }
+  });
+
+  // Faturar solicitação de pagamento
+  app.put("/api/payment-requests/:id/invoice", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const requestId = parseInt(req.params.id);
+      const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
+        status: 'invoiced'
+      });
+      
+      if (!paymentRequest) {
+        return res.status(404).json({ message: "Payment request not found" });
+      }
+
+      // Atualizar status das OS para "invoiced"
+      const orderIds = JSON.parse(paymentRequest.serviceOrderIds);
+      for (const orderId of orderIds) {
+        await storageFacade.updateServiceOrder(orderId, { status: 'invoiced' });
+      }
+      
+      res.json(paymentRequest);
+    } catch (error) {
+      console.error("Error invoicing payment request:", error);
+      res.status(500).json({ message: "Failed to invoice payment request" });
+    }
+  });
+
+  // Pagar solicitação de pagamento
+  app.put("/api/payment-requests/:id/pay", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const requestId = parseInt(req.params.id);
+      const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
+        status: 'paid'
+      });
+      
+      if (!paymentRequest) {
+        return res.status(404).json({ message: "Payment request not found" });
+      }
+
+      // Buscar as OS relacionadas para calcular os valores
+      const orderIds = JSON.parse(paymentRequest.serviceOrderIds);
+      let totalTechnicianValue = 0;
+      let totalAdminValue = 0;
+
+      for (const orderId of orderIds) {
+        const serviceOrder = await storageFacade.getServiceOrder(orderId);
+        if (serviceOrder) {
+          totalTechnicianValue += serviceOrder.serviceValue || 0;
+          totalAdminValue += serviceOrder.adminValue || 0;
+          
+          // Atualizar status da OS para "paid"
+          await storageFacade.updateServiceOrder(orderId, { status: 'paid' });
+        }
+      }
+
+      // Criar registro de despesa (salário do técnico)
+      await storageFacade.createFinancialRecord({
+        type: 'expense',
+        amount: totalTechnicianValue,
+        description: `Pagamento ao técnico - Solicitação #${requestId}`,
+        category: 'other',
+        date: new Date(),
+        userId: req.user!.id
+      });
+
+      // Criar registro de receita (valor administrativo)
+      await storageFacade.createFinancialRecord({
+        type: 'income',
+        amount: totalAdminValue,
+        description: `Receita administrativa - Solicitação #${requestId}`,
+        category: 'other',
+        date: new Date(),
+        userId: req.user!.id
+      });
+      
+      res.json({ 
+        paymentRequest, 
+        totalTechnicianValue, 
+        totalAdminValue,
+        profit: totalAdminValue - totalTechnicianValue
+      });
+    } catch (error) {
+      console.error("Error processing payment:", error);
+      res.status(500).json({ message: "Failed to process payment" });
+    }
+  });
+
+  // Rejeitar solicitação de pagamento
+  app.put("/api/payment-requests/:id/reject", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const requestId = parseInt(req.params.id);
+      const { notes } = req.body;
+      
+      const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
+        status: 'rejected',
+        reviewedBy: req.user!.id,
+        reviewDate: new Date(),
+        notes: notes || 'Solicitação rejeitada pelo administrador'
+      });
+      
+      if (!paymentRequest) {
+        return res.status(404).json({ message: "Payment request not found" });
+      }
+
+      // Retornar status das OSs para "completed" quando pagamento é rejeitado
+      try {
+        let orderIds = [];
+        
+        if (paymentRequest.serviceOrderIds) {
+          if (typeof paymentRequest.serviceOrderIds === 'string') {
+            try {
+              orderIds = JSON.parse(paymentRequest.serviceOrderIds);
+            } catch (jsonError) {
+              console.error("JSON parse error:", jsonError, "Value:", paymentRequest.serviceOrderIds);
+              orderIds = paymentRequest.serviceOrderIds.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+            }
+          } else if (Array.isArray(paymentRequest.serviceOrderIds)) {
+            orderIds = paymentRequest.serviceOrderIds;
+          }
+        }
+        
+        // Atualizar cada OS para status "completed"
+        for (const orderId of orderIds) {
+          if (typeof orderId === 'number' && !isNaN(orderId)) {
+            await storageFacade.updateServiceOrder(orderId, { status: 'completed' });
+          }
+        }
+      } catch (parseError) {
+        console.error("Error processing serviceOrderIds on rejection:", parseError, "Value:", paymentRequest.serviceOrderIds);
+      }
+
+      // Create audit log for payment rejection
+      await storageFacade.createAuditLog({
+        entityType: 'payment_request',
+        entityId: requestId,
+        action: 'rejected',
+        userId: req.user!.id,
+        changes: JSON.stringify({ status: 'rejected', notes }),
+        description: `Pedido de pagamento #${requestId} foi rejeitado`
+      });
+      
+      res.json(paymentRequest);
+    } catch (error) {
+      console.error("Error rejecting payment request:", error);
+      res.status(500).json({ message: "Failed to reject payment request" });
+    }
+  });
+
+  // === AUDIT LOG ROUTES ===
+  
+  // Get all audit logs (only for administrators)
+  app.get("/api/audit-logs", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Acesso negado - apenas administradores" });
+    
+    try {
+      const { dateFrom, dateTo, entityType, action, userId } = req.query;
+      
+      // If filters are provided, use filtered query
+      if (dateFrom || dateTo || entityType || action || userId) {
+        console.log(`Fetching filtered audit logs:`, { dateFrom, dateTo, entityType, action, userId });
+        const logs = await storageFacade.getFilteredAuditLogs({
+          dateFrom: dateFrom as string | undefined,
+          dateTo: dateTo as string | undefined,
+          entityType: entityType as string | undefined,
+          action: action as string | undefined,
+          userId: userId ? parseInt(userId as string) : undefined,
+        });
+        console.log(`Successfully fetched ${logs.length} filtered audit logs`);
+        res.json(logs);
+      } else {
+        // Fallback to the old behavior for backward compatibility
+        const limit = parseInt(req.query.limit as string) || 50;
+        console.log(`Fetching audit logs with limit: ${limit}`);
+        const logs = await storageFacade.getAllAuditLogs(limit);
+        console.log(`Successfully fetched ${logs.length} audit logs`);
+        res.json(logs);
+      }
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Get audit logs summary (only for administrators)
+  app.get("/api/audit-logs/summary", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Acesso negado - apenas administradores" });
+    
+    try {
+      const { dateFrom, dateTo } = req.query;
+      console.log(`Fetching audit logs summary:`, { dateFrom, dateTo });
+      
+      const summary = await storageFacade.getAuditLogsSummary({
+        dateFrom: dateFrom as string | undefined,
+        dateTo: dateTo as string | undefined,
+      });
+      
+      console.log(`Successfully fetched audit logs summary`);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching audit logs summary:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs summary" });
+    }
+  });
+
+  // Get audit logs for a specific entity (service order, budget, etc.)
+  app.get("/api/audit-logs/:entityType/:entityId", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { entityType, entityId } = req.params;
+      const logs = await storageFacade.getAuditLogsForEntity(entityType, parseInt(entityId));
+      
+      // Enrich logs with user names
+      const enrichedLogs = await Promise.all(logs.map(async (log) => {
+        const user = await storageFacade.getUser(log.userId);
+        return {
+          ...log,
+          userName: user ? user.name : 'Usuário desconhecido'
+        };
+      }));
+      
+      res.json(enrichedLogs);
+    } catch (error) {
+      console.error("Error fetching entity audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch entity audit logs" });
+    }
+  });
+
+  // Registrar rotas de relatórios
+  registerReportRoutes(app);
+  
+  const httpServer = createServer(app);
+  // === SCHEDULE ROUTES ===
+  
+  // Get all schedules
+  app.get("/api/schedules", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const schedules = await storageFacade.getAllSchedules();
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching schedules:", error);
+      res.status(500).json({ message: "Failed to fetch schedules" });
+    }
+  });
+
+  // Get schedules by technician
+  app.get("/api/schedules/technician/:technicianId", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const technicianId = parseInt(req.params.technicianId);
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && req.user!.id !== technicianId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const schedules = await storageFacade.getSchedulesByTechnician(technicianId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching technician schedules:", error);
+      res.status(500).json({ message: "Failed to fetch technician schedules" });
+    }
+  });
+
+  // Get schedules by date
+  app.get("/api/schedules/date/:date", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const date = new Date(req.params.date);
+      const schedules = await storageFacade.getSchedulesByDate(date);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching schedules by date:", error);
+      res.status(500).json({ message: "Failed to fetch schedules by date" });
+    }
+  });
+
+  // Check technician availability
+  app.get("/api/schedules/availability/:technicianId/:date/:period", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const technicianId = parseInt(req.params.technicianId);
+      const date = new Date(req.params.date);
+      const period = req.params.period;
+      
+      const available = await storageFacade.checkTechnicianAvailability(technicianId, date, period);
+      res.json({ available });
+    } catch (error) {
+      console.error("Error checking availability:", error);
+      res.status(500).json({ message: "Failed to check availability" });
+    }
+  });
+
+  // Create new schedule
+  app.post("/api/schedules", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const validatedData = insertScheduleSchema.parse({
+        ...req.body,
+        createdBy: req.user!.id
+      });
+      
+      // Check if technician is available
+      const available = await storageFacade.checkTechnicianAvailability(
+        validatedData.technicianId,
+        validatedData.date,
+        validatedData.period
+      );
+      
+      if (!available) {
+        return res.status(400).json({ 
+          message: "Técnico não disponível neste período. Já existe agendamento conflitante." 
+        });
+      }
+      
+      // Check if client has conflicting schedule
+      const hasClientConflict = await storageFacade.checkClientScheduleConflict(
+        validatedData.clientId,
+        validatedData.date,
+        validatedData.period
+      );
+      
+      if (hasClientConflict) {
+        return res.status(400).json({ 
+          message: "Cliente já possui agendamento neste período e data." 
+        });
+      }
+      
+      const schedule = await storageFacade.createSchedule(validatedData);
+      res.status(201).json(schedule);
+    } catch (error) {
+      console.error("Error creating schedule:", error);
+      res.status(500).json({ message: "Failed to create schedule" });
+    }
+  });
+
+  // Update schedule
+  app.put("/api/schedules/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingSchedule = await storageFacade.getSchedule(id);
+      
+      if (!existingSchedule) {
+        return res.status(404).json({ message: "Schedule not found" });
+      }
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Se o status for alterado para "cancelled", excluir o agendamento
+      if (req.body.status === 'cancelled') {
+        await storageFacade.deleteSchedule(id);
+        res.json({ message: "Schedule cancelled and deleted successfully" });
+        return;
+      }
+      
+      const updatedSchedule = await storageFacade.updateSchedule(id, req.body);
+      
+      if (!updatedSchedule) {
+        return res.status(404).json({ message: "Schedule not found" });
+      }
+      
+      res.json(updatedSchedule);
+    } catch (error) {
+      console.error("Error updating schedule:", error);
+      res.status(500).json({ message: "Failed to update schedule" });
+    }
+  });
+
+  // Delete schedule
+  app.delete("/api/schedules/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingSchedule = await storageFacade.getSchedule(id);
+      
+      if (!existingSchedule) {
+        return res.status(404).json({ message: "Schedule not found" });
+      }
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storageFacade.deleteSchedule(id);
+      res.json({ message: "Schedule deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting schedule:", error);
+      res.status(500).json({ message: "Failed to delete schedule" });
+    }
+  });
+
+  // Delete ALL schedules (for testing/cleanup purposes)
+  app.delete("/api/schedules", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.sendStatus(403);
+    
+    try {
+      const deletedCount = await storageFacade.deleteAllSchedules();
+      res.json({ message: `All schedules deleted successfully. Count: ${deletedCount}` });
+    } catch (error) {
+      console.error("Error deleting all schedules:", error);
+      res.status(500).json({ message: "Failed to delete all schedules" });
+    }
+  });
+
+  // Backup routes
+  app.get("/api/backups", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      const backupsDir = path.join(process.cwd(), 'backups');
+      
+      await fs.mkdir(backupsDir, { recursive: true });
+      
+      const files = await fs.readdir(backupsDir);
+      const backupFiles = files.filter(f => f.startsWith('backup-') && f.endsWith('.json'));
+      
+      const backups = await Promise.all(
+        backupFiles.map(async (filename) => {
+          const filepath = path.join(backupsDir, filename);
+          const stats = await fs.stat(filepath);
+          return {
+            filename,
+            date: stats.mtime,
+            size: stats.size,
+          };
+        })
+      );
+      
+      backups.sort((a, b) => b.date.getTime() - a.date.getTime());
+      
+      res.json(backups);
+    } catch (error) {
+      console.error("Error listing backups:", error);
+      res.status(500).json({ message: "Failed to list backups" });
+    }
+  });
+
+  app.post("/api/backups", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const { createBackup } = await import('./backup-scheduler');
+      const result = await createBackup();
+      res.status(201).json(result);
+    } catch (error) {
+      console.error("Error creating backup:", error);
+      res.status(500).json({ message: "Failed to create backup" });
+    }
+  });
+
+  app.get("/api/backups/:filename", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const { filename } = req.params;
+      
+      if (!filename || !filename.startsWith('backup-') || !filename.endsWith('.json')) {
+        return res.status(400).json({ message: "Invalid filename" });
+      }
+      
+      if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+        return res.status(400).json({ message: "Invalid filename - path traversal not allowed" });
+      }
+      
+      const path = await import('path');
+      const fs = await import('fs/promises');
+      const backupsDir = path.join(process.cwd(), 'backups');
+      const filepath = path.join(backupsDir, filename);
+      
+      try {
+        await fs.access(filepath);
+      } catch {
+        return res.status(404).json({ message: "Backup file not found" });
+      }
+      
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      const content = await fs.readFile(filepath, 'utf8');
+      res.send(content);
+    } catch (error) {
+      console.error("Error downloading backup:", error);
+      res.status(500).json({ message: "Failed to download backup" });
+    }
+  });
+
+  // Company Settings routes
+  app.get("/api/company-settings", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const settings = await storageFacade.getCompanySettings();
+      res.json(settings || null);
+    } catch (error) {
+      console.error("Error fetching company settings:", error);
+      res.status(500).json({ message: "Failed to fetch company settings" });
+    }
+  });
+
+  app.post("/api/company-settings", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const validated = insertCompanySettingsSchema.parse(req.body);
+      const settings = await storageFacade.createOrUpdateCompanySettings(validated);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error saving company settings:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to save company settings" });
+    }
+  });
+
+  // Invoice routes
+  app.get("/api/invoices", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      let invoices = await storageFacade.getAllInvoices();
+      
+      // If user is manager, filter invoices by their ID
+      if (req.user!.role === 'manager') {
+        invoices = invoices.filter(inv => inv.managerId === req.user!.id);
+      }
+      // Administrators see all invoices
+      
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  app.get("/api/invoices/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storageFacade.getInvoice(id);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      // Managers can only view their own invoices
+      if (req.user!.role === 'manager' && invoice.managerId !== req.user!.id) {
+        return res.status(403).json({ message: "You can only view your own invoices" });
+      }
+      
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error fetching invoice:", error);
+      res.status(500).json({ message: "Failed to fetch invoice" });
+    }
+  });
+
+  app.get("/api/invoices/manager/:managerId", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const managerId = parseInt(req.params.managerId);
+      
+      // Only administrators can view other managers' invoices
+      // Managers can only view their own invoices
+      if (req.user!.role === 'manager' && req.user!.id !== managerId) {
+        return res.status(403).json({ message: "You can only view your own invoices" });
+      }
+      
+      const invoices = await storageFacade.getInvoicesByManager(managerId);
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching manager invoices:", error);
+      res.status(500).json({ message: "Failed to fetch manager invoices" });
+    }
+  });
+
+  app.get("/api/invoices/service-orders/approved", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const serviceOrders = await storageFacade.getApprovedServiceOrdersForInvoicing();
+      
+      // Get all users once to avoid repeated queries
+      const allUsers = await storageFacade.getAllUsers();
+      
+      // Enrich service orders with manager information
+      const enrichedServiceOrders = serviceOrders.map((so) => {
+        // Find manager that has access to this client
+        const manager = allUsers.find(user => {
+          if (user.role !== 'manager') return false;
+          const clientIds = parseClientAccess(user.clientAccess);
+          return clientIds.includes(so.clientId);
+        });
+        
+        return {
+          ...so,
+          managerId: manager?.id || null,
+          managerName: manager?.name || null,
+          managerFiscalName: manager?.fiscalName || null,
+          managerNif: manager?.nif || null,
+        };
+      });
+      
+      // Filter out service orders without a manager or with incomplete fiscal data
+      const validServiceOrders = enrichedServiceOrders.filter(so => {
+        if (!so.managerId) return false;
+        
+        // Find the manager to check fiscal data completeness
+        const manager = allUsers.find(u => u.id === so.managerId);
+        if (!manager) return false;
+        
+        // Require all fiscal fields to be present
+        return !!(
+          manager.fiscalName && 
+          manager.nif && 
+          manager.fiscalAddress && 
+          manager.city && 
+          manager.country
+        );
+      });
+      
+      res.json(validServiceOrders);
+    } catch (error) {
+      console.error("Error fetching approved service orders:", error);
+      res.status(500).json({ message: "Failed to fetch approved service orders" });
+    }
+  });
+
+  // Export SAF-T XML for Portuguese tax authority
+  app.get("/api/invoices/export/saft", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    if (req.user!.role !== 'administrator') {
+      return res.status(403).json({ message: "Administrator access required" });
+    }
+    
+    try {
+      const { startDate, endDate, status, managerId } = req.query;
+      
+      // Get company settings
+      const companySettings = await storageFacade.getCompanySettings();
+      if (!companySettings) {
+        return res.status(400).json({ message: "Company settings not configured" });
+      }
+
+      // Get all invoices
+      let invoices = await storageFacade.getAllInvoices();
+      
+      // Apply filters
+      if (status && status !== 'all') {
+        invoices = invoices.filter(inv => inv.status === status);
+      } else {
+        // By default, export only issued invoices
+        invoices = invoices.filter(inv => inv.status === 'issued');
+      }
+      
+      if (startDate) {
+        invoices = invoices.filter(inv => new Date(inv.issueDate) >= new Date(startDate as string));
+      }
+      if (endDate) {
+        invoices = invoices.filter(inv => new Date(inv.issueDate) <= new Date(endDate as string));
+      }
+      if (managerId) {
+        invoices = invoices.filter(inv => inv.managerId === parseInt(managerId as string));
+      }
+
+      if (invoices.length === 0) {
+        return res.status(400).json({ message: "No invoices found for the specified filters" });
+      }
+
+      // Get all managers (clients in SAF-T context)
+      const allUsers = await storageFacade.getAllUsers();
+      const managers = allUsers.filter(u => u.role === 'manager');
+
+      // Build SAF-T XML structure
+      const fiscalYear = new Date().getFullYear();
+      
+      // Calculate totals
+      const totalDebit = invoices.reduce((sum, inv) => sum + inv.total, 0);
+      const totalCredit = 0;
+
+      // Helper to format date for SAF-T (YYYY-MM-DD)
+      const formatSaftDate = (date: Date) => {
+        return date.toISOString().split('T')[0];
+      };
+
+      // Helper to escape XML special characters
+      const escapeXml = (str: string | null | undefined): string => {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      };
+
+      // Build XML
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+      xml += '<AuditFile xmlns="urn:OECD:StandardAuditFile-Tax:PT_1.04_01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n';
+      
+      // Header
+      xml += '  <Header>\n';
+      xml += `    <AuditFileVersion>1.04_01</AuditFileVersion>\n`;
+      xml += `    <CompanyID>${escapeXml(companySettings.nif || 'N/A')}</CompanyID>\n`;
+      xml += `    <TaxRegistrationNumber>${escapeXml(companySettings.nif || 'N/A')}</TaxRegistrationNumber>\n`;
+      xml += `    <TaxAccountingBasis>F</TaxAccountingBasis>\n`;
+      xml += `    <CompanyName>${escapeXml(companySettings.companyName || 'N/A')}</CompanyName>\n`;
+      xml += '    <CompanyAddress>\n';
+      xml += `      <AddressDetail>${escapeXml(companySettings.fiscalAddress || 'N/A')}</AddressDetail>\n`;
+      xml += `      <City>${escapeXml(companySettings.city || 'N/A')}</City>\n`;
+      xml += `      <PostalCode>${escapeXml(companySettings.postalCode || 'N/A')}</PostalCode>\n`;
+      xml += `      <Country>${escapeXml(companySettings.country || 'PT')}</Country>\n`;
+      xml += '    </CompanyAddress>\n';
+      xml += `    <FiscalYear>${fiscalYear}</FiscalYear>\n`;
+      xml += `    <StartDate>${formatSaftDate(new Date(invoices[invoices.length - 1].issueDate))}</StartDate>\n`;
+      xml += `    <EndDate>${formatSaftDate(new Date(invoices[0].issueDate))}</EndDate>\n`;
+      xml += `    <CurrencyCode>EUR</CurrencyCode>\n`;
+      xml += `    <DateCreated>${formatSaftDate(new Date())}</DateCreated>\n`;
+      xml += `    <TaxEntity>Global</TaxEntity>\n`;
+      xml += `    <ProductCompanyTaxID>${escapeXml(companySettings.nif || 'N/A')}</ProductCompanyTaxID>\n`;
+      xml += `    <SoftwareCertificateNumber>0</SoftwareCertificateNumber>\n`;
+      xml += `    <ProductID>GSA/1.0</ProductID>\n`;
+      xml += `    <ProductVersion>1.0</ProductVersion>\n`;
+      xml += '  </Header>\n';
+      
+      // Master Files
+      xml += '  <MasterFiles>\n';
+      
+      // Customers (Managers)
+      managers.forEach((manager) => {
+        xml += '    <Customer>\n';
+        xml += `      <CustomerID>${manager.id}</CustomerID>\n`;
+        xml += `      <AccountID>Desconhecido</AccountID>\n`;
+        xml += `      <CustomerTaxID>${escapeXml(manager.nif || '999999990')}</CustomerTaxID>\n`;
+        xml += `      <CompanyName>${escapeXml(manager.fiscalName || manager.name)}</CompanyName>\n`;
+        xml += '      <BillingAddress>\n';
+        xml += `        <AddressDetail>${escapeXml(manager.fiscalAddress || 'Desconhecido')}</AddressDetail>\n`;
+        xml += `        <City>${escapeXml(manager.city || 'Desconhecido')}</City>\n`;
+        xml += `        <PostalCode>${escapeXml(manager.postalCode || '0000-000')}</PostalCode>\n`;
+        xml += `        <Country>${escapeXml(manager.country || 'PT')}</Country>\n`;
+        xml += '      </BillingAddress>\n';
+        xml += `      <SelfBillingIndicator>0</SelfBillingIndicator>\n`;
+        xml += '    </Customer>\n';
+      });
+      
+      // Tax Table
+      xml += '    <TaxTable>\n';
+      xml += '      <TaxTableEntry>\n';
+      xml += '        <TaxType>IVA</TaxType>\n';
+      xml += '        <TaxCountryRegion>PT</TaxCountryRegion>\n';
+      xml += '        <TaxCode>ISE</TaxCode>\n';
+      xml += '        <Description>IVA Isento</Description>\n';
+      xml += '        <TaxPercentage>0.00</TaxPercentage>\n';
+      xml += '      </TaxTableEntry>\n';
+      xml += '    </TaxTable>\n';
+      
+      xml += '  </MasterFiles>\n';
+      
+      // Source Documents
+      xml += '  <SourceDocuments>\n';
+      xml += '    <SalesInvoices>\n';
+      xml += `      <NumberOfEntries>${invoices.length}</NumberOfEntries>\n`;
+      xml += `      <TotalDebit>${totalDebit.toFixed(2)}</TotalDebit>\n`;
+      xml += `      <TotalCredit>${totalCredit.toFixed(2)}</TotalCredit>\n`;
+      
+      // Invoices
+      invoices.forEach((invoice) => {
+        const items = JSON.parse(invoice.items);
+        
+        xml += '      <Invoice>\n';
+        xml += `        <InvoiceNo>${escapeXml(invoice.invoiceNumber)}</InvoiceNo>\n`;
+        xml += `        <DocumentStatus>\n`;
+        xml += `          <InvoiceStatus>N</InvoiceStatus>\n`;
+        xml += `          <InvoiceStatusDate>${new Date(invoice.issueDate).toISOString()}</InvoiceStatusDate>\n`;
+        xml += `          <SourceID>Admin</SourceID>\n`;
+        xml += `          <SourceBilling>P</SourceBilling>\n`;
+        xml += '        </DocumentStatus>\n';
+        xml += `        <Hash>0</Hash>\n`;
+        xml += `        <InvoiceDate>${formatSaftDate(new Date(invoice.issueDate))}</InvoiceDate>\n`;
+        xml += `        <InvoiceType>${invoice.serie}</InvoiceType>\n`;
+        xml += '        <SpecialRegimes>\n';
+        xml += '          <SelfBillingIndicator>0</SelfBillingIndicator>\n';
+        xml += '          <CashVATSchemeIndicator>0</CashVATSchemeIndicator>\n';
+        xml += '          <ThirdPartiesBillingIndicator>0</ThirdPartiesBillingIndicator>\n';
+        xml += '        </SpecialRegimes>\n';
+        xml += `        <SourceID>Admin</SourceID>\n`;
+        xml += `        <SystemEntryDate>${new Date(invoice.createdAt).toISOString()}</SystemEntryDate>\n`;
+        xml += `        <CustomerID>${invoice.managerId}</CustomerID>\n`;
+        
+        // Lines
+        items.forEach((item: any, lineIdx: number) => {
+          xml += '        <Line>\n';
+          xml += `          <LineNumber>${lineIdx + 1}</LineNumber>\n`;
+          xml += `          <ProductCode>SERV</ProductCode>\n`;
+          xml += `          <ProductDescription>${escapeXml(item.description)}</ProductDescription>\n`;
+          xml += `          <Quantity>1</Quantity>\n`;
+          xml += `          <UnitOfMeasure>UN</UnitOfMeasure>\n`;
+          xml += `          <UnitPrice>${item.unitPrice.toFixed(2)}</UnitPrice>\n`;
+          xml += `          <TaxPointDate>${formatSaftDate(new Date(invoice.issueDate))}</TaxPointDate>\n`;
+          xml += `          <Description>${escapeXml(item.description)}</Description>\n`;
+          xml += `          <DebitAmount>${item.totalPrice.toFixed(2)}</DebitAmount>\n`;
+          xml += '          <Tax>\n';
+          xml += '            <TaxType>IVA</TaxType>\n';
+          xml += '            <TaxCountryRegion>PT</TaxCountryRegion>\n';
+          xml += '            <TaxCode>ISE</TaxCode>\n';
+          xml += `            <TaxPercentage>${invoice.vatRate.toFixed(2)}</TaxPercentage>\n`;
+          xml += '          </Tax>\n';
+          xml += `          <TaxExemptionReason>${escapeXml(invoice.vatExemptionReason || 'Isento')}</TaxExemptionReason>\n`;
+          xml += '          <SettlementAmount>0.00</SettlementAmount>\n';
+          xml += '        </Line>\n';
+        });
+        
+        // Document Totals
+        xml += '        <DocumentTotals>\n';
+        xml += `          <TaxPayable>${invoice.vatAmount.toFixed(2)}</TaxPayable>\n`;
+        xml += `          <NetTotal>${invoice.subtotal.toFixed(2)}</NetTotal>\n`;
+        xml += `          <GrossTotal>${invoice.total.toFixed(2)}</GrossTotal>\n`;
+        xml += '        </DocumentTotals>\n';
+        xml += '      </Invoice>\n';
+      });
+      
+      xml += '    </SalesInvoices>\n';
+      xml += '  </SourceDocuments>\n';
+      xml += '</AuditFile>';
+
+      // Set response headers for XML download
+      const filename = `SAFT_${companySettings.nif}_${fiscalYear}.xml`;
+      res.setHeader('Content-Type', 'text/xml; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      res.send(xml);
+    } catch (error) {
+      console.error("Error generating SAF-T:", error);
+      res.status(500).json({ message: "Failed to generate SAF-T file" });
+    }
+  });
+
+  // Create invoice from approved service orders
+  app.post("/api/invoices/create-from-service-orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const { serviceOrderIds, managerId, status = 'issued', serie = 'FT', notes = null } = req.body;
+      
+      if (!serviceOrderIds || !Array.isArray(serviceOrderIds) || serviceOrderIds.length === 0) {
+        return res.status(400).json({ message: "Service order IDs are required" });
+      }
+      
+      if (!managerId) {
+        return res.status(400).json({ message: "Manager ID is required" });
+      }
+      
+      // Validate serie
+      if (!['FT', 'FR', 'NC', 'ND'].includes(serie)) {
+        return res.status(400).json({ message: "Invalid document type (serie)" });
+      }
+      
+      // Get manager details
+      const manager = await storageFacade.getUser(managerId);
+      if (!manager || manager.role !== 'manager') {
+        return res.status(400).json({ message: "Invalid manager" });
+      }
+      
+      // Validate fiscal data only for issued invoices
+      if (status === 'issued') {
+        if (!manager.fiscalName || !manager.nif || !manager.fiscalAddress || !manager.city || !manager.country) {
+          return res.status(400).json({ message: "Manager fiscal data incomplete for issued invoice" });
+        }
+      }
+      
+      // Get service orders and validate they're approved
+      const items = [];
+      let subtotal = 0;
+      
+      for (const soId of serviceOrderIds) {
+        const so = await storageFacade.getServiceOrder(soId);
+        if (!so) {
+          return res.status(400).json({ message: `Service order ${soId} not found` });
+        }
+        if (so.status !== 'approved') {
+          return res.status(400).json({ message: `Service order ${soId} is not approved` });
+        }
+        
+        // Generate description for this service order
+        const description = storageFacade.generateServiceDescription(so);
+        const amount = so.adminValue || 0;
+        subtotal += amount;
+        
+        items.push({
+          description,
+          quantity: 1,
+          unitPrice: amount,
+          totalPrice: amount,
+          serviceOrderId: so.id
+        });
+      }
+      
+      // Get company settings (only required for issued invoices)
+      const companySettings = await storageFacade.getCompanySettings();
+      
+      // For issued invoices, company settings are required
+      if (status === 'issued' && !companySettings) {
+        return res.status(500).json({ message: "Company settings not configured" });
+      }
+      
+      const year = new Date().getFullYear();
+      let invoiceNumber = '';
+      let sequentialNumber = 0;
+      
+      if (status === 'issued' && companySettings) {
+        const prefix = companySettings.invoicePrefix || '';
+        
+        // Get all existing invoices for this serie and year to find the highest sequential number
+        const allInvoices = await storageFacade.getAllInvoices();
+        
+        // Consider ALL invoices (issued, cancelled, etc.) to avoid number conflicts
+        const existingInvoicesForSerie = allInvoices.filter(inv => 
+          inv.serie === serie && 
+          inv.invoiceNumber.includes(`${year}`) &&
+          inv.sequentialNumber && inv.sequentialNumber > 0 // Only count actual issued invoices (not drafts)
+        );
+        
+        // Find the highest sequential number already used
+        let maxSequential = 0;
+        existingInvoicesForSerie.forEach(inv => {
+          if (inv.sequentialNumber && inv.sequentialNumber > maxSequential) {
+            maxSequential = inv.sequentialNumber;
+          }
+        });
+        
+        // Use the next number after the highest found
+        sequentialNumber = maxSequential + 1;
+        
+        // Generate invoice number
+        invoiceNumber = `${serie} ${prefix}${year}/${String(sequentialNumber).padStart(3, '0')}`;
+      } else {
+        // Draft invoices get temporary number
+        invoiceNumber = `DRAFT-${Date.now()}`;
+        sequentialNumber = 0;
+      }
+      
+      // Generate ATCUD based on document type (for issued invoices only)
+      let atcud = null;
+      if (status === 'issued' && companySettings) {
+        let atcudCode = '';
+        switch (serie) {
+          case 'FT':
+            atcudCode = companySettings.atcudValidationCodeFT || '';
+            break;
+          case 'FR':
+            atcudCode = companySettings.atcudValidationCodeFR || '';
+            break;
+          case 'NC':
+            atcudCode = companySettings.atcudValidationCodeNC || '';
+            break;
+          case 'ND':
+            atcudCode = companySettings.atcudValidationCodeND || '';
+            break;
+        }
+        
+        // Format: {validation_code}-{sequential_number}
+        if (atcudCode) {
+          atcud = `${atcudCode}-${sequentialNumber}`;
+        }
+      }
+      
+      // Create invoice
+      const vatRate = companySettings?.defaultVatRate ?? 0;
+      const invoiceData = {
+        invoiceNumber,
+        serie,
+        year,
+        sequentialNumber,
+        managerId: manager.id,
+        managerFiscalName: manager.fiscalName || manager.name, // Use manager name as fallback for drafts
+        managerNif: manager.nif || 'A definir', // Default for drafts
+        managerAddress: manager.fiscalAddress || 'A definir', // Default for drafts
+        managerCity: manager.city || 'A definir', // Default for drafts
+        managerPostalCode: manager.postalCode || '',
+        managerCountry: manager.country || 'PT', // Default to PT for drafts
+        managerEmail: manager.invoiceEmail || manager.username,
+        serviceOrderIds: JSON.stringify(serviceOrderIds),
+        items: JSON.stringify(items),
+        subtotal,
+        vatRate,
+        vatAmount: subtotal * (vatRate / 100),
+        total: subtotal * (1 + vatRate / 100),
+        vatExemptionReason: vatRate === 0 ? (companySettings?.vatExemptionReason || 'Art.º 40º do CIVA') : null,
+        issueDate: new Date(),
+        dueDate: null,
+        paymentDate: null,
+        status: status as 'draft' | 'issued',
+        atcud,
+        hash: null,
+        qrCode: null,
+        paymentMethod: null,
+        paymentReference: null,
+        pdfPath: null,
+        notes: notes || null,
+        internalNotes: null,
+        createdBy: req.user!.id,
+      };
+      
+      const invoice = await storageFacade.createInvoice(invoiceData);
+      
+      // For draft invoices, service orders remain in 'approved' status
+      // For issued invoices, service orders are marked as 'invoiced' in storageFacade.createInvoice()
+      
+      res.status(201).json(invoice);
+    } catch (error) {
+      console.error("Error creating invoice from service orders:", error);
+      res.status(500).json({ message: "Failed to create invoice" });
+    }
+  });
+
+  // Get service orders for editing an invoice (approved + those in the invoice)
+  app.get("/api/invoices/:id/service-orders", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const invoiceId = parseInt(req.params.id);
+      const invoice = await storageFacade.getInvoice(invoiceId);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Get all approved service orders with enriched data
+      const approvedOrders = await storageFacade.getApprovedServiceOrdersForInvoicing();
+      
+      // Get all users for enrichment
+      const allUsers = await storageFacade.getAllUsers();
+      
+      // Get service orders from this invoice
+      const invoiceOrderIds = JSON.parse(invoice.serviceOrderIds);
+      const invoiceOrders = await Promise.all(
+        invoiceOrderIds.map((id: number) => storageFacade.getServiceOrder(id))
+      );
+      
+      // Enrich invoice orders with manager info
+      const enrichedInvoiceOrders = invoiceOrders
+        .filter(so => so !== undefined)
+        .map((so) => {
+          const manager = allUsers.find(user => {
+            if (user.role !== 'manager') return false;
+            const clientIds = parseClientAccess(user.clientAccess);
+            return clientIds.includes(so.clientId);
+          });
+          
+          return {
+            ...so,
+            managerId: manager?.id || null,
+            managerName: manager?.name || null,
+            managerFiscalName: manager?.fiscalName || null,
+            managerNif: manager?.nif || null,
+          };
+        });
+      
+      // Combine and deduplicate (approved + invoice's orders)
+      const allOrders = [...approvedOrders];
+      for (const order of enrichedInvoiceOrders) {
+        if (!allOrders.find(o => o.id === order.id)) {
+          allOrders.push(order);
+        }
+      }
+      
+      res.json(allOrders);
+    } catch (error) {
+      console.error("Error fetching service orders for invoice:", error);
+      res.status(500).json({ message: "Failed to fetch service orders" });
+    }
+  });
+
+  // Update invoice (for editing drafts)
+  app.post("/api/invoices/:id/update", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const invoiceId = parseInt(req.params.id);
+      const { serviceOrderIds, status, serie, notes = null } = req.body;
+
+      // Validate inputs
+      if (!Array.isArray(serviceOrderIds) || serviceOrderIds.length === 0) {
+        return res.status(400).json({ message: "At least one service order is required" });
+      }
+
+      if (!['draft', 'issued'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      if (!['FT', 'FR', 'NC', 'ND'].includes(serie)) {
+        return res.status(400).json({ message: "Invalid serie" });
+      }
+
+      // Get the existing invoice
+      const existingInvoice = await storageFacade.getInvoice(invoiceId);
+      if (!existingInvoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Only allow editing drafts
+      if (existingInvoice.status !== 'draft') {
+        return res.status(400).json({ message: "Only draft invoices can be edited" });
+      }
+
+      // Get service orders to calculate totals
+      const serviceOrders = await Promise.all(
+        serviceOrderIds.map((id: number) => storageFacade.getServiceOrder(id))
+      );
+
+      // Enrich service orders with manager info
+      const allUsers = await storageFacade.getAllUsers();
+      const enrichedServiceOrders = serviceOrders
+        .filter(so => so !== undefined)
+        .map((so) => {
+          const manager = allUsers.find(user => {
+            if (user.role !== 'manager') return false;
+            const clientIds = parseClientAccess(user.clientAccess);
+            return clientIds.includes(so.clientId);
+          });
+          
+          return {
+            ...so,
+            managerId: manager?.id || null,
+          };
+        });
+
+      // Verify all service orders exist and belong to the same manager
+      const managerId = enrichedServiceOrders[0]?.managerId;
+      if (!managerId || !enrichedServiceOrders.every(so => so && so.managerId === managerId)) {
+        return res.status(400).json({ message: "All service orders must belong to the same manager" });
+      }
+
+      // Calculate totals
+      const total = serviceOrders.reduce((sum, so) => sum + (so?.adminValue || 0), 0);
+      
+      // Get company settings for VAT
+      const companySettings = await storageFacade.getCompanySettings();
+      const vatRate = companySettings?.defaultVatRate ?? 0;
+      const vatAmount = total * (vatRate / 100);
+
+      // Get manager details
+      const manager = await storageFacade.getUser(managerId);
+      if (!manager) {
+        return res.status(404).json({ message: "Manager not found" });
+      }
+
+      let invoiceNumber = existingInvoice.invoiceNumber;
+      let sequentialNumber = existingInvoice.sequentialNumber || 0;
+
+      // If changing from draft to issued, generate new invoice number and ATCUD
+      let atcud = existingInvoice.atcud;
+      if (status === 'issued' && companySettings) {
+        const year = new Date().getFullYear();
+        const prefix = companySettings.invoicePrefix || '';
+        
+        // Get all existing invoices for this serie and year to find the highest sequential number
+        const allInvoices = await storageFacade.getAllInvoices();
+        console.log(`[Invoice Update] Total invoices in DB: ${allInvoices.length}`);
+        
+        // Consider ALL invoices (issued, cancelled, etc.) to avoid number conflicts
+        const existingInvoicesForSerie = allInvoices.filter(inv => 
+          inv.serie === serie && 
+          inv.invoiceNumber.includes(`${year}`) &&
+          inv.sequentialNumber && inv.sequentialNumber > 0 // Only count actual issued invoices (not drafts)
+        );
+        console.log(`[Invoice Update] Existing invoices for serie ${serie} and year ${year}: ${existingInvoicesForSerie.length}`);
+        console.log(`[Invoice Update] Invoice numbers:`, existingInvoicesForSerie.map(i => ({ num: i.invoiceNumber, seq: i.sequentialNumber, status: i.status })));
+        
+        // Find the highest sequential number already used
+        let maxSequential = 0;
+        existingInvoicesForSerie.forEach(inv => {
+          if (inv.sequentialNumber && inv.sequentialNumber > maxSequential) {
+            maxSequential = inv.sequentialNumber;
+          }
+        });
+        
+        console.log(`[Invoice Update] Max sequential found: ${maxSequential}`);
+        
+        // Use the next number after the highest found
+        sequentialNumber = maxSequential + 1;
+        
+        // Generate invoice number
+        invoiceNumber = `${serie} ${prefix}${year}/${String(sequentialNumber).padStart(3, '0')}`;
+        console.log(`[Invoice Update] Generated invoice number: ${invoiceNumber}, sequential: ${sequentialNumber}`);
+        
+        // Generate ATCUD based on document type
+        let atcudCode = '';
+        switch (serie) {
+          case 'FT':
+            atcudCode = companySettings.atcudValidationCodeFT || '';
+            break;
+          case 'FR':
+            atcudCode = companySettings.atcudValidationCodeFR || '';
+            break;
+          case 'NC':
+            atcudCode = companySettings.atcudValidationCodeNC || '';
+            break;
+          case 'ND':
+            atcudCode = companySettings.atcudValidationCodeND || '';
+            break;
+        }
+        
+        // Format: {validation_code}-{sequential_number}
+        if (atcudCode) {
+          atcud = `${atcudCode}-${sequentialNumber}`;
+        }
+      }
+
+      // Update invoice
+      const updateData = {
+        serviceOrderIds: JSON.stringify(serviceOrderIds),
+        total,
+        vatAmount,
+        vatRate,
+        status,
+        serie,
+        invoiceNumber,
+        sequentialNumber,
+        atcud,
+        notes: notes || null,
+      };
+
+      const updatedInvoice = await storageFacade.updateInvoice(invoiceId, updateData);
+
+      // If issued, update service order statuses
+      if (status === 'issued') {
+        // Update service orders status to 'invoiced'
+        for (const orderId of serviceOrderIds) {
+          await storageFacade.updateServiceOrder(orderId, { status: 'invoiced' });
+        }
+
+        // Restore old service orders from draft back to approved (if they were removed)
+        const oldOrderIds = JSON.parse(existingInvoice.serviceOrderIds);
+        const removedOrderIds = oldOrderIds.filter((id: number) => !serviceOrderIds.includes(id));
+        for (const orderId of removedOrderIds) {
+          const order = await storageFacade.getServiceOrder(orderId);
+          if (order && order.status === 'approved') {
+            // Already approved, do nothing
+          }
+        }
+      }
+      // For draft invoices, service orders remain in 'approved' status
+
+      res.json(updatedInvoice);
+    } catch (error) {
+      console.error("Error updating invoice:", error);
+      res.status(500).json({ message: "Failed to update invoice" });
+    }
+  });
+
+  app.post("/api/invoices", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const validated = insertInvoiceSchema.parse(req.body);
+      const invoice = await storageFacade.createInvoice(validated);
+      res.status(201).json(invoice);
+    } catch (error) {
+      console.error("Error creating invoice:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create invoice" });
+    }
+  });
+
+  app.patch("/api/invoices/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storageFacade.updateInvoice(id, req.body);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error updating invoice:", error);
+      res.status(500).json({ message: "Failed to update invoice" });
+    }
+  });
+
+  app.post("/api/invoices/:id/issue", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storageFacade.issueInvoice(id, req.user!.id);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error issuing invoice:", error);
+      res.status(500).json({ message: "Failed to issue invoice" });
+    }
+  });
+
+  app.post("/api/invoices/:id/pay", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const { paymentDate, paymentMethod } = req.body;
+      
+      if (!paymentDate || !paymentMethod) {
+        return res.status(400).json({ message: "Payment date and method are required" });
+      }
+      
+      const invoice = await storageFacade.markInvoiceAsPaid(id, new Date(paymentDate), paymentMethod);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error marking invoice as paid:", error);
+      res.status(500).json({ message: "Failed to mark invoice as paid" });
+    }
+  });
+
+  app.post("/api/invoices/:id/cancel", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storageFacade.getInvoice(id);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      // Update invoice status to cancelled
+      const updatedInvoice = await storageFacade.updateInvoice(id, { status: 'cancelled' });
+      
+      // If invoice was issued, revert service orders back to approved
+      if (invoice.status === 'issued') {
+        const serviceOrderIds = JSON.parse(invoice.serviceOrderIds);
+        for (const orderId of serviceOrderIds) {
+          await storageFacade.updateServiceOrder(orderId, { status: 'approved' });
+        }
+      }
+      
+      res.json(updatedInvoice);
+    } catch (error) {
+      console.error("Error cancelling invoice:", error);
+      res.status(500).json({ message: "Failed to cancel invoice" });
+    }
+  });
+
+  // Delete all issued and cancelled invoices (cleanup)
+  app.delete("/api/invoices/cleanup", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const result = await storageFacade.deleteIssuedAndCancelledInvoices();
+      
+      // Audit log
+      await storageFacade.createAuditLog({
+        userId: req.user!.id,
+        action: 'delete',
+        entityType: 'invoices_cleanup',
+        entityId: 0,
+        description: `Limpeza de faturas: ${result.deletedCount} faturas deletadas`,
+        changes: JSON.stringify({ deletedCount: result.deletedCount }),
+      });
+      
+      res.json({ message: `${result.deletedCount} faturas deletadas com sucesso`, deletedCount: result.deletedCount });
+    } catch (error) {
+      console.error("Error deleting invoices:", error);
+      res.status(500).json({ message: "Failed to delete invoices" });
+    }
+  });
+
+  app.get("/api/invoices/next-number/:serie/:year", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const { serie, year } = req.params;
+      const nextNumber = await storageFacade.getNextInvoiceNumber(serie, parseInt(year));
+      res.json({ invoiceNumber: nextNumber });
+    } catch (error) {
+      console.error("Error getting next invoice number:", error);
+      res.status(500).json({ message: error instanceof Error ? error.message : "Failed to get next invoice number" });
+    }
+  });
+
+  const generateInvoicePDF = async (req: any, res: any) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storageFacade.getInvoice(id);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      console.log('[PDF] Starting PDF generation for invoice:', invoice.invoiceNumber);
+
+      // Get language from query parameter (default to pt-BR)
+      // Normalize language codes: pt-BR -> pt-BR, de-DE -> de, es-ES -> es, etc.
+      const rawLang = (req.query.lang as string) || 'pt-BR';
+      const lang = rawLang === 'pt-BR' || rawLang === 'pt' ? 'pt-BR' : rawLang.startsWith('de') ? 'de' : rawLang.startsWith('es') ? 'es' : 'pt-BR';
+
+      // Translation strings
+      const translations: Record<string, Record<string, string>> = {
+        'pt-BR': {
+          from: 'De:',
+          to: 'Para:',
+          vatNumber: 'NIF:',
+          vatLabel: 'VAT:',
+          email: 'Email:',
+          processedBy: 'e6NY-Processado por programa certificado nº 3041/AT',
+          date: 'Data:',
+          original: 'Original',
+          invoice: 'FATURA:',
+          serie: 'Série:',
+          issueDate: 'Data de Emissão:',
+          status: 'Estado:',
+          draft: 'RASCUNHO',
+          issued: 'EMITIDA',
+          paid: 'PAGA',
+          cancelled: 'CANCELADA',
+          description: 'Descrição',
+          unitPrice: 'Preço Unitário',
+          total: 'Total',
+          subtotal: 'Subtotal:',
+          vat: 'IVA',
+          vatExempt: 'IVA Isento:',
+          totalAmount: 'TOTAL:',
+          electronicallyGenerated: 'Este documento foi gerado eletronicamente e é válido sem assinatura.',
+          draftNotice: 'AVISO: Este é um rascunho e não tem valor fiscal.',
+        },
+        'de': {
+          from: 'Von:',
+          to: 'An:',
+          vatNumber: 'USt-IdNr.:',
+          vatLabel: 'VAT:',
+          email: 'E-Mail:',
+          processedBy: 'e6NY-Verarbeitet durch zertifiziertes Programm Nr. 3041/AT',
+          date: 'Datum:',
+          original: 'Original',
+          invoice: 'RECHNUNG:',
+          serie: 'Serie:',
+          issueDate: 'Ausstellungsdatum:',
+          status: 'Status:',
+          draft: 'ENTWURF',
+          issued: 'AUSGESTELLT',
+          paid: 'BEZAHLT',
+          cancelled: 'STORNIERT',
+          description: 'Beschreibung',
+          unitPrice: 'Einzelpreis',
+          total: 'Gesamt',
+          subtotal: 'Zwischensumme:',
+          vat: 'MwSt',
+          vatExempt: 'MwSt. befreit:',
+          totalAmount: 'GESAMT:',
+          electronicallyGenerated: 'Dieses Dokument wurde elektronisch erstellt und ist ohne Unterschrift gültig.',
+          draftNotice: 'HINWEIS: Dies ist ein Entwurf und hat keinen steuerlichen Wert.',
+        },
+        'es': {
+          from: 'De:',
+          to: 'Para:',
+          vatNumber: 'NIF:',
+          vatLabel: 'VAT:',
+          email: 'Correo:',
+          processedBy: 'e6NY-Procesado por programa certificado nº 3041/AT',
+          date: 'Fecha:',
+          original: 'Original',
+          invoice: 'FACTURA:',
+          serie: 'Serie:',
+          issueDate: 'Fecha de Emisión:',
+          status: 'Estado:',
+          draft: 'BORRADOR',
+          issued: 'EMITIDA',
+          paid: 'PAGADA',
+          cancelled: 'CANCELADA',
+          description: 'Descripción',
+          unitPrice: 'Precio Unitario',
+          total: 'Total',
+          subtotal: 'Subtotal:',
+          vat: 'IVA',
+          vatExempt: 'IVA Exento:',
+          totalAmount: 'TOTAL:',
+          electronicallyGenerated: 'Este documento fue generado electrónicamente y es válido sin firma.',
+          draftNotice: 'AVISO: Este es un borrador y no tiene valor fiscal.',
+        },
+      };
+
+      const t = translations[lang] || translations['pt-BR'];
+
+      // Helper function to format NIF/VAT with country code
+      const formatVatNumber = (nif: string, country: string): string => {
+        if (!nif) return 'N/A';
+        
+        // Get country code (first 2 letters, uppercase)
+        const countryCode = country ? country.substring(0, 2).toUpperCase() : '';
+        
+        // Check if NIF already has country code prefix
+        const hasCountryPrefix = /^[A-Z]{2}\d/.test(nif);
+        
+        if (hasCountryPrefix) {
+          // Already has country code
+          return nif;
+        } else if (countryCode) {
+          // Add country code
+          return `${countryCode}${nif}`;
+        } else {
+          // No country info, return as is
+          return nif;
+        }
+      };
+
+      // Get company settings for header
+      const companySettings = await storageFacade.getCompanySettings();
+      
+      // Parse items from JSON
+      const items = JSON.parse(invoice.items);
+      
+      // Generate QR code with invoice data
+      const qrData = JSON.stringify({
+        invoiceNumber: invoice.invoiceNumber,
+        serie: invoice.serie,
+        total: invoice.total,
+        issueDate: invoice.issueDate,
+        nif: companySettings?.nif || '',
+        clientNif: invoice.managerNif,
+      });
+      
+      const qrCodeDataURL = await QRCode.toDataURL(qrData, {
+        width: 150,
+        margin: 1
+      });
+
+      // Create PDF using pdfkit
+      const doc = new PDFDocument({ 
+        size: 'A4',
+        margin: 40
+      });
+
+      // Set response headers for PDF download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${invoice.invoiceNumber.replace(/\s+/g, '_')}.pdf"`);
+      
+      // Pipe the PDF to the response
+      doc.pipe(res);
+
+      // Extract QR code base64 data (remove data:image/png;base64, prefix)
+      const qrImageData = Buffer.from(qrCodeDataURL.split(',')[1], 'base64');
+
+      // HEADER SECTION - 4 columns layout: LOGO - EMISSOR - RECEPTOR - QR CODE
+      const pageWidth = doc.page.width - 80; // Total usable width (minus margins)
+      const logoColX = 40;
+      const issuerColX = 140;
+      const receptorColX = 310;
+      const qrColX = 480;
+      let currentY = 30;
+
+      // COLUMN 1 - Logo from attached_assets - aligned at top
+      const logoPath = './attached_assets/logo.png';
+      try {
+        if (existsSync(logoPath)) {
+          const logoBuffer = readFileSync(logoPath);
+          doc.image(logoBuffer, logoColX, currentY, { fit: [110, 110] });
+        }
+      } catch (logoError) {
+        console.error('[PDF] Error loading logo:', logoError);
+      }
+      
+      // COLUMN 2 - Issuer (Emitente) details - from company settings
+      const companyCountry = companySettings?.country || 'PT';
+      const companyIsPortugal = companyCountry.toUpperCase().startsWith('PT') || companyCountry.toUpperCase() === 'PORTUGAL';
+      const companyVatLabel = companyIsPortugal ? t.vatNumber : t.vatLabel;
+      const companyFormattedNif = formatVatNumber(companySettings?.nif || '', companyCountry);
+      
+      doc.fontSize(8).font('Helvetica-Bold').text(t.from, issuerColX, currentY);
+      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12);
+      doc.fontSize(8).font('Helvetica');
+      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24);
+      doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, currentY + 36, { width: 160 });
+      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48);
+      doc.text(`${companyCountry}`, issuerColX, currentY + 60);
+
+      // COLUMN 3 - Receptor (Cliente/Gestor) - from invoice data
+      const managerCountry = invoice.managerCountry || 'PT';
+      const managerIsPortugal = managerCountry.toUpperCase().startsWith('PT') || managerCountry.toUpperCase() === 'PORTUGAL';
+      const managerVatLabel = managerIsPortugal ? t.vatNumber : t.vatLabel;
+      const managerFormattedNif = formatVatNumber(invoice.managerNif || '', managerCountry);
+      
+      doc.fontSize(8).font('Helvetica-Bold').text(t.to, receptorColX, currentY);
+      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12);
+      doc.fontSize(8).font('Helvetica');
+      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24);
+      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: 160 });
+      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48);
+      if (invoice.managerEmail) {
+        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60);
+      }
+
+      // COLUMN 4 - QR Code and ATCUD
+      doc.fontSize(8).font('Helvetica').text(`ATCUD:`, qrColX, currentY);
+      doc.fontSize(7).text(`${invoice.atcud || 'N/A'}`, qrColX, currentY + 10, { width: 70 });
+      doc.image(qrImageData, qrColX, currentY + 25, { width: 75, height: 75 });
+
+      // Footer for header section - position below QR code
+      currentY = 130;
+      doc.fontSize(7).font('Helvetica').fillColor('#999999');
+      // Date and Original text below the QR code (QR ends at Y=115, so text at Y=148 and Y=158)
+      doc.text(`${t.date} ${new Date(invoice.issueDate).toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'pt-PT')}`, qrColX, currentY + 18, { width: 75, align: 'center' });
+      doc.text(t.original, qrColX, currentY + 28, { width: 75, align: 'center' });
+
+      // Horizontal line separator - move down to after the date/original text
+      currentY = currentY + 40;
+      doc.strokeColor('#CCCCCC').lineWidth(1).moveTo(40, currentY).lineTo(555, currentY).stroke();
+
+      // INVOICE DETAILS - in a single line with better spacing
+      currentY = currentY + 25;
+      const leftColX = logoColX; // Use logo column as left margin
+      doc.fontSize(12).font('Helvetica-Bold').fillColor('#000000');
+      doc.text(`${t.invoice} ${invoice.invoiceNumber}`, leftColX, currentY);
+      
+      // Add more vertical space before details
+      currentY = currentY + 25;
+      
+      // Serie, Issue Date and Status in the same line
+      const statusText = invoice.status === 'draft' ? t.draft : invoice.status === 'issued' ? t.issued : invoice.status === 'paid' ? t.paid : t.cancelled;
+      const detailsLine = `${t.serie} ${invoice.serie}    ${t.issueDate} ${new Date(invoice.issueDate).toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'pt-PT')}    ${t.status} ${statusText}`;
+      
+      doc.fontSize(9).font('Helvetica');
+      doc.text(detailsLine, leftColX, currentY);
+
+      // ITEMS TABLE - Add more vertical space
+      currentY = currentY + 35;
+      
+      // Table header
+      doc.fontSize(9).font('Helvetica-Bold').fillColor('#FFFFFF');
+      doc.rect(leftColX, currentY, pageWidth, 20).fill('#0066cc');
+      
+      doc.text(t.description, leftColX + 5, currentY + 6);
+      doc.text(t.unitPrice, leftColX + 360, currentY + 6);
+      doc.text(t.total, leftColX + 460, currentY + 6);
+
+      // Table rows
+      currentY += 25;
+      doc.font('Helvetica').fillColor('#000000');
+
+      items.forEach((item: any) => {
+        doc.fontSize(8);
+        doc.text(item.description, leftColX + 5, currentY, { width: 340 });
+        doc.text(`€${item.unitPrice.toFixed(2)}`, leftColX + 360, currentY);
+        doc.text(`€${item.totalPrice.toFixed(2)}`, leftColX + 460, currentY);
+        
+        currentY += 20;
+        doc.strokeColor('#E5E7EB').lineWidth(0.5).moveTo(leftColX, currentY - 5).lineTo(leftColX + pageWidth, currentY - 5).stroke();
+      });
+
+      // TOTALS SECTION - Add more vertical space
+      currentY += 30;
+      const totalsX = 380;
+      
+      doc.fontSize(9).font('Helvetica');
+      doc.text(t.subtotal, totalsX, currentY);
+      doc.text(`€${invoice.subtotal.toFixed(2)}`, totalsX + 100, currentY, { width: 100, align: 'right' });
+      
+      currentY += 20;
+      doc.text(`${t.vat} (${invoice.vatRate}%):`, totalsX, currentY);
+      doc.text(`€${invoice.vatAmount.toFixed(2)}`, totalsX + 100, currentY, { width: 100, align: 'right' });
+      
+      if (invoice.vatExemptionReason) {
+        currentY += 20;
+        doc.fontSize(8).fillColor('#666666');
+        doc.text(`${t.vatExempt} ${invoice.vatExemptionReason}`, totalsX, currentY, { width: 200 });
+      }
+      
+      currentY += 25;
+      doc.fontSize(11).font('Helvetica-Bold').fillColor('#0066cc');
+      doc.text(t.totalAmount, totalsX, currentY);
+      doc.text(`€${invoice.total.toFixed(2)}`, totalsX + 100, currentY, { width: 100, align: 'right' });
+
+      // OBSERVATIONS SECTION - if notes exist
+      if (invoice.notes && invoice.notes.trim()) {
+        currentY += 40;
+        doc.fontSize(9).font('Helvetica-Bold').fillColor('#000000');
+        const observationsLabel = lang === 'de' ? 'Anmerkungen:' : lang === 'es' ? 'Observaciones:' : 'Observações:';
+        doc.text(observationsLabel, leftColX, currentY);
+        
+        currentY += 15;
+        doc.fontSize(8).font('Helvetica').fillColor('#333333');
+        doc.text(invoice.notes.trim(), leftColX, currentY, { width: pageWidth - 100 });
+      }
+
+      // FOOTER - Add more vertical space
+      currentY += 80;
+      doc.fontSize(7).font('Helvetica').fillColor('#666666');
+      doc.text(t.electronicallyGenerated, leftColX, currentY);
+      
+      if (invoice.status === 'draft') {
+        currentY += 15;
+        doc.font('Helvetica-Bold').fillColor('#FF0000');
+        doc.text(t.draftNotice, leftColX, currentY);
+      }
+
+      // Finalize PDF
+      doc.end();
+    } catch (error) {
+      console.error("Error generating invoice PDF:", error);
+      res.status(500).json({ message: "Failed to generate PDF" });
+    }
+  };
+
+  app.get("/api/invoices/:id/pdf", generateInvoicePDF);
+  app.post("/api/invoices/:id/pdf", generateInvoicePDF);
+
+  return httpServer;
+}

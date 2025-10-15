@@ -1,0 +1,60 @@
+Crie um aplicativo web mobile-first em português para previsão de granizo na Europa usando análise meteorológica avançada
+
+Requisitos Funcionais:
+
+Interface mobile-first responsiva em português brasileiro
+Cobertura para Alemanha, Áustria, Suíça, França e Espanha
+Sistema de pontuação ponderada (0-100%) baseado em parâmetros meteorológicos científicos
+Integração com dados do DWD (Deutscher Wetterdienst)
+Análise aprimorada usando OpenAI GPT para interpretação contextual
+Alertas automáticos com níveis de risco em tempo real
+Sistema de Pontuação Meteorológica (Total: 100 pontos):
+
+CAPE - Energia Potencial Convectiva (0-25 pts)
+
+<500 J/kg: 0 pts | 500-1000: 5 pts | 1000-2000: 10 pts | 2000-3000: 20 pts | >3000: 25 pts
+Lifted Index (0-15 pts)
+
+0: 0 pts | 0 a -2: 5 pts | -2 a -4: 10 pts | <-4: 15 pts
+
+Nível de Congelamento (0-15 pts)
+
+3500m: 0 pts | 3000-3500m: 5 pts | 2500-3000m: 10 pts | <2500m: 15 pts
+
+Precipitação Convectiva (0-10 pts)
+
+Sem chuva: 0 pts | Leve: 5 pts | Intensa (>10mm/h): 10 pts
+Wind Shear 0-6km (0-10 pts)
+
+<10 m/s: 0 pts | 10-20 m/s: 5 pts | >20 m/s: 10 pts
+Temperatura Topo da Nuvem (0-10 pts)
+
+-30°C: 0 pts | -30 a -40°C: 5 pts | <-40°C: 10 pts
+
+Refletividade Radar (0-15 pts)
+
+<40 dBZ: 0 pts | 40-55 dBZ: 5 pts | >55 dBZ: 15 pts
+Classificação de Risco:
+
+0-30: Baixo (improvável)
+31-55: Moderado
+56-75: Alto
+76-100: Muito alto/provável
+Interface Requerida:
+
+Dashboard principal com mapa interativo da Europa
+Visualização em tempo real dos dados meteorológicos
+Cards de alerta por região com cores de severidade
+Histórico de eventos de granizo
+Previsões de 6-24 horas
+Notificações push para alertas críticos
+Modo escuro/claro
+PWA com funcionalidade offline
+Tecnologias:
+
+React/TypeScript com design responsivo
+Integração com APIs meteorológicas (DWD como fonte primária)
+OpenAI para análise contextual e geração de alertas inteligentes
+Mapas interativos para visualização geográfica
+Sistema de notificações em tempo real
+Objetivo: Criar uma ferramenta precisa e fácil de usar que combine dados meteorológicos científicos com análise de IA para fornecer alertas de granizo altamente confiáveis para profissionais e entusiastas meteorológicos na Europa.

@@ -1,0 +1,66 @@
+📋 Lista de Melhorias Prioritárias
+🏗️ Arquitetura & Estrutura
+Refatorar storage.ts - Dividir em serviços por domínio (ClientService, OrderService, FinancialService, etc.)
+Separação de camadas - Implementar camada de serviços entre rotas e storage
+BFF/Gateway - Criar uma camada de Backend-for-Frontend mais clara
+Desacoplamento - Reduzir responsabilidades acumuladas em um único serviço
+🧪 Testes & Qualidade
+Testes unitários - Adicionar cobertura de testes para serviços e lógica de negócio
+Testes de integração - Testar autenticação, autorização e fluxos críticos
+Testes E2E - Validar jornadas completas do usuário
+Cobertura de código - Estabelecer meta mínima de cobertura (ex: 80%)
+🚀 Performance & Otimização
+Paginação - Implementar em todas as listagens extensas (ordens, clientes, etc.)
+Lazy loading - Carregar dados sob demanda em vez de tudo de uma vez
+Cache granular - Melhorar política de invalidação do React Query
+Otimização de queries - Revisar e otimizar queries pesadas no banco
+🎨 UX/UI
+Skeletons/Loaders - Adicionar em todos os fluxos de carregamento
+Corrigir avisos do RadarChart - Resolver warnings de largura/altura zerada
+Estados vazios - Melhorar feedback quando não há dados
+Transições suaves - Adicionar animações e feedback visual
+🔧 Manutenibilidade
+Documentação técnica - Documentar arquitetura, fluxos e APIs
+Comentários de código - Adicionar em lógicas complexas
+README atualizado - Guia de instalação, configuração e desenvolvimento
+Convenções de código - Padronizar estilo e estrutura
+🔒 Segurança & Confiabilidade
+Tratamento de erros padronizado - Criar middleware/handler centralizado
+Validação consistente - Garantir validação em todas as entradas
+Logs estruturados - Implementar sistema de observabilidade (Winston, Pino)
+Rate limiting - Proteger APIs contra abuso
+🗄️ Banco de Dados
+Sistema de migrations formal - Usar Drizzle migrations em vez de DDL em runtime
+Índices otimizados - Adicionar índices em queries frequentes
+Backup automatizado - Melhorar estratégia de backup existente
+Seed data - Criar dados de teste consistentes
+📦 DevOps & Deploy
+Versionamento de API - Implementar /v1/, /v2/ para evitar breaking changes
+CI/CD pipeline - Automatizar testes e deploy
+Monitoramento - Adicionar APM (Application Performance Monitoring)
+Variáveis de ambiente - Melhorar gestão de configs por ambiente
+🔄 Código & Padrões
+Reduzir duplicação - Extrair lógica repetida de filtragem
+Service Layer - Mover lógica de negócio das rotas para serviços
+DTOs/Mappers - Padronizar transformação de dados
+Error handling - Substituir try-catch genéricos por tratamento específico
+📱 Funcionalidades
+Notificações - Sistema de alertas para usuários
+Exportação avançada - Melhorar PDFs e adicionar mais formatos
+Filtros salvos - Permitir usuários salvarem configurações de filtros
+Modo offline - Suporte básico para trabalho offline
+🎯 Prioridade Alta (Impacto Imediato)
+Testes unitários e integração
+Paginação nas listagens
+Sistema formal de migrations
+Skeletons/Loaders
+Refatorar storage.ts
+⚡ Prioridade Média (Melhoria Contínua)
+Documentação técnica
+Logs estruturados
+Otimização de queries
+Versionamento de API
+🌟 Prioridade Baixa (Nice to Have)
+Modo offline
+Notificações avançadas
+CI/CD completo

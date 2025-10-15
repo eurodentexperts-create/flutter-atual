@@ -1,0 +1,32 @@
+[14:16:27.569] Log Level: 2
+[14:16:27.587] VS Code version: 0.50.7
+[14:16:27.587] Remote-SSH version: remote-ssh@0.113.1
+[14:16:27.587] win32 x64
+[14:16:27.587] Picking SSH host
+[14:16:35.529] Selected replit-gsa
+[14:16:43.198] Checking ssh with "C:\Program Files\Google\Chrome\Application\ssh.exe -V"
+[14:16:43.200] Got error from ssh: spawn C:\Program Files\Google\Chrome\Application\ssh.exe ENOENT
+[14:16:43.201] Checking ssh with "C:\Program Files\Eclipse Adoptium\jdk-17.0.15.6-hotspot\bin\ssh.exe -V"
+[14:16:43.203] Got error from ssh: spawn C:\Program Files\Eclipse Adoptium\jdk-17.0.15.6-hotspot\bin\ssh.exe ENOENT
+[14:16:43.204] Checking ssh with "C:\Program Files (x86)\Common Files\Oracle\Java\java8path\ssh.exe -V"
+[14:16:43.205] Got error from ssh: spawn C:\Program Files (x86)\Common Files\Oracle\Java\java8path\ssh.exe ENOENT
+[14:16:43.206] Checking ssh with "C:\Program Files (x86)\Common Files\Oracle\Java\javapath\ssh.exe -V"
+[14:16:43.206] Got error from ssh: spawn C:\Program Files (x86)\Common Files\Oracle\Java\javapath\ssh.exe ENOENT
+[14:16:43.206] Checking ssh with "C:\Windows\system32\ssh.exe -V"
+[14:16:43.207] Got error from ssh: spawn C:\Windows\system32\ssh.exe ENOENT
+[14:16:43.207] Checking ssh with "C:\Windows\ssh.exe -V"
+[14:16:43.208] Got error from ssh: spawn C:\Windows\ssh.exe ENOENT
+[14:16:43.208] Checking ssh with "C:\Windows\System32\Wbem\ssh.exe -V"
+[14:16:43.209] Got error from ssh: spawn C:\Windows\System32\Wbem\ssh.exe ENOENT
+[14:16:43.209] Checking ssh with "C:\Windows\System32\WindowsPowerShell\v1.0\ssh.exe -V"
+[14:16:43.209] Got error from ssh: spawn C:\Windows\System32\WindowsPowerShell\v1.0\ssh.exe ENOENT
+[14:16:43.210] Checking ssh with "C:\Windows\System32\OpenSSH\ssh.exe -V"
+[14:16:43.237] > OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2
+
+[14:16:43.242] Remote command length: 192/8192 characters
+[14:16:43.242] Running script with connection command: "C:\Windows\System32\OpenSSH\ssh.exe" -T -o ClearAllForwardings=true "replit-gsa" powershell
+[14:16:43.245] Terminal shell path: C:\WINDOWS\System32\cmd.exe
+[14:16:43.674] > [?9001h[?1004h
+[14:16:43.695] > ssh: Could not resolve hostname workspace.jsjimportados.repl.co: Este anfitri\343o n\343o \351 conhecido.
+> ]0;C:\WINDOWS\System32\cmd.exe
+[14:16:44.970] "Uninstall VS Code Server" terminal command done

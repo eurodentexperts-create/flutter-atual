@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ import { Link, useLocation } from "wouter";
 import { HeaderMenu } from "@/components/header-menu";
 import { GlobalSearch } from "@/components/global-search";
 import { useTranslation } from 'react-i18next';
+import { SplashScreen } from "@/components/SplashScreen";
+import { Capacitor } from '@capacitor/core';
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -309,6 +312,24 @@ function Router() {
 }
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const isNative = Capacitor.isNativePlatform();
+
+  useEffect(() => {
+    // Only show splash screen on native mobile apps
+    if (!isNative) {
+      setShowSplash(false);
+    }
+  }, [isNative]);
+
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+  };
+
+  if (showSplash && isNative) {
+    return <SplashScreen onComplete={handleSplashComplete} />;
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

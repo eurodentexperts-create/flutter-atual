@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.gsa.automotive',
-  appName: 'GSA Automotive',
+  appId: 'com.eurodentexperts.app',
+  appName: 'Euro Dent Experts',
   webDir: 'dist/public',
   server: {
     androidScheme: 'https',
@@ -19,10 +19,14 @@ const config: CapacitorConfig = {
       requireAltitude: false
     },
     SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#3b82f6',
+      launchShowDuration: 0,
+      backgroundColor: '#1e40af',
       androidSplashResourceName: 'splash',
-      iosSplashResourceName: 'Default'
+      iosSplashResourceName: 'Default',
+      showSpinner: false,
+      androidScaleType: 'CENTER_CROP',
+      splashFullScreen: true,
+      splashImmersive: true
     }
   },
   ios: {

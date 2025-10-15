@@ -1,0 +1,7 @@
+{
+  "name": "GSA Automotive",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react"
+}

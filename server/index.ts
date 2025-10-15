@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import fileUpload from "express-fileupload";
+import cors from "cors";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeBackupScheduler } from "./backup-scheduler";
@@ -7,6 +8,20 @@ import { db } from "./db";
 import { sql } from "drizzle-orm";
 
 const app = express();
+
+// Configure CORS for mobile app support
+app.use(cors({
+  origin: [
+    'capacitor://localhost',
+    'http://localhost',
+    'http://localhost:5000',
+    'https://eurodentexperts.com'
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 app.use(fileUpload({

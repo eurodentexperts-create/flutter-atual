@@ -6,3 +6,7 @@ vite.config.ts.*
 *.tar.gz
 backups/
 attached_assets/backup-*.json
+
+# Capacitor native platforms (gerados no build)
+android/
+ios/

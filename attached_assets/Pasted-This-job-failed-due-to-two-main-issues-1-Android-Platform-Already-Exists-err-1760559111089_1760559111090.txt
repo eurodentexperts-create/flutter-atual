@@ -1,0 +1,67 @@
+This job failed due to two main issues:
+
+1. **Android Platform Already Exists**  
+   ```
+   [error] androidThe job failed for two main reasons:
+
+1. **Android Platform Already Exists**  
+   The step for adding the Android platform (`npx platform already exists.
+   To re-add this platform cap add android`) failed because the platform was already present. To fix this, replace:
+   ```yaml
+   - name: Add Android platform
+    , first remove ./android, then run this command again.
+   WARNING: run: npx cap add android || echo "Android already added"
+ Your native project will be completely removed.
+   ```
+   - Solution: Before adding the android platform   ```
+   with, ensure the `./android` directory does not exist:
+   ```yaml
+   - name: Add Android platform
+     run: if [ !. You can use a script step in your workflow to -d "android" ]; then npx cap add android; else echo "Android already added"; fi remove it:
+   ```yaml
+   - name: Remove existing Android platform
+   ```
+   This ensures the command only runs if the directory does not exist.
+
+2. **GitHub Release Failed with
+     run: |
+       rm -rf ./android
+   ```
+   Then, add the platform as Status: 403**  
+   The release step failed due to insufficient permissions (HTTP 403). This usually happens if usual.
+
+2. **GitHub Release Failed with status: 403**  
+   ```
+   ⚠️ GitHub release failed with status: 403
+   ...
+   the workflow’s `GITHUB_TOKEN` does not have ##[error]Too many retries.
+   ```
+   - Solution: the required permissions to create a release.  
+ The 403 error means your workflow does not have sufficient permissions   - Go to your repository’s settings and ensure that the to create a release. Make sure your workflow uses workflow token has write permissions for releases a.
+   - If using a fine-grained token, update your Personal Access Token (PAT) with `repo` scope, not the default `GITHUB_TOKEN`, for release creation. workflow to use a personal access token with `repo` scope Update your workflow like this:
+   ```yaml
+:
+     ```yaml
+     env:
+       GITHUB_TOKEN:   - name: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+     ```
+     Create Release
+     env:
+       GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+     run: |
+       # your and add `PERSONAL_ACCESS_TOKEN` as a secret in your repository release command, e.g. npx semantic-release
+.
+
+**Summary of solutions:**  
+- Update the   ```
+   Also, add `PERSONAL_ACCESS_TOKEN` as a secret in your Android platform step to avoid unnecessary errors.
+- Ensure your workflow token has proper permissions or use a repository.
+
+**Summary of Fixes:**
+- Add a step personal access token.
+
+You can review and edit the to remove the `./android` directory before re- workflow file here:  
+[.github/workflows/android-buildadding the platform.
+- Use a PAT with `repo` scope for.yml (ref: b5243e7f1b465fe940f08698e7e release creation, not the default `GITHUB_TOKEN`.
+
+If you want to see the actual failing workflow or550a02573ee2d)](https://github.com/ referenced code, let mergatiramossas/GSA know!-app/blob/b5243e7f1b465fe940f08698e7e550a02573ee2d/.github/workflows/android-build.yml)

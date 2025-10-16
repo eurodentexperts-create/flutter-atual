@@ -14,6 +14,7 @@ app.use(cors({
   origin: [
     'capacitor://localhost',
     'http://localhost',
+    'https://localhost',
     'http://localhost:5000',
     'https://eurodentexperts.com'
   ],

@@ -9,6 +9,9 @@ const config: CapacitorConfig = {
     cleartext: true
   },
   plugins: {
+    CapacitorHttp: {
+      enabled: true
+    },
     Camera: {
       saveToGallery: true,
       quality: 90,

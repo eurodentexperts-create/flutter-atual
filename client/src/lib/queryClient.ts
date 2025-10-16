@@ -1,10 +1,23 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { getApiUrl } from "./api-config";
+import { Capacitor } from '@capacitor/core';
+import { CapacitorHttp, HttpResponse } from '@capacitor/core';
 
-async function throwIfResNotOk(res: Response) {
-  if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+async function throwIfResNotOk(res: Response | HttpResponse) {
+  const isCapacitorResponse = 'status' in res && 'data' in res;
+  
+  if (isCapacitorResponse) {
+    const httpRes = res as HttpResponse;
+    if (httpRes.status < 200 || httpRes.status >= 300) {
+      const text = typeof httpRes.data === 'string' ? httpRes.data : JSON.stringify(httpRes.data);
+      throw new Error(`${httpRes.status}: ${text}`);
+    }
+  } else {
+    const fetchRes = res as Response;
+    if (!fetchRes.ok) {
+      const text = (await fetchRes.text()) || fetchRes.statusText;
+      throw new Error(`${fetchRes.status}: ${text}`);
+    }
   }
 }
 
@@ -24,7 +37,28 @@ export async function apiRequest(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(getApiUrl(url), {
+  const fullUrl = getApiUrl(url);
+
+  if (Capacitor.isNativePlatform()) {
+    const response = await CapacitorHttp.request({
+      url: fullUrl,
+      method: method as any,
+      headers,
+      data: data ? data : undefined,
+    });
+
+    await throwIfResNotOk(response);
+
+    return new Response(
+      typeof response.data === 'string' ? response.data : JSON.stringify(response.data),
+      {
+        status: response.status,
+        headers: new Headers(response.headers || {}),
+      }
+    );
+  }
+
+  const res = await fetch(fullUrl, {
     method,
     headers,
     body: data ? JSON.stringify(data) : undefined,
@@ -49,7 +83,23 @@ export const getQueryFn: <T>(options: {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    const res = await fetch(getApiUrl(url), {
+    const fullUrl = getApiUrl(url);
+
+    if (Capacitor.isNativePlatform()) {
+      const response = await CapacitorHttp.get({
+        url: fullUrl,
+        headers,
+      });
+
+      if (unauthorizedBehavior === "returnNull" && response.status === 401) {
+        return null;
+      }
+
+      await throwIfResNotOk(response);
+      return response.data;
+    }
+
+    const res = await fetch(fullUrl, {
       method: 'GET',
       headers,
       credentials: 'include'

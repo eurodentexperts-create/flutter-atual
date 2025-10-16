@@ -1,0 +1,108 @@
+Boa pergunta, Alexsandro 👇
+
+O trecho que você mostrou:
+
+```xml
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:amazon="http://schemas.amazon.com/apk/res/android">
+<application  android:usesCleartextTraffic="true">
+
+</application>
+
+</manifest>
+```
+
+não está **errado**, mas está **incompleto** e um pouco fora do padrão esperado para o arquivo `AndroidManifest.xml` de um app Capacitor.
+Vou te explicar o que está acontecendo 👇
+
+---
+
+### 🧩 1. Estrutura mínima esperada
+
+Um `AndroidManifest.xml` típico (gerado automaticamente pelo Capacitor ou pelo Android Studio) tem bem mais coisas.
+Por exemplo:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.eurodentexperts.app">
+
+    <application
+        android:name=".MainApplication"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name="com.eurodentexperts.app.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <meta-data android:name="android.max_aspect" android:value="2.1" />
+
+    </application>
+
+</manifest>
+```
+
+---
+
+### ⚠️ 2. O que está estranho no seu arquivo
+
+| Problema                                     | Explicação                                                                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ausência do `package`**                    | Todo `manifest` precisa ter o atributo `package="com.seuapp.id"`.                                                                                           |
+| **Namespace Amazon (`xmlns:amazon`)**        | Isso **não é padrão** e normalmente não é incluído (a menos que o app seja distribuído na Amazon Appstore).                                                 |
+| **Falta das atividades (`MainActivity`)**    | Sem ela, o Android não sabe qual tela inicial abrir.                                                                                                        |
+| **Arquivo aparentemente manual ou quebrado** | Provavelmente esse `AndroidManifest.xml` é um arquivo auxiliar (de `android/app/src/main/` ou `android/app/src/debug/`), ou foi sobrescrito acidentalmente. |
+
+---
+
+### ✅ 3. O que **deve estar no lugar certo**
+
+Verifique se seu arquivo completo está no caminho:
+
+```
+android/app/src/main/AndroidManifest.xml
+```
+
+E se dentro dele há a **estrutura completa** parecida com o exemplo acima.
+O Capacitor gera e mantém esse arquivo automaticamente quando você executa:
+
+```bash
+npx cap sync android
+```
+
+---
+
+### 💡 4. Se o seu objetivo era apenas permitir HTTP (não HTTPS)
+
+A linha abaixo é **correta e suficiente**:
+
+```xml
+android:usesCleartextTraffic="true"
+```
+
+Mas ela deve estar **dentro do `<application>`** de um manifest completo (como o exemplo que mostrei).
+
+---
+
+Se quiser, posso te mostrar **o AndroidManifest.xml ideal** para o seu app *Euro Dent Experts*, já ajustado para:
+
+* uso com Capacitor 5
+* HTTP permitido
+* splash screen configurado
+* câmera e geolocalização habilitadas.
+
+Quer que eu monte esse modelo completo?

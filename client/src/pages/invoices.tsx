@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { downloadFile } from '@/plugins/capacitor';
 import { 
   FileText, 
   Plus, 
@@ -241,20 +242,18 @@ export default function Invoices() {
       const response = await apiRequest(`/api/invoices/${invoice.id}/pdf?lang=${currentLang}`, 'GET');
       const pdfBlob = await response.blob();
       
-      // Create a blob and download
-      const url = URL.createObjectURL(pdfBlob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${invoice.invoiceNumber.replace(/\s+/g, '_')}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      // Download file using native API on mobile or web download
+      const fileName = `${invoice.invoiceNumber.replace(/\s+/g, '_')}.pdf`;
+      const success = await downloadFile({ blob: pdfBlob, fileName });
       
-      toast({
-        title: "PDF baixado com sucesso",
-        description: `Fatura ${invoice.invoiceNumber}`,
-      });
+      if (success) {
+        toast({
+          title: "PDF baixado com sucesso",
+          description: `Fatura ${invoice.invoiceNumber} salva em Documentos`,
+        });
+      } else {
+        throw new Error('Falha ao salvar arquivo');
+      }
     } catch (error) {
       toast({
         title: "Erro",

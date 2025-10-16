@@ -5,14 +5,23 @@ The GSA (Gestão de Serviços Automotivos) is a comprehensive automotive service
 
 ## Recent Changes
 - **October 16, 2025**:
+  - **✅ Mobile File Downloads Implemented**: Fixed files not being saved to accessible location on mobile
+    - **Issue**: Downloads using `link.click()` worked on web but files went to inaccessible temporary location on Android/iOS
+    - **Solution**: Created `downloadFile()` function in `client/src/plugins/capacitor.ts` that uses Filesystem API for mobile
+    - **Mobile Behavior**: Files saved to Documents directory (accessible via file manager)
+    - **Web Behavior**: Traditional browser download (unchanged)
+    - **Updated Pages**: invoices.tsx, settings.tsx now use native file saving
+    - **Location**: Mobile files saved to `Documents/` folder, web files to browser's Downloads folder
+    - **Result**: Users can now find downloaded invoices, backups, and reports in their Documents folder
   - **✅ Android Runtime Permissions Implemented**: Fixed app not requesting camera and geolocation permissions
     - **Issue**: Android 6.0+ requires runtime permission requests, but app was calling Camera/Geolocation APIs directly without requesting permissions first
     - **Solution**: Updated `client/src/plugins/capacitor.ts` to check and request permissions before using native features
     - **takePicture()**: Now calls `Camera.checkPermissions()` and `Camera.requestPermissions()` before capturing photos
     - **getCurrentPosition()**: Now calls `Geolocation.checkPermissions()` and `Geolocation.requestPermissions()` before getting location
     - **watchPosition()**: Now requests permissions before starting position monitoring
-    - **Permission Flow**: Check current status → If not granted, request → If denied, log error and return null
-    - **Result**: App will now display Android's native permission dialogs when users try to use camera or location features
+    - **Permission Flow**: Check current status → If not granted or prompt, request → If denied, log error and return null
+    - **iOS Support**: Accepts 'limited' photo access (partial library access)
+    - **Result**: App displays Android/iOS native permission dialogs when users try to use camera or location features
     - **AndroidManifest.xml**: Already had all necessary permissions declared (CAMERA, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, READ_MEDIA_IMAGES)
     - **Next Steps**: User needs to rebuild APK via GitHub Actions and test on physical device
   - **✅ Mobile UI Improvements**: Fixed splash screen logo and bottom navigation bar overlap

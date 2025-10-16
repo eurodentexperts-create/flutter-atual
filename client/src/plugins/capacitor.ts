@@ -390,6 +390,68 @@ export async function fileExists(fileName: string): Promise<boolean> {
   return localStorage.getItem(fileName) !== null;
 }
 
+export interface DownloadFileOptions {
+  blob: Blob;
+  fileName: string;
+  mimeType?: string;
+}
+
+export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOptions): Promise<boolean> {
+  const { isNative } = getPlatformInfo();
+  
+  if (isNative) {
+    try {
+      const reader = new FileReader();
+      
+      return new Promise<boolean>((resolve) => {
+        reader.onloadend = async () => {
+          try {
+            const base64Data = (reader.result as string).split(',')[1];
+            
+            const result = await Filesystem.writeFile({
+              path: fileName,
+              data: base64Data,
+              directory: Directory.Documents,
+              recursive: true
+            });
+            
+            console.log('File saved to:', result.uri);
+            resolve(true);
+          } catch (error) {
+            console.error('Error saving file:', error);
+            resolve(false);
+          }
+        };
+        
+        reader.onerror = () => {
+          console.error('Error reading blob');
+          resolve(false);
+        };
+        
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error downloading file on native:', error);
+      return false;
+    }
+  }
+  
+  try {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    return true;
+  } catch (error) {
+    console.error('Error downloading file on web:', error);
+    return false;
+  }
+}
+
 export async function requestPermissions(): Promise<{
   camera: boolean;
   location: boolean;
@@ -448,5 +510,6 @@ export default {
   readFile,
   deleteFile,
   fileExists,
+  downloadFile,
   requestPermissions
 };

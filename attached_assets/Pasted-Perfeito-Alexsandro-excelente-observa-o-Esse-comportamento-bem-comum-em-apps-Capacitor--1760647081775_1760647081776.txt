@@ -1,0 +1,126 @@
+Perfeito, Alexsandro — excelente observação. 👇
+Esse comportamento é **bem comum em apps Capacitor**, e não está relacionado a erro no `AndroidManifest.xml`, e sim **à forma como o Capacitor e o Android lidam com permissões em tempo de execução** (runtime permissions).
+
+Vamos direto ao ponto:
+
+---
+
+## ⚠️ O que está acontecendo
+
+Mesmo que o `AndroidManifest.xml` contenha todas as permissões, **desde o Android 6 (API 23)** o sistema **não concede automaticamente** essas permissões ao instalar o app.
+
+👉 As permissões precisam ser **solicitadas dinamicamente** dentro do app, via **JavaScript / TypeScript**, no momento em que o recurso é usado.
+
+Ou seja:
+
+* O Manifest apenas **declara** o que o app *pode* pedir.
+* Mas o app **precisa pedir explicitamente ao usuário** na primeira vez que usa câmera, localização, etc.
+
+---
+
+## ✅ Como corrigir (solicitar permissões corretamente)
+
+### 🧭 1. **Geolocalização**
+
+Use o plugin oficial do Capacitor:
+
+```ts
+import { Geolocation } from '@capacitor/geolocation';
+
+const requestLocationPermission = async () => {
+  const perm = await Geolocation.requestPermissions();
+  console.log('Permissão de localização:', perm);
+};
+```
+
+> 🔹 Isso abrirá o pop-up do Android pedindo acesso à localização.
+> 🔹 Depois você pode chamar `Geolocation.getCurrentPosition()` normalmente.
+
+---
+
+### 📸 2. **Câmera e galeria**
+
+Mesmo caso — é necessário **pedir permissão manualmente**.
+
+```ts
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+
+const requestCameraPermission = async () => {
+  const perm = await Camera.requestPermissions();
+  console.log('Permissão da câmera:', perm);
+};
+
+// Exemplo de uso real
+const takePhoto = async () => {
+  await requestCameraPermission();
+
+  const image = await Camera.getPhoto({
+    quality: 90,
+    allowEditing: false,
+    resultType: CameraResultType.Base64,
+    source: CameraSource.Camera
+  });
+
+  console.log(image.base64String);
+};
+```
+
+> 🔹 O método `Camera.requestPermissions()` é o que aciona a janela do Android.
+> 🔹 Você pode chamar ele assim que o app iniciar ou só quando o usuário for tirar a foto.
+
+---
+
+### 🗺️ 3. **Permissões específicas (Android 13+)**
+
+Se você estiver salvando imagens no armazenamento, pode precisar solicitar também:
+
+```ts
+import { Permissions } from '@capacitor/permissions';
+
+const requestMediaPermissions = async () => {
+  const perm = await Permissions.request({ name: 'photos' });
+  console.log('Permissão de mídia:', perm);
+};
+```
+
+---
+
+## ⚙️ Dica prática
+
+Um padrão usado em muitos apps Capacitor é criar um **serviço de inicialização** que pede todas as permissões ao abrir o app:
+
+```ts
+export const requestAllPermissions = async () => {
+  try {
+    await Geolocation.requestPermissions();
+    await Camera.requestPermissions();
+  } catch (err) {
+    console.error('Erro ao pedir permissões:', err);
+  }
+};
+```
+
+E no início da aplicação (por exemplo, no `App.tsx` ou `App.vue`):
+
+```ts
+import { requestAllPermissions } from './services/permissions';
+
+requestAllPermissions();
+```
+
+---
+
+## 💡 Resumo
+
+| Permissão       | Onde declarar                                        | Como pedir    |
+| --------------- | ---------------------------------------------------- | ------------- |
+| Internet        | Manifest                                             | automática    |
+| Câmera          | Manifest + `Camera.requestPermissions()`             | popup aparece |
+| Localização     | Manifest + `Geolocation.requestPermissions()`        | popup aparece |
+| Galeria / Mídia | Manifest + `Permissions.request({ name: 'photos' })` | popup aparece |
+
+---
+
+Se quiser, posso te montar um **arquivo `permissions.ts` completo**, pronto pra importar e chamar no início do app, que cobre **Câmera, Localização e Armazenamento**, tudo compatível com **Capacitor 5 e Android 13+**.
+
+Quer que eu gere esse módulo pra você?

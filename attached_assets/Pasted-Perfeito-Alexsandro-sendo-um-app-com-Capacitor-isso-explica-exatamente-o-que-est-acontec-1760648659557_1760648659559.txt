@@ -1,0 +1,123 @@
+Perfeito, Alexsandro 👌 — sendo um app com **Capacitor**, isso explica exatamente o que está acontecendo.
+
+👉 Mesmo que o app exiba “PDF gerado com sucesso”, **ele não está realmente salvando o arquivo** porque:
+
+* o **Capacitor não solicita permissões automaticamente** (você precisa chamar explicitamente o `requestPermissions()` do plugin);
+* e, dependendo do diretório que você está tentando salvar (`Downloads`, `Documents` etc.), o Android **bloqueia o acesso** se a permissão não for pedida corretamente.
+
+---
+
+## ⚙️ Solução prática para o Capacitor
+
+### ✅ 1️⃣ Use o plugin oficial de arquivos
+
+O Capacitor já traz o `Filesystem` integrado.
+
+Exemplo seguro para salvar PDF **sem precisar de permissão manual**:
+
+```typescript
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+
+async function salvarPDF(base64Data: string, nomeArquivo: string) {
+  try {
+    const result = await Filesystem.writeFile({
+      path: `${nomeArquivo}.pdf`,
+      data: base64Data, // base64 do PDF
+      directory: Directory.Documents, // Pode ser Documents ou Data
+      recursive: true
+    });
+
+    console.log('PDF salvo com sucesso em:', result.uri);
+    return result.uri;
+  } catch (error) {
+    console.error('Erro ao salvar PDF:', error);
+  }
+}
+```
+
+📍 Isso grava o PDF **no sandbox do app**, e não exige permissão.
+Se quiser deixar o arquivo visível ao usuário, use o plugin `Share` ou `Browser` para abrir:
+
+```typescript
+import { Share } from '@capacitor/share';
+
+async function compartilharPDF(uri: string) {
+  await Share.share({
+    title: 'Orçamento PDF',
+    text: 'Segue o orçamento gerado pelo Euro Dent Experts',
+    url: uri,
+    dialogTitle: 'Compartilhar PDF'
+  });
+}
+```
+
+---
+
+### ✅ 2️⃣ Se você quiser salvar no diretório público `/Downloads`
+
+Aí sim precisa **pedir permissão explicitamente**.
+
+#### 🧩 Instale o plugin de permissões
+
+```bash
+npm install @capacitor/filesystem
+npx cap sync
+```
+
+#### 🧠 No AndroidManifest.xml
+
+Adicione:
+
+```xml
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+```
+
+#### 📱 E no código:
+
+```typescript
+import { Filesystem } from '@capacitor/filesystem';
+
+async function solicitarPermissoes() {
+  const result = await Filesystem.requestPermissions();
+  console.log('Permissões:', result);
+}
+```
+
+Depois, você pode salvar assim:
+
+```typescript
+await Filesystem.writeFile({
+  path: `${nomeArquivo}.pdf`,
+  data: base64Data,
+  directory: Directory.ExternalStorage, // Isso salva no armazenamento público
+});
+```
+
+> ⚠️ No Android 11+ (`Scoped Storage`), mesmo com permissão, às vezes o sistema ainda bloqueia gravação direta.
+> Nesse caso, a forma moderna é usar o `Storage Access Framework` (permitindo o usuário escolher o local de salvamento).
+
+---
+
+### ✅ 3️⃣ Se quiser testar se o app está pedindo as permissões corretamente:
+
+Rode:
+
+```bash
+adb logcat | grep "Capacitor"
+```
+
+ou olhe no **Logcat** do Android Studio após clicar em “Baixar PDF” — você verá se há erro tipo:
+
+```
+Permission denied: write to /storage/emulated/0/Download
+```
+
+---
+
+Se quiser, me mostra o trecho do seu código que está gerando e baixando o PDF (a parte onde chama o `Filesystem.writeFile()` ou `download()`), e eu te digo exatamente:
+
+* onde adicionar a solicitação de permissão, ou
+* como adaptar para que funcione sem precisar pedir permissão nenhuma.
+
+Quer colar esse trecho aqui?

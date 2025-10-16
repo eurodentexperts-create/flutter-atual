@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Geolocation, Position } from '@capacitor/geolocation';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 export interface PlatformInfo {
   isNative: boolean;
@@ -437,32 +438,11 @@ export interface DownloadFileOptions {
 }
 
 export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOptions): Promise<boolean> {
-  const { isNative } = getPlatformInfo();
+  const { isNative, platform } = getPlatformInfo();
   
   if (isNative) {
     try {
-      // ALWAYS request storage permissions on mobile (critical for Android 13+)
-      console.log('[Download] Requesting storage permissions for file:', fileName);
-      
-      try {
-        const fsPermissions = await Filesystem.checkPermissions();
-        console.log('[Download] Current filesystem permissions:', fsPermissions);
-        
-        // Request if not granted (ALWAYS on first use)
-        if (fsPermissions.publicStorage !== 'granted') {
-          console.log('[Download] Storage not granted, requesting permissions...');
-          const requested = await Filesystem.requestPermissions();
-          console.log('[Download] Permissions after request:', requested);
-          
-          if (requested.publicStorage === 'denied') {
-            console.error('[Download] Storage permission denied');
-            alert('Permissão de armazenamento negada. Por favor, habilite nas configurações do dispositivo para salvar arquivos.');
-            return false;
-          }
-        }
-      } catch (permErr) {
-        console.log('[Download] Filesystem permissions check not available:', permErr);
-      }
+      console.log('[Download] Starting native download for:', fileName);
       
       const reader = new FileReader();
       
@@ -471,16 +451,42 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
           try {
             const base64Data = (reader.result as string).split(',')[1];
             
-            console.log('[Download] Saving file to Documents directory...');
+            // Step 1: Save to app cache (NO permissions needed - works on ALL Android versions)
+            console.log('[Download] Saving file to cache directory (no permissions needed)...');
             const result = await Filesystem.writeFile({
               path: fileName,
               data: base64Data,
-              directory: Directory.Documents,
+              directory: Directory.Cache, // Cache dir = no permissions needed
               recursive: true
             });
             
-            console.log('[Download] File saved successfully to:', result.uri);
-            resolve(true);
+            console.log('[Download] File saved to cache:', result.uri);
+            
+            // Step 2: Use Share API to let user save where they want (Android 13+ compatible)
+            console.log('[Download] Opening share dialog...');
+            
+            try {
+              await Share.share({
+                title: 'Salvar PDF',
+                text: `Arquivo: ${fileName}`,
+                url: result.uri,
+                dialogTitle: 'Salvar arquivo em...'
+              });
+              
+              console.log('[Download] Share dialog opened successfully');
+              resolve(true);
+            } catch (shareError: any) {
+              // User canceled share - file still in cache
+              if (shareError?.message?.includes('canceled') || shareError?.message?.includes('cancelled')) {
+                console.log('[Download] User canceled share, file remains in cache');
+                alert(`Arquivo salvo temporariamente em:\n${result.uri}\n\nUse o botão compartilhar novamente para salvar permanentemente.`);
+                resolve(true);
+              } else {
+                console.error('[Download] Share error:', shareError);
+                alert(`Arquivo salvo em:\n${result.uri}\n\nErro ao compartilhar: ${shareError?.message || 'Desconhecido'}`);
+                resolve(true); // Still success - file is saved in cache
+              }
+            }
           } catch (error) {
             console.error('[Download] Error saving file:', error);
             alert(`Erro ao salvar arquivo: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
@@ -503,6 +509,7 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
     }
   }
   
+  // Web download (unchanged)
   try {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

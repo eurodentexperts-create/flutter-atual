@@ -26,8 +26,8 @@ Preferred communication style: Simple, everyday language.
 - **Data Layer Architecture**: Service-based architecture with 10 domain services (User, Client, Budget, ServiceOrder, Schedule, PaymentRequest, FinancialRecord, Audit, Invoice, CompanySettings) utilizing a `BaseService` pattern for shared logging, DB access, and error handling. A `StorageFacade` provides backward compatibility.
 - **Pagination**: Client-side pagination implemented for major listing pages (Services, Budgets, Clients) using a reusable `DataPagination` component and `usePagination` hook, optimized for current dataset sizes and compatible with filtering.
 - **Mobile API Requests**: Uses CapacitorHttp plugin for native mobile API requests to ensure report data loads correctly on Android/iOS.
-- **Mobile File Downloads**: Utilizes Capacitor Filesystem API to save downloaded files (invoices, backups) to accessible device directories (e.g., Documents folder) on mobile.
-- **Runtime Permissions**: Implemented runtime permission requests for Camera and Geolocation on Android/iOS using Capacitor plugins.
+- **Mobile File Downloads (Android 13+ Compatible)**: Uses two-step approach: (1) Save to app cache (Directory.Cache - no permissions needed), (2) Use @capacitor/share plugin to let user choose where to save permanently. This approach is fully compatible with Android 13+ Scoped Storage restrictions.
+- **Runtime Permissions**: Implemented runtime permission requests for Camera and Geolocation on Android/iOS using Capacitor plugins. Storage permissions removed as they're no longer needed with Share API approach.
 - **Performance Optimization**: Listing endpoints exclude heavy blob columns (e.g., images) to prevent out-of-memory errors and improve query performance.
 - **SAF-T Export**: Implemented SAF-T (Standard Audit File for Tax) XML export for Portuguese tax authority compliance, generating SAF-T PT v1.04_01 format.
 - **ATCUD Support**: Implemented support for 4 separate ATCUD validation codes for different document types (Fatura, Fatura-Recibo, Nota de Crédito, Nota de Débito) with corresponding series.

@@ -181,119 +181,49 @@ export default function Reports() {
     enabled: isAdmin || isManager,
   });
 
-  // Query para buscar ordens de serviço com filtros aplicados
+  // Query para buscar ordens de serviço (uses default CapacitorHttp-compatible queryFn)
+  const serviceOrdersQueryKey = useMemo(() => {
+    const params = new URLSearchParams();
+    params.append('dateFrom', filters.dateFrom);
+    params.append('dateTo', filters.dateTo);
+    if (filters.technicianId !== 'all') params.append('technicianId', filters.technicianId);
+    if (filters.clientIds.length > 0) {
+      filters.clientIds.forEach(id => params.append('clientId', id));
+    }
+    if (filters.serviceType !== 'all') params.append('serviceType', filters.serviceType);
+    if (filters.statuses.length > 0) {
+      filters.statuses.forEach(status => params.append('status', status));
+    }
+    return `/api/reports/service-orders?${params.toString()}`;
+  }, [filters]);
+
   const { data: serviceOrders = [], isLoading: ordersLoading } = useQuery<ServiceOrderReport[]>({
-    queryKey: ['/api/reports/service-orders', filters.dateFrom, filters.dateTo, filters.technicianId, filters.clientIds, filters.serviceType, filters.statuses],
-    queryFn: async () => {
-      try {
-        // Construir URL com parâmetros de consulta
-        let url = '/api/reports/service-orders';
-        const params = new URLSearchParams();
-        
-        params.append('dateFrom', filters.dateFrom);
-        params.append('dateTo', filters.dateTo);
-        if (filters.technicianId !== 'all') params.append('technicianId', filters.technicianId);
-        if (filters.clientIds.length > 0) {
-          filters.clientIds.forEach(id => params.append('clientId', id));
-        }
-        if (filters.serviceType !== 'all') params.append('serviceType', filters.serviceType);
-        if (filters.statuses.length > 0) {
-          filters.statuses.forEach(status => params.append('status', status));
-        }
-        
-        if (params.toString()) {
-          url += `?${params.toString()}`;
-        }
-        
-        const token = localStorage.getItem('authToken');
-        const headers: Record<string, string> = {};
-        
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-        
-        const response = await fetch(url, { headers });
-        if (!response.ok) {
-          throw new Error(`Failed to fetch service orders: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        return data;
-      } catch (error) {
-        // Error handling: failed to fetch service orders
-        return [];
-      }
-    },
+    queryKey: [serviceOrdersQueryKey],
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
     enabled: !!user,
   });
 
-  // Dados para relatório por técnico
+  // Dados para relatório por técnico (uses default CapacitorHttp-compatible queryFn)
+  const techniciansQueryKey = useMemo(() => {
+    const params = new URLSearchParams();
+    params.append('dateFrom', filters.dateFrom);
+    params.append('dateTo', filters.dateTo);
+    return `/api/reports/technicians?${params.toString()}`;
+  }, [filters.dateFrom, filters.dateTo]);
+
   const { data: techniciansData = [], isLoading: techniciansLoading } = useQuery<any[]>({
-    queryKey: ['/api/reports/technicians', filters.dateFrom, filters.dateTo],
-    queryFn: async () => {
-      try {
-        // Construir URL com parâmetros de consulta
-        let url = '/api/reports/technicians';
-        const params = new URLSearchParams();
-        
-        params.append('dateFrom', filters.dateFrom);
-        params.append('dateTo', filters.dateTo);
-        
-        if (params.toString()) {
-          url += `?${params.toString()}`;
-        }
-        
-        const token = localStorage.getItem('authToken');
-        const headers: Record<string, string> = {};
-        
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-        
-        const response = await fetch(url, { headers });
-        if (!response.ok) {
-          throw new Error(`Failed to fetch technicians data: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        return data;
-      } catch (error) {
-        // Error handling: failed to fetch technicians data
-        return [];
-      }
-    },
-    enabled: !!user, // Disponível para qualquer usuário autenticado (a API gerencia permissões)
+    queryKey: [techniciansQueryKey],
+    enabled: !!user,
     staleTime: 0,
     refetchOnMount: true,
   });
   
-  // Dados de usuários para filtros
+  // Dados de usuários (uses default CapacitorHttp-compatible queryFn)
   const { data: users = [], isLoading: usersLoading } = useQuery<any[]>({
     queryKey: ['/api/users'],
-    queryFn: async () => {
-      try {
-        const token = localStorage.getItem('authToken');
-        const headers: Record<string, string> = {};
-        
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-        
-        const response = await fetch('/api/users', { headers });
-        if (!response.ok) {
-          throw new Error('Failed to fetch users');
-        }
-        const data = await response.json();
-        return data;
-      } catch (error) {
-        // Error handling: failed to fetch users data
-        return [];
-      }
-    },
-    enabled: !!user && (isAdmin || isManager), // Apenas administradores e gerentes veem todos os usuários
+    enabled: !!user && (isAdmin || isManager),
     staleTime: 0,
     refetchOnMount: true,
   });

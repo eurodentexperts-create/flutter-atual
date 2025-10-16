@@ -151,27 +151,17 @@ export default function DetailedReports() {
     sortOrder: "desc",
   });
 
-  // Query para técnicos
-  const { data: technicians = [] } = useQuery({
+  // Query para técnicos (uses default CapacitorHttp-compatible queryFn)
+  const { data: allUsers = [] } = useQuery<any[]>({
     queryKey: ["/api/users"],
-    queryFn: async () => {
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-      
-      const response = await fetch("/api/users", { headers });
-      if (!response.ok) throw new Error("Failed to fetch users");
-      const users = await response.json();
-      return users.filter((u: any) => u.role === "technician");
-    },
     staleTime: 60000,
     enabled: !!user && (isAdmin || isManager),
   });
+  
+  const technicians = useMemo(() => 
+    (allUsers as any[]).filter((u: any) => u.role === "technician"),
+    [allUsers]
+  );
 
   // Query para clientes
   const { data: clients = [] } = useQuery<any[]>({
@@ -180,84 +170,58 @@ export default function DetailedReports() {
     enabled: !!user,
   });
 
-  // Query para ordens de serviço
-  const { data: ordersData, isLoading, refetch } = useQuery({
-    queryKey: ["/api/reports/service-orders", filters],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom: filters.dateFrom,
-        dateTo: filters.dateTo,
-        sortBy: filters.sortBy,
-        sortOrder: filters.sortOrder,
-      });
+  // Query para ordens de serviço (uses default CapacitorHttp-compatible queryFn)
+  const ordersQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom: filters.dateFrom,
+      dateTo: filters.dateTo,
+      sortBy: filters.sortBy,
+      sortOrder: filters.sortOrder,
+    });
 
-      if (filters.technicianIds.length > 0) {
-        filters.technicianIds.forEach(id => params.append("technicianId", id));
-      }
-      if (filters.clientIds.length > 0) {
-        filters.clientIds.forEach(id => params.append("clientId", id));
-      }
-      if (filters.serviceTypes.length > 0) {
-        filters.serviceTypes.forEach(type => params.append("serviceType", type));
-      }
-      if (filters.statuses.length > 0) {
-        filters.statuses.forEach(status => params.append("status", status));
-      }
-      if (filters.searchTerm) {
-        params.append("search", filters.searchTerm);
-      }
-      if (filters.minValue !== undefined) {
-        params.append("minValue", filters.minValue.toString());
-      }
-      if (filters.maxValue !== undefined) {
-        params.append("maxValue", filters.maxValue.toString());
-      }
+    if (filters.technicianIds.length > 0) {
+      filters.technicianIds.forEach(id => params.append("technicianId", id));
+    }
+    if (filters.clientIds.length > 0) {
+      filters.clientIds.forEach(id => params.append("clientId", id));
+    }
+    if (filters.serviceTypes.length > 0) {
+      filters.serviceTypes.forEach(type => params.append("serviceType", type));
+    }
+    if (filters.statuses.length > 0) {
+      filters.statuses.forEach(status => params.append("status", status));
+    }
+    if (filters.searchTerm) {
+      params.append("search", filters.searchTerm);
+    }
+    if (filters.minValue !== undefined) {
+      params.append("minValue", filters.minValue.toString());
+    }
+    if (filters.maxValue !== undefined) {
+      params.append("maxValue", filters.maxValue.toString());
+    }
+    
+    return `/api/reports/service-orders?${params.toString()}`;
+  }, [filters]);
 
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache",
-        "Pragma": "no-cache",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/reports/service-orders?${params}`, { 
-        headers,
-        cache: 'no-store'
-      });
-      if (!response.ok) throw new Error("Failed to fetch orders");
-      return response.json();
-    },
-    staleTime: 60000,
+  const { data: ordersData = [], isLoading, refetch } = useQuery<ServiceOrder[]>({
+    queryKey: [ordersQueryKey],
+    staleTime: 0, // Don't cache report data
     enabled: !!user,
   });
 
-  // Query para resumo
+  // Query para resumo (uses default CapacitorHttp-compatible queryFn)
+  const summaryQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom: filters.dateFrom,
+      dateTo: filters.dateTo,
+    });
+    return `/api/reports/summary?${params.toString()}`;
+  }, [filters.dateFrom, filters.dateTo]);
+
   const { data: summary } = useQuery<ReportSummary>({
-    queryKey: ["/api/reports/summary", filters.dateFrom, filters.dateTo],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom: filters.dateFrom,
-        dateTo: filters.dateTo,
-      });
-
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/reports/summary?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch summary");
-      return response.json();
-    },
-    staleTime: 60000,
+    queryKey: [summaryQueryKey],
+    staleTime: 0, // Don't cache report data
     enabled: !!user,
   });
 

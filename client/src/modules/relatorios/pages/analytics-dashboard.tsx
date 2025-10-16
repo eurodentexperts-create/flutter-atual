@@ -161,96 +161,63 @@ export default function AnalyticsDashboard() {
 
   const { dateFrom, dateTo } = getDateRange();
 
-  // Query para dados do dashboard
-  const { data: dashboardData, isLoading, refetch } = useQuery({
-    queryKey: ["/api/reports/dashboard", dateFrom, dateTo, statusFilters],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom,
-        dateTo,
-      });
-      
-      // Adicionar filtros de status
-      if (statusFilters.length > 0) {
-        statusFilters.forEach(status => params.append("status", status));
-      }
+  // Query para dados do dashboard (uses default CapacitorHttp-compatible queryFn)
+  const dashboardQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+    });
+    
+    if (statusFilters.length > 0) {
+      statusFilters.forEach(status => params.append("status", status));
+    }
+    
+    return `/api/reports/dashboard?${params.toString()}`;
+  }, [dateFrom, dateTo, statusFilters]);
 
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/reports/dashboard?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch dashboard data");
-      return response.json();
-    },
-    staleTime: 60000, // Cache por 60 segundos
+  const { data: dashboardData, isLoading, refetch } = useQuery<any>({
+    queryKey: [dashboardQueryKey],
+    staleTime: 0, // Don't cache report data
     enabled: !!user,
   });
 
-  // Query para performance dos técnicos
-  const { data: technicianPerformance } = useQuery({
-    queryKey: ["/api/reports/technicians-performance", dateFrom, dateTo, statusFilters],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom,
-        dateTo,
-      });
-      
-      // Adicionar filtros de status
-      if (statusFilters.length > 0) {
-        statusFilters.forEach(status => params.append("status", status));
-      }
+  // Query para performance dos técnicos (uses default CapacitorHttp-compatible queryFn)
+  const techPerformanceQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+    });
+    
+    if (statusFilters.length > 0) {
+      statusFilters.forEach(status => params.append("status", status));
+    }
+    
+    return `/api/reports/technicians-performance?${params.toString()}`;
+  }, [dateFrom, dateTo, statusFilters]);
 
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/reports/technicians-performance?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch technician performance");
-      return response.json();
-    },
-    staleTime: 60000,
+  const { data: technicianPerformance } = useQuery<any>({
+    queryKey: [techPerformanceQueryKey],
+    staleTime: 0, // Don't cache report data
     enabled: !!user && (isAdmin || isManager),
   });
 
-  // Query para análise de tendências
-  const { data: trendsData } = useQuery({
-    queryKey: ["/api/reports/trends", dateFrom, dateTo, statusFilters],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom,
-        dateTo,
-      });
-      
-      // Adicionar filtros de status
-      if (statusFilters.length > 0) {
-        statusFilters.forEach(status => params.append("status", status));
-      }
+  // Query para análise de tendências (uses default CapacitorHttp-compatible queryFn)
+  const trendsQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+    });
+    
+    if (statusFilters.length > 0) {
+      statusFilters.forEach(status => params.append("status", status));
+    }
+    
+    return `/api/reports/trends?${params.toString()}`;
+  }, [dateFrom, dateTo, statusFilters]);
 
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/reports/trends?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch trends");
-      return response.json();
-    },
-    staleTime: 60000,
+  const { data: trendsData } = useQuery<any>({
+    queryKey: [trendsQueryKey],
+    staleTime: 0, // Don't cache report data
     enabled: !!user,
   });
 

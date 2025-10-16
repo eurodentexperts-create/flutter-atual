@@ -162,59 +162,36 @@ export default function AuditTrail() {
     };
   }, [selectedPeriod]);
 
-  // Query para logs de auditoria
+  // Query para logs de auditoria (uses default CapacitorHttp-compatible queryFn)
+  const auditLogsQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+    });
+    if (entityFilter !== "all") params.append("entityType", entityFilter);
+    if (actionFilter !== "all") params.append("action", actionFilter);
+    if (userFilter !== "all") params.append("userId", userFilter);
+    return `/api/audit-logs?${params.toString()}`;
+  }, [dateFrom, dateTo, entityFilter, actionFilter, userFilter]);
+
   const { data: auditLogs = [], isLoading, refetch } = useQuery<AuditLog[]>({
-    queryKey: ["/api/audit-logs", dateFrom, dateTo, entityFilter, actionFilter, userFilter],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom,
-        dateTo,
-      });
-
-      if (entityFilter !== "all") params.append("entityType", entityFilter);
-      if (actionFilter !== "all") params.append("action", actionFilter);
-      if (userFilter !== "all") params.append("userId", userFilter);
-
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/audit-logs?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch audit logs");
-      return response.json();
-    },
-    staleTime: 30000, // 30 segundos de cache
+    queryKey: [auditLogsQueryKey],
+    staleTime: 0, // Don't cache audit logs
     enabled: !!user && isAdmin,
   });
 
-  // Query para resumo
+  // Query para resumo (uses default CapacitorHttp-compatible queryFn)
+  const summaryQueryKey = useMemo(() => {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+    });
+    return `/api/audit-logs/summary?${params.toString()}`;
+  }, [dateFrom, dateTo]);
+
   const { data: summary } = useQuery<AuditSummary>({
-    queryKey: ["/api/audit-logs/summary", dateFrom, dateTo],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        dateFrom,
-        dateTo,
-      });
-
-      const token = localStorage.getItem("authToken");
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(`/api/audit-logs/summary?${params}`, { headers });
-      if (!response.ok) throw new Error("Failed to fetch summary");
-      return response.json();
-    },
-    staleTime: 30000,
+    queryKey: [summaryQueryKey],
+    staleTime: 0, // Don't cache audit summaries
     enabled: !!user && isAdmin,
   });
 

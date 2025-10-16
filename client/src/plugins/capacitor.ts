@@ -34,45 +34,46 @@ export async function takePicture(
   
   if (isNative) {
     try {
+      // ALWAYS request permissions on mobile (don't rely on check alone)
+      console.log('[Camera] Requesting permissions for source:', source);
       const permissions = await Camera.checkPermissions();
+      console.log('[Camera] Current permissions:', permissions);
       
-      // Check if we need to request camera permission (for camera source)
-      const needsCameraPermission = source === 'camera' && 
-                                     (permissions.camera === 'denied' || 
-                                      permissions.camera === 'prompt' || 
-                                      permissions.camera === 'prompt-with-rationale');
+      // Check if permissions are NOT granted
+      const cameraNotGranted = source === 'camera' && permissions.camera !== 'granted';
+      const photosNotGranted = permissions.photos !== 'granted' && permissions.photos !== 'limited';
       
-      // Check if we need to request photos permission (for both sources)
-      const needsPhotosPermission = permissions.photos === 'denied' || 
-                                     permissions.photos === 'prompt' ||
-                                     permissions.photos === 'prompt-with-rationale';
-      
-      if (needsCameraPermission || needsPhotosPermission) {
+      // Request permissions if not granted (ALWAYS on first use)
+      if (cameraNotGranted || photosNotGranted) {
+        console.log('[Camera] Requesting permissions...');
         const requested = await Camera.requestPermissions();
+        console.log('[Camera] Permissions after request:', requested);
         
         if (source === 'camera' && requested.camera === 'denied') {
-          console.error('Camera permission denied - camera:', requested.camera);
+          console.error('[Camera] Camera permission denied');
+          alert('Permissão de câmera negada. Por favor, habilite nas configurações do dispositivo.');
           return null;
         }
         
-        // iOS can return 'limited' for partial photo library access - accept it
         if (requested.photos === 'denied') {
-          console.error('Photos permission denied - photos:', requested.photos);
+          console.error('[Camera] Photos permission denied');
+          alert('Permissão de galeria negada. Por favor, habilite nas configurações do dispositivo.');
           return null;
         }
       }
       
-      // Request READ_MEDIA permissions for Android 13+ (API 33+)
+      // Request storage permissions for Android 13+ (ALWAYS on first use)
       try {
         const fsPermissions = await Filesystem.checkPermissions();
-        if (fsPermissions.publicStorage === 'denied' || 
-            fsPermissions.publicStorage === 'prompt' ||
-            fsPermissions.publicStorage === 'prompt-with-rationale') {
-          await Filesystem.requestPermissions();
+        console.log('[Camera] Filesystem permissions:', fsPermissions);
+        
+        if (fsPermissions.publicStorage !== 'granted') {
+          console.log('[Camera] Requesting filesystem permissions...');
+          const fsRequested = await Filesystem.requestPermissions();
+          console.log('[Camera] Filesystem permissions after request:', fsRequested);
         }
       } catch (err) {
-        // Filesystem permissions may not be available on all platforms
-        console.log('Filesystem permissions not available or not needed');
+        console.log('[Camera] Filesystem permissions not available:', err);
       }
       
       const image = await Camera.getPhoto({
@@ -143,24 +144,25 @@ export async function getCurrentPosition(): Promise<LocationCoordinates | null> 
   
   if (isNative) {
     try {
+      // ALWAYS check and request location permissions on mobile
+      console.log('[Location] Checking location permissions...');
       const permissions = await Geolocation.checkPermissions();
+      console.log('[Location] Current permissions:', permissions);
       
-      // Need to request if BOTH location and coarseLocation are not granted
-      const locationNotGranted = permissions.location === 'denied' || 
-                                  permissions.location === 'prompt' ||
-                                  permissions.location === 'prompt-with-rationale';
-      const coarseLocationNotGranted = permissions.coarseLocation === 'denied' || 
-                                        permissions.coarseLocation === 'prompt' ||
-                                        permissions.coarseLocation === 'prompt-with-rationale';
+      // Check if NEITHER location nor coarseLocation is granted
+      const locationNotGranted = permissions.location !== 'granted';
+      const coarseLocationNotGranted = permissions.coarseLocation !== 'granted';
       
-      const needsLocationPermission = locationNotGranted && coarseLocationNotGranted;
-      
-      if (needsLocationPermission) {
+      // Request if at least one is not granted (ALWAYS on first use)
+      if (locationNotGranted && coarseLocationNotGranted) {
+        console.log('[Location] No location permissions granted, requesting...');
         const requested = await Geolocation.requestPermissions();
+        console.log('[Location] Permissions after request:', requested);
         
         // Fail only if BOTH are denied after request
         if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
-          console.error('Geolocation permissions denied - location:', requested.location, 'coarseLocation:', requested.coarseLocation);
+          console.error('[Location] All location permissions denied');
+          alert('Permissão de localização negada. Por favor, habilite nas configurações do dispositivo.');
           return null;
         }
       }
@@ -224,24 +226,25 @@ export async function watchPosition(
   
   if (isNative) {
     try {
+      // ALWAYS check and request location permissions on mobile
+      console.log('[WatchLocation] Checking location permissions...');
       const permissions = await Geolocation.checkPermissions();
+      console.log('[WatchLocation] Current permissions:', permissions);
       
-      // Need to request if BOTH location and coarseLocation are not granted
-      const locationNotGranted = permissions.location === 'denied' || 
-                                  permissions.location === 'prompt' ||
-                                  permissions.location === 'prompt-with-rationale';
-      const coarseLocationNotGranted = permissions.coarseLocation === 'denied' || 
-                                        permissions.coarseLocation === 'prompt' ||
-                                        permissions.coarseLocation === 'prompt-with-rationale';
+      // Check if NEITHER location nor coarseLocation is granted
+      const locationNotGranted = permissions.location !== 'granted';
+      const coarseLocationNotGranted = permissions.coarseLocation !== 'granted';
       
-      const needsLocationPermission = locationNotGranted && coarseLocationNotGranted;
-      
-      if (needsLocationPermission) {
+      // Request if at least one is not granted (ALWAYS on first use)
+      if (locationNotGranted && coarseLocationNotGranted) {
+        console.log('[WatchLocation] No location permissions granted, requesting...');
         const requested = await Geolocation.requestPermissions();
+        console.log('[WatchLocation] Permissions after request:', requested);
         
         // Fail only if BOTH are denied after request
         if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
-          throw new Error(`Geolocation permissions denied - location: ${requested.location}, coarseLocation: ${requested.coarseLocation}`);
+          console.error('[WatchLocation] All location permissions denied');
+          throw new Error('Permissão de localização negada');
         }
       }
       
@@ -438,20 +441,27 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
   
   if (isNative) {
     try {
-      // Request storage permissions BEFORE attempting to save file
+      // ALWAYS request storage permissions on mobile (critical for Android 13+)
+      console.log('[Download] Requesting storage permissions for file:', fileName);
+      
       try {
         const fsPermissions = await Filesystem.checkPermissions();
-        if (fsPermissions.publicStorage === 'denied' || 
-            fsPermissions.publicStorage === 'prompt' ||
-            fsPermissions.publicStorage === 'prompt-with-rationale') {
+        console.log('[Download] Current filesystem permissions:', fsPermissions);
+        
+        // Request if not granted (ALWAYS on first use)
+        if (fsPermissions.publicStorage !== 'granted') {
+          console.log('[Download] Storage not granted, requesting permissions...');
           const requested = await Filesystem.requestPermissions();
+          console.log('[Download] Permissions after request:', requested);
+          
           if (requested.publicStorage === 'denied') {
-            console.error('Storage permission denied');
+            console.error('[Download] Storage permission denied');
+            alert('Permissão de armazenamento negada. Por favor, habilite nas configurações do dispositivo para salvar arquivos.');
             return false;
           }
         }
       } catch (permErr) {
-        console.log('Filesystem permissions check not available, attempting save anyway');
+        console.log('[Download] Filesystem permissions check not available:', permErr);
       }
       
       const reader = new FileReader();
@@ -461,6 +471,7 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
           try {
             const base64Data = (reader.result as string).split(',')[1];
             
+            console.log('[Download] Saving file to Documents directory...');
             const result = await Filesystem.writeFile({
               path: fileName,
               data: base64Data,
@@ -468,23 +479,26 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
               recursive: true
             });
             
-            console.log('File saved to:', result.uri);
+            console.log('[Download] File saved successfully to:', result.uri);
             resolve(true);
           } catch (error) {
-            console.error('Error saving file:', error);
+            console.error('[Download] Error saving file:', error);
+            alert(`Erro ao salvar arquivo: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
             resolve(false);
           }
         };
         
         reader.onerror = () => {
-          console.error('Error reading blob');
+          console.error('[Download] Error reading blob');
+          alert('Erro ao ler arquivo para download');
           resolve(false);
         };
         
         reader.readAsDataURL(blob);
       });
     } catch (error) {
-      console.error('Error downloading file on native:', error);
+      console.error('[Download] Error downloading file on native:', error);
+      alert(`Erro no download: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
       return false;
     }
   }

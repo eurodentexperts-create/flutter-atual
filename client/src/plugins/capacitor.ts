@@ -36,11 +36,20 @@ export async function takePicture(
     try {
       const permissions = await Camera.checkPermissions();
       
-      if (permissions.camera !== 'granted' && permissions.photos !== 'granted') {
+      const needsCameraPermission = source === 'camera' && 
+                                     (permissions.camera === 'denied' || permissions.camera === 'prompt');
+      const needsPhotosPermission = permissions.photos === 'denied' || permissions.photos === 'prompt';
+      
+      if (needsCameraPermission || needsPhotosPermission) {
         const requested = await Camera.requestPermissions();
         
-        if (requested.camera !== 'granted' && requested.photos !== 'granted') {
-          console.error('Camera permissions denied');
+        if (source === 'camera' && requested.camera === 'denied') {
+          console.error('Camera permission denied - camera:', requested.camera);
+          return null;
+        }
+        
+        if (requested.photos === 'denied') {
+          console.error('Photos permission denied - photos:', requested.photos);
           return null;
         }
       }
@@ -115,11 +124,14 @@ export async function getCurrentPosition(): Promise<LocationCoordinates | null> 
     try {
       const permissions = await Geolocation.checkPermissions();
       
-      if (permissions.location !== 'granted' && permissions.coarseLocation !== 'granted') {
+      const needsLocationPermission = (permissions.location === 'denied' || permissions.location === 'prompt') &&
+                                      (permissions.coarseLocation === 'denied' || permissions.coarseLocation === 'prompt');
+      
+      if (needsLocationPermission) {
         const requested = await Geolocation.requestPermissions();
         
-        if (requested.location !== 'granted' && requested.coarseLocation !== 'granted') {
-          console.error('Geolocation permissions denied');
+        if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
+          console.error('Geolocation permissions denied - location:', requested.location, 'coarseLocation:', requested.coarseLocation);
           return null;
         }
       }
@@ -185,11 +197,14 @@ export async function watchPosition(
     try {
       const permissions = await Geolocation.checkPermissions();
       
-      if (permissions.location !== 'granted' && permissions.coarseLocation !== 'granted') {
+      const needsLocationPermission = (permissions.location === 'denied' || permissions.location === 'prompt') &&
+                                      (permissions.coarseLocation === 'denied' || permissions.coarseLocation === 'prompt');
+      
+      if (needsLocationPermission) {
         const requested = await Geolocation.requestPermissions();
         
-        if (requested.location !== 'granted' && requested.coarseLocation !== 'granted') {
-          throw new Error('Geolocation permissions denied');
+        if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
+          throw new Error(`Geolocation permissions denied - location: ${requested.location}, coarseLocation: ${requested.coarseLocation}`);
         }
       }
       

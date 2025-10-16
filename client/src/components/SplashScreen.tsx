@@ -48,7 +48,11 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           <img
             src={logoUrl}
             alt="Euro Dent Experts"
-            className="w-48 h-48 object-contain drop-shadow-2xl"
+            className="w-72 h-72 object-contain drop-shadow-2xl"
+            style={{
+              mixBlendMode: 'multiply',
+              filter: 'brightness(1.1) contrast(1.1)'
+            }}
           />
         </div>
 

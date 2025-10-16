@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import logoUrl from '@assets/logo.png';
+import logoUrl from '@assets/euro-dent-logo.png';
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -48,10 +48,10 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           <img
             src={logoUrl}
             alt="Euro Dent Experts"
-            className="w-72 h-72 object-contain drop-shadow-2xl"
+            className="w-80 h-80 object-contain drop-shadow-2xl"
             style={{
-              mixBlendMode: 'multiply',
-              filter: 'brightness(1.1) contrast(1.1)'
+              mixBlendMode: 'screen',
+              filter: 'brightness(1.2) contrast(1.15) saturate(1.1)'
             }}
           />
         </div>

@@ -45,17 +45,18 @@ export async function apiRequest(
       method: method as any,
       headers,
       data: data ? data : undefined,
+      responseType: 'json'
     });
 
     await throwIfResNotOk(response);
 
-    return new Response(
-      typeof response.data === 'string' ? response.data : JSON.stringify(response.data),
-      {
-        status: response.status,
-        headers: new Headers(response.headers || {}),
-      }
-    );
+    // CapacitorHttp may return data as JSON string - ensure it's properly formatted
+    const payload = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+    
+    return new Response(payload, {
+      status: response.status,
+      headers: new Headers(response.headers || {}),
+    });
   }
 
   const res = await fetch(fullUrl, {
@@ -89,6 +90,7 @@ export const getQueryFn: <T>(options: {
       const response = await CapacitorHttp.get({
         url: fullUrl,
         headers,
+        responseType: 'json'
       });
 
       if (unauthorizedBehavior === "returnNull" && response.status === 401) {
@@ -96,7 +98,13 @@ export const getQueryFn: <T>(options: {
       }
 
       await throwIfResNotOk(response);
-      return response.data;
+      
+      // CapacitorHttp may return data as JSON string - parse if needed
+      const payload = typeof response.data === 'string' 
+        ? JSON.parse(response.data) 
+        : response.data;
+      
+      return payload;
     }
 
     const res = await fetch(fullUrl, {

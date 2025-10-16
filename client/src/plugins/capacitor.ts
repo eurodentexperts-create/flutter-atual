@@ -36,9 +36,16 @@ export async function takePicture(
     try {
       const permissions = await Camera.checkPermissions();
       
+      // Check if we need to request camera permission (for camera source)
       const needsCameraPermission = source === 'camera' && 
-                                     (permissions.camera === 'denied' || permissions.camera === 'prompt');
-      const needsPhotosPermission = permissions.photos === 'denied' || permissions.photos === 'prompt';
+                                     (permissions.camera === 'denied' || 
+                                      permissions.camera === 'prompt' || 
+                                      permissions.camera === 'prompt-with-rationale');
+      
+      // Check if we need to request photos permission (for both sources)
+      const needsPhotosPermission = permissions.photos === 'denied' || 
+                                     permissions.photos === 'prompt' ||
+                                     permissions.photos === 'prompt-with-rationale';
       
       if (needsCameraPermission || needsPhotosPermission) {
         const requested = await Camera.requestPermissions();
@@ -48,10 +55,24 @@ export async function takePicture(
           return null;
         }
         
+        // iOS can return 'limited' for partial photo library access - accept it
         if (requested.photos === 'denied') {
           console.error('Photos permission denied - photos:', requested.photos);
           return null;
         }
+      }
+      
+      // Request READ_MEDIA permissions for Android 13+ (API 33+)
+      try {
+        const fsPermissions = await Filesystem.checkPermissions();
+        if (fsPermissions.publicStorage === 'denied' || 
+            fsPermissions.publicStorage === 'prompt' ||
+            fsPermissions.publicStorage === 'prompt-with-rationale') {
+          await Filesystem.requestPermissions();
+        }
+      } catch (err) {
+        // Filesystem permissions may not be available on all platforms
+        console.log('Filesystem permissions not available or not needed');
       }
       
       const image = await Camera.getPhoto({
@@ -124,12 +145,20 @@ export async function getCurrentPosition(): Promise<LocationCoordinates | null> 
     try {
       const permissions = await Geolocation.checkPermissions();
       
-      const needsLocationPermission = (permissions.location === 'denied' || permissions.location === 'prompt') &&
-                                      (permissions.coarseLocation === 'denied' || permissions.coarseLocation === 'prompt');
+      // Need to request if BOTH location and coarseLocation are not granted
+      const locationNotGranted = permissions.location === 'denied' || 
+                                  permissions.location === 'prompt' ||
+                                  permissions.location === 'prompt-with-rationale';
+      const coarseLocationNotGranted = permissions.coarseLocation === 'denied' || 
+                                        permissions.coarseLocation === 'prompt' ||
+                                        permissions.coarseLocation === 'prompt-with-rationale';
+      
+      const needsLocationPermission = locationNotGranted && coarseLocationNotGranted;
       
       if (needsLocationPermission) {
         const requested = await Geolocation.requestPermissions();
         
+        // Fail only if BOTH are denied after request
         if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
           console.error('Geolocation permissions denied - location:', requested.location, 'coarseLocation:', requested.coarseLocation);
           return null;
@@ -197,12 +226,20 @@ export async function watchPosition(
     try {
       const permissions = await Geolocation.checkPermissions();
       
-      const needsLocationPermission = (permissions.location === 'denied' || permissions.location === 'prompt') &&
-                                      (permissions.coarseLocation === 'denied' || permissions.coarseLocation === 'prompt');
+      // Need to request if BOTH location and coarseLocation are not granted
+      const locationNotGranted = permissions.location === 'denied' || 
+                                  permissions.location === 'prompt' ||
+                                  permissions.location === 'prompt-with-rationale';
+      const coarseLocationNotGranted = permissions.coarseLocation === 'denied' || 
+                                        permissions.coarseLocation === 'prompt' ||
+                                        permissions.coarseLocation === 'prompt-with-rationale';
+      
+      const needsLocationPermission = locationNotGranted && coarseLocationNotGranted;
       
       if (needsLocationPermission) {
         const requested = await Geolocation.requestPermissions();
         
+        // Fail only if BOTH are denied after request
         if (requested.location === 'denied' && requested.coarseLocation === 'denied') {
           throw new Error(`Geolocation permissions denied - location: ${requested.location}, coarseLocation: ${requested.coarseLocation}`);
         }
@@ -401,6 +438,22 @@ export async function downloadFile({ blob, fileName, mimeType }: DownloadFileOpt
   
   if (isNative) {
     try {
+      // Request storage permissions BEFORE attempting to save file
+      try {
+        const fsPermissions = await Filesystem.checkPermissions();
+        if (fsPermissions.publicStorage === 'denied' || 
+            fsPermissions.publicStorage === 'prompt' ||
+            fsPermissions.publicStorage === 'prompt-with-rationale') {
+          const requested = await Filesystem.requestPermissions();
+          if (requested.publicStorage === 'denied') {
+            console.error('Storage permission denied');
+            return false;
+          }
+        }
+      } catch (permErr) {
+        console.log('Filesystem permissions check not available, attempting save anyway');
+      }
+      
       const reader = new FileReader();
       
       return new Promise<boolean>((resolve) => {

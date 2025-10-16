@@ -34,6 +34,17 @@ export async function takePicture(
   
   if (isNative) {
     try {
+      const permissions = await Camera.checkPermissions();
+      
+      if (permissions.camera !== 'granted' && permissions.photos !== 'granted') {
+        const requested = await Camera.requestPermissions();
+        
+        if (requested.camera !== 'granted' && requested.photos !== 'granted') {
+          console.error('Camera permissions denied');
+          return null;
+        }
+      }
+      
       const image = await Camera.getPhoto({
         quality: 90,
         allowEditing: false,
@@ -102,6 +113,17 @@ export async function getCurrentPosition(): Promise<LocationCoordinates | null> 
   
   if (isNative) {
     try {
+      const permissions = await Geolocation.checkPermissions();
+      
+      if (permissions.location !== 'granted' && permissions.coarseLocation !== 'granted') {
+        const requested = await Geolocation.requestPermissions();
+        
+        if (requested.location !== 'granted' && requested.coarseLocation !== 'granted') {
+          console.error('Geolocation permissions denied');
+          return null;
+        }
+      }
+      
       const position = await Geolocation.getCurrentPosition({
         enableHighAccuracy: true,
         timeout: 10000,
@@ -161,6 +183,16 @@ export async function watchPosition(
   
   if (isNative) {
     try {
+      const permissions = await Geolocation.checkPermissions();
+      
+      if (permissions.location !== 'granted' && permissions.coarseLocation !== 'granted') {
+        const requested = await Geolocation.requestPermissions();
+        
+        if (requested.location !== 'granted' && requested.coarseLocation !== 'granted') {
+          throw new Error('Geolocation permissions denied');
+        }
+      }
+      
       const watchId = await Geolocation.watchPosition(
         {
           enableHighAccuracy: true,

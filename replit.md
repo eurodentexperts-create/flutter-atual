@@ -4,6 +4,22 @@
 The GSA (Gestão de Serviços Automotivos) is a comprehensive automotive service management system designed for Euro Dent Experts. It is a full-stack web application that streamlines client management, service orders, budgeting, financial tracking, and supports deployment. The system aims to provide a robust solution for managing automotive services efficiently.
 
 ## Recent Changes
+- **October 16, 2025**:
+  - **✅ Android Runtime Permissions Implemented**: Fixed app not requesting camera and geolocation permissions
+    - **Issue**: Android 6.0+ requires runtime permission requests, but app was calling Camera/Geolocation APIs directly without requesting permissions first
+    - **Solution**: Updated `client/src/plugins/capacitor.ts` to check and request permissions before using native features
+    - **takePicture()**: Now calls `Camera.checkPermissions()` and `Camera.requestPermissions()` before capturing photos
+    - **getCurrentPosition()**: Now calls `Geolocation.checkPermissions()` and `Geolocation.requestPermissions()` before getting location
+    - **watchPosition()**: Now requests permissions before starting position monitoring
+    - **Permission Flow**: Check current status → If not granted, request → If denied, log error and return null
+    - **Result**: App will now display Android's native permission dialogs when users try to use camera or location features
+    - **AndroidManifest.xml**: Already had all necessary permissions declared (CAMERA, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, READ_MEDIA_IMAGES)
+    - **Next Steps**: User needs to rebuild APK via GitHub Actions and test on physical device
+  - **✅ Mobile UI Improvements**: Fixed splash screen logo and bottom navigation bar overlap
+    - **Splash Screen**: Increased logo from 48×48 to 72×72 pixels, added `mixBlendMode: 'multiply'` to remove white background on blue gradient
+    - **Bottom Navigation**: Added safe-area padding (`env(safe-area-inset-bottom)`) to prevent Android navigation bar overlap
+    - **Viewport**: Added `viewport-fit=cover` to meta tag in `client/index.html` for proper safe-area support
+    - **CSS**: Added safe-area inset support in `client/src/index.css` for mobile safe areas
 - **October 15, 2025**:
   - **✅ Client-Side Pagination System Implemented**: Comprehensive pagination for major listing pages (Services, Budgets, Clients)
     - **DataPagination Component**: Reusable pagination UI with page navigation, direct page selection, and info display

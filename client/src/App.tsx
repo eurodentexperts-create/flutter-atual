@@ -31,6 +31,7 @@ import { GlobalSearch } from "@/components/global-search";
 import { useTranslation } from 'react-i18next';
 import { SplashScreen } from "@/components/SplashScreen";
 import { Capacitor } from '@capacitor/core';
+import { requestPermissions } from "@/plugins/capacitor";
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -319,6 +320,14 @@ function App() {
     // Only show splash screen on native mobile apps
     if (!isNative) {
       setShowSplash(false);
+    } else {
+      // Request permissions on app startup for native mobile
+      console.log('[App] Requesting runtime permissions...');
+      requestPermissions().then(permissions => {
+        console.log('[App] Permissions granted:', permissions);
+      }).catch(error => {
+        console.error('[App] Error requesting permissions:', error);
+      });
     }
   }, [isNative]);
 

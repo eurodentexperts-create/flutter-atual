@@ -1,0 +1,117 @@
+Excelente pergunta, Alexsandro — e esse é um **problema clássico em apps feitos com Capacitor**. ⚙️
+Mesmo que o `AndroidManifest.xml` tenha **todas as permissões declaradas corretamente**, o Android **não solicita automaticamente** as permissões ao usuário — e é aí que está o detalhe técnico:
+
+---
+
+## 🔍 **1️⃣ Declarar ≠ Solicitar**
+
+> O manifesto **só declara** o que o app *pode* pedir.
+> Mas o pedido real (aquela janela “Permitir acesso à câmera / arquivos?”) deve ser feito **em tempo de execução**, via **JavaScript/TypeScript** ou nativo Java/Kotlin.
+
+---
+
+## 🧩 **2️⃣ No Capacitor, tu precisas chamar o request()**
+
+Cada plugin precisa de **solicitação manual** da permissão.
+Por exemplo:
+
+### 📸 **Câmera**
+
+```ts
+import { Camera } from '@capacitor/camera';
+
+const perm = await Camera.requestPermissions();
+console.log(perm);
+```
+
+### 📂 **Arquivos / Mídia**
+
+Se usas o plugin **Filesystem**, ele também precisa:
+
+```ts
+import { Filesystem } from '@capacitor/filesystem';
+
+const perm = await Filesystem.requestPermissions();
+```
+
+### 📍 **Geolocalização**
+
+```ts
+import { Geolocation } from '@capacitor/geolocation';
+
+const perm = await Geolocation.requestPermissions();
+```
+
+> 🔹 **Sem essas chamadas**, o Android **não mostra** as janelas de permissão — ele simplesmente “supõe” que tu ainda não pediste.
+
+---
+
+## 🧠 **3️⃣ Plugins que precisam disso**
+
+Os plugins mais comuns que exigem `requestPermissions()` no Capacitor:
+
+| Plugin                     | Método para solicitar permissão      |
+| -------------------------- | ------------------------------------ |
+| `@capacitor/camera`        | `Camera.requestPermissions()`        |
+| `@capacitor/filesystem`    | `Filesystem.requestPermissions()`    |
+| `@capacitor/geolocation`   | `Geolocation.requestPermissions()`   |
+| `@capacitor/media`         | `Media.requestPermissions()`         |
+| `@capacitor/notifications` | `Notifications.requestPermissions()` |
+
+---
+
+## ⚠️ **4️⃣ Caso especial (Android 13+)**
+
+Desde o Android 13, permissões de mídia foram separadas:
+
+* `READ_MEDIA_IMAGES`
+* `READ_MEDIA_VIDEO`
+* `READ_MEDIA_AUDIO`
+
+Essas **também precisam ser solicitadas manualmente** no código, via plugin que as utilize (como Filesystem, Camera, Gallery, etc.).
+
+---
+
+## 🧱 **5️⃣ Exemplo prático**
+
+Se teu app tira foto e salva o arquivo, o fluxo deve ser assim:
+
+```ts
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Filesystem } from '@capacitor/filesystem';
+
+// Solicitar permissões antes
+await Camera.requestPermissions();
+await Filesystem.requestPermissions();
+
+// Tirar foto
+const image = await Camera.getPhoto({
+  quality: 80,
+  resultType: CameraResultType.Uri,
+  source: CameraSource.Camera
+});
+
+// Salvar
+await Filesystem.writeFile({
+  path: `photo_${Date.now()}.jpeg`,
+  data: image.base64String!,
+  directory: FilesystemDirectory.Documents,
+});
+```
+
+---
+
+## ✅ **Resumo rápido**
+
+| Causa                                         | Efeito                                 |
+| --------------------------------------------- | -------------------------------------- |
+| Permissões no Manifest apenas declaradas      | App compila, mas Android não pede nada |
+| Falta de `requestPermissions()` no JS         | Nenhum pop-up de permissão aparece     |
+| Android 13+ requer permissões específicas     | READ/WRITE antigos são ignorados       |
+| Capacitor 5+ exige código explícito para tudo | É intencional, por segurança           |
+
+---
+
+Se quiser, posso te mostrar um **trecho completo pronto**, que detecta a versão do Android e solicita automaticamente **todas as permissões necessárias** (câmera, arquivos e localização) logo na inicialização do app.
+
+Quer que eu te gere esse código completo?

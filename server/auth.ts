@@ -1,4 +1,4 @@
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { Express, Request } from "express";
 import { storageFacade } from "./storage-facade";
 

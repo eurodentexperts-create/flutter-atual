@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { users, type User, type InsertUser } from "@shared/schema";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { BaseService } from "../base.service";
 
 export class UserService extends BaseService {

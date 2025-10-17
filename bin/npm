@@ -1,0 +1,8 @@
+#!/bin/bash
+# NPM wrapper that redirects to Bun
+
+# Get the real bun path
+BUN_PATH="/nix/store/f7cgjqdq4msyn1dd578gnmnkghkq8gyi-bun-1.0.23/bin/bun"
+
+# Pass all arguments to bun
+exec "$BUN_PATH" "$@"

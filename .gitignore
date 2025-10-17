@@ -8,7 +8,13 @@ backups/
 attached_assets/backup-*.json
 
 # Capacitor native platforms (gerados no build)
-android/
+# Permitir pasta android/app/src/main/res para ícones e recursos personalizados
+android/app/build/
+android/app/.cxx/
+android/.gradle/
+android/build/
+android/.idea/
+android/local.properties
 ios/
 # Android Keystores - NUNCA commitar!
 *.jks

@@ -43,6 +43,7 @@ import {
   TrendingDown,
   BarChart2
 } from "lucide-react";
+import { downloadFile } from "@/plugins/capacitor";
 import {
   Table,
   TableBody,
@@ -303,7 +304,7 @@ export default function DetailedReports() {
 
       if (format === "csv") {
         const csvContent = convertToCSV(exportData);
-        downloadFile(csvContent, `report_${Date.now()}.csv`, "text/csv");
+        downloadTextFile(csvContent, `report_${Date.now()}.csv`, "text/csv");
         toast({
           title: t("reports.export.success"),
           description: t("reports.export.csvSuccess"),
@@ -315,7 +316,7 @@ export default function DetailedReports() {
           description: t("reports.export.excelSuccess", "Excel exportado com sucesso"),
         });
       } else if (format === "pdf") {
-        convertToPDF(exportData);
+        await convertToPDF(exportData);
         toast({
           title: t("reports.export.success"),
           description: t("reports.export.pdfSuccess", "PDF exportado com sucesso"),
@@ -431,7 +432,7 @@ export default function DetailedReports() {
   };
 
   // Função auxiliar para PDF
-  const convertToPDF = (data: ServiceOrder[]) => {
+  const convertToPDF = async (data: ServiceOrder[]) => {
     const doc = new jsPDF();
     
     // Cabeçalho elegante com gradiente
@@ -595,13 +596,20 @@ export default function DetailedReports() {
       doc.text(`${t("common.page", "Página")} ${i} ${t("common.of", "de")} ${totalPages}`, 105, pageHeight - 5, { align: 'center' });
     }
 
-    // Salvar
+    // Salvar PDF com suporte mobile nativo
     const filename = `${t("reports.detailed.title", "relatorios")}_${format(new Date(), "yyyy-MM-dd_HHmmss")}.pdf`;
-    doc.save(filename);
+    
+    // Converter PDF para blob com MIME type correto para mobile
+    const pdfArrayBuffer = doc.output('arraybuffer');
+    const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
+    await downloadFile({ 
+      blob: pdfBlob, 
+      fileName: filename
+    });
   };
 
-  // Função auxiliar para download
-  const downloadFile = (content: string, filename: string, mimeType: string) => {
+  // Função auxiliar para download de texto (CSV)
+  const downloadTextFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");

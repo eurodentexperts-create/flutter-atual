@@ -1,0 +1,10 @@
+[deployment]
+deploymentTarget = "autoscale"
+
+# Use bun if available, fallback to npm
+build = ["sh", "-c", "command -v bun >/dev/null 2>&1 && bun run build || npm run build"]
+run = ["sh", "-c", "command -v bun >/dev/null 2>&1 && bun run start || npm run start"]
+
+[deployment.env]
+NODE_ENV = "production"
+PATH = "/home/runner/.local/bin:$PATH"

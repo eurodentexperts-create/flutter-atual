@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Replit environment setup script
+# Creates npm symlink to ensure compatibility
+
+if command -v bun &> /dev/null && ! command -v npm &> /dev/null; then
+    mkdir -p ~/.local/bin
+    ln -sf $(which bun) ~/.local/bin/npm
+    export PATH="$HOME/.local/bin:$PATH"
+    echo "✓ Created npm -> bun symlink"
+fi

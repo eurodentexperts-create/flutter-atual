@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Pre-deployment setup script
+# Ensures npm is available for deployment
+
+echo "Setting up deployment environment..."
+
+# Ensure .local/bin exists
+mkdir -p "$HOME/.local/bin"
+
+# Create npm symlink if bun is available
+if command -v bun &> /dev/null; then
+    ln -sf "$(which bun)" "$HOME/.local/bin/npm"
+    ln -sf "$(which bun)" "$HOME/.local/bin/npx"
+    echo "✓ Created npm/npx symlinks to bun"
+fi
+
+# Verify npm is available
+if command -v npm &> /dev/null; then
+    echo "✓ npm is available: $(npm --version)"
+else
+    echo "✗ npm is not available"
+    exit 1
+fi

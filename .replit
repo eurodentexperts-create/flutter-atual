@@ -93,5 +93,5 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm bun dev"
+args = "bun run dev"
 waitForPort = 5000

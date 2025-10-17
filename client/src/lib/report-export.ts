@@ -156,12 +156,13 @@ export async function exportToPDF(options: ExportOptions): Promise<void> {
 
     const fileName = `relatorio-${type}-${format(new Date(), "yyyy-MM-dd-HHmm")}.pdf`;
     
-    // Convert PDF to Blob and use downloadFile for mobile compatibility
-    const pdfBlob = doc.output('blob');
+    // Convert PDF to Blob with explicit MIME type for mobile compatibility
+    // jsPDF's output('blob') returns a blob with empty type, so we rebuild it
+    const pdfArrayBuffer = doc.output('arraybuffer');
+    const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
     const success = await downloadFile({ 
       blob: pdfBlob, 
-      fileName,
-      mimeType: 'application/pdf'
+      fileName
     });
     
     if (!success) {

@@ -1,12 +1,1 @@
-#!/usr/bin/env bash
-# NPM wrapper that uses Bun
-# This ensures npm commands work in deployment
-
-if command -v bun &> /dev/null; then
-    exec bun "$@"
-elif command -v /nix/store/*/bin/npm &> /dev/null; then
-    exec /nix/store/*/bin/npm "$@"
-else
-    echo "Error: Neither bun nor npm is available" >&2
-    exit 1
-fi
+/nix/store/f7cgjqdq4msyn1dd578gnmnkghkq8gyi-bun-1.0.23/bin/bun

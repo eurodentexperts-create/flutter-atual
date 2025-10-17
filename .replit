@@ -8,8 +8,8 @@ packages = ["openjdk17", "openssh", "unzip", "gcc", "run"]
 
 [deployment]
 deploymentTarget = "autoscale"
-build = ["npm", "run", "build"]
-run = ["npm", "run", "start"]
+build = ["bun", "run", "build"]
+run = ["bun", "run", "start"]
 
 [[ports]]
 localPort = 5000

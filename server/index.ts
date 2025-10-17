@@ -64,6 +64,8 @@ app.use((req, res, next) => {
 // Run database migrations for ATCUD fields
 async function runATCUDMigration() {
   try {
+    log('Starting ATCUD migration...');
+    
     // Add new ATCUD fields if they don't exist
     const migrations = [
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_ft TEXT`,
@@ -86,45 +88,102 @@ async function runATCUDMigration() {
         }
       }
     }
-    log('ATCUD migration completed');
+    log('ATCUD migration completed successfully');
   } catch (error) {
-    console.error('Failed to run ATCUD migration:', error);
+    console.error('ATCUD migration failed (non-fatal):', error);
+    // Don't throw - allow server to continue even if migration fails
+  }
+}
+
+// Verify required environment variables
+function verifyEnvironmentVariables() {
+  const requiredSecrets = [
+    'SESSION_SECRET',
+    'TURSO_AUTH_TOKEN',
+    'TURSO_DATABASE_URL',
+    'CLOUDINARY_API_KEY',
+    'CLOUDINARY_API_SECRET',
+    'CLOUDINARY_CLOUD_NAME'
+  ];
+
+  const missingSecrets = requiredSecrets.filter(secret => !process.env[secret]);
+  
+  if (missingSecrets.length > 0) {
+    console.warn('⚠️  Warning: Missing environment variables:', missingSecrets.join(', '));
+    console.warn('⚠️  Some features may not work correctly without these variables.');
+  } else {
+    log('✓ All required environment variables are set');
   }
 }
 
 (async () => {
-  // Run migrations before starting server
-  await runATCUDMigration();
-  
-  const server = await registerRoutes(app);
+  try {
+    log('Starting server initialization...');
+    
+    // Verify environment variables
+    verifyEnvironmentVariables();
+    
+    // Run migrations before starting server (with error handling)
+    await runATCUDMigration();
+    
+    log('Registering routes...');
+    const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
 
-    res.status(status).json({ message });
-    throw err;
-  });
+      res.status(status).json({ message });
+      throw err;
+    });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+    // importantly only setup vite in development and after
+    // setting up all the other routes so the catch-all route
+    // doesn't interfere with the other routes
+    if (app.get("env") === "development") {
+      log('Setting up Vite for development...');
+      await setupVite(app, server);
+    } else {
+      log('Serving static files for production...');
+      serveStatic(app);
+    }
+
+    // ALWAYS serve the app on port 5000
+    // this serves both the API and the client.
+    // It is the only port that is not firewalled.
+    const port = 5000;
+    const host = "0.0.0.0";
+    
+    log(`Attempting to bind to ${host}:${port}...`);
+    
+    server.listen({
+      port,
+      host,
+      reusePort: true,
+    }, () => {
+      log(`✓ Server successfully started on ${host}:${port}`);
+      log(`✓ Environment: ${app.get("env")}`);
+      
+      try {
+        initializeBackupScheduler();
+        log('✓ Backup scheduler initialized');
+      } catch (error) {
+        console.error('Failed to initialize backup scheduler:', error);
+      }
+    });
+
+    // Handle server errors
+    server.on('error', (error: any) => {
+      console.error('❌ Server error:', error);
+      if (error.code === 'EADDRINUSE') {
+        console.error(`Port ${port} is already in use`);
+      }
+      process.exit(1);
+    });
+
+  } catch (error) {
+    console.error('❌ Fatal error during server initialization:', error);
+    console.error('Stack trace:', error instanceof Error ? error.stack : 'No stack trace available');
+    process.exit(1);
   }
-
-  // ALWAYS serve the app on port 5000
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-    initializeBackupScheduler();
-  });
 })();

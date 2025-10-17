@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Replit deployment install hook
+# Automatically configures npm->bun wrapper for deployment
+# This script runs BEFORE the build command during deployment
+
+set -e  # Exit on error
+
+echo "🔧 Configurando ambiente de deployment..."
+echo ""
+
+# 1. Verificar se Bun está disponível
+if ! command -v bun &> /dev/null; then
+    echo "❌ ERRO: Bun não encontrado!"
+    echo "   Verifique se 'bun' está nos modules do .replit"
+    exit 1
+fi
+
+echo "✓ Bun encontrado: $(bun --version)"
+
+# 2. Criar diretório bin no HOME
+mkdir -p "$HOME/bin"
+echo "✓ Diretório $HOME/bin criado"
+
+# 3. Copiar wrapper npm para $HOME/bin
+if [ -f "./npm" ]; then
+    cp ./npm "$HOME/bin/npm"
+    chmod +x "$HOME/bin/npm"
+    echo "✓ Wrapper npm instalado em $HOME/bin/npm"
+else
+    echo "⚠ Aviso: ./npm não encontrado, criando wrapper..."
+    cat > "$HOME/bin/npm" << 'EOF'
+#!/usr/bin/env bash
+# NPM wrapper - redirects to Bun
+exec bun "$@"
+EOF
+    chmod +x "$HOME/bin/npm"
+    echo "✓ Wrapper npm criado em $HOME/bin/npm"
+fi
+
+# 4. Criar wrapper npx também
+ln -sf "$HOME/bin/npm" "$HOME/bin/npx"
+echo "✓ Wrapper npx criado (symlink para npm)"
+
+# 5. Adicionar $HOME/bin ao PATH
+if [ -f "$HOME/.profile" ]; then
+    if ! grep -q 'export PATH="$HOME/bin:$PATH"' "$HOME/.profile"; then
+        echo 'export PATH="$HOME/bin:$PATH"' >> "$HOME/.profile"
+        echo "✓ PATH atualizado em $HOME/.profile"
+    fi
+else
+    echo 'export PATH="$HOME/bin:$PATH"' > "$HOME/.profile"
+    echo "✓ $HOME/.profile criado com PATH"
+fi
+
+# Exportar PATH para esta sessão
+export PATH="$HOME/bin:$PATH"
+
+# 6. Smoke test - verificar se npm agora funciona
+echo ""
+echo "🧪 Testando configuração..."
+
+if command -v npm &> /dev/null; then
+    NPM_VERSION=$(npm --version 2>&1)
+    echo "✓ npm está disponível: versão $NPM_VERSION"
+    
+    # Verificar se é realmente o Bun
+    if [[ "$NPM_VERSION" == "1."* ]]; then
+        echo "✓ npm está usando Bun (confirmado pela versão)"
+    else
+        echo "⚠ Aviso: npm pode não estar usando Bun"
+    fi
+else
+    echo "❌ ERRO: npm ainda não está disponível no PATH"
+    echo "   PATH atual: $PATH"
+    exit 1
+fi
+
+# 7. Verificar se pode executar os comandos de build
+echo ""
+echo "🔍 Verificando comandos de deployment..."
+
+if npm --version &> /dev/null; then
+    echo "✓ 'npm --version' funciona"
+else
+    echo "❌ ERRO: 'npm --version' falhou"
+    exit 1
+fi
+
+echo ""
+echo "✅ Configuração concluída com sucesso!"
+echo ""
+echo "📋 Resumo:"
+echo "   • npm wrapper: $HOME/bin/npm"
+echo "   • npx wrapper: $HOME/bin/npx"
+echo "   • PATH: $HOME/bin adicionado"
+echo "   • Backend: Bun $(bun --version)"
+echo ""
+echo "🚀 Pronto para executar 'npm run build' e 'npm run start'"
+echo ""
+
+exit 0

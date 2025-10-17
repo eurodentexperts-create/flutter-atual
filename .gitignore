@@ -10,3 +10,16 @@ attached_assets/backup-*.json
 # Capacitor native platforms (gerados no build)
 android/
 ios/
+# Android Keystores - NUNCA commitar!
+*.jks
+*.keystore
+key.properties
+release-key.*
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+
+# APKs gerados
+*.apk
+*.aab
+euro-dent-experts*.apk

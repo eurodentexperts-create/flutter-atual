@@ -17,6 +17,7 @@ import { Plus, ChevronLeft, ChevronRight, Calendar, Clock, User as UserIcon, Map
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "react-i18next";
+import { apiRequest } from "@/lib/queryClient";
 import type { Schedule, InsertSchedule, Client, User } from "@shared/schema";
 
 const createScheduleFormSchema = (t: any) => z.object({
@@ -103,21 +104,10 @@ export default function Scheduling() {
     queryKey: ["/api/clients"],
   });
 
-  // Mutations
+  // Mutations (using apiRequest for mobile compatibility)
   const createScheduleMutation = useMutation({
     mutationFn: async (data: InsertSchedule) => {
-      const response = await fetch("/api/schedules", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem('authToken')}`
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create schedule");
-      }
+      const response = await apiRequest("/api/schedules", "POST", data);
       return response.json();
     },
     onSuccess: () => {
@@ -137,15 +127,7 @@ export default function Scheduling() {
 
   const updateScheduleMutation = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
-      const response = await fetch(`/api/schedules/${id}`, {
-        method: "PUT",
-        headers: { 
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem('authToken')}`
-        },
-        body: JSON.stringify({ status }),
-      });
-      if (!response.ok) throw new Error("Failed to update schedule");
+      const response = await apiRequest(`/api/schedules/${id}`, "PUT", { status });
       return response.json();
     },
     onSuccess: (data, variables) => {

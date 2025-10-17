@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import { Budget, Client } from '@shared/schema';
+import { downloadFile } from '@/plugins/capacitor';
 
 type TranslationFunction = (key: string, options?: any) => string;
 
@@ -401,9 +402,17 @@ export class BudgetPDFGenerator {
     return this.doc;
   }
 
-  downloadPDF(budget: Budget & { client: Client }, filename?: string) {
+  async downloadPDF(budget: Budget & { client: Client }, filename?: string): Promise<boolean> {
     const pdf = this.generateBudgetPDF(budget);
     const defaultFilename = `orcamento_${budget.client.name.replace(/\s+/g, '_')}_${budget.id}.pdf`;
-    pdf.save(filename || defaultFilename);
+    const fileName = filename || defaultFilename;
+    
+    // Convert PDF to Blob and use downloadFile for mobile compatibility
+    const pdfBlob = pdf.output('blob');
+    return await downloadFile({ 
+      blob: pdfBlob, 
+      fileName,
+      mimeType: 'application/pdf'
+    });
   }
 }

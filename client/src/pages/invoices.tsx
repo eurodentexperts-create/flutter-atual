@@ -238,8 +238,8 @@ export default function Invoices() {
       // Get current language from i18n
       const currentLang = i18n.language || 'pt-BR';
 
-      // Fetch PDF with authentication and language
-      const response = await apiRequest(`/api/invoices/${invoice.id}/pdf?lang=${currentLang}`, 'GET');
+      // Fetch PDF with authentication and language (use 'blob' responseType for binary data)
+      const response = await apiRequest(`/api/invoices/${invoice.id}/pdf?lang=${currentLang}`, 'GET', undefined, 'blob');
       const pdfBlob = await response.blob();
       
       // Download file using native API on mobile or web download

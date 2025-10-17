@@ -3,6 +3,7 @@ import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
 import html2canvas from "html2canvas";
+import { downloadFile } from "@/plugins/capacitor";
 
 interface ExportOptions {
   data: any[];
@@ -154,7 +155,18 @@ export async function exportToPDF(options: ExportOptions): Promise<void> {
     }
 
     const fileName = `relatorio-${type}-${format(new Date(), "yyyy-MM-dd-HHmm")}.pdf`;
-    doc.save(fileName);
+    
+    // Convert PDF to Blob and use downloadFile for mobile compatibility
+    const pdfBlob = doc.output('blob');
+    const success = await downloadFile({ 
+      blob: pdfBlob, 
+      fileName,
+      mimeType: 'application/pdf'
+    });
+    
+    if (!success) {
+      throw new Error(t("reports.export.error"));
+    }
   } catch (error) {
     console.error("Error generating PDF:", error);
     throw new Error(t("reports.export.error"));
@@ -428,7 +440,20 @@ export async function exportToExcel(options: ExportOptions): Promise<void> {
     }
 
     const fileName = `relatorio-${type}-${format(new Date(), "yyyy-MM-dd-HHmm")}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    
+    // Convert Excel to Blob and use downloadFile for mobile compatibility
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const excelBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    
+    const success = await downloadFile({ 
+      blob: excelBlob, 
+      fileName,
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    
+    if (!success) {
+      throw new Error(t("reports.export.error"));
+    }
   } catch (error) {
     console.error("Error generating Excel:", error);
     throw new Error(t("reports.export.error"));

@@ -247,15 +247,23 @@ export default function Budgets() {
     }
   };
 
-  const handleGeneratePDF = (budget: BudgetWithClient) => {
+  const handleGeneratePDF = async (budget: BudgetWithClient) => {
     try {
       const pdfGenerator = new BudgetPDFGenerator(t);
-      pdfGenerator.downloadPDF(budget);
+      const success = await pdfGenerator.downloadPDF(budget);
       
-      toast({
-        title: t('budgets.pdfGenerated'),
-        description: t('budgets.pdfGeneratedDesc'),
-      });
+      if (success) {
+        toast({
+          title: t('budgets.pdfGenerated'),
+          description: t('budgets.pdfGeneratedDesc'),
+        });
+      } else {
+        toast({
+          title: t('budgets.pdfError'),
+          description: t('budgets.pdfErrorDesc'),
+          variant: "destructive",
+        });
+      }
     } catch (error) {
       // Error handling: failed to generate PDF
       toast({

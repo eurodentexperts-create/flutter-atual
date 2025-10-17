@@ -25,6 +25,7 @@ export async function apiRequest(
   url: string,
   method: string,
   data?: unknown | undefined,
+  responseType: 'json' | 'blob' = 'json'
 ): Promise<Response> {
   const token = localStorage.getItem('authToken');
   const headers: Record<string, string> = {};
@@ -45,12 +46,37 @@ export async function apiRequest(
       method: method as any,
       headers,
       data: data ? data : undefined,
-      responseType: 'json'
+      responseType: responseType === 'blob' ? 'blob' : 'json'
     });
 
     await throwIfResNotOk(response);
 
-    // CapacitorHttp may return data as JSON string - ensure it's properly formatted
+    if (responseType === 'blob') {
+      // CapacitorHttp returns base64 string for blobs, convert to actual Blob
+      const base64Data = response.data as string;
+      
+      // Convert base64 to binary
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      
+      // Get MIME type from response headers (fallback to generic binary)
+      const contentType = response.headers?.['content-type'] || 
+                          response.headers?.['Content-Type'] || 
+                          'application/octet-stream';
+      
+      // Create a real Blob from the binary data with correct MIME type
+      const blob = new Blob([bytes], { type: contentType });
+      
+      return new Response(blob, {
+        status: response.status,
+        headers: new Headers(response.headers || {}),
+      });
+    }
+
+    // For JSON responses
     const payload = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
     
     return new Response(payload, {

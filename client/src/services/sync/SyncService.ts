@@ -23,6 +23,7 @@ interface BatchSyncResponse {
 export class SyncService {
   private static instance: SyncService;
   private isProcessing: boolean = false;
+  private pendingRetry: boolean = false;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners: Set<() => void> = new Set();
   private initialized: boolean = false;
@@ -44,11 +45,15 @@ export class SyncService {
 
     networkMonitor.addListener((status) => {
       console.log(`[SyncService] Network status changed: ${status}`);
-      if (status === 'online' && !this.isProcessing) {
-        console.log('[SyncService] Device back online, triggering automatic sync');
-        this.runCycle().catch(error => {
-          console.error('[SyncService] Auto-sync error:', error);
-        });
+      if (status === 'online') {
+        if (this.retryTimer) {
+          console.log('[SyncService] Device back online with pending timer - clearing and executing');
+          clearTimeout(this.retryTimer);
+          this.retryTimer = null;
+        }
+        
+        console.log('[SyncService] Auto-sync triggered by network reconnection');
+        this.runCycle().catch(console.error);
       }
     });
 
@@ -58,7 +63,8 @@ export class SyncService {
 
   async runCycle(): Promise<void> {
     if (this.isProcessing) {
-      console.log('[SyncService] Sync already in progress, skipping');
+      console.log('[SyncService] Sync already in progress - marking retry as pending');
+      this.pendingRetry = true;
       return;
     }
 
@@ -68,6 +74,7 @@ export class SyncService {
     }
 
     this.isProcessing = true;
+    this.pendingRetry = false;
     console.log('[SyncService] Starting sync cycle');
 
     try {
@@ -78,6 +85,14 @@ export class SyncService {
       console.error('[SyncService] Sync cycle error:', error);
     } finally {
       this.isProcessing = false;
+      
+      if (this.pendingRetry) {
+        console.log('[SyncService] Executing pending retry after previous cycle finished');
+        this.pendingRetry = false;
+        setTimeout(() => {
+          this.runCycle().catch(console.error);
+        }, 1000);
+      }
     }
   }
 
@@ -126,9 +141,27 @@ export class SyncService {
         );
 
         const backoffDelay = BACKOFF_BASE_MS * Math.pow(2, item.attempts);
-        console.log(`[SyncService] Scheduling retry in ${backoffDelay}ms`);
+        this.scheduleRetry(backoffDelay);
       }
     }
+  }
+
+  private scheduleRetry(delay: number): void {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+    }
+    
+    console.log(`[SyncService] Scheduling retry in ${delay}ms`);
+    this.retryTimer = setTimeout(() => {
+      if (!networkMonitor.isOnline()) {
+        console.log('[SyncService] Device offline - deferring retry');
+        return;
+      }
+      
+      console.log('[SyncService] Auto-retry triggered');
+      this.retryTimer = null;
+      this.runCycle().catch(console.error);
+    }, delay);
   }
 
   private async processQueueItem(item: SyncQueueItem): Promise<void> {

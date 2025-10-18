@@ -31,6 +31,7 @@ Preferred communication style: Simple, everyday language.
 - **Performance Optimization**: Listing endpoints exclude heavy blob columns (e.g., images) to prevent out-of-memory errors and improve query performance.
 - **SAF-T Export**: Implemented SAF-T (Standard Audit File for Tax) XML export for Portuguese tax authority compliance, generating SAF-T PT v1.04_01 format.
 - **ATCUD Support**: Implemented support for 4 separate ATCUD validation codes for different document types (Fatura, Fatura-Recibo, Nota de Crédito, Nota de Débito) with corresponding series.
+- **Offline-First Architecture**: Complete offline functionality for mobile app using Capacitor SQLite with automatic synchronization when connectivity is restored. Local database stores Clients, Service Orders, and Budgets with base64 image caching. Features sync queue pattern with exponential backoff (1s-16s), Last-Write-Wins conflict resolution, and automatic retry mechanism. Sessions persist for 24 hours to support extended offline workflows. Sync status visible via badges and progress bars. Navigation blocked for unsynced records to prevent data inconsistency.
 
 ### Feature Specifications
 - **Database Schema**: Includes Users, Clients, Service Orders, Budgets (with image uploads), Financial Records, Payment Requests, and Audit Logs.

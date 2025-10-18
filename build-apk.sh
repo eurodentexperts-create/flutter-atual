@@ -69,19 +69,15 @@ fi
 
 log_info "Build web concluído com sucesso!"
 
-# Passo 4: Sincronizar com Capacitor
+# Passo 4: Sincronizar com Capacitor (inclui copy e update)
 log_info "Sincronizando código com Capacitor Android..."
-$NPX_CMD cap sync android
+npx cap sync android || {
+    log_error "Erro ao sincronizar. Tentando método alternativo..."
+    npx cap copy android
+    npx cap update android
+}
 
-# Passo 5: Copiar assets atualizados
-log_info "Copiando assets para Android..."
-$NPX_CMD cap copy android
-
-# Passo 6: Atualizar plugins nativos
-log_info "Atualizando plugins nativos..."
-$NPX_CMD cap update android
-
-# Passo 7: Construir APK
+# Passo 5: Construir APK
 log_info "Construindo APK (isso pode demorar alguns minutos)..."
 cd android
 

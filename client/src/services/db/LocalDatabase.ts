@@ -502,6 +502,106 @@ export class LocalDatabase {
     return result.values as BudgetLocal[] || [];
   }
 
+  async getBudget(localId: string): Promise<BudgetLocal | null> {
+    if (!this.db) return null;
+
+    const result = await this.db.query(
+      'SELECT * FROM budgets_local WHERE _localId = ?',
+      [localId]
+    );
+
+    return result.values && result.values.length > 0
+      ? result.values[0] as BudgetLocal
+      : null;
+  }
+
+  async updateBudget(localId: string, updates: Partial<BudgetLocal>): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const now = Date.now();
+    const fields: string[] = [];
+    const values: any[] = [];
+
+    if (updates.date !== undefined) {
+      fields.push('date = ?');
+      values.push(updates.date);
+    }
+    if (updates.clientId !== undefined) {
+      fields.push('clientId = ?');
+      values.push(updates.clientId);
+    }
+    if (updates.vehicle !== undefined) {
+      fields.push('vehicle = ?');
+      values.push(updates.vehicle);
+    }
+    if (updates.plate !== undefined) {
+      fields.push('plate = ?');
+      values.push(updates.plate);
+    }
+    if (updates.chassis !== undefined) {
+      fields.push('chassis = ?');
+      values.push(updates.chassis);
+    }
+    if (updates.vehicleDamage !== undefined) {
+      fields.push('vehicleDamage = ?');
+      values.push(updates.vehicleDamage);
+    }
+    if (updates.vehicleImage !== undefined) {
+      fields.push('vehicleImage = ?');
+      values.push(updates.vehicleImage);
+    }
+    if (updates.images !== undefined) {
+      fields.push('images = ?');
+      values.push(updates.images);
+    }
+    if (updates.totalValue !== undefined) {
+      fields.push('totalValue = ?');
+      values.push(updates.totalValue);
+    }
+    if (updates.totalAW !== undefined) {
+      fields.push('totalAW = ?');
+      values.push(updates.totalAW);
+    }
+    if (updates.status !== undefined) {
+      fields.push('status = ?');
+      values.push(updates.status);
+    }
+
+    fields.push('_lastModified = ?', '_syncStatus = ?', '_operation = ?');
+    values.push(now, 'pending', 'update', localId);
+
+    await this.db.run(
+      `UPDATE budgets_local SET ${fields.join(', ')} WHERE _localId = ?`,
+      values
+    );
+
+    const budget = await this.getBudget(localId);
+    if (budget) {
+      await this.addToSyncQueue('budget', localId, 'update', budget);
+    }
+  }
+
+  async deleteBudget(localId: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const budget = await this.getBudget(localId);
+    if (!budget) return;
+
+    if (budget._serverId) {
+      await this.db.run(
+        `UPDATE budgets_local 
+         SET _operation = ?, _syncStatus = ?, _lastModified = ?
+         WHERE _localId = ?`,
+        ['delete', 'pending', Date.now(), localId]
+      );
+      await this.addToSyncQueue('budget', localId, 'delete', budget);
+    } else {
+      await this.db.run('DELETE FROM budgets_local WHERE _localId = ?', [localId]);
+      await this.db.run('DELETE FROM sync_queue WHERE entityLocalId = ?', [localId]);
+      await this.db.run('DELETE FROM local_images WHERE entityLocalId = ?', [localId]);
+    }
+  }
+
   async addToSyncQueue(
     entityType: EntityType,
     entityLocalId: string,

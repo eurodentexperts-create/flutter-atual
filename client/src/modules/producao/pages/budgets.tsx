@@ -18,6 +18,8 @@ import { apiRequest } from "@/lib/queryClient";
 import type { Budget, Client, User } from "@shared/schema";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
+import { useOfflineBudgets } from "@/hooks/use-offline-budgets";
+import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 type BudgetWithClient = Budget & { client: Client };
 
@@ -50,9 +52,7 @@ export default function Budgets() {
     direction: 'desc'
   });
 
-  const { data: budgets = [], isLoading } = useQuery<BudgetWithClient[]>({
-    queryKey: ["/api/budgets"],
-  });
+  const { budgets: rawBudgets = [], isLoading: isLoadingBudgets, isOffline } = useOfflineBudgets();
 
   const { data: clients = [] } = useQuery<Client[]>({
     queryKey: ['/api/clients'],
@@ -70,6 +70,19 @@ export default function Budgets() {
       return users.filter((user: User) => user.role === 'technician' || user.role === 'administrator');
     }
   });
+
+  const budgets = useMemo(() => {
+    return rawBudgets.map((budget: any) => {
+      const client = clients.find((c: Client) => c.id === budget.clientId) || { id: budget.clientId, name: t('common.loading'), location: '' };
+      
+      return {
+        ...budget,
+        client
+      };
+    });
+  }, [rawBudgets, clients, t]);
+
+  const isLoading = isLoadingBudgets;
 
   // Lógica de filtragem e ordenação usando useMemo para performance
   const filteredAndSortedBudgets = useMemo(() => {
@@ -297,6 +310,11 @@ export default function Budgets() {
 
   return (
     <div className="p-4 lg:p-0 space-y-6 lg:space-y-8">
+      {/* Sync Status Badge */}
+      <div className="flex justify-end">
+        <SyncStatusBadge />
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 truncate">{t('budgets.title')}</h1>
@@ -354,28 +372,110 @@ export default function Budgets() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
-          {paginatedBudgets.map((budget) => (
-            <Card key={budget.id} className="hover:shadow-md transition-shadow overflow-hidden">
-              <CardContent className="p-4">
-                <div className="space-y-4">
-                  {/* Header with title and status */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg font-semibold text-gray-900 truncate">
-                        {t('budgets.budgetNumber', { number: budget.id })}
-                      </h3>
-                      <Badge className={getStatusColor(budget.status)}>
-                        {getStatusLabel(budget.status)}
-                      </Badge>
-                    </div>
-                    {budget.totalValue && !isManager && (
-                      <div className="text-right">
-                        <span className="text-lg font-bold text-green-600">
-                          €{parseFloat(budget.totalValue.toString()).toFixed(2)}
+          {paginatedBudgets.map((budget) => {
+            const isLocalOnly = budget._isSynced === false;
+            
+            return isLocalOnly ? (
+              <Card key={budget.id} className="opacity-75">
+                <CardContent className="p-4">
+                  <div className="space-y-4">
+                    {/* Header with title and status */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                          {t('budgets.budgetNumber', { number: budget.id })}
+                        </h3>
+                        <Badge className={getStatusColor(budget.status)}>
+                          {getStatusLabel(budget.status)}
+                        </Badge>
+                        <span className="text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded">
+                          {t('common.notSynced')}
                         </span>
                       </div>
-                    )}
+                      {budget.totalValue && !isManager && (
+                        <div className="text-right">
+                          <span className="text-lg font-bold text-green-600">
+                            €{parseFloat(budget.totalValue.toString()).toFixed(2)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Information grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <UserIcon className="h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">{budget.client.name}</span>
+                      </div>
+                      
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Car className="h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">{budget.vehicle}</span>
+                      </div>
+                      
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Calendar className="h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">
+                          {format(new Date(budget.date), "dd/MM/yyyy")}
+                        </span>
+                      </div>
+                      
+                      {budget.plate && (
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-medium text-gray-500 flex-shrink-0">{t('budgets.plate')}:</span>
+                          <span className="truncate">{budget.plate}</span>
+                        </div>
+                      )}
+                      
+                      {budget.chassis && (
+                        <div className="flex items-center gap-2 min-w-0 sm:col-span-2">
+                          <span className="font-medium text-gray-500 flex-shrink-0">{t('budgets.chassis')}:</span>
+                          <span className="font-mono text-xs truncate">{budget.chassis}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Disabled action buttons for unsynced budgets */}
+                    <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
+                      <Button variant="outline" size="sm" className="w-full opacity-50" disabled>
+                        <Eye className="h-4 w-4 mr-2" />
+                        {t('budgets.viewDetails')}
+                      </Button>
+                      <Button variant="outline" size="sm" className="w-full opacity-50" disabled>
+                        <Download className="h-4 w-4 mr-2" />
+                        {t('budgets.downloadPDF')}
+                      </Button>
+                    </div>
+
+                    {/* Created date */}
+                    <div className="text-xs text-gray-500 pt-2 border-t">
+                      {t('serviceOrders.createdAt')} {format(new Date(budget.createdAt), "dd/MM/yyyy 'às' HH:mm")}
+                    </div>
                   </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card key={budget.id} className="hover:shadow-md transition-shadow overflow-hidden">
+                <CardContent className="p-4">
+                  <div className="space-y-4">
+                    {/* Header with title and status */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                          {t('budgets.budgetNumber', { number: budget.id })}
+                        </h3>
+                        <Badge className={getStatusColor(budget.status)}>
+                          {getStatusLabel(budget.status)}
+                        </Badge>
+                      </div>
+                      {budget.totalValue && !isManager && (
+                        <div className="text-right">
+                          <span className="text-lg font-bold text-green-600">
+                            €{parseFloat(budget.totalValue.toString()).toFixed(2)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
                   {/* Information grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
@@ -411,33 +511,34 @@ export default function Budgets() {
                     )}
                   </div>
 
-                  {/* Action buttons */}
-                  <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
-                    <Link href={`/budgets/${budget.id}`} className="flex-1">
-                      <Button variant="outline" size="sm" className="w-full">
-                        <Eye className="h-4 w-4 mr-2" />
-                        {t('budgets.viewDetails')}
+                    {/* Action buttons */}
+                    <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
+                      <Link href={`/budgets/${budget.id}`} className="flex-1">
+                        <Button variant="outline" size="sm" className="w-full">
+                          <Eye className="h-4 w-4 mr-2" />
+                          {t('budgets.viewDetails')}
+                        </Button>
+                      </Link>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1"
+                        onClick={() => handleGeneratePDF(budget)}
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        {t('budgets.downloadPDF')}
                       </Button>
-                    </Link>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="flex-1"
-                      onClick={() => handleGeneratePDF(budget)}
-                    >
-                      <Download className="h-4 w-4 mr-2" />
-                      {t('budgets.downloadPDF')}
-                    </Button>
-                  </div>
+                    </div>
 
-                  {/* Created date */}
-                  <div className="text-xs text-gray-500 pt-2 border-t">
-                    {t('serviceOrders.createdAt')} {format(new Date(budget.createdAt), "dd/MM/yyyy 'às' HH:mm")}
+                    {/* Created date */}
+                    <div className="text-xs text-gray-500 pt-2 border-t">
+                      {t('serviceOrders.createdAt')} {format(new Date(budget.createdAt), "dd/MM/yyyy 'às' HH:mm")}
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 

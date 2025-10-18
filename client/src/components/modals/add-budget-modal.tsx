@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,8 @@ import { z } from "zod";
 import { calculateOrcamentoTotals, type DanosVeiculo } from "@/lib/budget-calculations";
 import { useTranslation } from 'react-i18next';
 import { MultipleImageUpload } from "@/components/ui/multiple-image-upload";
+import { useOfflineBudgets } from "@/hooks/use-offline-budgets";
+import { useOfflineMode } from "@/hooks/use-offline-mode";
 
 interface AddBudgetModalProps {
   isOpen: boolean;
@@ -55,7 +57,8 @@ const specialMaterials = [
 export function AddBudgetModal({ isOpen, onClose }: AddBudgetModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const { isOffline } = useOfflineMode();
+  const { createBudget: createBudgetMutation } = useOfflineBudgets();
   const [vehicleDamageData, setVehicleDamageData] = useState<Record<string, any>>({});
   const [calculatedTotals, setCalculatedTotals] = useState({ totalAW: 0, totalCost: 0 });
   const [vehicleImage, setVehicleImage] = useState<string | null>(null);
@@ -107,32 +110,6 @@ export function AddBudgetModal({ isOpen, onClose }: AddBudgetModalProps) {
 
   const { data: clients = [], isLoading: clientsLoading } = useQuery({
     queryKey: ["/api/clients"],
-  });
-
-  const createBudgetMutation = useMutation({
-    mutationFn: async (data: InsertBudget) => {
-      const response = await apiRequest("/api/budgets", "POST", data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/budgets"] });
-      toast({
-        title: t('budgets.form.success'),
-        description: t('budgets.created'),
-      });
-      onClose();
-      form.reset();
-      setVehicleDamageData({});
-      setVehicleImage(null);
-      setBudgetImages([]); // Reset budget images
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('budgets.form.error'),
-        description: t('budgets.form.errorTryAgain'),
-        variant: "destructive",
-      });
-    },
   });
 
   const updateDamage = (partKey: string, damageType: number, value: string) => {
@@ -237,7 +214,28 @@ export function AddBudgetModal({ isOpen, onClose }: AddBudgetModalProps) {
       status: data.status || "draft"
     };
 
-    createBudgetMutation.mutate(budgetData);
+    createBudgetMutation.mutate(budgetData, {
+      onSuccess: () => {
+        toast({
+          title: t('budgets.form.success'),
+          description: isOffline 
+            ? t('budgets.createdOffline') || t('budgets.created') + ' (offline)' 
+            : t('budgets.created'),
+        });
+        onClose();
+        form.reset();
+        setVehicleDamageData({});
+        setVehicleImage(null);
+        setBudgetImages([]);
+      },
+      onError: (error: Error) => {
+        toast({
+          title: t('budgets.form.error'),
+          description: t('budgets.form.errorTryAgain'),
+          variant: "destructive",
+        });
+      },
+    });
   };
 
   const getPartKey = (rowIndex: number, colIndex: number) => 

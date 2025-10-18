@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRoute, Link, useLocation } from "wouter";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -38,6 +38,9 @@ import { calculateOrcamentoTotals, type DanosVeiculo } from "@/lib/budget-calcul
 import { BudgetPDFGenerator } from "@/lib/pdf-generator";
 import { useTranslation } from "react-i18next";
 import { MultipleImageUpload } from "@/components/ui/multiple-image-upload";
+import { useOfflineBudgets } from "@/hooks/use-offline-budgets";
+import { useOfflineMode } from "@/hooks/use-offline-mode";
+import { localDB } from "@/services/db/LocalDatabase";
 
 type BudgetWithClient = Budget & { client: Client };
 
@@ -108,7 +111,8 @@ export default function BudgetDetails() {
   const [match, params] = useRoute("/producao/orcamentos/:id");
   const id = params?.id;
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const { isOffline } = useOfflineMode();
+  const { updateBudget: updateBudgetMutation, deleteBudget: deleteBudgetMutation } = useOfflineBudgets();
   const [isEditing, setIsEditing] = useState(false);
   const [vehicleDamageData, setVehicleDamageData] = useState<Record<string, any>>({});
   const [calculatedTotals, setCalculatedTotals] = useState({ totalAW: 0, totalCost: 0 });
@@ -118,10 +122,32 @@ export default function BudgetDetails() {
   
   const { data: budget, isLoading, error } = useQuery<BudgetWithClient>({
     queryKey: ["/api/budgets", id],
-    queryFn: async () => {
-      const response = await apiRequest(`/api/budgets/${id}`, "GET");
-      return response.json();
-    },
+    queryFn: isOffline 
+      ? async () => {
+          const localBudget = await localDB.getBudget(id as string);
+          if (!localBudget) return null;
+          
+          return {
+            id: localBudget._serverId || localBudget._localId as any,
+            date: new Date(localBudget.date),
+            clientId: localBudget.clientId,
+            vehicle: localBudget.vehicle,
+            plate: localBudget.plate,
+            chassis: localBudget.chassis,
+            vehicleDamage: localBudget.vehicleDamage,
+            vehicleImage: localBudget.vehicleImage,
+            images: localBudget.images,
+            totalValue: localBudget.totalValue,
+            totalAW: localBudget.totalAW,
+            status: localBudget.status,
+            createdAt: new Date(localBudget.createdAt),
+            client: { id: localBudget.clientId || 0, name: t('common.loading'), location: '' }
+          };
+        }
+      : async () => {
+          const response = await apiRequest(`/api/budgets/${id}`, "GET");
+          return response.json();
+        },
     enabled: !!id,
     meta: {
       onError: (error: any) => {
@@ -200,48 +226,6 @@ export default function BudgetDetails() {
     }
   }, [vehicleDamageData, form, isEditing]);
 
-  const updateBudgetMutation = useMutation({
-    mutationFn: async (data: InsertBudget) => {
-      const response = await apiRequest(`/api/budgets/${id}`, "PATCH", data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/budgets"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/budgets", id] });
-      toast({
-        title: t('common.success'),
-        description: t('budgets.updateSuccess'),
-      });
-      setIsEditing(false);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('common.error'),
-        description: t('budgets.updateError'),
-        variant: "destructive",
-      });
-    },
-  });
-
-  const deleteBudgetMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest(`/api/budgets/${id}`, "DELETE");
-    },
-    onSuccess: () => {
-      toast({
-        title: t('common.success'),
-        description: t('budgets.deleteSuccess'),
-      });
-      setLocation("/producao/orcamentos");
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('common.error'),
-        description: t('budgets.deleteError'),
-        variant: "destructive",
-      });
-    },
-  });
 
   const updateDamage = (partKey: string, damageType: number, value: string) => {
     setVehicleDamageData(prev => ({
@@ -307,7 +291,24 @@ export default function BudgetDetails() {
       status: data.status || "draft"
     };
 
-    updateBudgetMutation.mutate(budgetData);
+    updateBudgetMutation.mutate({ id: id as any, data: budgetData }, {
+      onSuccess: () => {
+        toast({
+          title: t('common.success'),
+          description: isOffline 
+            ? t('budgets.updateSuccessOffline') || t('budgets.updateSuccess') + ' (offline)' 
+            : t('budgets.updateSuccess'),
+        });
+        setIsEditing(false);
+      },
+      onError: (error: Error) => {
+        toast({
+          title: t('common.error'),
+          description: t('budgets.updateError'),
+          variant: "destructive",
+        });
+      },
+    });
   };
 
   // Função para converter arquivo para base64
@@ -340,7 +341,22 @@ export default function BudgetDetails() {
 
   const handleDelete = () => {
     if (confirm("Tem certeza que deseja excluir este orçamento?")) {
-      deleteBudgetMutation.mutate();
+      deleteBudgetMutation.mutate(id as any, {
+        onSuccess: () => {
+          toast({
+            title: t('common.success'),
+            description: t('budgets.deleteSuccess'),
+          });
+          setLocation("/producao/orcamentos");
+        },
+        onError: (error: Error) => {
+          toast({
+            title: t('common.error'),
+            description: t('budgets.deleteError'),
+            variant: "destructive",
+          });
+        },
+      });
     }
   };
 

@@ -1,0 +1,451 @@
+import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
+import { Capacitor } from '@capacitor/core';
+import { nanoid } from 'nanoid';
+import {
+  CREATE_TABLES_SQL,
+  DB_SCHEMA_VERSION,
+  ClientLocal,
+  ServiceOrderLocal,
+  BudgetLocal,
+  SyncQueueItem,
+  SyncMetadata,
+  ConflictLog,
+  LocalImage,
+  EntityType,
+  OperationType,
+  SyncStatus
+} from './schema-local';
+
+const DB_NAME = 'gsa_offline_db';
+
+export class LocalDatabase {
+  private sqlite: SQLiteConnection;
+  private db: SQLiteDBConnection | null = null;
+  private isInitialized = false;
+
+  constructor() {
+    this.sqlite = new SQLiteConnection(CapacitorSQLite);
+  }
+
+  async initialize(): Promise<void> {
+    if (this.isInitialized) return;
+
+    try {
+      const platform = Capacitor.getPlatform();
+      
+      if (platform === 'web') {
+        console.warn('SQLite not fully supported on web platform');
+        return;
+      }
+
+      const ret = await this.sqlite.checkConnectionsConsistency();
+      const isConn = (await this.sqlite.isConnection(DB_NAME, false)).result;
+
+      if (ret.result && isConn) {
+        this.db = await this.sqlite.retrieveConnection(DB_NAME, false);
+      } else {
+        this.db = await this.sqlite.createConnection(
+          DB_NAME,
+          true,
+          'no-encryption',
+          DB_SCHEMA_VERSION,
+          false
+        );
+      }
+
+      await this.db.open();
+      await this.createTables();
+      await this.initializeMetadata();
+      
+      this.isInitialized = true;
+      console.log('[LocalDatabase] Initialized successfully');
+    } catch (error) {
+      console.error('[LocalDatabase] Initialization error:', error);
+      throw error;
+    }
+  }
+
+  private async createTables(): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.execute(CREATE_TABLES_SQL);
+    console.log('[LocalDatabase] Tables created');
+  }
+
+  private async initializeMetadata(): Promise<void> {
+    const schemaVersion = await this.getMetadata('schema_version');
+    if (!schemaVersion) {
+      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+      await this.setMetadata('last_sync', '0');
+      await this.setMetadata('sync_enabled', 'true');
+    }
+  }
+
+  async close(): Promise<void> {
+    if (this.db) {
+      await this.db.close();
+      await this.sqlite.closeConnection(DB_NAME, false);
+      this.isInitialized = false;
+    }
+  }
+
+  async getMetadata(key: string): Promise<string | null> {
+    if (!this.db) return null;
+    
+    const result = await this.db.query(
+      'SELECT value FROM sync_metadata WHERE key = ?',
+      [key]
+    );
+    
+    return result.values && result.values.length > 0
+      ? result.values[0].value
+      : null;
+  }
+
+  async setMetadata(key: string, value: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.run(
+      `INSERT OR REPLACE INTO sync_metadata (key, value, updatedAt) 
+       VALUES (?, ?, ?)`,
+      [key, value, Date.now()]
+    );
+  }
+
+  async addClient(client: Omit<ClientLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<ClientLocal> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const localId = `client_${nanoid()}`;
+    const now = Date.now();
+    
+    const newClient: ClientLocal = {
+      _localId: localId,
+      _serverId: client._serverId || null,
+      _syncStatus: 'pending',
+      _lastModified: now,
+      _operation: 'create',
+      _syncAttempts: 0,
+      _errorMessage: null,
+      name: client.name,
+      location: client.location,
+      createdAt: client.createdAt
+    };
+
+    await this.db.run(
+      `INSERT INTO clients_local 
+       (_localId, _serverId, _syncStatus, _lastModified, _operation, _syncAttempts, _errorMessage, name, location, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        newClient._localId,
+        newClient._serverId,
+        newClient._syncStatus,
+        newClient._lastModified,
+        newClient._operation,
+        newClient._syncAttempts,
+        newClient._errorMessage,
+        newClient.name,
+        newClient.location,
+        newClient.createdAt
+      ]
+    );
+
+    await this.addToSyncQueue('client', localId, 'create', newClient);
+    return newClient;
+  }
+
+  async updateClient(localId: string, updates: Partial<ClientLocal>): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const now = Date.now();
+    const fields: string[] = [];
+    const values: any[] = [];
+
+    if (updates.name !== undefined) {
+      fields.push('name = ?');
+      values.push(updates.name);
+    }
+    if (updates.location !== undefined) {
+      fields.push('location = ?');
+      values.push(updates.location);
+    }
+
+    fields.push('_lastModified = ?', '_syncStatus = ?', '_operation = ?');
+    values.push(now, 'pending', 'update', localId);
+
+    await this.db.run(
+      `UPDATE clients_local SET ${fields.join(', ')} WHERE _localId = ?`,
+      values
+    );
+
+    const client = await this.getClient(localId);
+    if (client) {
+      await this.addToSyncQueue('client', localId, 'update', client);
+    }
+  }
+
+  async getClient(localId: string): Promise<ClientLocal | null> {
+    if (!this.db) return null;
+
+    const result = await this.db.query(
+      'SELECT * FROM clients_local WHERE _localId = ?',
+      [localId]
+    );
+
+    return result.values && result.values.length > 0
+      ? result.values[0] as ClientLocal
+      : null;
+  }
+
+  async getAllClients(): Promise<ClientLocal[]> {
+    if (!this.db) return [];
+
+    const result = await this.db.query(
+      'SELECT * FROM clients_local WHERE _operation != ? ORDER BY createdAt DESC',
+      ['delete']
+    );
+
+    return result.values as ClientLocal[] || [];
+  }
+
+  async deleteClient(localId: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const client = await this.getClient(localId);
+    if (!client) return;
+
+    if (client._serverId) {
+      await this.db.run(
+        `UPDATE clients_local 
+         SET _operation = ?, _syncStatus = ?, _lastModified = ?
+         WHERE _localId = ?`,
+        ['delete', 'pending', Date.now(), localId]
+      );
+      await this.addToSyncQueue('client', localId, 'delete', client);
+    } else {
+      await this.db.run('DELETE FROM clients_local WHERE _localId = ?', [localId]);
+      await this.db.run('DELETE FROM sync_queue WHERE entityLocalId = ?', [localId]);
+    }
+  }
+
+  async addServiceOrder(order: Omit<ServiceOrderLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<ServiceOrderLocal> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const localId = `so_${nanoid()}`;
+    const now = Date.now();
+    
+    const newOrder: ServiceOrderLocal = {
+      _localId: localId,
+      _serverId: order._serverId || null,
+      _syncStatus: 'pending',
+      _lastModified: now,
+      _operation: 'create',
+      _syncAttempts: 0,
+      _errorMessage: null,
+      clientId: order.clientId,
+      clientLocalId: order.clientLocalId,
+      technicianId: order.technicianId,
+      vehicle: order.vehicle,
+      plate: order.plate,
+      chassis: order.chassis,
+      serviceType: order.serviceType,
+      workedParts: order.workedParts,
+      awCount: order.awCount,
+      serviceValue: order.serviceValue,
+      adminValue: order.adminValue,
+      status: order.status,
+      date: order.date,
+      images: order.images,
+      notes: order.notes,
+      createdAt: order.createdAt
+    };
+
+    await this.db.run(
+      `INSERT INTO service_orders_local 
+       (_localId, _serverId, _syncStatus, _lastModified, _operation, _syncAttempts, _errorMessage,
+        clientId, clientLocalId, technicianId, vehicle, plate, chassis, serviceType, workedParts,
+        awCount, serviceValue, adminValue, status, date, images, notes, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        newOrder._localId, newOrder._serverId, newOrder._syncStatus, newOrder._lastModified,
+        newOrder._operation, newOrder._syncAttempts, newOrder._errorMessage,
+        newOrder.clientId, newOrder.clientLocalId, newOrder.technicianId, newOrder.vehicle,
+        newOrder.plate, newOrder.chassis, newOrder.serviceType, newOrder.workedParts,
+        newOrder.awCount, newOrder.serviceValue, newOrder.adminValue, newOrder.status,
+        newOrder.date, newOrder.images, newOrder.notes, newOrder.createdAt
+      ]
+    );
+
+    await this.addToSyncQueue('service_order', localId, 'create', newOrder);
+    return newOrder;
+  }
+
+  async getAllServiceOrders(): Promise<ServiceOrderLocal[]> {
+    if (!this.db) return [];
+
+    const result = await this.db.query(
+      'SELECT * FROM service_orders_local WHERE _operation != ? ORDER BY date DESC',
+      ['delete']
+    );
+
+    return result.values as ServiceOrderLocal[] || [];
+  }
+
+  async addBudget(budget: Omit<BudgetLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<BudgetLocal> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const localId = `budget_${nanoid()}`;
+    const now = Date.now();
+    
+    const newBudget: BudgetLocal = {
+      _localId: localId,
+      _serverId: budget._serverId || null,
+      _syncStatus: 'pending',
+      _lastModified: now,
+      _operation: 'create',
+      _syncAttempts: 0,
+      _errorMessage: null,
+      date: budget.date,
+      clientId: budget.clientId,
+      clientLocalId: budget.clientLocalId,
+      vehicle: budget.vehicle,
+      plate: budget.plate,
+      chassis: budget.chassis,
+      vehicleDamage: budget.vehicleDamage,
+      vehicleImage: budget.vehicleImage,
+      images: budget.images,
+      totalValue: budget.totalValue,
+      totalAW: budget.totalAW,
+      status: budget.status,
+      createdAt: budget.createdAt
+    };
+
+    await this.db.run(
+      `INSERT INTO budgets_local 
+       (_localId, _serverId, _syncStatus, _lastModified, _operation, _syncAttempts, _errorMessage,
+        date, clientId, clientLocalId, vehicle, plate, chassis, vehicleDamage, vehicleImage,
+        images, totalValue, totalAW, status, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        newBudget._localId, newBudget._serverId, newBudget._syncStatus, newBudget._lastModified,
+        newBudget._operation, newBudget._syncAttempts, newBudget._errorMessage,
+        newBudget.date, newBudget.clientId, newBudget.clientLocalId, newBudget.vehicle,
+        newBudget.plate, newBudget.chassis, newBudget.vehicleDamage, newBudget.vehicleImage,
+        newBudget.images, newBudget.totalValue, newBudget.totalAW, newBudget.status, newBudget.createdAt
+      ]
+    );
+
+    await this.addToSyncQueue('budget', localId, 'create', newBudget);
+    return newBudget;
+  }
+
+  async getAllBudgets(): Promise<BudgetLocal[]> {
+    if (!this.db) return [];
+
+    const result = await this.db.query(
+      'SELECT * FROM budgets_local WHERE _operation != ? ORDER BY date DESC',
+      ['delete']
+    );
+
+    return result.values as BudgetLocal[] || [];
+  }
+
+  async addToSyncQueue(
+    entityType: EntityType,
+    entityLocalId: string,
+    operation: OperationType,
+    payload: any,
+    priority: number = 2
+  ): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const existing = await this.db.query(
+      'SELECT id FROM sync_queue WHERE entityLocalId = ?',
+      [entityLocalId]
+    );
+
+    if (existing.values && existing.values.length > 0) {
+      await this.db.run(
+        `UPDATE sync_queue SET operation = ?, payload = ?, attempts = 0, error = NULL
+         WHERE entityLocalId = ?`,
+        [operation, JSON.stringify(payload), entityLocalId]
+      );
+    } else {
+      await this.db.run(
+        `INSERT INTO sync_queue (entityType, entityLocalId, operation, payload, createdAt, attempts, priority)
+         VALUES (?, ?, ?, ?, ?, 0, ?)`,
+        [entityType, entityLocalId, operation, JSON.stringify(payload), Date.now(), priority]
+      );
+    }
+  }
+
+  async getSyncQueue(): Promise<SyncQueueItem[]> {
+    if (!this.db) return [];
+
+    const result = await this.db.query(
+      'SELECT * FROM sync_queue ORDER BY priority ASC, createdAt ASC LIMIT 50'
+    );
+
+    return result.values as SyncQueueItem[] || [];
+  }
+
+  async removFromSyncQueue(id: number): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.run('DELETE FROM sync_queue WHERE id = ?', [id]);
+  }
+
+  async updateSyncStatus(
+    localId: string,
+    tableName: string,
+    status: SyncStatus,
+    serverId?: number,
+    errorMessage?: string
+  ): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const fields = ['_syncStatus = ?', '_lastModified = ?'];
+    const values: any[] = [status, Date.now()];
+
+    if (serverId !== undefined) {
+      fields.push('_serverId = ?');
+      values.push(serverId);
+    }
+
+    if (errorMessage !== undefined) {
+      fields.push('_errorMessage = ?');
+      values.push(errorMessage);
+    }
+
+    values.push(localId);
+
+    await this.db.run(
+      `UPDATE ${tableName} SET ${fields.join(', ')} WHERE _localId = ?`,
+      values
+    );
+  }
+
+  async getPendingCount(): Promise<number> {
+    if (!this.db) return 0;
+
+    const result = await this.db.query(
+      'SELECT COUNT(*) as count FROM sync_queue'
+    );
+
+    return result.values && result.values.length > 0 ? result.values[0].count : 0;
+  }
+
+  async clearAll(): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    await this.db.execute(`
+      DELETE FROM clients_local;
+      DELETE FROM service_orders_local;
+      DELETE FROM budgets_local;
+      DELETE FROM sync_queue;
+      DELETE FROM local_images;
+      DELETE FROM conflict_log;
+    `);
+  }
+}
+
+export const localDB = new LocalDatabase();

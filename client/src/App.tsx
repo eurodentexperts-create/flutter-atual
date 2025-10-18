@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next';
 import { SplashScreen } from "@/components/SplashScreen";
 import { Capacitor } from '@capacitor/core';
 import { requestPermissions } from "@/plugins/capacitor";
+import { SyncProvider } from "@/providers/SyncProvider";
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -342,8 +343,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <SyncProvider>
+          <Toaster />
+          <Router />
+        </SyncProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

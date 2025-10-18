@@ -46,7 +46,7 @@ export class LocalDatabase {
       } else {
         this.db = await this.sqlite.createConnection(
           DB_NAME,
-          true,
+          false,
           'no-encryption',
           DB_SCHEMA_VERSION,
           false

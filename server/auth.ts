@@ -11,8 +11,8 @@ interface AuthenticatedRequest extends Request {
 // Simple in-memory session store for authentication
 const activeSessions = new Map<string, { user: any; expiresAt: number }>();
 
-// Session duration: 6 hours in milliseconds
-const SESSION_DURATION = 6 * 60 * 60 * 1000; // 6 horas
+// Session duration: 24 hours in milliseconds (for offline support)
+const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 horas
 
 async function hashPassword(password: string) {
   const saltRounds = 10;

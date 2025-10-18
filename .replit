@@ -15,10 +15,6 @@ run = ["bun", "run", "start"]
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 39081
-externalPort = 3000
-
 
 
 [workflows]

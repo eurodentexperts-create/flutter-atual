@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useOfflineClients } from "@/hooks/use-offline-clients";
 import { type InsertClient } from "@shared/schema";
 
 interface AddClientModalProps {
@@ -17,37 +16,35 @@ interface AddClientModalProps {
 export function AddClientModal({ isOpen, onClose }: AddClientModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { createClient, isOffline } = useOfflineClients();
   const [formData, setFormData] = useState<InsertClient>({
     name: "",
     location: "",
   });
 
-  const createClientMutation = useMutation({
-    mutationFn: async (data: InsertClient) => {
-      const res = await apiRequest("/api/clients", "POST", data);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
-      toast({
-        title: t('common.success'),
-        description: t('clients.created'),
-      });
-      setFormData({ name: "", location: "" });
-      onClose();
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('common.error'),
-        description: t('clients.creationFailed'),
-        variant: "destructive",
-      });
-    },
-  });
+  const handleSuccess = () => {
+    toast({
+      title: t('common.success'),
+      description: isOffline ? t('clients.createdOffline') : t('clients.created'),
+    });
+    setFormData({ name: "", location: "" });
+    onClose();
+  };
+
+  const handleError = () => {
+    toast({
+      title: t('common.error'),
+      description: t('clients.creationFailed'),
+      variant: "destructive",
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createClientMutation.mutate(formData);
+    createClient.mutate(formData, {
+      onSuccess: handleSuccess,
+      onError: handleError
+    });
   };
 
   const handleChange = (field: keyof InsertClient, value: string) => {
@@ -98,9 +95,10 @@ export function AddClientModal({ isOpen, onClose }: AddClientModalProps) {
             <Button 
               type="submit"
               className="flex-1"
-              disabled={createClientMutation.isPending}
+              disabled={createClient.isPending}
+              data-testid="button-create-client"
             >
-{createClientMutation.isPending ? t('common.creating') : t('clients.createClient')}
+              {createClient.isPending ? t('common.creating') : t('clients.createClient')}
             </Button>
           </div>
         </form>

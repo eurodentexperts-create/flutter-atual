@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,27 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Search, Plus, MapPin, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { AddClientModal } from "@/components/modals/add-client-modal";
-import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
-import { type Client } from "@shared/schema";
+import { useOfflineClients } from "@/hooks/use-offline-clients";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
+import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 export default function Clients() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const { user } = useAuth();
   const { t } = useTranslation();
+  const { clients, isLoading } = useOfflineClients();
   
   // Hook de paginação
   const { page, limit, setPage } = usePagination(1, 20);
 
-  const { data: clients = [], isLoading } = useQuery<Client[]>({
-    queryKey: ['/api/clients'],
-  });
-
   const filteredClients = useMemo(() => {
-    return clients.filter(client =>
+    return clients.filter((client: any) =>
       client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       client.location.toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -67,6 +63,11 @@ export default function Clients() {
 
   return (
     <div className="p-4 lg:p-0 space-y-4 lg:space-y-6">
+      {/* Sync Status Badge */}
+      <div className="flex justify-end">
+        <SyncStatusBadge />
+      </div>
+
       {/* Search and Add Button */}
       <div className="flex items-center space-x-3">
         <div className="flex-1 relative">
@@ -77,10 +78,11 @@ export default function Clients() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
+            data-testid="input-search-clients"
           />
         </div>
         {user?.role !== 'manager' && (
-          <Button onClick={() => setIsAddModalOpen(true)} size="icon">
+          <Button onClick={() => setIsAddModalOpen(true)} size="icon" data-testid="button-add-client">
             <Plus className="h-4 w-4" />
           </Button>
         )}
@@ -106,13 +108,20 @@ export default function Clients() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
-          {paginatedClients.map((client) => (
-            <Link key={client.id} to={`/producao/clientes/${client.id}`}>
-              <Card className="hover:shadow-md transition-shadow cursor-pointer">
+          {paginatedClients.map((client: any) => {
+            const isLocalOnly = client._isSynced === false;
+            
+            return isLocalOnly ? (
+              <Card key={client.id} className="opacity-75">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h4 className="font-semibold text-foreground">{client.name}</h4>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-semibold text-foreground">{client.name}</h4>
+                        <span className="text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded">
+                          {t('common.notSynced')}
+                        </span>
+                      </div>
                       <p className="text-sm text-muted-foreground mt-1 flex items-center">
                         <MapPin className="h-3 w-3 mr-1" />
                         {client.location}
@@ -123,12 +132,33 @@ export default function Clients() {
                         </span>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   </div>
                 </CardContent>
               </Card>
-            </Link>
-          ))}
+            ) : (
+              <Link key={client.id} to={`/producao/clientes/${client.id}`}>
+                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-foreground">{client.name}</h4>
+                        <p className="text-sm text-muted-foreground mt-1 flex items-center">
+                          <MapPin className="h-3 w-3 mr-1" />
+                          {client.location}
+                        </p>
+                        <div className="flex items-center space-x-4 mt-2">
+                          <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
+                            {t('clients.clientSince')} {new Date(client.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       )}
 

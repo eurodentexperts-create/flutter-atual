@@ -9,6 +9,7 @@ export function useOfflineMode() {
   
   // Offline só é suportado em mobile (Android/iOS)
   const isOfflineSupported = platform === 'android' || platform === 'ios';
+  console.log('[useOfflineMode] Platform:', platform, 'isOfflineSupported:', isOfflineSupported);
 
   useEffect(() => {
     if (!isOfflineSupported) {
@@ -21,6 +22,7 @@ export function useOfflineMode() {
     networkMonitor.initialize().catch(console.error);
 
     const unsubscribe = networkMonitor.addListener((status) => {
+      console.log('[useOfflineMode] Network status changed:', status);
       setIsOffline(status === 'offline');
       setIsOnline(status === 'online');
     });

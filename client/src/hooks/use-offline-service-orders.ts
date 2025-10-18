@@ -70,7 +70,11 @@ export function useOfflineServiceOrders() {
 
   const createServiceOrderMutation = useMutation({
     mutationFn: async (data: InsertServiceOrder) => {
+      console.log('[useOfflineServiceOrders] createServiceOrder called');
+      console.log('[useOfflineServiceOrders] isOffline:', isOffline, 'isOfflineSupported:', isOfflineSupported);
+      
       if (isOffline && isOfflineSupported) {
+        console.log('[useOfflineServiceOrders] Creating offline service order');
         const now = Date.now();
         
         const newServiceOrder = await localDB.addServiceOrder({
@@ -93,6 +97,7 @@ export function useOfflineServiceOrders() {
           createdAt: now
         });
 
+        console.log('[useOfflineServiceOrders] LocalDB returned:', newServiceOrder._localId);
         await refreshPendingCount();
         
         return { 
@@ -104,6 +109,7 @@ export function useOfflineServiceOrders() {
         };
       }
 
+      console.log('[useOfflineServiceOrders] Creating online service order');
       const res = await apiRequest('/api/service-orders', 'POST', data);
       return await res.json();
     },

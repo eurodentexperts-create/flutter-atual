@@ -45,6 +45,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       });
     } catch (error) {
       console.error('[SyncProvider] Error initializing database:', error);
+      console.error('[SyncProvider] Error details:', JSON.stringify(error));
     }
   }, [updatePendingCount]);
 

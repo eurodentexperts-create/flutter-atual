@@ -32,6 +32,7 @@ export class LocalDatabase {
 
     try {
       const platform = Capacitor.getPlatform();
+      console.log('[LocalDatabase] Platform detected:', platform);
       
       if (platform === 'web') {
         console.warn('SQLite not fully supported on web platform');
@@ -54,11 +55,12 @@ export class LocalDatabase {
       }
 
       await this.db.open();
+      console.log('[LocalDatabase] Database opened successfully');
       await this.createTables();
       await this.initializeMetadata();
       
       this.isInitialized = true;
-      console.log('[LocalDatabase] Initialized successfully');
+      console.log('[LocalDatabase] Initialized successfully, isInitialized:', this.isInitialized);
     } catch (error) {
       console.error('[LocalDatabase] Initialization error:', error);
       throw error;
@@ -228,6 +230,7 @@ export class LocalDatabase {
   }
 
   async addServiceOrder(order: Omit<ServiceOrderLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<ServiceOrderLocal> {
+    console.log('[LocalDatabase] addServiceOrder called, db:', !!this.db, 'isInitialized:', this.isInitialized);
     if (!this.db) throw new Error('Database not initialized');
 
     const localId = `so_${nanoid()}`;
@@ -259,6 +262,7 @@ export class LocalDatabase {
       createdAt: order.createdAt
     };
 
+    console.log('[LocalDatabase] Inserting service order:', localId);
     await this.db.run(
       `INSERT INTO service_orders_local 
        (_localId, _serverId, _syncStatus, _lastModified, _operation, _syncAttempts, _errorMessage,
@@ -275,7 +279,9 @@ export class LocalDatabase {
       ]
     );
 
+    console.log('[LocalDatabase] Adding to sync queue:', localId);
     await this.addToSyncQueue('service_order', localId, 'create', newOrder);
+    console.log('[LocalDatabase] Service order created successfully:', localId);
     return newOrder;
   }
 

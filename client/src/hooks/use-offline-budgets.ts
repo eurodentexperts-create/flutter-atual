@@ -84,6 +84,7 @@ export function useOfflineBudgets() {
           createdAt: now
         });
 
+        await syncQueue.enqueue('budget', newBudget._localId, 'create', data);
         await refreshPendingCount();
         
         return { 
@@ -120,6 +121,7 @@ export function useOfflineBudgets() {
           status: data.status
         });
 
+        await syncQueue.enqueue('budget', id.toString(), 'update', data);
         await refreshPendingCount();
         return { id, ...data };
       }
@@ -136,6 +138,7 @@ export function useOfflineBudgets() {
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteBudget(id.toString());
+        await syncQueue.enqueue('budget', id.toString(), 'delete', {});
         await refreshPendingCount();
         return { id };
       }

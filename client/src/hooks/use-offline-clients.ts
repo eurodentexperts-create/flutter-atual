@@ -40,6 +40,7 @@ export function useOfflineClients() {
           createdAt: now
         });
 
+        await syncQueue.enqueue('client', newClient._localId, 'create', data);
         await refreshPendingCount();
         return { id: newClient._localId as any, ...data, createdAt: new Date(now) };
       }
@@ -60,6 +61,7 @@ export function useOfflineClients() {
           location: data.location
         });
 
+        await syncQueue.enqueue('client', id.toString(), 'update', data);
         await refreshPendingCount();
         return { id, ...data };
       }
@@ -76,6 +78,7 @@ export function useOfflineClients() {
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteClient(id.toString());
+        await syncQueue.enqueue('client', id.toString(), 'delete', {});
         await refreshPendingCount();
         return { id };
       }

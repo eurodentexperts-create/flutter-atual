@@ -93,6 +93,7 @@ export function useOfflineServiceOrders() {
           createdAt: now
         });
 
+        await syncQueue.enqueue('service_order', newServiceOrder._localId, 'create', data);
         await refreshPendingCount();
         
         return { 
@@ -132,6 +133,7 @@ export function useOfflineServiceOrders() {
           notes: data.notes
         });
 
+        await syncQueue.enqueue('service_order', id.toString(), 'update', data);
         await refreshPendingCount();
         return { id, ...data };
       }
@@ -149,6 +151,7 @@ export function useOfflineServiceOrders() {
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteServiceOrder(id.toString());
+        await syncQueue.enqueue('service_order', id.toString(), 'delete', {});
         await refreshPendingCount();
         return { id };
       }

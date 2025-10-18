@@ -8,12 +8,12 @@ import { type Client, type InsertClient } from '@shared/schema';
 import { nanoid } from 'nanoid';
 
 export function useOfflineClients() {
-  const { isOffline } = useOfflineMode();
+  const { isOffline, isOfflineSupported } = useOfflineMode();
   const { refreshPendingCount } = useSync();
 
   const { data: clients = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/clients'],
-    queryFn: isOffline 
+    queryFn: (isOffline && isOfflineSupported)
       ? async () => {
           const localClients = await localDB.getAllClients();
           return localClients.map(c => ({
@@ -25,12 +25,12 @@ export function useOfflineClients() {
           }));
         }
       : undefined,
-    staleTime: isOffline ? Infinity : 1000 * 60 * 5,
+    staleTime: (isOffline && isOfflineSupported) ? Infinity : 1000 * 60 * 5,
   });
 
   const createClientMutation = useMutation({
     mutationFn: async (data: InsertClient) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         const now = Date.now();
         
         const newClient = await localDB.addClient({
@@ -54,7 +54,7 @@ export function useOfflineClients() {
 
   const updateClientMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertClient> }) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.updateClient(id.toString(), {
           name: data.name,
           location: data.location
@@ -74,7 +74,7 @@ export function useOfflineClients() {
 
   const deleteClientMutation = useMutation({
     mutationFn: async (id: number | string) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.deleteClient(id.toString());
         await refreshPendingCount();
         return { id };
@@ -94,6 +94,7 @@ export function useOfflineClients() {
     createClient: createClientMutation,
     updateClient: updateClientMutation,
     deleteClient: deleteClientMutation,
-    isOffline
+    isOffline: isOffline && isOfflineSupported,
+    isOfflineSupported
   };
 }

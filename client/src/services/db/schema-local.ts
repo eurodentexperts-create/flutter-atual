@@ -217,4 +217,51 @@ CREATE TABLE IF NOT EXISTS local_images (
 
 CREATE INDEX IF NOT EXISTS idx_local_images_uploaded ON local_images(uploaded);
 CREATE INDEX IF NOT EXISTS idx_local_images_entity ON local_images(entityType, entityLocalId);
+
+CREATE TABLE IF NOT EXISTS users_cache (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL,
+  fiscalName TEXT,
+  nif TEXT,
+  cachedAt INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS budgets_cache (
+  id INTEGER PRIMARY KEY,
+  date INTEGER NOT NULL,
+  clientId INTEGER,
+  vehicle TEXT NOT NULL,
+  plate TEXT,
+  chassis TEXT,
+  vehicleDamage TEXT,
+  vehicleImage TEXT,
+  images TEXT,
+  totalValue REAL,
+  totalAW REAL,
+  status TEXT NOT NULL,
+  createdAt INTEGER NOT NULL,
+  cachedAt INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS service_orders_cache (
+  id INTEGER PRIMARY KEY,
+  clientId INTEGER NOT NULL,
+  technicianId INTEGER NOT NULL,
+  vehicle TEXT NOT NULL,
+  plate TEXT,
+  chassis TEXT,
+  serviceType TEXT NOT NULL,
+  awCount INTEGER,
+  workedParts TEXT,
+  adminValue REAL NOT NULL,
+  serviceValue REAL,
+  status TEXT,
+  notes TEXT,
+  images TEXT,
+  date INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL,
+  cachedAt INTEGER NOT NULL
+);
 `;

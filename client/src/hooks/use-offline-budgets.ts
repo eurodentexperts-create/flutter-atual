@@ -8,15 +8,17 @@ import { type Budget, type InsertBudget } from '@shared/schema';
 import { nanoid } from 'nanoid';
 
 export function useOfflineBudgets() {
-  const { isOffline } = useOfflineMode();
+  const { isOffline, isOfflineSupported } = useOfflineMode();
   const { refreshPendingCount } = useSync();
 
   const { data: budgets = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/budgets'],
-    queryFn: isOffline 
+    queryFn: (isOffline && isOfflineSupported)
       ? async () => {
           const localBudgets = await localDB.getAllBudgets();
-          return localBudgets.map(b => ({
+          const cachedBudgets = await localDB.getCachedBudgets();
+          
+          const local = localBudgets.map(b => ({
             id: b._serverId || b._localId as any,
             date: new Date(b.date),
             clientId: b.clientId,
@@ -33,14 +35,36 @@ export function useOfflineBudgets() {
             _isSynced: b._serverId !== null,
             _localId: b._localId
           }));
+          
+          const cached = cachedBudgets.map(b => ({
+            id: b.id,
+            date: new Date(b.date),
+            clientId: b.clientId,
+            vehicle: b.vehicle,
+            plate: b.plate,
+            chassis: b.chassis,
+            vehicleDamage: b.vehicleDamage,
+            vehicleImage: b.vehicleImage,
+            images: b.images,
+            totalValue: b.totalValue,
+            totalAW: b.totalAW,
+            status: b.status,
+            createdAt: new Date(b.createdAt),
+            _isSynced: true
+          }));
+          
+          const serverIds = new Set(local.filter(b => b._isSynced).map(b => b.id));
+          const uniqueCached = cached.filter(b => !serverIds.has(b.id));
+          
+          return [...local, ...uniqueCached];
         }
       : undefined,
-    staleTime: isOffline ? Infinity : 1000 * 60 * 5,
+    staleTime: (isOffline && isOfflineSupported) ? Infinity : 1000 * 60 * 5,
   });
 
   const createBudgetMutation = useMutation({
     mutationFn: async (data: InsertBudget) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         const now = Date.now();
         
         const newBudget = await localDB.addBudget({
@@ -81,7 +105,7 @@ export function useOfflineBudgets() {
 
   const updateBudgetMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertBudget> }) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.updateBudget(id.toString(), {
           date: data.date ? new Date(data.date).getTime() : undefined,
           clientId: data.clientId,
@@ -110,7 +134,7 @@ export function useOfflineBudgets() {
 
   const deleteBudgetMutation = useMutation({
     mutationFn: async (id: number | string) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.deleteBudget(id.toString());
         await refreshPendingCount();
         return { id };
@@ -130,6 +154,7 @@ export function useOfflineBudgets() {
     createBudget: createBudgetMutation,
     updateBudget: updateBudgetMutation,
     deleteBudget: deleteBudgetMutation,
-    isOffline
+    isOffline: isOffline && isOfflineSupported,
+    isOfflineSupported
   };
 }

@@ -756,6 +756,131 @@ export class LocalDatabase {
       : null;
   }
 
+  async cacheUsers(users: any[]): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.run('DELETE FROM users_cache');
+    
+    const now = Date.now();
+    for (const user of users) {
+      await this.db.run(
+        `INSERT INTO users_cache (id, username, name, role, fiscalName, nif, cachedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [user.id, user.username, user.name, user.role, user.fiscalName || null, user.nif || null, now]
+      );
+    }
+    
+    await this.setMetadata('last_users_download', now.toString());
+  }
+
+  async getCachedUsers(): Promise<any[]> {
+    if (!this.db) return [];
+    
+    const result = await this.db.query('SELECT * FROM users_cache ORDER BY name');
+    return result.values || [];
+  }
+
+  async cacheBudgets(budgets: any[]): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.run('DELETE FROM budgets_cache');
+    
+    const now = Date.now();
+    for (const budget of budgets) {
+      const imagesJson = budget.images ? JSON.stringify(budget.images) : null;
+      const vehicleDamageJson = budget.vehicleDamage ? JSON.stringify(budget.vehicleDamage) : null;
+      
+      await this.db.run(
+        `INSERT INTO budgets_cache 
+         (id, date, clientId, vehicle, plate, chassis, vehicleDamage, vehicleImage, images, totalValue, totalAW, status, createdAt, cachedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          budget.id,
+          new Date(budget.date).getTime(),
+          budget.clientId || null,
+          budget.vehicle,
+          budget.plate || null,
+          budget.chassis || null,
+          vehicleDamageJson,
+          budget.vehicleImage || null,
+          imagesJson,
+          budget.totalValue || null,
+          budget.totalAW || null,
+          budget.status,
+          new Date(budget.createdAt).getTime(),
+          now
+        ]
+      );
+    }
+    
+    await this.setMetadata('last_budgets_download', now.toString());
+  }
+
+  async getCachedBudgets(): Promise<any[]> {
+    if (!this.db) return [];
+    
+    const result = await this.db.query('SELECT * FROM budgets_cache ORDER BY date DESC');
+    if (!result.values) return [];
+    
+    return result.values.map(budget => ({
+      ...budget,
+      images: budget.images ? JSON.parse(budget.images) : null,
+      vehicleDamage: budget.vehicleDamage ? JSON.parse(budget.vehicleDamage) : null
+    }));
+  }
+
+  async cacheServiceOrders(orders: any[]): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    await this.db.run('DELETE FROM service_orders_cache');
+    
+    const now = Date.now();
+    for (const order of orders) {
+      const workedPartsJson = order.workedParts ? JSON.stringify(order.workedParts) : null;
+      const imagesJson = order.images ? JSON.stringify(order.images) : null;
+      
+      await this.db.run(
+        `INSERT INTO service_orders_cache 
+         (id, clientId, technicianId, vehicle, plate, chassis, serviceType, awCount, workedParts, adminValue, serviceValue, status, notes, images, date, createdAt, cachedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          order.id,
+          order.clientId,
+          order.technicianId,
+          order.vehicle,
+          order.plate || null,
+          order.chassis || null,
+          order.serviceType,
+          order.awCount || null,
+          workedPartsJson,
+          order.adminValue,
+          order.serviceValue || null,
+          order.status || null,
+          order.notes || null,
+          imagesJson,
+          new Date(order.date).getTime(),
+          new Date(order.createdAt).getTime(),
+          now
+        ]
+      );
+    }
+    
+    await this.setMetadata('last_orders_download', now.toString());
+  }
+
+  async getCachedServiceOrders(): Promise<any[]> {
+    if (!this.db) return [];
+    
+    const result = await this.db.query('SELECT * FROM service_orders_cache ORDER BY date DESC');
+    if (!result.values) return [];
+    
+    return result.values.map(order => ({
+      ...order,
+      workedParts: order.workedParts ? JSON.parse(order.workedParts) : null,
+      images: order.images ? JSON.parse(order.images) : null
+    }));
+  }
+
   async clearAll(): Promise<void> {
     if (!this.db) throw new Error('Database not initialized');
 

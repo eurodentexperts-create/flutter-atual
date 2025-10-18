@@ -59,6 +59,10 @@ export class SyncService {
 
     this.initialized = true;
     console.log('[SyncService] Initialized successfully');
+
+    if (networkMonitor.isOnline()) {
+      this.downloadRemoteData().catch(console.error);
+    }
   }
 
   async runCycle(): Promise<void> {
@@ -79,6 +83,11 @@ export class SyncService {
 
     try {
       await this.processQueue();
+      
+      if (networkMonitor.isOnline()) {
+        await this.downloadRemoteData();
+      }
+      
       console.log('[SyncService] Sync cycle completed successfully');
       this.notifyListeners();
     } catch (error) {
@@ -348,6 +357,54 @@ export class SyncService {
       } catch (error) {
         console.error('[SyncService] Error uploading image:', error);
       }
+    }
+  }
+
+  private async downloadRemoteData(): Promise<void> {
+    if (!networkMonitor.isOnline()) return;
+    
+    console.log('[SyncService] Downloading remote data...');
+    
+    try {
+      // Download usuários com credenciais
+      const usersRes = await fetch('/api/users', {
+        credentials: 'include'  // IMPORTANTE: incluir cookies de sessão
+      });
+      if (usersRes.ok) {
+        const users = await usersRes.json();
+        await localDB.cacheUsers(users);
+        console.log(`[SyncService] Cached ${users.length} users`);
+      } else {
+        console.warn(`[SyncService] Failed to fetch users: ${usersRes.status}`);
+      }
+      
+      // Download orçamentos com credenciais
+      const budgetsRes = await fetch('/api/budgets', {
+        credentials: 'include'
+      });
+      if (budgetsRes.ok) {
+        const budgets = await budgetsRes.json();
+        await localDB.cacheBudgets(budgets);
+        console.log(`[SyncService] Cached ${budgets.length} budgets`);
+      } else {
+        console.warn(`[SyncService] Failed to fetch budgets: ${budgetsRes.status}`);
+      }
+      
+      // Download ordens de serviço com credenciais
+      const ordersRes = await fetch('/api/service-orders', {
+        credentials: 'include'
+      });
+      if (ordersRes.ok) {
+        const orders = await ordersRes.json();
+        await localDB.cacheServiceOrders(orders);
+        console.log(`[SyncService] Cached ${orders.length} service orders`);
+      } else {
+        console.warn(`[SyncService] Failed to fetch service orders: ${ordersRes.status}`);
+      }
+      
+      console.log('[SyncService] Remote data download completed');
+    } catch (error) {
+      console.error('[SyncService] Error downloading remote data:', error);
     }
   }
 

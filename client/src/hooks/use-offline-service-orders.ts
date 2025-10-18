@@ -8,15 +8,17 @@ import { type ServiceOrder, type InsertServiceOrder } from '@shared/schema';
 import { nanoid } from 'nanoid';
 
 export function useOfflineServiceOrders() {
-  const { isOffline } = useOfflineMode();
+  const { isOffline, isOfflineSupported } = useOfflineMode();
   const { refreshPendingCount } = useSync();
 
   const { data: serviceOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/service-orders'],
-    queryFn: isOffline 
+    queryFn: (isOffline && isOfflineSupported)
       ? async () => {
           const localServiceOrders = await localDB.getAllServiceOrders();
-          return localServiceOrders.map(so => ({
+          const cachedServiceOrders = await localDB.getCachedServiceOrders();
+          
+          const local = localServiceOrders.map(so => ({
             id: so._serverId || so._localId as any,
             clientId: so.clientId,
             technicianId: so.technicianId,
@@ -36,14 +38,39 @@ export function useOfflineServiceOrders() {
             _isSynced: so._serverId !== null,
             _localId: so._localId
           }));
+          
+          const cached = cachedServiceOrders.map(so => ({
+            id: so.id,
+            clientId: so.clientId,
+            technicianId: so.technicianId,
+            vehicle: so.vehicle,
+            plate: so.plate,
+            chassis: so.chassis,
+            serviceType: so.serviceType,
+            workedParts: so.workedParts,
+            awCount: so.awCount,
+            serviceValue: so.serviceValue,
+            adminValue: so.adminValue,
+            status: so.status,
+            date: new Date(so.date),
+            images: so.images,
+            notes: so.notes,
+            createdAt: new Date(so.createdAt),
+            _isSynced: true
+          }));
+          
+          const serverIds = new Set(local.filter(so => so._isSynced).map(so => so.id));
+          const uniqueCached = cached.filter(so => !serverIds.has(so.id));
+          
+          return [...local, ...uniqueCached];
         }
       : undefined,
-    staleTime: isOffline ? Infinity : 1000 * 60 * 5,
+    staleTime: (isOffline && isOfflineSupported) ? Infinity : 1000 * 60 * 5,
   });
 
   const createServiceOrderMutation = useMutation({
     mutationFn: async (data: InsertServiceOrder) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         const now = Date.now();
         
         const newServiceOrder = await localDB.addServiceOrder({
@@ -88,7 +115,7 @@ export function useOfflineServiceOrders() {
 
   const updateServiceOrderMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertServiceOrder> }) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.updateServiceOrder(id.toString(), {
           clientId: data.clientId,
           vehicle: data.vehicle,
@@ -120,7 +147,7 @@ export function useOfflineServiceOrders() {
 
   const deleteServiceOrderMutation = useMutation({
     mutationFn: async (id: number | string) => {
-      if (isOffline) {
+      if (isOffline && isOfflineSupported) {
         await localDB.deleteServiceOrder(id.toString());
         await refreshPendingCount();
         return { id };
@@ -141,6 +168,7 @@ export function useOfflineServiceOrders() {
     createServiceOrder: createServiceOrderMutation,
     updateServiceOrder: updateServiceOrderMutation,
     deleteServiceOrder: deleteServiceOrderMutation,
-    isOffline
+    isOffline: isOffline && isOfflineSupported,
+    isOfflineSupported
   };
 }

@@ -36,14 +36,6 @@ if ! command -v bun &> /dev/null; then
     exit 1
 fi
 
-# Verificar se npx está disponível (para Capacitor CLI)
-if ! command -v npx &> /dev/null; then
-    log_warn "npx não encontrado. Tentando usar bun x como alternativa..."
-    NPX_CMD="bun x"
-else
-    NPX_CMD="npx"
-fi
-
 # Passo 1: Limpar builds anteriores
 log_info "Limpando builds anteriores..."
 rm -rf dist/
@@ -69,13 +61,9 @@ fi
 
 log_info "Build web concluído com sucesso!"
 
-# Passo 4: Sincronizar com Capacitor (inclui copy e update)
+# Passo 4: Sincronizar com Capacitor (apenas sync - já faz copy e update)
 log_info "Sincronizando código com Capacitor Android..."
-npx cap sync android || {
-    log_error "Erro ao sincronizar. Tentando método alternativo..."
-    npx cap copy android
-    npx cap update android
-}
+bunx cap sync android
 
 # Passo 5: Construir APK
 log_info "Construindo APK (isso pode demorar alguns minutos)..."

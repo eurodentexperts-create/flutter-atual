@@ -687,6 +687,75 @@ export class LocalDatabase {
     return result.values && result.values.length > 0 ? result.values[0].count : 0;
   }
 
+  async addConflictLog(conflict: Omit<ConflictLog, 'id' | 'createdAt' | 'resolvedAt'>): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    await this.db.run(
+      `INSERT INTO conflict_log (entityType, entityLocalId, entityServerId, localData, serverData, resolution, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        conflict.entityType,
+        conflict.entityLocalId,
+        conflict.entityServerId,
+        conflict.localData,
+        conflict.serverData,
+        conflict.resolution,
+        Date.now()
+      ]
+    );
+  }
+
+  async incrementSyncAttempts(entityLocalId: string, tableName: string, errorMessage?: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const fields = ['_syncAttempts = _syncAttempts + 1', '_lastModified = ?', '_syncStatus = ?'];
+    const values: any[] = [Date.now(), 'error'];
+
+    if (errorMessage) {
+      fields.push('_errorMessage = ?');
+      values.push(errorMessage);
+    }
+
+    values.push(entityLocalId);
+
+    await this.db.run(
+      `UPDATE ${tableName} SET ${fields.join(', ')} WHERE _localId = ?`,
+      values
+    );
+  }
+
+  async updateSyncQueueAttempts(queueId: number, errorMessage?: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const fields = ['attempts = attempts + 1'];
+    const values: any[] = [];
+
+    if (errorMessage) {
+      fields.push('error = ?');
+      values.push(errorMessage);
+    }
+
+    values.push(queueId);
+
+    await this.db.run(
+      `UPDATE sync_queue SET ${fields.join(', ')} WHERE id = ?`,
+      values
+    );
+  }
+
+  async resolveClientLocalId(clientLocalId: string): Promise<number | null> {
+    if (!this.db) return null;
+
+    const result = await this.db.query(
+      'SELECT _serverId FROM clients_local WHERE _localId = ?',
+      [clientLocalId]
+    );
+
+    return result.values && result.values.length > 0 && result.values[0]._serverId
+      ? result.values[0]._serverId
+      : null;
+  }
+
   async clearAll(): Promise<void> {
     if (!this.db) throw new Error('Database not initialized');
 

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 import { syncQueue } from '../services/sync/SyncQueue';
 import { localDB } from '../services/db/LocalDatabase';
 import { networkMonitor } from '../services/sync/NetworkMonitor';
+import { syncService } from '../services/sync/SyncService';
 
 interface SyncContextType {
   pendingCount: number;
@@ -36,6 +37,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (lastSync) {
         setLastSyncTime(parseInt(lastSync));
       }
+
+      syncService.init();
+      
+      syncService.addListener(() => {
+        updatePendingCount();
+      });
     } catch (error) {
       console.error('[SyncProvider] Error initializing database:', error);
     }
@@ -60,6 +67,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setIsSyncing(true);
     try {
       console.log('[SyncProvider] Manual sync triggered');
+      await syncService.runCycle();
       await updatePendingCount();
       setLastSyncTime(Date.now());
       await localDB.setMetadata('last_sync', Date.now().toString());

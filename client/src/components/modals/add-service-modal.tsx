@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageCapture } from "@/components/ui/image-capture";
 import { MultiSelect } from "@/components/ui/multi-select";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useOfflineServiceOrders } from "@/hooks/use-offline-service-orders";
 import { X } from "lucide-react";
 import { type InsertServiceOrder, type Client, type User } from "@shared/schema";
 
@@ -41,6 +42,7 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { createServiceOrder, isOffline } = useOfflineServiceOrders();
   const [formData, setFormData] = useState({
     clientId: undefined as number | undefined,
     technicianId: undefined as number | undefined,
@@ -125,48 +127,50 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
     setSelectedImages(prev => prev.filter((_, i) => i !== index));
   };
 
-  const createServiceMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const res = await apiRequest("/api/service-orders", "POST", data);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
-      toast({
-        title: t('common.success'),
-        description: t('services.serviceOrderCreated'),
-      });
-      setFormData({
-        clientId: undefined,
-        technicianId: undefined,
-        vehicle: "",
-        plate: "",
-        chassis: "",
-        serviceType: "",
-        workedParts: [],
-        awCount: "",
-        serviceValue: "",
-        adminValue: "",
-        date: new Date(),
-      });
-      setSelectedImages([]); // Reset images
-      onClose();
-    },
-    onError: (error: Error) => {
-      toast({
-        title: t('common.error'),
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
+  const handleSuccess = () => {
+    toast({
+      title: t('common.success'),
+      description: isOffline ? t('services.serviceOrderCreatedOffline') : t('services.serviceOrderCreated'),
+    });
+    setFormData({
+      clientId: undefined,
+      technicianId: undefined,
+      vehicle: "",
+      plate: "",
+      chassis: "",
+      serviceType: "",
+      workedParts: [],
+      awCount: "",
+      serviceValue: "",
+      adminValue: "",
+      date: new Date(),
+    });
+    setSelectedImages([]);
+    onClose();
+  };
+
+  const handleError = (error: Error) => {
+    toast({
+      title: t('common.error'),
+      description: error.message,
+      variant: "destructive",
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validation
-    if (!formData.clientId || !formData.vehicle || !formData.serviceType || formData.serviceValue === "") {
+    if (!formData.clientId) {
+      toast({
+        title: t('common.error'),
+        description: t('common.selectClient'),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.vehicle || !formData.serviceType || formData.serviceValue === "") {
       toast({
         title: t('common.error'),
         description: t('services.fillRequiredFields'),
@@ -246,14 +250,32 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
       parsedAwCount = parseFloat(formData.awCount as string);
     }
 
-    createServiceMutation.mutate({
-      ...formData,
-      technicianId: formData.technicianId || user?.id,
+    const finalTechnicianId = formData.technicianId || user?.id;
+    if (!finalTechnicianId) {
+      toast({
+        title: t('common.error'),
+        description: t('services.selectTechnician'),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createServiceOrder.mutate({
+      clientId: formData.clientId,
+      technicianId: finalTechnicianId,
+      vehicle: formData.vehicle,
+      plate: formData.plate,
+      chassis: formData.chassis,
+      serviceType: formData.serviceType,
+      date: formData.date,
       awCount: parsedAwCount,
       serviceValue: parsedServiceValue,
       adminValue: parsedAdminValue,
       images: JSON.stringify(imageUrls),
       workedParts: formData.workedParts.length > 0 ? JSON.stringify(formData.workedParts) : null,
+    }, {
+      onSuccess: handleSuccess,
+      onError: handleError
     });
   };
 
@@ -480,9 +502,9 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
             <Button 
               type="submit"
               className="flex-1"
-              disabled={createServiceMutation.isPending}
+              disabled={createServiceOrder.isPending}
             >
-              {createServiceMutation.isPending ? t('services.creating') : t('services.createSO')}
+              {createServiceOrder.isPending ? t('services.creating') : t('services.createSO')}
             </Button>
           </div>
         </form>

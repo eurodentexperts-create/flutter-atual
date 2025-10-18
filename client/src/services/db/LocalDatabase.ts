@@ -290,6 +290,159 @@ export class LocalDatabase {
     return result.values as ServiceOrderLocal[] || [];
   }
 
+  async getServiceOrder(localId: string): Promise<ServiceOrderLocal | null> {
+    if (!this.db) return null;
+
+    const result = await this.db.query(
+      'SELECT * FROM service_orders_local WHERE _localId = ?',
+      [localId]
+    );
+
+    return result.values && result.values.length > 0
+      ? result.values[0] as ServiceOrderLocal
+      : null;
+  }
+
+  async updateServiceOrder(localId: string, updates: Partial<ServiceOrderLocal>): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const now = Date.now();
+    const fields: string[] = [];
+    const values: any[] = [];
+
+    if (updates.clientId !== undefined) {
+      fields.push('clientId = ?');
+      values.push(updates.clientId);
+    }
+    if (updates.vehicle !== undefined) {
+      fields.push('vehicle = ?');
+      values.push(updates.vehicle);
+    }
+    if (updates.plate !== undefined) {
+      fields.push('plate = ?');
+      values.push(updates.plate);
+    }
+    if (updates.chassis !== undefined) {
+      fields.push('chassis = ?');
+      values.push(updates.chassis);
+    }
+    if (updates.serviceType !== undefined) {
+      fields.push('serviceType = ?');
+      values.push(updates.serviceType);
+    }
+    if (updates.workedParts !== undefined) {
+      fields.push('workedParts = ?');
+      values.push(updates.workedParts);
+    }
+    if (updates.awCount !== undefined) {
+      fields.push('awCount = ?');
+      values.push(updates.awCount);
+    }
+    if (updates.serviceValue !== undefined) {
+      fields.push('serviceValue = ?');
+      values.push(updates.serviceValue);
+    }
+    if (updates.adminValue !== undefined) {
+      fields.push('adminValue = ?');
+      values.push(updates.adminValue);
+    }
+    if (updates.status !== undefined) {
+      fields.push('status = ?');
+      values.push(updates.status);
+    }
+    if (updates.date !== undefined) {
+      fields.push('date = ?');
+      values.push(updates.date);
+    }
+    if (updates.images !== undefined) {
+      fields.push('images = ?');
+      values.push(updates.images);
+    }
+    if (updates.notes !== undefined) {
+      fields.push('notes = ?');
+      values.push(updates.notes);
+    }
+
+    fields.push('_lastModified = ?', '_syncStatus = ?', '_operation = ?');
+    values.push(now, 'pending', 'update', localId);
+
+    await this.db.run(
+      `UPDATE service_orders_local SET ${fields.join(', ')} WHERE _localId = ?`,
+      values
+    );
+
+    const serviceOrder = await this.getServiceOrder(localId);
+    if (serviceOrder) {
+      await this.addToSyncQueue('service_order', localId, 'update', serviceOrder);
+    }
+  }
+
+  async deleteServiceOrder(localId: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const serviceOrder = await this.getServiceOrder(localId);
+    if (!serviceOrder) return;
+
+    if (serviceOrder._serverId) {
+      await this.db.run(
+        `UPDATE service_orders_local 
+         SET _operation = ?, _syncStatus = ?, _lastModified = ?
+         WHERE _localId = ?`,
+        ['delete', 'pending', Date.now(), localId]
+      );
+      await this.addToSyncQueue('service_order', localId, 'delete', serviceOrder);
+    } else {
+      await this.db.run('DELETE FROM service_orders_local WHERE _localId = ?', [localId]);
+      await this.db.run('DELETE FROM sync_queue WHERE entityLocalId = ?', [localId]);
+      await this.db.run('DELETE FROM local_images WHERE entityLocalId = ?', [localId]);
+    }
+  }
+
+  async addLocalImage(entityType: EntityType, entityLocalId: string, base64Data: string): Promise<LocalImage> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    const imageId = `img_${nanoid()}`;
+    const now = Date.now();
+
+    const newImage: LocalImage = {
+      id: imageId,
+      entityType,
+      entityLocalId,
+      base64Data,
+      uploaded: false,
+      cloudinaryUrl: null,
+      createdAt: now
+    };
+
+    await this.db.run(
+      `INSERT INTO local_images (id, entityType, entityLocalId, base64Data, uploaded, cloudinaryUrl, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [imageId, entityType, entityLocalId, base64Data, 0, null, now]
+    );
+
+    return newImage;
+  }
+
+  async getLocalImages(entityType: EntityType, entityLocalId: string): Promise<LocalImage[]> {
+    if (!this.db) return [];
+
+    const result = await this.db.query(
+      'SELECT * FROM local_images WHERE entityType = ? AND entityLocalId = ?',
+      [entityType, entityLocalId]
+    );
+
+    return result.values as LocalImage[] || [];
+  }
+
+  async updateLocalImage(id: string, cloudinaryUrl: string): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    await this.db.run(
+      'UPDATE local_images SET uploaded = ?, cloudinaryUrl = ? WHERE id = ?',
+      [1, cloudinaryUrl, id]
+    );
+  }
+
   async addBudget(budget: Omit<BudgetLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<BudgetLocal> {
     if (!this.db) throw new Error('Database not initialized');
 

@@ -14,6 +14,8 @@ import { statusLabels, statusColors, serviceTypeColors, type ServiceOrderStatus 
 import { apiRequest } from "@/lib/queryClient";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
+import { useOfflineServiceOrders } from "@/hooks/use-offline-service-orders";
+import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 type ServiceOrderWithDetails = ServiceOrder & {
   client: Client;
@@ -80,16 +82,7 @@ export default function Services() {
     }
   };
 
-  const { data: serviceOrders = [], isLoading, error } = useQuery<ServiceOrderWithDetails[]>({
-    queryKey: ['/api/service-orders'],
-    queryFn: async () => {
-      const response = await apiRequest('/api/service-orders', "GET");
-      const data = await response.json();
-      return data;
-    },
-    staleTime: 60000, // Cache válido por 60 segundos
-    refetchOnWindowFocus: true, // Atualiza quando usuário volta para a aba
-  });
+  const { serviceOrders: rawServiceOrders = [], isLoading: isLoadingOrders, isOffline } = useOfflineServiceOrders();
 
   const { data: clients = [] } = useQuery<Client[]>({
     queryKey: ['/api/clients'],
@@ -107,6 +100,21 @@ export default function Services() {
       return users.filter((user: User) => user.role === 'technician' || user.role === 'administrator');
     }
   });
+
+  const serviceOrders = useMemo(() => {
+    return rawServiceOrders.map((order: any) => {
+      const client = clients.find((c: Client) => c.id === order.clientId) || { id: order.clientId, name: t('common.loading'), location: '' };
+      const technician = technicians.find((t: User) => t.id === order.technicianId) || { id: order.technicianId || 0, name: t('common.loading'), role: 'technician' };
+      
+      return {
+        ...order,
+        client,
+        technician
+      };
+    });
+  }, [rawServiceOrders, clients, technicians, t]);
+
+  const isLoading = isLoadingOrders;
 
   // Lógica de filtragem e ordenação usando useMemo para performance
   const filteredAndSortedOrders = useMemo(() => {
@@ -282,6 +290,11 @@ export default function Services() {
 
   return (
     <div className="p-4 lg:p-0 space-y-4 lg:space-y-6">
+      {/* Sync Status Badge */}
+      <div className="flex justify-end">
+        <SyncStatusBadge />
+      </div>
+
       {/* Filtros Avançados */}
       <AdvancedFilters
         filters={filters}
@@ -305,15 +318,7 @@ export default function Services() {
 
       {/* Service Orders List - layout otimizado para desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
-        {error ? (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <div className="text-red-500">
-                {t('services.loadingError')}: {error.message}
-              </div>
-            </CardContent>
-          </Card>
-        ) : filteredAndSortedOrders.length === 0 ? (
+        {filteredAndSortedOrders.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center">
               <div className="text-gray-500">
@@ -331,58 +336,115 @@ export default function Services() {
             </CardContent>
           </Card>
         ) : (
-          paginatedOrders.map((order) => (
-            <Card key={order.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <span className="text-sm font-semibold text-gray-800">
-                        #OS-{order.id.toString().padStart(3, '0')}
-                      </span>
-                      <Badge className={statusColors[order.status as keyof typeof statusColors]}>
-                        {getStatusLabel(order.status)}
-                      </Badge>
+          paginatedOrders.map((order: any) => {
+            const isLocalOnly = order._isSynced === false;
+            
+            if (isLocalOnly) {
+              return (
+                <Card key={order.id} className="opacity-75">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-1">
+                          <span className="text-sm font-semibold text-gray-800">
+                            #OS-{order.id.toString().padStart(3, '0')}
+                          </span>
+                          <Badge className={statusColors[order.status as keyof typeof statusColors]}>
+                            {getStatusLabel(order.status)}
+                          </Badge>
+                          <span className="text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded">
+                            {t('common.notSynced')}
+                          </span>
+                        </div>
+                        <h4 className="font-semibold text-gray-900">{order.client.name}</h4>
+                        <p className="text-sm text-gray-500">
+                          {order.vehicle}
+                          {order.plate && ` - ${order.plate}`}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-lg text-gray-900">
+                          €{user?.role === 'administrator' && order.adminValue ? order.adminValue : order.serviceValue}
+                        </p>
+                        {user?.role === 'administrator' && order.adminValue && (
+                          <p className="text-xs text-gray-400">
+                            {t('services.base')}: €{order.serviceValue}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500">
+                          {new Date(order.date).toLocaleDateString('pt-BR')}
+                        </p>
+                      </div>
                     </div>
-                    <h4 className="font-semibold text-gray-900">{order.client.name}</h4>
-                    <p className="text-sm text-gray-500">
-                      {order.vehicle}
-                      {order.plate && ` - ${order.plate}`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-lg text-gray-900">
-                      €{user?.role === 'administrator' && order.adminValue ? order.adminValue : order.serviceValue}
-                    </p>
-                    {user?.role === 'administrator' && order.adminValue && (
-                      <p className="text-xs text-gray-400">
-                        {t('services.base')}: €{order.serviceValue}
-                      </p>
-                    )}
-                    <p className="text-xs text-gray-500">
-                      {new Date(order.date).toLocaleDateString('pt-BR')}
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Badge className={serviceTypeColors[order.serviceType as keyof typeof serviceTypeColors]}>
-                      {getServiceTypeLabel(order.serviceType)}
-                    </Badge>
-                    <span className="text-xs text-gray-500">
-                      {t('services.by')}: {order.technician.name}
-                    </span>
-                  </div>
-                  <Link to={`/producao/servicos/${order.id}`}>
-                    <Button variant="ghost" size="sm" className="text-primary hover:text-blue-600">
-                      {t('services.viewDetails')}
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          ))
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Badge className={serviceTypeColors[order.serviceType as keyof typeof serviceTypeColors]}>
+                          {getServiceTypeLabel(order.serviceType)}
+                        </Badge>
+                        <span className="text-xs text-gray-500">
+                          {t('services.by')}: {order.technician.name}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            }
+            
+            return (
+              <Link key={order.id} to={`/producao/servicos/${order.id}`}>
+                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-1">
+                          <span className="text-sm font-semibold text-gray-800">
+                            #OS-{order.id.toString().padStart(3, '0')}
+                          </span>
+                          <Badge className={statusColors[order.status as keyof typeof statusColors]}>
+                            {getStatusLabel(order.status)}
+                          </Badge>
+                        </div>
+                        <h4 className="font-semibold text-gray-900">{order.client.name}</h4>
+                        <p className="text-sm text-gray-500">
+                          {order.vehicle}
+                          {order.plate && ` - ${order.plate}`}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-lg text-gray-900">
+                          €{user?.role === 'administrator' && order.adminValue ? order.adminValue : order.serviceValue}
+                        </p>
+                        {user?.role === 'administrator' && order.adminValue && (
+                          <p className="text-xs text-gray-400">
+                            {t('services.base')}: €{order.serviceValue}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500">
+                          {new Date(order.date).toLocaleDateString('pt-BR')}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Badge className={serviceTypeColors[order.serviceType as keyof typeof serviceTypeColors]}>
+                          {getServiceTypeLabel(order.serviceType)}
+                        </Badge>
+                        <span className="text-xs text-gray-500">
+                          {t('services.by')}: {order.technician.name}
+                        </span>
+                      </div>
+                      <Button variant="ghost" size="sm" className="text-primary hover:text-blue-600">
+                        {t('services.viewDetails')}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })
         )}
       </div>
 

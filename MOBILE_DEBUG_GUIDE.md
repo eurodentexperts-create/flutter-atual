@@ -98,45 +98,79 @@ Pressione **Ctrl+C** para parar a coleta.
 
 ## 🔍 5. O que procurar nos logs
 
-### ✅ Logs de sucesso esperados:
+### ✅ Logs de sucesso esperados (FLUXO COMPLETO):
 
 ```
-[LocalDatabase] Platform detected: android
-[LocalDatabase] Starting initialization...
-[LocalDatabase] Checking connections consistency...
-[LocalDatabase] Opening database...
-[LocalDatabase] Database opened successfully
-[LocalDatabase] Creating tables...
-[LocalDatabase] Tables created successfully
-[LocalDatabase] ✅ Initialization completed successfully
-[useOfflineServiceOrders] Creating offline service order
+[AddServiceModal] handleSubmit called
+[AddServiceModal] isOffline: true
+[AddServiceModal] Converting 3 images to base64
+[AddServiceModal] Converting image 1/3: IMG_123.jpg 245632 bytes
+[AddServiceModal] ✓ Image 1/3 converted
+[AddServiceModal] Converting image 2/3: IMG_124.jpg 312045 bytes
+[AddServiceModal] ✓ Image 2/3 converted
+[AddServiceModal] Converting image 3/3: IMG_125.jpg 198234 bytes
+[AddServiceModal] ✓ Image 3/3 converted
+[AddServiceModal] All images converted successfully
+[AddServiceModal] Calling createServiceOrder.mutate
+[useOfflineServiceOrders] ========== CREATE SERVICE ORDER START ==========
+[useOfflineServiceOrders] isOffline: true isOfflineSupported: true
+[useOfflineServiceOrders] ✓ Offline mode - creating local service order
+[useOfflineServiceOrders] Calling localDB.addServiceOrder...
 [LocalDatabase] addServiceOrder called
+[LocalDatabase] isInitialized: true
+[LocalDatabase] db exists: true
 [LocalDatabase] Inserting service order: so_abc123
+[LocalDatabase] Adding to sync queue: so_abc123
 [LocalDatabase] Service order created successfully: so_abc123
+[useOfflineServiceOrders] ✓ LocalDB returned successfully: so_abc123
+[useOfflineServiceOrders] ✓ Returning offline result: so_abc123
+[useOfflineServiceOrders] ========== CREATE SERVICE ORDER SUCCESS (OFFLINE) ==========
+[AddServiceModal] Mutation SUCCESS: so_abc123
 ```
 
 ### ❌ Logs de erro que indicam problemas:
 
+#### Erro 1: Database não inicializado
 ```
 [LocalDatabase] ❌ Initialization failed
 [LocalDatabase] Error message: [mensagem de erro específica]
 ```
+☝️ **Problema:** SQLite não conseguiu inicializar
 
+#### Erro 2: Modo offline não detectado
 ```
-[useOfflineServiceOrders] Creating online service order
-[useOfflineServiceOrders] isOffline: false isOfflineSupported: true
+[AddServiceModal] isOffline: false
+[useOfflineServiceOrders] Online mode - creating server service order
 ```
-☝️ **Problema:** App não detectou que está offline
+☝️ **Problema:** App não detectou que está offline (NetworkMonitor falhando)
 
+#### Erro 3: Database não inicializado ao tentar salvar
 ```
-[LocalDatabase] Database not initialized
+[LocalDatabase] isInitialized: false
+[LocalDatabase] Database not initialized - call initialize() first
+[useOfflineServiceOrders] ❌ LocalDB.addServiceOrder failed
 ```
-☝️ **Problema:** SQLite não inicializou
+☝️ **Problema:** Tentou salvar mas SQLite não estava pronto
 
+#### Erro 4: Conversão de imagens travou
+```
+[AddServiceModal] Converting image 1/15: IMG_123.jpg 4523645 bytes
+[AddServiceModal] Converting image 2/15: IMG_124.jpg 5234123 bytes
+[sem mais logs após isso - travou]
+```
+☝️ **Problema:** Imagens muito grandes ou muitas imagens causando travamento
+
+#### Erro 5: Timeout na conversão de imagens
+```
+[AddServiceModal] Image conversion failed: Image conversion timeout after 10s: IMG_XYZ.jpg
+```
+☝️ **Problema:** Imagem muito grande (>10MB) não converteu a tempo
+
+#### Erro 6: Erro genérico do SQLite
 ```
 SQLite error code [número]: [mensagem]
 ```
-☝️ **Problema:** Erro específico do SQLite
+☝️ **Problema:** Erro específico do SQLite (verificar código do erro)
 
 ---
 

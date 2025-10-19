@@ -159,6 +159,10 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('[AddServiceModal] handleSubmit called');
+    console.log('[AddServiceModal] isOffline:', isOffline);
+    console.log('[AddServiceModal] Form data:', formData);
+    console.log('[AddServiceModal] Selected images count:', selectedImages.length);
     
     // Validation
     if (!formData.clientId) {
@@ -220,14 +224,46 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
     }
 
     // Convert images to base64 for storage
+    console.log('[AddServiceModal] Converting', selectedImages.length, 'images to base64');
     const imageUrls: string[] = [];
-    for (const file of selectedImages) {
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve) => {
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
+    
+    try {
+      for (let i = 0; i < selectedImages.length; i++) {
+        const file = selectedImages[i];
+        console.log(`[AddServiceModal] Converting image ${i + 1}/${selectedImages.length}:`, file.name, file.size, 'bytes');
+        
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          const timeout = setTimeout(() => {
+            reader.abort();
+            reject(new Error(`Image conversion timeout after 10s: ${file.name}`));
+          }, 10000); // 10 second timeout per image
+          
+          reader.onload = () => {
+            clearTimeout(timeout);
+            resolve(reader.result as string);
+          };
+          
+          reader.onerror = () => {
+            clearTimeout(timeout);
+            reject(new Error(`Failed to read image: ${file.name}`));
+          };
+          
+          reader.readAsDataURL(file);
+        });
+        
+        imageUrls.push(base64);
+        console.log(`[AddServiceModal] ✓ Image ${i + 1}/${selectedImages.length} converted`);
+      }
+      console.log('[AddServiceModal] All images converted successfully');
+    } catch (error) {
+      console.error('[AddServiceModal] Image conversion failed:', error);
+      toast({
+        title: t('common.error'),
+        description: `Erro ao processar imagens: ${error instanceof Error ? error.message : 'Erro desconhecido'}`,
+        variant: "destructive",
       });
-      imageUrls.push(base64);
+      return;
     }
 
     // Parse adminValue if provided and validate
@@ -260,7 +296,7 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
       return;
     }
 
-    createServiceOrder.mutate({
+    const mutationData = {
       clientId: formData.clientId,
       technicianId: finalTechnicianId,
       vehicle: formData.vehicle,
@@ -273,10 +309,34 @@ export function AddServiceModal({ isOpen, onClose }: AddServiceModalProps) {
       adminValue: parsedAdminValue,
       images: JSON.stringify(imageUrls),
       workedParts: formData.workedParts.length > 0 ? JSON.stringify(formData.workedParts) : null,
-    }, {
-      onSuccess: handleSuccess,
-      onError: handleError
+    };
+
+    console.log('[AddServiceModal] Calling createServiceOrder.mutate');
+    console.log('[AddServiceModal] Mutation data:', {
+      ...mutationData,
+      images: `[${imageUrls.length} images, total ${JSON.stringify(imageUrls).length} chars]`
     });
+
+    try {
+      createServiceOrder.mutate(mutationData, {
+        onSuccess: (data) => {
+          console.log('[AddServiceModal] Mutation SUCCESS:', data);
+          handleSuccess();
+        },
+        onError: (error) => {
+          console.error('[AddServiceModal] Mutation ERROR:', error);
+          handleError(error as Error);
+        }
+      });
+      console.log('[AddServiceModal] Mutation called - waiting for result');
+    } catch (error) {
+      console.error('[AddServiceModal] Mutation threw exception:', error);
+      toast({
+        title: t('common.error'),
+        description: error instanceof Error ? error.message : 'Erro desconhecido ao criar ordem',
+        variant: "destructive",
+      });
+    }
   };
 
   const handleChange = (field: string, value: any) => {

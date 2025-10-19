@@ -70,14 +70,18 @@ export function useOfflineServiceOrders() {
 
   const createServiceOrderMutation = useMutation({
     mutationFn: async (data: InsertServiceOrder) => {
-      console.log('[useOfflineServiceOrders] createServiceOrder called');
+      console.log('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER START ==========');
+      console.log('[useOfflineServiceOrders] Received data:', {
+        ...data,
+        images: data.images ? `[${data.images.length} chars]` : null
+      });
       console.log('[useOfflineServiceOrders] isOffline:', isOffline, 'isOfflineSupported:', isOfflineSupported);
       
       if (isOffline && isOfflineSupported) {
-        console.log('[useOfflineServiceOrders] Creating offline service order');
+        console.log('[useOfflineServiceOrders] ✓ Offline mode - creating local service order');
         const now = Date.now();
         
-        const newServiceOrder = await localDB.addServiceOrder({
+        const orderData = {
           _serverId: null,
           clientId: data.clientId,
           clientLocalId: null,
@@ -95,28 +99,59 @@ export function useOfflineServiceOrders() {
           images: data.images || null,
           notes: data.notes || null,
           createdAt: now
-        });
-
-        console.log('[useOfflineServiceOrders] LocalDB returned:', newServiceOrder._localId);
-        await refreshPendingCount();
-        
-        return { 
-          id: newServiceOrder._localId as any, 
-          ...data, 
-          date: new Date(newServiceOrder.date),
-          createdAt: new Date(now),
-          _isSynced: false
         };
+        
+        console.log('[useOfflineServiceOrders] Prepared order data for LocalDB');
+        console.log('[useOfflineServiceOrders] Calling localDB.addServiceOrder...');
+        
+        try {
+          const newServiceOrder = await localDB.addServiceOrder(orderData);
+          console.log('[useOfflineServiceOrders] ✓ LocalDB returned successfully:', newServiceOrder._localId);
+          
+          console.log('[useOfflineServiceOrders] Refreshing pending count...');
+          await refreshPendingCount();
+          console.log('[useOfflineServiceOrders] ✓ Pending count refreshed');
+          
+          const result = { 
+            id: newServiceOrder._localId as any, 
+            ...data, 
+            date: new Date(newServiceOrder.date),
+            createdAt: new Date(now),
+            _isSynced: false
+          };
+          
+          console.log('[useOfflineServiceOrders] ✓ Returning offline result:', result.id);
+          console.log('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER SUCCESS (OFFLINE) ==========');
+          return result;
+        } catch (error) {
+          console.error('[useOfflineServiceOrders] ❌ LocalDB.addServiceOrder failed:',  error);
+          console.error('[useOfflineServiceOrders] Error details:', error instanceof Error ? error.message : String(error));
+          console.error('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER FAILED ==========');
+          throw error;
+        }
       }
 
-      console.log('[useOfflineServiceOrders] Creating online service order');
-      const res = await apiRequest('/api/service-orders', 'POST', data);
-      return await res.json();
+      console.log('[useOfflineServiceOrders] Online mode - creating server service order');
+      try {
+        const res = await apiRequest('/api/service-orders', 'POST', data);
+        const result = await res.json();
+        console.log('[useOfflineServiceOrders] ✓ Server returned:', result.id);
+        console.log('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER SUCCESS (ONLINE) ==========');
+        return result;
+      } catch (error) {
+        console.error('[useOfflineServiceOrders] ❌ Server request failed:', error);
+        console.error('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER FAILED ==========');
+        throw error;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('[useOfflineServiceOrders] Mutation onSuccess called, invalidating queries');
       queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
     },
+    onError: (error) => {
+      console.error('[useOfflineServiceOrders] Mutation onError called:', error);
+    }
   });
 
   const updateServiceOrderMutation = useMutation({

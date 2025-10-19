@@ -1,0 +1,195 @@
+workflows:
+  # ==============================================================================
+  # ANDROID DEBUG BUILD - Pronto para usar (sem keystore necessário)
+  # ==============================================================================
+  android-debug:
+    name: Android Debug Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2  # Usa instâncias M2 para builds mais rápidos
+    
+    environment:
+      groups:
+        - gsa_env  # Grupo de variáveis de ambiente (criar no Codemagic)
+      vars:
+        PACKAGE_NAME: "com.gsa.automotive"
+      node: 20  # Node.js versão 20
+      java: 17  # Java 17 para Android
+    
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+    
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+        - $CM_BUILD_DIR/node_modules
+    
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+      
+      - name: Build frontend (Vite)
+        script: |
+          npm run build
+      
+      - name: Set Android SDK location
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+      
+      - name: Sync Capacitor with Android
+        script: |
+          npx cap sync android
+      
+      - name: Set version code and build debug APK
+        script: |
+          cd $CM_BUILD_DIR/android
+          BUILD_NUMBER=$((BUILD_NUMBER))
+          ./gradlew assembleDebug \
+            -PversionCode=$BUILD_NUMBER \
+            -PversionName="1.0.$BUILD_NUMBER"
+      
+      - name: Copy APK to root for easy download
+        script: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ./gsa-debug-build-$BUILD_NUMBER.apk
+    
+    artifacts:
+      - android/app/build/outputs/**/*.apk
+      - gsa-debug-build-*.apk
+    
+    publishing:
+      email:
+        recipients:
+          - dev@eurodent.com  # Altere para seu email
+        notify:
+          success: true
+          failure: true
+
+  # ==============================================================================
+  # ANDROID RELEASE BUILD - Requer keystore configurado (descomente para usar)
+  # ==============================================================================
+  # android-release:
+  #   name: Android Release Build
+  #   max_build_duration: 60
+  #   instance_type: mac_mini_m2
+  #   
+  #   environment:
+  #     android_signing:
+  #       - gsa_keystore  # Nome da referência do keystore no Codemagic
+  #     groups:
+  #       - gsa_env
+  #       - google_play  # Se for publicar no Google Play
+  #     vars:
+  #       PACKAGE_NAME: "com.gsa.automotive"
+  #       GOOGLE_PLAY_TRACK: "internal"  # ou "alpha", "beta", "production"
+  #     node: 20
+  #     java: 17
+  #   
+  #   triggering:
+  #     events:
+  #       - tag
+  #     tag_patterns:
+  #       - pattern: 'v*.*.*'
+  #         include: true
+  #   
+  #   cache:
+  #     cache_paths:
+  #       - $HOME/.gradle/caches
+  #       - $HOME/.gradle/wrapper
+  #       - $CM_BUILD_DIR/node_modules
+  #   
+  #   scripts:
+  #     - name: Install Node dependencies
+  #       script: npm install
+  #     
+  #     - name: Build frontend (Vite)
+  #       script: npm run build
+  #     
+  #     - name: Set Android SDK location
+  #       script: |
+  #         echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+  #     
+  #     - name: Sync Capacitor with Android
+  #       script: npx cap sync android
+  #     
+  #     - name: Build signed Android App Bundle (AAB)
+  #       script: |
+  #         cd $CM_BUILD_DIR/android
+  #         
+  #         # Obter versão do Google Play (opcional)
+  #         LATEST_BUILD_NUMBER=$(google-play get-latest-build-number \
+  #           --package-name "$PACKAGE_NAME" \
+  #           --tracks="$GOOGLE_PLAY_TRACK")
+  #         
+  #         if [ -z "$LATEST_BUILD_NUMBER" ]; then
+  #           UPDATED_BUILD_NUMBER=$BUILD_NUMBER
+  #         else
+  #           UPDATED_BUILD_NUMBER=$(($LATEST_BUILD_NUMBER + 1))
+  #         fi
+  #         
+  #         # Build AAB (Google Play) ou APK (distribuição direta)
+  #         ./gradlew bundleRelease \
+  #           -PversionCode=$UPDATED_BUILD_NUMBER \
+  #           -PversionName="1.0.$UPDATED_BUILD_NUMBER"
+  #   
+  #   artifacts:
+  #     - android/app/build/outputs/**/*.aab
+  #     - android/app/build/outputs/**/*.apk
+  #   
+  #   publishing:
+  #     email:
+  #       recipients:
+  #         - dev@eurodent.com
+  #       notify:
+  #         success: true
+  #         failure: true
+  #     
+  #     # Publicar no Google Play (descomente se configurado)
+  #     # google_play:
+  #     #   credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+  #     #   track: internal
+  #     #   submit_as_draft: true
+
+  # ==============================================================================
+  # WORKFLOW DE TESTE - Apenas verifica se o build funciona (sem gerar APK)
+  # ==============================================================================
+  build-check:
+    name: Build Check (No APK)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    
+    environment:
+      node: 20
+      java: 17
+    
+    triggering:
+      events:
+        - pull_request
+      branch_patterns:
+        - pattern: '*'
+          include: true
+          source: true
+    
+    scripts:
+      - name: Install dependencies
+        script: npm install
+      
+      - name: Build frontend
+        script: npm run build
+      
+      - name: Type check
+        script: npm run check
+    
+    publishing:
+      email:
+        recipients:
+          - dev@eurodent.com
+        notify:
+          success: false
+          failure: true

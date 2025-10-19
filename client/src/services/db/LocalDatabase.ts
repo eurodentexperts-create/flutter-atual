@@ -81,7 +81,7 @@ export class LocalDatabase {
           console.log('[LocalDatabase] Attempting recovery: deleting old database...');
           
           try {
-            // Close the failed connection
+            // Close and deregister the failed connection
             if (this.db) {
               try {
                 await this.db.close();
@@ -90,12 +90,24 @@ export class LocalDatabase {
               }
             }
             
+            // Deregister connection from plugin registry
+            try {
+              const connExists = (await this.sqlite.isConnection(DB_NAME, false)).result;
+              if (connExists) {
+                await this.sqlite.closeConnection(DB_NAME, false);
+                console.log('[LocalDatabase] Connection closed and deregistered');
+              }
+            } catch (e) {
+              console.log('[LocalDatabase] Connection cleanup failed (expected):', e);
+            }
+            
             // Delete the old database
             const isDBExists = (await CapacitorSQLite.isDatabase({ database: DB_NAME })).result;
             if (isDBExists) {
+              console.warn('⚠️  [LocalDatabase] WARNING: Deleting old encrypted database. Offline data created before this update will be lost.');
               console.log('[LocalDatabase] Deleting old encrypted database...');
               await CapacitorSQLite.deleteDatabase({ database: DB_NAME });
-              console.log('[LocalDatabase] Old database deleted successfully');
+              console.log('[LocalDatabase] ✅ Old database deleted successfully');
             }
             
             // Create fresh connection

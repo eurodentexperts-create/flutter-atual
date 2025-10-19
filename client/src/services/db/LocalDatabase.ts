@@ -28,7 +28,10 @@ export class LocalDatabase {
   }
 
   async initialize(): Promise<void> {
-    if (this.isInitialized) return;
+    if (this.isInitialized) {
+      console.log('[LocalDatabase] Already initialized, skipping');
+      return;
+    }
 
     try {
       const platform = Capacitor.getPlatform();
@@ -39,12 +42,21 @@ export class LocalDatabase {
         return;
       }
 
+      console.log('[LocalDatabase] Starting initialization...');
+      
+      // Check connections consistency
+      console.log('[LocalDatabase] Checking connections consistency...');
       const ret = await this.sqlite.checkConnectionsConsistency();
+      console.log('[LocalDatabase] Consistency check result:', ret.result);
+      
       const isConn = (await this.sqlite.isConnection(DB_NAME, false)).result;
+      console.log('[LocalDatabase] Connection exists:', isConn);
 
       if (ret.result && isConn) {
+        console.log('[LocalDatabase] Retrieving existing connection...');
         this.db = await this.sqlite.retrieveConnection(DB_NAME, false);
       } else {
+        console.log('[LocalDatabase] Creating new connection...');
         this.db = await this.sqlite.createConnection(
           DB_NAME,
           false,
@@ -54,16 +66,29 @@ export class LocalDatabase {
         );
       }
 
+      console.log('[LocalDatabase] Opening database...');
       await this.db.open();
       console.log('[LocalDatabase] Database opened successfully');
+      
+      console.log('[LocalDatabase] Creating tables...');
       await this.createTables();
+      console.log('[LocalDatabase] Tables created successfully');
+      
+      console.log('[LocalDatabase] Initializing metadata...');
       await this.initializeMetadata();
+      console.log('[LocalDatabase] Metadata initialized successfully');
       
       this.isInitialized = true;
-      console.log('[LocalDatabase] Initialized successfully, isInitialized:', this.isInitialized);
+      console.log('[LocalDatabase] ✅ Initialization completed successfully');
     } catch (error) {
-      console.error('[LocalDatabase] Initialization error:', error);
-      throw error;
+      console.error('[LocalDatabase] ❌ Initialization failed');
+      console.error('[LocalDatabase] Error type:', typeof error);
+      console.error('[LocalDatabase] Error message:', error instanceof Error ? error.message : String(error));
+      console.error('[LocalDatabase] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      console.error('[LocalDatabase] Full error:', JSON.stringify(error, null, 2));
+      
+      // Throw with more context
+      throw new Error(`Failed to initialize LocalDatabase: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -89,6 +114,32 @@ export class LocalDatabase {
       await this.sqlite.closeConnection(DB_NAME, false);
       this.isInitialized = false;
     }
+  }
+
+  async getDiagnostics(): Promise<{
+    isInitialized: boolean;
+    hasConnection: boolean;
+    platform: string;
+    canWrite: boolean;
+  }> {
+    const platform = Capacitor.getPlatform();
+    
+    let canWrite = false;
+    if (this.db && this.isInitialized) {
+      try {
+        await this.setMetadata('test_key', Date.now().toString());
+        canWrite = true;
+      } catch (e) {
+        console.error('[LocalDatabase] Write test failed:', e);
+      }
+    }
+    
+    return {
+      isInitialized: this.isInitialized,
+      hasConnection: !!this.db,
+      platform,
+      canWrite
+    };
   }
 
   async getMetadata(key: string): Promise<string | null> {
@@ -230,8 +281,21 @@ export class LocalDatabase {
   }
 
   async addServiceOrder(order: Omit<ServiceOrderLocal, '_localId' | '_syncStatus' | '_lastModified' | '_operation' | '_syncAttempts' | '_errorMessage'>): Promise<ServiceOrderLocal> {
-    console.log('[LocalDatabase] addServiceOrder called, db:', !!this.db, 'isInitialized:', this.isInitialized);
-    if (!this.db) throw new Error('Database not initialized');
+    console.log('[LocalDatabase] addServiceOrder called');
+    console.log('[LocalDatabase] isInitialized:', this.isInitialized);
+    console.log('[LocalDatabase] db exists:', !!this.db);
+    
+    if (!this.isInitialized) {
+      const error = new Error('Database not initialized - call initialize() first');
+      console.error('[LocalDatabase]', error.message);
+      throw error;
+    }
+    
+    if (!this.db) {
+      const error = new Error('Database connection is null');
+      console.error('[LocalDatabase]', error.message);
+      throw error;
+    }
 
     const localId = `so_${nanoid()}`;
     const now = Date.now();

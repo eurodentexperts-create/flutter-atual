@@ -1,0 +1,310 @@
+GSA
+Gestão de Serviços Automotivos
+
+Alexsandro • Adm
+
+
+
+🐛 Debug Logs
+Auto
+Compartilhar
+Limpar
+Logs capturados do console para debug. Use "Compartilhar" para exportar.
+Total: 190
+Logs: 183
+Avisos: 1
+Erros: 6
+Buscar nos logs...
+
+Todos
+12:19:19
+[App] Log collector initialized
+12:19:19
+[App] Requesting runtime permissions...
+12:19:19
+{"message":"Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\n"}
+12:19:19
+Error checking location permissions: {}
+12:19:19
+[App] Permissions granted: {"camera":true,"location":false,"storage":true}
+12:19:27
+[SyncProvider] Initializing database...
+12:19:27
+[LocalDatabase] Platform detected: android
+12:19:27
+[LocalDatabase] Starting initialization...
+12:19:27
+[LocalDatabase] Checking connections consistency...
+12:19:27
+[LocalDatabase] Consistency check result: false
+12:19:27
+[LocalDatabase] Connection exists: false
+12:19:27
+[LocalDatabase] Creating new connection...
+12:19:27
+[NetworkMonitor] Initialized
+12:19:28
+[LocalDatabase] Opening database...
+12:19:28
+[LocalDatabase] Database opened successfully
+12:19:28
+[LocalDatabase] Creating tables...
+12:19:28
+[LocalDatabase] Tables created
+12:19:28
+[LocalDatabase] Tables created successfully
+12:19:28
+[LocalDatabase] Initializing metadata...
+12:19:28
+[LocalDatabase] Metadata initialized successfully
+12:19:28
+[LocalDatabase] ✅ Initialization completed successfully
+12:19:28
+[SyncProvider] Database initialized successfully
+12:19:28
+[SyncService] Network status changed: online
+12:19:28
+[SyncService] Auto-sync triggered by network reconnection
+12:19:28
+[SyncService] Starting sync cycle
+12:19:28
+[SyncService] Initialized successfully
+12:19:28
+[SyncService] Downloading remote data...
+12:19:28
+[SyncService] Queue is empty
+12:19:28
+[SyncService] Downloading remote data...
+12:19:28
+[SyncService] Error downloading remote data: {}
+12:19:28
+[SyncService] Error downloading remote data: {}
+12:19:28
+[SyncService] Sync cycle completed successfully
+12:19:48
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Network status changed: online
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:49
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Network status changed: online
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:19:50
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[NetworkMonitor] Status changed: online → offline
+12:20:22
+[SyncService] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Network status changed: offline
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:22
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:25
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:25
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:25
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:25
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+12:20:25
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:27
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:29
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:30
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:30
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:30
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:30
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:31
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:32
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:32
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:32
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:34
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:34
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:34
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:34
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:37
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:40
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:43
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:20:46
+[AddServiceModal] handleSubmit called
+12:20:46
+[AddServiceModal] isOffline: true
+12:20:46
+[AddServiceModal] Form data: {"clientId":16,"technicianId":6,"vehicle":"teste off","plate":"5555","chassis":"","serviceType":"granizo","workedParts":[],"awCount":"","serviceValue":"5","adminValue":"","date":"2025-10-19T10:19:50.422Z"}
+12:20:46
+[AddServiceModal] Selected images count: 1
+12:20:46
+[AddServiceModal] Converting 1 images to base64
+12:20:46
+[AddServiceModal] Converting image 1/1: 1000358762.jpg 4562516 bytes
+12:20:46
+[AddServiceModal] ✓ Image 1/1 converted
+12:20:46
+[AddServiceModal] All images converted successfully
+12:20:46
+[AddServiceModal] Calling createServiceOrder.mutate
+12:20:46
+[AddServiceModal] Mutation data: {"clientId":16,"technicianId":6,"vehicle":"teste off","plate":"5555","chassis":"","serviceType":"granizo","date":"2025-10-19T10:19:50.422Z","serviceValue":5,"images":"[1 images, total 6083383 chars]","workedParts":null}
+12:20:46
+[AddServiceModal] Mutation called - waiting for result
+12:20:46
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:02
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:02
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:02
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:02
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:05
+[useOfflineServiceOrders] ========== CREATE SERVICE ORDER START ==========
+12:21:05
+[useOfflineServiceOrders] Received data: {"clientId":16,"technicianId":6,"vehicle":"teste off","plate":"5555","chassis":"","serviceType":"granizo","date":"2025-10-19T10:19:50.422Z","serviceValue":5,"images":"[6083383 chars]","workedParts":null}
+12:21:05
+[useOfflineServiceOrders] isOffline: true isOfflineSupported: true
+12:21:05
+[useOfflineServiceOrders] ✓ Offline mode - creating local service order
+12:21:05
+[useOfflineServiceOrders] Prepared order data for LocalDB
+12:21:05
+[useOfflineServiceOrders] Calling localDB.addServiceOrder...
+12:21:05
+[LocalDatabase] addServiceOrder called
+12:21:05
+[LocalDatabase] isInitialized: true
+12:21:05
+[LocalDatabase] db exists: true
+12:21:05
+[LocalDatabase] Inserting service order: so_Iq0BToxmbLQgPU7sundn7
+12:21:05
+[useOfflineMode] Platform: android isOfflineSupported: true
+12:21:05
+[LocalDatabase] Adding to sync queue: so_Iq0BToxmbLQgPU7sundn7
+12:21:06
+[LocalDatabase] Service order created successfully: so_Iq0BToxmbLQgPU7sundn7
+12:21:06
+[useOfflineServiceOrders] ✓ LocalDB returned successfully: so_Iq0BToxmbLQgPU7sundn7
+12:21:06
+[useOfflineServiceOrders] Refreshing pending count...
+12:21:06
+[useOfflineServiceOrders] ✓ Pending count refreshed
+12:21:06
+[useOfflineServiceOrders] ✓ Returning offline result: so_Iq0BToxmbLQgPU7sundn7
+12:21:06
+[useOfflineServiceOrders] ========== CREATE SERVICE ORDER SUCCESS (OFFLINE) ==========
+12:21:06
+[useOfflineServiceOrders] Mutation onSuccess called, invalidating queries
+1

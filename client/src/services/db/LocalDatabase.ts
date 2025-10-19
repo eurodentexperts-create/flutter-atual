@@ -164,20 +164,96 @@ export class LocalDatabase {
   }
 
   private async initializeMetadata(): Promise<void> {
-    const schemaVersion = await this.getMetadata('schema_version');
-    const currentVersion = schemaVersion ? parseInt(schemaVersion) : 0;
-    
-    if (currentVersion === 0) {
-      // New database
-      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
-      await this.setMetadata('last_sync', '0');
-      await this.setMetadata('sync_enabled', 'true');
-    } else if (currentVersion < DB_SCHEMA_VERSION) {
-      // Migration needed
-      console.log(`[LocalDatabase] Migrating schema from v${currentVersion} to v${DB_SCHEMA_VERSION}`);
-      await this.migrateSchema(currentVersion);
-      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+    try {
+      const schemaVersion = await this.getMetadata('schema_version');
+      const currentVersion = schemaVersion ? parseInt(schemaVersion) : 0;
+
+      console.log(`[LocalDatabase] Metadata check: schema_version=${currentVersion} (current app=${DB_SCHEMA_VERSION})`);
+
+      if (currentVersion === 0) {
+        console.log('[LocalDatabase] No metadata found — creating new schema...');
+        await this.createOrResetDatabase();
+        return;
+      }
+
+      if (currentVersion < DB_SCHEMA_VERSION) {
+        console.log(`[LocalDatabase] Migrating schema from v${currentVersion} → v${DB_SCHEMA_VERSION}`);
+        await this.migrateSchema(currentVersion);
+        await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+        // Verifica integridade após migração
+        console.log('[LocalDatabase] Verifying schema integrity after migration...');
+        await this.verifySchemaIntegrity();
+      } else if (currentVersion > DB_SCHEMA_VERSION) {
+        console.warn('[LocalDatabase] Warning: Local schema is newer than app version. Rebuilding to maintain compatibility...');
+        await this.createOrResetDatabase();
+      } else {
+        console.log('[LocalDatabase] Schema already up to date — verifying structure...');
+        await this.verifySchemaIntegrity();
+      }
+
+    } catch (err: any) {
+      console.error('[LocalDatabase] Metadata initialization failed:', err);
+      console.warn('[LocalDatabase] Attempting full rebuild of local database...');
+      await this.createOrResetDatabase();
     }
+  }
+
+  /**
+   * Verifica se o schema local contém todas as colunas esperadas e se estão corretas.
+   * Detecta constraints incorretas (ex: adminValue NOT NULL) e força reconstrução.
+   */
+  private async verifySchemaIntegrity(): Promise<void> {
+    if (!this.db) return;
+    
+    try {
+      const result = await this.db.query(`PRAGMA table_info(service_orders_cache);`);
+      const columns = result.values || [];
+
+      // Busca informação sobre a coluna adminValue
+      const adminValueCol = columns.find((col: any) => col.name === 'adminValue');
+
+      if (!adminValueCol) {
+        console.warn('[LocalDatabase] Column "adminValue" missing — rebuilding table...');
+        await this.db.execute('DROP TABLE IF EXISTS service_orders_cache;');
+        await this.createTables();
+        return;
+      }
+
+      // Verifica se adminValue tem constraint NOT NULL (notnull = 1)
+      if (adminValueCol.notnull === 1) {
+        console.warn('[LocalDatabase] Column "adminValue" has NOT NULL constraint — rebuilding table...');
+        console.warn('[LocalDatabase] This indicates a corrupted v1 schema. Forcing rebuild...');
+        await this.db.execute('DROP TABLE IF EXISTS service_orders_cache;');
+        await this.createTables();
+        return;
+      }
+
+      console.log('[LocalDatabase] Schema integrity verified ✅ (adminValue is nullable)');
+    } catch (err) {
+      console.error('[LocalDatabase] Schema integrity check failed:', err);
+      await this.createOrResetDatabase();
+    }
+  }
+
+  /**
+   * Cria ou reseta completamente o banco local.
+   */
+  private async createOrResetDatabase(): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+    
+    console.log('[LocalDatabase] Rebuilding entire database schema...');
+    await this.db.execute('DROP TABLE IF EXISTS service_orders_cache;');
+    await this.db.execute('DROP TABLE IF EXISTS budgets_cache;');
+    await this.db.execute('DROP TABLE IF EXISTS users_cache;');
+
+    // Cria novamente todas as tabelas
+    await this.createTables();
+
+    await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+    await this.setMetadata('last_sync', '0');
+    await this.setMetadata('sync_enabled', 'true');
+
+    console.log('[LocalDatabase] ✅ Database fully rebuilt and metadata reinitialized.');
   }
 
   private async migrateSchema(fromVersion: number): Promise<void> {

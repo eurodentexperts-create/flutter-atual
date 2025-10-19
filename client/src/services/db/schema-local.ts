@@ -94,7 +94,7 @@ export interface LocalImage {
   createdAt: number;
 }
 
-export const DB_SCHEMA_VERSION = 2;
+export const DB_SCHEMA_VERSION = 3;
 
 export const CREATE_TABLES_SQL = `
 CREATE TABLE IF NOT EXISTS clients_local (

@@ -1,0 +1,119 @@
+aqui vai o código completo e seguro para garantir que sua migração rode corretamente mesmo que o metadata “schema_version” esteja travado.
+
+Ele faz três coisas essenciais:
+
+Detecta se o schema está desatualizado ou corrompido.
+
+Força a recriação das tabelas se houver erro de NOT NULL antigo.
+
+Atualiza o schema_version corretamente no metadata.
+
+🧱 Substitua o trecho em LocalDatabase.ts
+
+Procure pelo método:
+
+private async initializeMetadata(): Promise<void> {
+
+
+e substitua por este código atualizado 👇
+
+private async initializeMetadata(): Promise<void> {
+  try {
+    const schemaVersion = await this.getMetadata('schema_version');
+    const currentVersion = schemaVersion ? parseInt(schemaVersion) : 0;
+
+    console.log(`[LocalDatabase] Metadata check: schema_version=${currentVersion} (current app=${DB_SCHEMA_VERSION})`);
+
+    if (currentVersion === 0) {
+      console.log('[LocalDatabase] No metadata found — creating new schema...');
+      await this.createOrResetDatabase();
+      return;
+    }
+
+    if (currentVersion < DB_SCHEMA_VERSION) {
+      console.log(`[LocalDatabase] Migrating schema from v${currentVersion} → v${DB_SCHEMA_VERSION}`);
+      await this.migrateSchema(currentVersion);
+      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+    } else if (currentVersion > DB_SCHEMA_VERSION) {
+      console.warn('[LocalDatabase] Warning: Local schema is newer than app version. Rebuilding to maintain compatibility...');
+      await this.createOrResetDatabase();
+    } else {
+      console.log('[LocalDatabase] Schema already up to date — verifying structure...');
+      await this.verifySchemaIntegrity();
+    }
+
+  } catch (err: any) {
+    console.error('[LocalDatabase] Metadata initialization failed:', err);
+    console.warn('[LocalDatabase] Attempting full rebuild of local database...');
+    await this.createOrResetDatabase();
+  }
+}
+
+🧩 Adicione os novos métodos auxiliares
+
+Logo abaixo, adicione estes dois novos métodos 👇
+
+/**
+ * Verifica se o schema local contém todas as colunas esperadas.
+ * Se faltar alguma (ex: adminValue), força reconstrução da tabela.
+ */
+private async verifySchemaIntegrity(): Promise<void> {
+  try {
+    const result = await this.db.query(`PRAGMA table_info(service_orders_cache);`);
+    const columns = result.values?.map((r: any) => r.name) || [];
+
+    if (!columns.includes('adminValue')) {
+      console.warn('[LocalDatabase] Column "adminValue" missing — rebuilding table...');
+      await this.migrateSchema(1); // força migração
+      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+    } else {
+      console.log('[LocalDatabase] Schema integrity verified ✅');
+    }
+  } catch (err) {
+    console.error('[LocalDatabase] Schema integrity check failed:', err);
+    await this.createOrResetDatabase();
+  }
+}
+
+/**
+ * Cria ou reseta completamente o banco local.
+ */
+private async createOrResetDatabase(): Promise<void> {
+  console.log('[LocalDatabase] Rebuilding entire database schema...');
+  await this.db.execute('DROP TABLE IF EXISTS service_orders_cache;');
+  await this.db.execute('DROP TABLE IF EXISTS budgets_cache;');
+  await this.db.execute('DROP TABLE IF EXISTS users_cache;');
+
+  // Cria novamente todas as tabelas
+  await this.createTables();
+
+  await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+  await this.setMetadata('last_sync', '0');
+  await this.setMetadata('sync_enabled', 'true');
+
+  console.log('[LocalDatabase] ✅ Database fully rebuilt and metadata reinitialized.');
+}
+
+🧠 O que esse código faz
+Situação	O que acontece automaticamente
+Falta metadata	Recria banco do zero
+Versão antiga (ex: v1 → v2)	Executa migrateSchema()
+Versão quebrada (ex: coluna ausente)	Detecta e recria tabela
+Schema mais novo que o app	Força rebuild
+Erro inesperado	Recria banco e reescreve metadata
+✅ Depois de aplicar
+
+Aumente no topo:
+
+export const DB_SCHEMA_VERSION = 3;
+
+
+Rebuild o app (npm run build + npx cap sync android).
+
+Abra o app e veja no log:
+
+[LocalDatabase] Rebuilding entire database schema...
+[LocalDatabase] ✅ Database fully rebuilt and metadata reinitialized.
+
+
+A partir daí, o erro NOT NULL constraint failed: service_orders_cache.adminValue desaparece completamente.

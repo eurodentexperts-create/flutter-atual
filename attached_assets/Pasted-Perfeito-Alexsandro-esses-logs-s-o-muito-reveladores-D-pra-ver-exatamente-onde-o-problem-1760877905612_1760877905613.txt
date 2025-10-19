@@ -1,0 +1,111 @@
+Perfeito, Alexsandro 👀 — esses logs são **muito reveladores**. Dá pra ver exatamente onde o problema está.
+Vamos decifrar isso ponto a ponto:
+
+---
+
+## 🧩 **Resumo do que aconteceu**
+
+Seu app inicializou corretamente o banco local e iniciou o processo de sincronização (sync automático).
+Mas **duas falhas críticas** ocorreram logo em seguida:
+
+---
+
+### 🚨 **1. UNIQUE constraint failed: users_cache.id (code 1555)**
+
+> Ocorre quando o app tenta inserir um usuário com `id` já existente.
+
+**Causa provável:**
+O método de cache ainda está usando `INSERT` ao invés de `INSERT OR REPLACE` em `users_cache`.
+
+🧠 Mesmo que você tenha mostrado no código um `INSERT OR REPLACE INTO users_cache (...)`, é possível que:
+
+* A **versão antiga do app** ainda esteja rodando um schema ou código antigo (sem OR REPLACE).
+* O bundle não foi atualizado após a última build (com cache da versão anterior do SyncService).
+
+✅ **Correção sugerida**
+Garanta que o método `cacheUsers` use exatamente:
+
+```ts
+await this.db.run(
+  `INSERT OR REPLACE INTO users_cache (id, username, name, role, fiscalName, nif, cachedAt)
+   VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  [user.id, user.username, user.name, user.role, user.fiscalName || null, user.nif || null, now]
+);
+```
+
+Depois disso, **limpe o banco local** para reiniciar o schema atualizado:
+
+```ts
+await this.db.execute('DROP TABLE IF EXISTS users_cache;');
+await this.db.initialize();
+```
+
+---
+
+### 🚨 **2. NOT NULL constraint failed: service_orders_cache.adminValue (code 1299)**
+
+> Isso indica que o SQLite ainda está exigindo que `adminValue` seja obrigatório (NOT NULL),
+> ou seja — **a migração não foi aplicada corretamente.**
+
+O log mostra claramente que a tabela `service_orders_cache` ainda é da **versão antiga**, onde `adminValue` era NOT NULL.
+
+#### 🧠 Explicação
+
+O trecho abaixo:
+
+```ts
+[LocalDatabase] Metadata initialized successfully
+```
+
+significa que o app pulou a migração, porque o `schema_version` no metadata já estava setado como “2”.
+Mas o banco físico ainda está na estrutura da v1 (sem `migrateSchema()` real ter sido executado).
+
+---
+
+✅ **Correção definitiva**
+Forçar a migração do schema — siga um dos dois caminhos abaixo:
+
+### 🔧 Opção 1 — Forçar upgrade de versão
+
+No `schema-local.ts`, **aumente o número da versão:**
+
+```ts
+export const DB_SCHEMA_VERSION = 3;
+```
+
+Isso fará o app rodar novamente:
+
+```ts
+[LocalDatabase] Migrating schema from v2 to v3
+```
+
+E reconstruir as tabelas, desta vez aplicando o novo `adminValue REAL` sem NOT NULL.
+
+---
+
+### 🔧 Opção 2 — Apagar banco local
+
+Se for um build de teste (sem dados que precisam ser mantidos),
+você pode apenas **resetar o banco local** para forçar a recriação com o novo schema:
+
+```ts
+await this.db.execute('DROP TABLE IF EXISTS service_orders_cache;');
+await this.db.initialize();
+```
+
+---
+
+### 🧭 Conclusão Final
+
+| Problema                                                        | Causa                                                            | Solução                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------ |
+| **UNIQUE constraint failed: users_cache.id**                    | O `INSERT` simples está duplicando IDs                           | Use `INSERT OR REPLACE` e limpe a tabela local         |
+| **NOT NULL constraint failed: service_orders_cache.adminValue** | Migração v2 não foi aplicada                                     | Aumente o `DB_SCHEMA_VERSION` ou apague o banco local  |
+| **Loop offline**                                                | Provável tentativa de request sem interceptar `navigator.onLine` | Adicionar verificação antes do `CapacitorHttp.request` |
+
+---
+
+Se quiser, posso te mostrar **o trecho exato** que você deve colar no `LocalDatabase.ts`
+para garantir que a migração **sempre seja aplicada corretamente**, mesmo que a metadata esteja travada.
+
+Quer que eu te mostre isso?

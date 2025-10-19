@@ -13,7 +13,7 @@ workflows:
       vars:
         PACKAGE_NAME: "com.gsa.automotive"
       node: 20  # Node.js versão 20
-      java: 21  # Java 21 para Android (requerido pelo Capacitor)
+      java: 17  # Java 17 LTS (mais estável para CI/CD)
     
     triggering:
       events:
@@ -46,6 +46,13 @@ workflows:
       - name: Sync Capacitor with Android
         script: |
           npx cap sync android
+      
+      - name: Fix Java version compatibility (21 → 17)
+        script: |
+          # Capacitor gera arquivos com Java 21, mas CodeMagic usa Java 17 (LTS)
+          sed -i '' 's/JavaVersion.VERSION_21/JavaVersion.VERSION_17/g' android/app/capacitor.build.gradle
+          sed -i '' 's/JavaVersion.VERSION_21/JavaVersion.VERSION_17/g' android/capacitor-cordova-android-plugins/build.gradle
+          echo "✅ Java version adjusted from 21 to 17 for CI/CD compatibility"
       
       - name: Set version code and build debug APK
         script: |
@@ -89,7 +96,7 @@ workflows:
   #       PACKAGE_NAME: "com.gsa.automotive"
   #       GOOGLE_PLAY_TRACK: "internal"  # ou "alpha", "beta", "production"
   #     node: 20
-  #     java: 21
+  #     java: 17
   #   
   #   triggering:
   #     events:
@@ -166,7 +173,7 @@ workflows:
     
     environment:
       node: 20
-      java: 21
+      java: 17
     
     triggering:
       events:

@@ -150,10 +150,15 @@ O CodeMagic iniciará automaticamente o build de release.
 
 ### ❌ Erro: "Gradle build failed" ou "invalid source release: 21"
 
-**Solução 1:** Verifique se o Java está na versão 21 (requerido pelo Capacitor 7.x):
+**Solução:** O projeto usa Java 17 LTS com conversão automática.
+
+Capacitor 7.x gera arquivos com Java 21, mas o workflow converte automaticamente para Java 17 (mais estável em CI/CD).
+
+Se o erro persistir, verifique se o script de conversão está rodando:
 ```yaml
-environment:
-  java: 21  # Capacitor 7.x requer Java 21
+- name: Fix Java version compatibility (21 → 17)
+  script: |
+    sed -i '' 's/JavaVersion.VERSION_21/JavaVersion.VERSION_17/g' android/app/capacitor.build.gradle
 ```
 
 **Solução 2:** Aumente o timeout:
@@ -236,4 +241,4 @@ Se encontrar problemas:
 **Configuração criada em:** 19/10/2025  
 **Versão do Capacitor:** 7.4.3  
 **Versão do Node.js:** 20  
-**Versão do Java:** 21
+**Versão do Java:** 17 LTS (CI/CD) | 21 (Local)

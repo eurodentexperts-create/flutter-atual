@@ -1,0 +1,50 @@
+
+> Tarefa :app:processDebugManifest
+> Tarefa: app: processDebugManifestForPackage
+> Tarefa: capacitor-android: parseDebugLocalResources
+> Tarefa: capacitor-câmera: compileDebugLibraryResources
+> Tarefa: capacitor-câmera: parseDebugLocalResources
+> Tarefa: capacitor-community-sqlite: compileDebugLibraryResources
+> Tarefa: capacitor-community-sqlite: parseDebugLocalResources
+> Tarefa: capacitor-cordova-android-plugins: compileDebugLibraryResources
+> Tarefa: capacitor-filesystem: compileDebugLibraryResources
+> Tarefa: capacitor-android: gerarDebugRFile
+> Tarefa: capacitor-câmera: gerarDebugRFile
+> Tarefa: capacitor-cordova-android-plugins: parseDebugLocalResources
+> Tarefa: capacitor-community-sqlite: gerarDebugRFile
+> Tarefa: capacitor-filesystem: parseDebugLocalResources
+> Tarefa: capacitor-cordova-android-plugins: gerarDebugRFile
+> Tarefa: capacitor-geolocalização: compileDebugLibraryResources
+> Tarefa: capacitor-filesystem:generateDebugRFile
+> Tarefa: capacitor-network: compileDebugLibraryResources
+> Tarefa: capacitor-geolocalização: parseDebugLocalResources
+> Tarefa: capacitor-network: parseDebugLocalResources
+> Tarefa: capacitor-share: compileDebugLibraryResources
+> Tarefa: capacitor-geolocalização: gerarDebugRFile
+> Tarefa: capacitor-rede: gerarDebugRFile
+> Tarefa: capacitor-android: javaPreCompileDebug
+> Tarefa: capacitor-câmera: javaPreCompileDebug
+> Tarefa: capacitor-share: parseDebugLocalResources
+> Tarefa: capacitor-community-sqlite: javaPreCompileDebug
+> Tarefa: capacitor-share: gerarDebugRFile
+> Tarefa: capacitor-android: compileDebugJavaWithJavac FALHOU
+O relatório de problemas [Incubando] está disponível em: file:///Users/builder/clone/android/build/reports/problems/problems-report.html
+
+FALHA: A compilação falhou com uma exceção.
+
+* O que deu errado:
+Falha na execução da tarefa ':capacitor-android:compileDebugJavaWithJavac'.
+> erro: versão de fonte inválida: 21
+
+* Tentar:
+> Execute com a opção --stacktrace para obter o rastreamento da pilha.
+> Execute com a opção --info ou --debug para obter mais saída de log.
+> Execute com --scan para obter informações completas.
+> Obtenha mais ajuda em https://help.gradle.org.
+
+A CONSTRUÇÃO FALHOU em 1m 9s
+89 tarefas acionáveis: 89 executadas
+
+
+Falha na compilação :|
+O script da etapa 7 `Definir código de versão e construir APK de depuração` saiu com o código de status 1

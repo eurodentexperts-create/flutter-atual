@@ -5,7 +5,17 @@ import { useSync } from '@/hooks/use-sync';
 
 export function SyncStatusBadge() {
   const { isOffline } = useOfflineMode();
-  const { pendingCount, isSyncing } = useSync();
+  const { pendingCount, isSyncing, dbInitError } = useSync();
+
+  // Show database initialization error first (highest priority)
+  if (dbInitError) {
+    return (
+      <Badge variant="destructive" className="flex items-center gap-1" data-testid="badge-db-error">
+        <AlertTriangle className="h-3 w-3" />
+        <span>Modo offline indisponível</span>
+      </Badge>
+    );
+  }
 
   if (isSyncing) {
     return (

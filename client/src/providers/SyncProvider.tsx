@@ -10,6 +10,7 @@ interface SyncContextType {
   lastSyncTime: number | null;
   triggerSync: () => Promise<void>;
   refreshPendingCount: () => Promise<void>;
+  dbInitError: string | null;
 }
 
 const SyncContext = createContext<SyncContextType | null>(null);
@@ -18,6 +19,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<number | null>(null);
+  const [dbInitError, setDbInitError] = useState<string | null>(null);
 
   const updatePendingCount = useCallback(async () => {
     try {
@@ -30,7 +32,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const initializeDatabase = useCallback(async () => {
     try {
+      console.log('[SyncProvider] Initializing database...');
       await localDB.initialize();
+      console.log('[SyncProvider] Database initialized successfully');
+      
       await updatePendingCount();
       
       const lastSync = await localDB.getMetadata('last_sync');
@@ -43,9 +48,21 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       syncService.addListener(() => {
         updatePendingCount();
       });
+      
+      setDbInitError(null);
     } catch (error) {
-      console.error('[SyncProvider] Error initializing database:', error);
-      console.error('[SyncProvider] Error details:', JSON.stringify(error));
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error('[SyncProvider] ❌ Failed to initialize database');
+      console.error('[SyncProvider] Error details:', errorMsg);
+      console.error('[SyncProvider] Full error:', JSON.stringify(error, null, 2));
+      setDbInitError(errorMsg);
+      
+      // Initialize sync service anyway (will work in online-only mode)
+      try {
+        syncService.init();
+      } catch (syncError) {
+        console.error('[SyncProvider] Failed to initialize sync service:', syncError);
+      }
     }
   }, [updatePendingCount]);
 
@@ -86,7 +103,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         isSyncing,
         lastSyncTime,
         triggerSync,
-        refreshPendingCount: updatePendingCount
+        refreshPendingCount: updatePendingCount,
+        dbInitError
       }}
     >
       {children}

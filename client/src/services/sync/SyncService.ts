@@ -191,6 +191,18 @@ export class SyncService {
     const fullUrl = options.url.startsWith('http') ? options.url : 
                     this.isNative ? getApiUrl(options.url) : `${window.location.origin}${options.url}`;
     
+    // Get auth token from localStorage
+    const token = localStorage.getItem('authToken');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+    
+    // Add Authorization header if token exists
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
     if (this.isNative) {
       // Use CapacitorHttp on native platforms for proper session handling
       try {
@@ -198,10 +210,7 @@ export class SyncService {
         const response: HttpResponse = await CapacitorHttp.request({
           url: fullUrl,
           method: options.method,
-          headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-          },
+          headers,
           data: options.data,
           webFetchExtra: {
             credentials: 'include'
@@ -232,10 +241,7 @@ export class SyncService {
       console.log(`[SyncService] Using fetch for ${options.method} ${options.url}`);
       const response = await fetch(fullUrl, {
         method: options.method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...options.headers
-        },
+        headers,
         credentials: 'include',
         body: options.data ? JSON.stringify(options.data) : undefined
       });

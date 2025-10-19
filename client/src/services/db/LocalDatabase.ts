@@ -165,10 +165,78 @@ export class LocalDatabase {
 
   private async initializeMetadata(): Promise<void> {
     const schemaVersion = await this.getMetadata('schema_version');
-    if (!schemaVersion) {
+    const currentVersion = schemaVersion ? parseInt(schemaVersion) : 0;
+    
+    if (currentVersion === 0) {
+      // New database
       await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
       await this.setMetadata('last_sync', '0');
       await this.setMetadata('sync_enabled', 'true');
+    } else if (currentVersion < DB_SCHEMA_VERSION) {
+      // Migration needed
+      console.log(`[LocalDatabase] Migrating schema from v${currentVersion} to v${DB_SCHEMA_VERSION}`);
+      await this.migrateSchema(currentVersion);
+      await this.setMetadata('schema_version', DB_SCHEMA_VERSION.toString());
+    }
+  }
+
+  private async migrateSchema(fromVersion: number): Promise<void> {
+    if (!this.db) throw new Error('Database not initialized');
+
+    // Migration from v1 to v2: Make adminValue nullable in service_orders_cache
+    if (fromVersion < 2) {
+      console.log('[LocalDatabase] Applying migration v1 → v2: Making adminValue nullable');
+      
+      try {
+        // SQLite doesn't support ALTER COLUMN, so we need to recreate the table
+        await this.db.execute(`
+          -- Create temporary table with new schema
+          CREATE TABLE IF NOT EXISTS service_orders_cache_new (
+            id INTEGER PRIMARY KEY,
+            clientId INTEGER NOT NULL,
+            technicianId INTEGER NOT NULL,
+            vehicle TEXT NOT NULL,
+            plate TEXT,
+            chassis TEXT,
+            serviceType TEXT NOT NULL,
+            awCount INTEGER,
+            workedParts TEXT,
+            adminValue REAL,
+            serviceValue REAL,
+            status TEXT,
+            notes TEXT,
+            images TEXT,
+            date INTEGER NOT NULL,
+            createdAt INTEGER NOT NULL,
+            cachedAt INTEGER NOT NULL
+          );
+        `);
+
+        // Copy data from old table if it exists (adminValue will be NULL for records without it)
+        try {
+          await this.db.execute(`
+            INSERT OR IGNORE INTO service_orders_cache_new
+            SELECT * FROM service_orders_cache;
+          `);
+        } catch (err) {
+          // Table might not exist or be empty, that's okay
+          console.log('[LocalDatabase] No data to migrate from service_orders_cache');
+        }
+
+        // Drop old table and rename new one
+        await this.db.execute(`
+          DROP TABLE IF EXISTS service_orders_cache;
+          ALTER TABLE service_orders_cache_new RENAME TO service_orders_cache;
+        `);
+        
+        console.log('[LocalDatabase] Migration v1 → v2 completed successfully');
+      } catch (error) {
+        console.error('[LocalDatabase] Migration v1 → v2 failed:', error);
+        // If migration fails, we'll just recreate the table from scratch
+        await this.db.execute('DROP TABLE IF EXISTS service_orders_cache');
+        await this.db.execute('DROP TABLE IF EXISTS service_orders_cache_new');
+        throw error;
+      }
     }
   }
 
@@ -898,7 +966,7 @@ export class LocalDatabase {
     const now = Date.now();
     for (const user of users) {
       await this.db.run(
-        `INSERT INTO users_cache (id, username, name, role, fiscalName, nif, cachedAt)
+        `INSERT OR REPLACE INTO users_cache (id, username, name, role, fiscalName, nif, cachedAt)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [user.id, user.username, user.name, user.role, user.fiscalName || null, user.nif || null, now]
       );
@@ -925,7 +993,7 @@ export class LocalDatabase {
       const vehicleDamageJson = budget.vehicleDamage ? JSON.stringify(budget.vehicleDamage) : null;
       
       await this.db.run(
-        `INSERT INTO budgets_cache 
+        `INSERT OR REPLACE INTO budgets_cache 
          (id, date, clientId, vehicle, plate, chassis, vehicleDamage, vehicleImage, images, totalValue, totalAW, status, createdAt, cachedAt)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
@@ -974,7 +1042,7 @@ export class LocalDatabase {
       const imagesJson = order.images ? JSON.stringify(order.images) : null;
       
       await this.db.run(
-        `INSERT INTO service_orders_cache 
+        `INSERT OR REPLACE INTO service_orders_cache 
          (id, clientId, technicianId, vehicle, plate, chassis, serviceType, awCount, workedParts, adminValue, serviceValue, status, notes, images, date, createdAt, cachedAt)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
@@ -987,7 +1055,7 @@ export class LocalDatabase {
           order.serviceType,
           order.awCount || null,
           workedPartsJson,
-          order.adminValue,
+          order.adminValue ?? null,
           order.serviceValue || null,
           order.status || null,
           order.notes || null,

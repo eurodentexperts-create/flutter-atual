@@ -1,0 +1,123 @@
+
+GSA
+Gestão de Serviços Automotivos
+
+Alexsandro • Adm
+
+
+
+🐛 Debug Logs
+Auto
+Compartilhar
+Limpar
+Logs capturados do console para debug. Use "Compartilhar" para exportar.
+Total: 47
+Logs: 36
+Avisos: 0
+Erros: 11
+
+Todos
+14:30:56
+[App] Log collector initialized
+14:30:56
+[App] Requesting runtime permissions...
+14:30:56
+[Permissions] Location permissions check result: {"coarseLocation":"denied","location":"denied"}
+14:30:56
+[Permissions] Requesting location permissions...
+14:30:56
+{"message":"Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\n"}
+14:30:56
+Error checking location permissions: Missing the following permissions in AndroidManifest.xml: android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION
+14:30:56
+Location permission error details: {"stack":"Error\n at returnResult (<anonymous>:951:32)\n at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\n"}
+14:30:56
+[App] Permissions granted: {"camera":true,"location":false,"storage":true}
+14:31:04
+[SyncProvider] Initializing database...
+14:31:04
+[LocalDatabase] Platform detected: android
+14:31:04
+[LocalDatabase] Starting initialization...
+14:31:04
+[LocalDatabase] Checking connections consistency...
+14:31:05
+[LocalDatabase] Consistency check result: false
+14:31:05
+[LocalDatabase] Connection exists: false
+14:31:05
+[LocalDatabase] Creating new connection...
+14:31:05
+[NetworkMonitor] Initialized
+14:31:05
+[LocalDatabase] Opening database...
+14:31:05
+[LocalDatabase] Database opened successfully
+14:31:05
+[LocalDatabase] Creating tables...
+14:31:05
+[LocalDatabase] Tables created
+14:31:05
+[LocalDatabase] Tables created successfully
+14:31:05
+[LocalDatabase] Initializing metadata...
+14:31:05
+[LocalDatabase] Metadata initialized successfully
+14:31:05
+[LocalDatabase] ✅ Initialization completed successfully
+14:31:05
+[SyncProvider] Database initialized successfully
+14:31:05
+[SyncService] Network status changed: online
+14:31:05
+[SyncService] Auto-sync triggered by network reconnection
+14:31:05
+[SyncService] Starting sync cycle
+14:31:05
+[SyncService] Initialized successfully
+14:31:05
+[SyncService] Downloading remote data...
+14:31:05
+[SyncService] Using CapacitorHttp for GET /api/users → https://eurodentexperts.com/api/users
+14:31:05
+[SyncService] Queue is empty
+14:31:05
+[SyncService] Downloading remote data...
+14:31:05
+[SyncService] Using CapacitorHttp for GET /api/users → https://eurodentexperts.com/api/users
+14:31:05
+{"message":"Run: UNIQUE constraint failed: users_cache.id (code 1555)"}
+14:31:05
+[SyncService] Error downloading remote data: Run: UNIQUE constraint failed: users_cache.id (code 1555)
+14:31:05
+[SyncService] Stack trace: Error at returnResult (<anonymous>:951:32) at win.androidBridge.onmessage (<anonymous>:926:21)
+14:31:05
+[SyncService] Full error object: {"stack":"Error\n at returnResult (<anonymous>:951:32)\n at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Run: UNIQUE constraint failed: users_cache.id (code 1555)"}
+14:31:05
+[SyncService] Cached 8 users
+14:31:05
+[SyncService] Using CapacitorHttp for GET /api/budgets → https://eurodentexperts.com/api/budgets
+14:31:07
+[SyncService] Cached 74 budgets
+14:31:07
+[SyncService] Using CapacitorHttp for GET /api/service-orders → https://eurodentexperts.com/api/service-orders
+14:31:10
+{"message":"Run: NOT NULL constraint failed: service_orders_cache.adminValue (code 1299)"}
+14:31:10
+[SyncService] Error downloading remote data: Run: NOT NULL constraint failed: service_orders_cache.adminValue (code 1299)
+14:31:10
+[SyncService] Stack trace: Error at returnResult (<anonymous>:951:32) at win.androidBridge.onmessage (<anonymous>:926:21)
+14:31:10
+[SyncService] Full error object: {"stack":"Error\n at returnResult (<anonymous>:951:32)\n at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Run: NOT NULL constraint failed: service_orders_cache.adminValue (code 1299)"}
+14:31:10
+[SyncService] Sync cycle completed successfully
+💡 Dica: Use os filtros para focar em erros ou avisos específicos
+
+Dashboard
+
+Produção
+
+Financeiro
+
+Relatórios
+0

@@ -94,7 +94,7 @@ export interface LocalImage {
   createdAt: number;
 }
 
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 export const CREATE_TABLES_SQL = `
 CREATE TABLE IF NOT EXISTS clients_local (
@@ -255,7 +255,7 @@ CREATE TABLE IF NOT EXISTS service_orders_cache (
   serviceType TEXT NOT NULL,
   awCount INTEGER,
   workedParts TEXT,
-  adminValue REAL NOT NULL,
+  adminValue REAL,
   serviceValue REAL,
   status TEXT,
   notes TEXT,

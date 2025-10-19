@@ -13,7 +13,7 @@ workflows:
       vars:
         PACKAGE_NAME: "com.gsa.automotive"
       node: 20  # Node.js versão 20
-      java: 17  # Java 17 para Android
+      java: 21  # Java 21 para Android (requerido pelo Capacitor)
     
     triggering:
       events:
@@ -89,7 +89,7 @@ workflows:
   #       PACKAGE_NAME: "com.gsa.automotive"
   #       GOOGLE_PLAY_TRACK: "internal"  # ou "alpha", "beta", "production"
   #     node: 20
-  #     java: 17
+  #     java: 21
   #   
   #   triggering:
   #     events:
@@ -166,7 +166,7 @@ workflows:
     
     environment:
       node: 20
-      java: 17
+      java: 21
     
     triggering:
       events:

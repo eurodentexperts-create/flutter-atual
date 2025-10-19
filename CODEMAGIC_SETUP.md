@@ -148,12 +148,12 @@ O CodeMagic iniciará automaticamente o build de release.
 1. **App Settings** → **Build cache**
 2. Clique em **"Clear cache"**
 
-### ❌ Erro: "Gradle build failed"
+### ❌ Erro: "Gradle build failed" ou "invalid source release: 21"
 
-**Solução 1:** Verifique se o Java está na versão 17:
+**Solução 1:** Verifique se o Java está na versão 21 (requerido pelo Capacitor 7.x):
 ```yaml
 environment:
-  java: 17  # Adicione esta linha
+  java: 21  # Capacitor 7.x requer Java 21
 ```
 
 **Solução 2:** Aumente o timeout:
@@ -236,4 +236,4 @@ Se encontrar problemas:
 **Configuração criada em:** 19/10/2025  
 **Versão do Capacitor:** 7.4.3  
 **Versão do Node.js:** 20  
-**Versão do Java:** 17
+**Versão do Java:** 21

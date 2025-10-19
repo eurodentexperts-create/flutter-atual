@@ -2,9 +2,11 @@ import { localDB } from '../db/LocalDatabase';
 import { networkMonitor } from './NetworkMonitor';
 import { conflictResolver } from './ConflictResolver';
 import { EntityType, SyncQueueItem, ClientLocal, ServiceOrderLocal, BudgetLocal } from '../db/schema-local';
+import { CapacitorHttp, HttpResponse } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 
 const API_BASE_URL = '/api';
-const MAX_RETRIES = 5;
+const MAX_RETRIES = 100; // Increased to keep retrying instead of discarding
 const BACKOFF_BASE_MS = 1000;
 
 interface SyncResult {
@@ -27,6 +29,7 @@ export class SyncService {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners: Set<() => void> = new Set();
   private initialized: boolean = false;
+  private isNative: boolean = Capacitor.isNativePlatform();
 
   private constructor() {}
 
@@ -130,10 +133,9 @@ export class SyncService {
     console.log(`[SyncService] Processing batch of ${items.length} ${entityType} items`);
 
     for (const item of items) {
-      if (item.attempts >= MAX_RETRIES) {
-        console.warn(`[SyncService] Max retries reached for ${item.entityType} ${item.entityLocalId}`);
-        await localDB.updateSyncQueueAttempts(item.id, 'Max retries exceeded');
-        continue;
+      // Log warning for high attempt counts but NEVER discard items
+      if (item.attempts >= 10 && item.attempts % 10 === 0) {
+        console.warn(`[SyncService] Item ${item.entityType} ${item.entityLocalId} has ${item.attempts} attempts - will keep retrying`);
       }
 
       try {
@@ -149,7 +151,8 @@ export class SyncService {
           errorMessage
         );
 
-        const backoffDelay = BACKOFF_BASE_MS * Math.pow(2, item.attempts);
+        // Cap backoff at 16 seconds to keep retrying regularly
+        const backoffDelay = Math.min(BACKOFF_BASE_MS * Math.pow(2, item.attempts), 16000);
         this.scheduleRetry(backoffDelay);
       }
     }
@@ -171,6 +174,90 @@ export class SyncService {
       this.retryTimer = null;
       this.runCycle().catch(console.error);
     }, delay);
+  }
+
+  /**
+   * Makes HTTP request using CapacitorHttp on native or fetch on web
+   * This ensures session cookies are properly handled on mobile
+   */
+  private async httpRequest(options: {
+    url: string;
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    headers?: Record<string, string>;
+    data?: any;
+  }): Promise<{ ok: boolean; status: number; data: any; text: string }> {
+    const fullUrl = options.url.startsWith('http') ? options.url : 
+                    `${window.location.origin}${options.url}`;
+    
+    if (this.isNative) {
+      // Use CapacitorHttp on native platforms for proper session handling
+      try {
+        console.log(`[SyncService] Using CapacitorHttp for ${options.method} ${options.url}`);
+        const response: HttpResponse = await CapacitorHttp.request({
+          url: fullUrl,
+          method: options.method,
+          headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+          },
+          data: options.data,
+          webFetchExtra: {
+            credentials: 'include'
+          }
+        });
+
+        // CapacitorHttp returns data already parsed
+        const ok = response.status >= 200 && response.status < 300;
+        const text = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+        
+        if (!ok) {
+          console.warn(`[SyncService] HTTP ${response.status} response:`, text.substring(0, 200));
+        }
+
+        return {
+          ok,
+          status: response.status,
+          data: response.data,
+          text
+        };
+      } catch (error) {
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error(`[SyncService] CapacitorHttp error:`, errorMsg);
+        throw error;
+      }
+    } else {
+      // Use fetch on web
+      console.log(`[SyncService] Using fetch for ${options.method} ${options.url}`);
+      const response = await fetch(fullUrl, {
+        method: options.method,
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers
+        },
+        credentials: 'include',
+        body: options.data ? JSON.stringify(options.data) : undefined
+      });
+
+      const text = await response.text();
+      let data;
+      
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (e) {
+        // If response is HTML (error page), keep as text
+        data = text;
+        if (!response.ok && text.startsWith('<!DOCTYPE')) {
+          console.warn(`[SyncService] Received HTML instead of JSON (auth error?):`, text.substring(0, 200));
+        }
+      }
+
+      return {
+        ok: response.ok,
+        status: response.status,
+        data,
+        text
+      };
+    }
   }
 
   private async processQueueItem(item: SyncQueueItem): Promise<void> {
@@ -232,19 +319,18 @@ export class SyncService {
     const data = this.preparePayload(payload);
     
     try {
-      const response = await fetch(endpoint, {
+      const response = await this.httpRequest({
+        url: endpoint,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data)
+        data
       });
 
       if (!response.ok) {
-        const error = await response.text();
-        return { success: false, error: `HTTP ${response.status}: ${error}` };
+        return { success: false, error: `HTTP ${response.status}: ${response.text.substring(0, 100)}` };
       }
 
-      const result = await response.json();
+      // response.data is already parsed
+      const result = typeof response.data === 'object' ? response.data : JSON.parse(response.text);
       return { success: true, serverId: result.id };
     } catch (error) {
       return { 
@@ -263,11 +349,10 @@ export class SyncService {
     const data = this.preparePayload(payload);
     
     try {
-      const response = await fetch(endpoint, {
+      const response = await this.httpRequest({
+        url: endpoint,
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(data)
+        data
       });
 
       if (!response.ok) {
@@ -276,11 +361,10 @@ export class SyncService {
           return await this.syncCreate(entityType, payload);
         }
         
-        const error = await response.text();
-        return { success: false, error: `HTTP ${response.status}: ${error}` };
+        return { success: false, error: `HTTP ${response.status}: ${response.text.substring(0, 100)}` };
       }
 
-      const result = await response.json();
+      const result = typeof response.data === 'object' ? response.data : JSON.parse(response.text);
       return { success: true, serverId: result.id };
     } catch (error) {
       return { 
@@ -299,14 +383,13 @@ export class SyncService {
     const endpoint = `${this.getEndpoint(entityType)}/${payload._serverId}`;
     
     try {
-      const response = await fetch(endpoint, {
-        method: 'DELETE',
-        credentials: 'include'
+      const response = await this.httpRequest({
+        url: endpoint,
+        method: 'DELETE'
       });
 
       if (!response.ok && response.status !== 404) {
-        const error = await response.text();
-        return { success: false, error: `HTTP ${response.status}: ${error}` };
+        return { success: false, error: `HTTP ${response.status}: ${response.text.substring(0, 100)}` };
       }
 
       return { success: true };
@@ -366,40 +449,46 @@ export class SyncService {
     console.log('[SyncService] Downloading remote data...');
     
     try {
-      // Download usuários com credenciais
-      const usersRes = await fetch('/api/users', {
-        credentials: 'include'  // IMPORTANTE: incluir cookies de sessão
+      // Download usuários
+      const usersRes = await this.httpRequest({
+        url: '/api/users',
+        method: 'GET'
       });
       if (usersRes.ok) {
-        const users = await usersRes.json();
+        const users = Array.isArray(usersRes.data) ? usersRes.data : JSON.parse(usersRes.text);
         await localDB.cacheUsers(users);
         console.log(`[SyncService] Cached ${users.length} users`);
       } else {
         console.warn(`[SyncService] Failed to fetch users: ${usersRes.status}`);
+        console.warn(`[SyncService] Response: ${usersRes.text.substring(0, 200)}`);
       }
       
-      // Download orçamentos com credenciais
-      const budgetsRes = await fetch('/api/budgets', {
-        credentials: 'include'
+      // Download orçamentos
+      const budgetsRes = await this.httpRequest({
+        url: '/api/budgets',
+        method: 'GET'
       });
       if (budgetsRes.ok) {
-        const budgets = await budgetsRes.json();
+        const budgets = Array.isArray(budgetsRes.data) ? budgetsRes.data : JSON.parse(budgetsRes.text);
         await localDB.cacheBudgets(budgets);
         console.log(`[SyncService] Cached ${budgets.length} budgets`);
       } else {
         console.warn(`[SyncService] Failed to fetch budgets: ${budgetsRes.status}`);
+        console.warn(`[SyncService] Response: ${budgetsRes.text.substring(0, 200)}`);
       }
       
-      // Download ordens de serviço com credenciais
-      const ordersRes = await fetch('/api/service-orders', {
-        credentials: 'include'
+      // Download ordens de serviço
+      const ordersRes = await this.httpRequest({
+        url: '/api/service-orders',
+        method: 'GET'
       });
       if (ordersRes.ok) {
-        const orders = await ordersRes.json();
+        const orders = Array.isArray(ordersRes.data) ? ordersRes.data : JSON.parse(ordersRes.text);
         await localDB.cacheServiceOrders(orders);
         console.log(`[SyncService] Cached ${orders.length} service orders`);
       } else {
         console.warn(`[SyncService] Failed to fetch service orders: ${ordersRes.status}`);
+        console.warn(`[SyncService] Response: ${ordersRes.text.substring(0, 200)}`);
       }
       
       console.log('[SyncService] Remote data download completed');

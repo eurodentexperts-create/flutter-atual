@@ -48,8 +48,13 @@ export function useOfflineClients() {
       const res = await apiRequest('/api/clients', 'POST', data);
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+      
+      // Force refetch to immediately show offline-created items
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/clients'] });
+      }
     },
   });
 
@@ -69,8 +74,13 @@ export function useOfflineClients() {
       const res = await apiRequest(`/api/clients/${id}`, 'PATCH', data);
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+      
+      // Force refetch to immediately show updates
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/clients'] });
+      }
     },
   });
 
@@ -86,8 +96,13 @@ export function useOfflineClients() {
       const res = await apiRequest(`/api/clients/${id}`, 'DELETE');
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+      
+      // Force refetch to immediately show deletions
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/clients'] });
+      }
     },
   });
 

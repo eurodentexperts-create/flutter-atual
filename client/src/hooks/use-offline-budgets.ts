@@ -99,8 +99,13 @@ export function useOfflineBudgets() {
       const res = await apiRequest('/api/budgets', 'POST', data);
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+      
+      // Force refetch to immediately show offline-created items
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/budgets'] });
+      }
     },
   });
 
@@ -129,8 +134,13 @@ export function useOfflineBudgets() {
       const res = await apiRequest(`/api/budgets/${id}`, 'PATCH', data);
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+      
+      // Force refetch to immediately show updates
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/budgets'] });
+      }
     },
   });
 
@@ -146,8 +156,13 @@ export function useOfflineBudgets() {
       const res = await apiRequest(`/api/budgets/${id}`, 'DELETE');
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+      
+      // Force refetch to immediately show deletions
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/budgets'] });
+      }
     },
   });
 

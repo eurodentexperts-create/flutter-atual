@@ -145,10 +145,16 @@ export function useOfflineServiceOrders() {
         throw error;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       console.log('[useOfflineServiceOrders] Mutation onSuccess called, invalidating queries');
-      queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+      
+      // Force refetch to immediately show offline-created items
+      if (isOffline && isOfflineSupported) {
+        console.log('[useOfflineServiceOrders] Force refetching after offline create');
+        await queryClient.refetchQueries({ queryKey: ['/api/service-orders'] });
+      }
     },
     onError: (error) => {
       console.error('[useOfflineServiceOrders] Mutation onError called:', error);
@@ -182,9 +188,14 @@ export function useOfflineServiceOrders() {
       const res = await apiRequest(`/api/service-orders/${id}`, 'PATCH', data);
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+      
+      // Force refetch to immediately show updates
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/service-orders'] });
+      }
     },
   });
 
@@ -200,9 +211,14 @@ export function useOfflineServiceOrders() {
       const res = await apiRequest(`/api/service-orders/${id}`, 'DELETE');
       return await res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+      
+      // Force refetch to immediately show deletions
+      if (isOffline && isOfflineSupported) {
+        await queryClient.refetchQueries({ queryKey: ['/api/service-orders'] });
+      }
     },
   });
 

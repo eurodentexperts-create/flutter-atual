@@ -69,6 +69,7 @@ export function useOfflineServiceOrders() {
   });
 
   const createServiceOrderMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (data: InsertServiceOrder) => {
       console.log('[useOfflineServiceOrders] ========== CREATE SERVICE ORDER START ==========');
       console.log('[useOfflineServiceOrders] Received data:', {
@@ -155,6 +156,7 @@ export function useOfflineServiceOrders() {
   });
 
   const updateServiceOrderMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertServiceOrder> }) => {
       if (isOffline && isOfflineSupported) {
         await localDB.updateServiceOrder(id.toString(), {
@@ -187,6 +189,7 @@ export function useOfflineServiceOrders() {
   });
 
   const deleteServiceOrderMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteServiceOrder(id.toString());

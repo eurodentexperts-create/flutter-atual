@@ -404,7 +404,13 @@ export class SyncService {
       
       console.log('[SyncService] Remote data download completed');
     } catch (error) {
-      console.error('[SyncService] Error downloading remote data:', error);
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      const errorStack = error instanceof Error ? error.stack : '';
+      console.error('[SyncService] Error downloading remote data:', errorMsg);
+      if (errorStack) {
+        console.error('[SyncService] Stack trace:', errorStack);
+      }
+      console.error('[SyncService] Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
     }
   }
 

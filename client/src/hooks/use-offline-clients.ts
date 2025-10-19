@@ -29,6 +29,7 @@ export function useOfflineClients() {
   });
 
   const createClientMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (data: InsertClient) => {
       if (isOffline && isOfflineSupported) {
         const now = Date.now();
@@ -53,6 +54,7 @@ export function useOfflineClients() {
   });
 
   const updateClientMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertClient> }) => {
       if (isOffline && isOfflineSupported) {
         await localDB.updateClient(id.toString(), {
@@ -73,6 +75,7 @@ export function useOfflineClients() {
   });
 
   const deleteClientMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteClient(id.toString());

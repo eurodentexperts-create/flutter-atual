@@ -335,7 +335,9 @@ function App() {
       requestPermissions().then(permissions => {
         console.log('[App] Permissions granted:', permissions);
       }).catch(error => {
-        console.error('[App] Error requesting permissions:', error);
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error('[App] Error requesting permissions:', errorMsg);
+        console.error('[App] Error details:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
       });
     }
   }, [isNative]);

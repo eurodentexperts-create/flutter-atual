@@ -63,6 +63,7 @@ export function useOfflineBudgets() {
   });
 
   const createBudgetMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (data: InsertBudget) => {
       if (isOffline && isOfflineSupported) {
         const now = Date.now();
@@ -104,6 +105,7 @@ export function useOfflineBudgets() {
   });
 
   const updateBudgetMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async ({ id, data }: { id: number | string; data: Partial<InsertBudget> }) => {
       if (isOffline && isOfflineSupported) {
         await localDB.updateBudget(id.toString(), {
@@ -133,6 +135,7 @@ export function useOfflineBudgets() {
   });
 
   const deleteBudgetMutation = useMutation({
+    networkMode: 'always',
     mutationFn: async (id: number | string) => {
       if (isOffline && isOfflineSupported) {
         await localDB.deleteBudget(id.toString());

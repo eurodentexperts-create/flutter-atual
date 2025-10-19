@@ -556,19 +556,27 @@ export async function requestPermissions(): Promise<{
       results.camera = requested.camera === 'granted' || requested.photos === 'granted';
     }
   } catch (error) {
-    console.error('Error checking camera permissions:', error);
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    console.error('Error checking camera permissions:', errorMsg);
+    console.error('Camera permission error details:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
   }
 
   try {
     const locationPermission = await Geolocation.checkPermissions();
+    console.log('[Permissions] Location permissions check result:', locationPermission);
+    
     if (locationPermission.location === 'granted' || locationPermission.coarseLocation === 'granted') {
       results.location = true;
     } else {
+      console.log('[Permissions] Requesting location permissions...');
       const requested = await Geolocation.requestPermissions();
+      console.log('[Permissions] Location permissions after request:', requested);
       results.location = requested.location === 'granted' || requested.coarseLocation === 'granted';
     }
   } catch (error) {
-    console.error('Error checking location permissions:', error);
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    console.error('Error checking location permissions:', errorMsg);
+    console.error('Location permission error details:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
   }
 
   return results;

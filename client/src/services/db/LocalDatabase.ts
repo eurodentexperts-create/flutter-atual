@@ -42,6 +42,7 @@ export class LocalDatabase {
         return;
       }
 
+      // No permissions needed - plugin uses app-internal storage (API 19+)
       console.log('[LocalDatabase] Starting initialization...');
       
       // Check connections consistency
@@ -67,8 +68,59 @@ export class LocalDatabase {
       }
 
       console.log('[LocalDatabase] Opening database...');
-      await this.db.open();
-      console.log('[LocalDatabase] Database opened successfully');
+      try {
+        await this.db.open();
+        console.log('[LocalDatabase] Database opened successfully');
+      } catch (openError) {
+        const errorMsg = openError instanceof Error ? openError.message : String(openError);
+        console.log('[LocalDatabase] Open failed:', errorMsg);
+        
+        // Check if it's an encryption mismatch error
+        if (errorMsg.includes('encrypted') || errorMsg.includes('file is not a database')) {
+          console.log('[LocalDatabase] Detected encrypted database from previous build');
+          console.log('[LocalDatabase] Attempting recovery: deleting old database...');
+          
+          try {
+            // Close the failed connection
+            if (this.db) {
+              try {
+                await this.db.close();
+              } catch (e) {
+                console.log('[LocalDatabase] Close failed (expected):', e);
+              }
+            }
+            
+            // Delete the old database
+            const isDBExists = (await CapacitorSQLite.isDatabase({ database: DB_NAME })).result;
+            if (isDBExists) {
+              console.log('[LocalDatabase] Deleting old encrypted database...');
+              await CapacitorSQLite.deleteDatabase({ database: DB_NAME });
+              console.log('[LocalDatabase] Old database deleted successfully');
+            }
+            
+            // Create fresh connection
+            console.log('[LocalDatabase] Creating fresh connection...');
+            this.db = await this.sqlite.createConnection(
+              DB_NAME,
+              false,
+              'no-encryption',
+              DB_SCHEMA_VERSION,
+              false
+            );
+            
+            // Try opening again
+            console.log('[LocalDatabase] Opening fresh database...');
+            await this.db.open();
+            console.log('[LocalDatabase] ✅ Database opened successfully after recovery');
+          } catch (recoveryError) {
+            console.error('[LocalDatabase] Recovery failed:', recoveryError);
+            throw new Error(`Failed to recover from encrypted database: ${recoveryError instanceof Error ? recoveryError.message : String(recoveryError)}`);
+          }
+        } else {
+          // Different error, rethrow
+          throw openError;
+        }
+      }
       
       console.log('[LocalDatabase] Creating tables...');
       await this.createTables();

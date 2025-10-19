@@ -1,0 +1,209 @@
+GSA Debug Logs
+Total: 192 | Errors: 59 | Warnings: 0
+Generated: 2025-10-19T11:19:47.768Z
+
+[2025-10-19T11:18:58.991Z] LOG   [App] Log collector initialized
+[2025-10-19T11:18:58.991Z] LOG   [App] Requesting runtime permissions...
+[2025-10-19T11:18:58.999Z] LOG   [Permissions] Location permissions check result: {"coarseLocation":"denied","location":"denied"}
+[2025-10-19T11:18:58.999Z] LOG   [Permissions] Requesting location permissions...
+[2025-10-19T11:18:59.049Z] ERROR {"message":"Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\n"}
+[2025-10-19T11:18:59.049Z] ERROR Error checking location permissions: Missing the following permissions in AndroidManifest.xml:
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACCESS_COARSE_LOCATION
+
+[2025-10-19T11:18:59.049Z] ERROR Location permission error details: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Missing the following permissions in AndroidManifest.xml:\nandroid.permission.ACCESS_FINE_LOCATION\nandroid.permission.ACCESS_COARSE_LOCATION\n"}
+[2025-10-19T11:18:59.049Z] LOG   [App] Permissions granted: {"camera":true,"location":false,"storage":true}
+[2025-10-19T11:19:07.324Z] LOG   [SyncProvider] Initializing database...
+[2025-10-19T11:19:07.324Z] LOG   [LocalDatabase] Platform detected: android
+[2025-10-19T11:19:07.324Z] LOG   [LocalDatabase] Starting initialization...
+[2025-10-19T11:19:07.324Z] LOG   [LocalDatabase] Checking connections consistency...
+[2025-10-19T11:19:07.331Z] LOG   [LocalDatabase] Consistency check result: false
+[2025-10-19T11:19:07.332Z] LOG   [LocalDatabase] Connection exists: false
+[2025-10-19T11:19:07.332Z] LOG   [LocalDatabase] Creating new connection...
+[2025-10-19T11:19:07.332Z] LOG   [NetworkMonitor] Initialized
+[2025-10-19T11:19:07.346Z] LOG   [LocalDatabase] Opening database...
+[2025-10-19T11:19:07.349Z] ERROR {"message":"Unable to resolve host \"eurodentexperts.com\": No address associated with hostname","code":"UnknownHostException"}
+[2025-10-19T11:19:07.369Z] LOG   [LocalDatabase] Database opened successfully
+[2025-10-19T11:19:07.369Z] LOG   [LocalDatabase] Creating tables...
+[2025-10-19T11:19:07.373Z] LOG   [LocalDatabase] Tables created
+[2025-10-19T11:19:07.373Z] LOG   [LocalDatabase] Tables created successfully
+[2025-10-19T11:19:07.374Z] LOG   [LocalDatabase] Initializing metadata...
+[2025-10-19T11:19:07.376Z] LOG   [LocalDatabase] Metadata initialized successfully
+[2025-10-19T11:19:07.376Z] LOG   [LocalDatabase] ✅ Initialization completed successfully
+[2025-10-19T11:19:07.376Z] LOG   [SyncProvider] Database initialized successfully
+[2025-10-19T11:19:07.386Z] LOG   [SyncService] Network status changed: offline
+[2025-10-19T11:19:07.386Z] LOG   [SyncService] Initialized successfully
+[2025-10-19T11:19:15.183Z] LOG   [NetworkMonitor] Status changed: offline → online
+[2025-10-19T11:19:15.183Z] LOG   [SyncService] Network status changed: online
+[2025-10-19T11:19:15.183Z] LOG   [SyncService] Auto-sync triggered by network reconnection
+[2025-10-19T11:19:15.183Z] LOG   [SyncService] Starting sync cycle
+[2025-10-19T11:19:15.260Z] LOG   [SyncService] Processing 2 queue items
+[2025-10-19T11:19:15.260Z] LOG   [SyncService] Processing batch of 2 service_order items
+[2025-10-19T11:19:15.262Z] LOG   [SyncService] Processing create service_order so_RxuhZvSbAnAqDxvCIw05-
+[2025-10-19T11:19:15.262Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:15.353Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:15.353Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.353Z] ERROR [SyncService] Error processing service_order so_RxuhZvSbAnAqDxvCIw05-: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.384Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:15.386Z] LOG   [SyncService] Processing create service_order so_NKULYhXlCXYzl8xWoiK3S
+[2025-10-19T11:19:15.386Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:15.487Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:15.487Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.487Z] ERROR [SyncService] Error processing service_order so_NKULYhXlCXYzl8xWoiK3S: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.520Z] LOG   [SyncService] Scheduling retry in 1000ms
+[2025-10-19T11:19:15.520Z] LOG   [SyncService] Downloading remote data...
+[2025-10-19T11:19:15.520Z] LOG   [SyncService] Using CapacitorHttp for GET /api/users
+[2025-10-19T11:19:15.526Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:15.527Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.527Z] ERROR [SyncService] Error downloading remote data: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:15.527Z] ERROR [SyncService] Stack trace: Error
+    at returnResult (<anonymous>:951:32)
+    at win.androidBridge.onmessage (<anonymous>:926:21)
+[2025-10-19T11:19:15.527Z] ERROR [SyncService] Full error object: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:15.527Z] LOG   [SyncService] Sync cycle completed successfully
+[2025-10-19T11:19:16.521Z] LOG   [SyncService] Auto-retry triggered
+[2025-10-19T11:19:16.521Z] LOG   [SyncService] Starting sync cycle
+[2025-10-19T11:19:16.629Z] LOG   [SyncService] Processing 2 queue items
+[2025-10-19T11:19:16.629Z] LOG   [SyncService] Processing batch of 2 service_order items
+[2025-10-19T11:19:16.630Z] LOG   [SyncService] Processing create service_order so_RxuhZvSbAnAqDxvCIw05-
+[2025-10-19T11:19:16.631Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:16.713Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:16.713Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.714Z] ERROR [SyncService] Error processing service_order so_RxuhZvSbAnAqDxvCIw05-: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.738Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:16.739Z] LOG   [SyncService] Processing create service_order so_NKULYhXlCXYzl8xWoiK3S
+[2025-10-19T11:19:16.739Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:16.815Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:16.815Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.815Z] ERROR [SyncService] Error processing service_order so_NKULYhXlCXYzl8xWoiK3S: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.839Z] LOG   [SyncService] Scheduling retry in 2000ms
+[2025-10-19T11:19:16.839Z] LOG   [SyncService] Downloading remote data...
+[2025-10-19T11:19:16.839Z] LOG   [SyncService] Using CapacitorHttp for GET /api/users
+[2025-10-19T11:19:16.843Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:16.843Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.843Z] ERROR [SyncService] Error downloading remote data: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:16.843Z] ERROR [SyncService] Stack trace: Error
+    at returnResult (<anonymous>:951:32)
+    at win.androidBridge.onmessage (<anonymous>:926:21)
+[2025-10-19T11:19:16.843Z] ERROR [SyncService] Full error object: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:16.843Z] LOG   [SyncService] Sync cycle completed successfully
+[2025-10-19T11:19:18.840Z] LOG   [SyncService] Auto-retry triggered
+[2025-10-19T11:19:18.840Z] LOG   [SyncService] Starting sync cycle
+[2025-10-19T11:19:18.947Z] LOG   [SyncService] Processing 2 queue items
+[2025-10-19T11:19:18.947Z] LOG   [SyncService] Processing batch of 2 service_order items
+[2025-10-19T11:19:18.948Z] LOG   [SyncService] Processing create service_order so_RxuhZvSbAnAqDxvCIw05-
+[2025-10-19T11:19:18.948Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:19.039Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:19.039Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.040Z] ERROR [SyncService] Error processing service_order so_RxuhZvSbAnAqDxvCIw05-: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.071Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:19.072Z] LOG   [SyncService] Processing create service_order so_NKULYhXlCXYzl8xWoiK3S
+[2025-10-19T11:19:19.072Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:19.158Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:19.159Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.159Z] ERROR [SyncService] Error processing service_order so_NKULYhXlCXYzl8xWoiK3S: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.193Z] LOG   [SyncService] Scheduling retry in 4000ms
+[2025-10-19T11:19:19.193Z] LOG   [SyncService] Downloading remote data...
+[2025-10-19T11:19:19.193Z] LOG   [SyncService] Using CapacitorHttp for GET /api/users
+[2025-10-19T11:19:19.202Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:19.202Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.203Z] ERROR [SyncService] Error downloading remote data: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:19.203Z] ERROR [SyncService] Stack trace: Error
+    at returnResult (<anonymous>:951:32)
+    at win.androidBridge.onmessage (<anonymous>:926:21)
+[2025-10-19T11:19:19.203Z] ERROR [SyncService] Full error object: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:19.203Z] LOG   [SyncService] Sync cycle completed successfully
+[2025-10-19T11:19:23.193Z] LOG   [SyncService] Auto-retry triggered
+[2025-10-19T11:19:23.193Z] LOG   [SyncService] Starting sync cycle
+[2025-10-19T11:19:23.303Z] LOG   [SyncService] Processing 2 queue items
+[2025-10-19T11:19:23.303Z] LOG   [SyncService] Processing batch of 2 service_order items
+[2025-10-19T11:19:23.306Z] LOG   [SyncService] Processing create service_order so_RxuhZvSbAnAqDxvCIw05-
+[2025-10-19T11:19:23.307Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:23.396Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:23.396Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.396Z] ERROR [SyncService] Error processing service_order so_RxuhZvSbAnAqDxvCIw05-: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.424Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:23.425Z] LOG   [SyncService] Processing create service_order so_NKULYhXlCXYzl8xWoiK3S
+[2025-10-19T11:19:23.425Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:23.518Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:23.518Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.518Z] ERROR [SyncService] Error processing service_order so_NKULYhXlCXYzl8xWoiK3S: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.534Z] LOG   [SyncService] Scheduling retry in 8000ms
+[2025-10-19T11:19:23.534Z] LOG   [SyncService] Downloading remote data...
+[2025-10-19T11:19:23.535Z] LOG   [SyncService] Using CapacitorHttp for GET /api/users
+[2025-10-19T11:19:23.538Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:23.538Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.538Z] ERROR [SyncService] Error downloading remote data: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:23.538Z] ERROR [SyncService] Stack trace: Error
+    at returnResult (<anonymous>:951:32)
+    at win.androidBridge.onmessage (<anonymous>:926:21)
+[2025-10-19T11:19:23.538Z] ERROR [SyncService] Full error object: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:23.538Z] LOG   [SyncService] Sync cycle completed successfully
+[2025-10-19T11:19:31.536Z] LOG   [SyncService] Auto-retry triggered
+[2025-10-19T11:19:31.537Z] LOG   [SyncService] Starting sync cycle
+[2025-10-19T11:19:31.654Z] LOG   [SyncService] Processing 2 queue items
+[2025-10-19T11:19:31.654Z] LOG   [SyncService] Processing batch of 2 service_order items
+[2025-10-19T11:19:31.655Z] LOG   [SyncService] Processing create service_order so_RxuhZvSbAnAqDxvCIw05-
+[2025-10-19T11:19:31.655Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:31.739Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:31.739Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.739Z] ERROR [SyncService] Error processing service_order so_RxuhZvSbAnAqDxvCIw05-: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.786Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:31.787Z] LOG   [SyncService] Processing create service_order so_NKULYhXlCXYzl8xWoiK3S
+[2025-10-19T11:19:31.787Z] LOG   [SyncService] Using CapacitorHttp for POST /api/service-orders
+[2025-10-19T11:19:31.874Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:31.874Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.874Z] ERROR [SyncService] Error processing service_order so_NKULYhXlCXYzl8xWoiK3S: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.888Z] LOG   [SyncService] Scheduling retry in 16000ms
+[2025-10-19T11:19:31.889Z] LOG   [SyncService] Downloading remote data...
+[2025-10-19T11:19:31.889Z] LOG   [SyncService] Using CapacitorHttp for GET /api/users
+[2025-10-19T11:19:31.893Z] ERROR {"message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:31.894Z] ERROR [SyncService] CapacitorHttp error: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.894Z] ERROR [SyncService] Error downloading remote data: Failed to connect to localhost/127.0.0.1:443
+[2025-10-19T11:19:31.894Z] ERROR [SyncService] Stack trace: Error
+    at returnResult (<anonymous>:951:32)
+    at win.androidBridge.onmessage (<anonymous>:926:21)
+[2025-10-19T11:19:31.894Z] ERROR [SyncService] Full error object: {"stack":"Error\n    at returnResult (<anonymous>:951:32)\n    at win.androidBridge.onmessage (<anonymous>:926:21)","message":"Failed to connect to localhost/127.0.0.1:443","code":"ConnectException"}
+[2025-10-19T11:19:31.894Z] LOG   [SyncService] Sync cycle completed successfully
+[2025-10-19T11:19:38.241Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:38.245Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:38.246Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:38.246Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:39.066Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.071Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.084Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.087Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.089Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.098Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.100Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:39.100Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:39.101Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:39.101Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:39.111Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:39.112Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.021Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.038Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.047Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.050Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.054Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.058Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.071Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.071Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.072Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.072Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.073Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.073Z] LOG   [useOfflineMode] Network status changed: online
+[2025-10-19T11:19:40.080Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.081Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.517Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.536Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.552Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.553Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.557Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.561Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.564Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.566Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.566Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.570Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.576Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true
+[2025-10-19T11:19:40.577Z] LOG   [useOfflineMode] Platform: android isOfflineSupported: true

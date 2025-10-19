@@ -4,6 +4,7 @@ import { conflictResolver } from './ConflictResolver';
 import { EntityType, SyncQueueItem, ClientLocal, ServiceOrderLocal, BudgetLocal } from '../db/schema-local';
 import { CapacitorHttp, HttpResponse } from '@capacitor/core';
 import { Capacitor } from '@capacitor/core';
+import { getApiUrl } from '@/lib/api-config';
 
 const API_BASE_URL = '/api';
 const MAX_RETRIES = 100; // Increased to keep retrying instead of discarding
@@ -186,13 +187,14 @@ export class SyncService {
     headers?: Record<string, string>;
     data?: any;
   }): Promise<{ ok: boolean; status: number; data: any; text: string }> {
+    // Get full URL - use getApiUrl for native, window.location.origin for web
     const fullUrl = options.url.startsWith('http') ? options.url : 
-                    `${window.location.origin}${options.url}`;
+                    this.isNative ? getApiUrl(options.url) : `${window.location.origin}${options.url}`;
     
     if (this.isNative) {
       // Use CapacitorHttp on native platforms for proper session handling
       try {
-        console.log(`[SyncService] Using CapacitorHttp for ${options.method} ${options.url}`);
+        console.log(`[SyncService] Using CapacitorHttp for ${options.method} ${options.url} → ${fullUrl}`);
         const response: HttpResponse = await CapacitorHttp.request({
           url: fullUrl,
           method: options.method,

@@ -33,6 +33,8 @@ import { SplashScreen } from "@/components/SplashScreen";
 import { Capacitor } from '@capacitor/core';
 import { requestPermissions } from "@/plugins/capacitor";
 import { SyncProvider } from "@/providers/SyncProvider";
+import DebugLogsPage from "@/pages/debug-logs";
+import { logCollector } from "@/services/LogCollector";
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -304,6 +306,8 @@ function Router() {
           <Route path="/reports" component={() => <Redirect to="/relatorios/dashboard" />} />
           <Route path="/audit-logs" component={() => <Redirect to="/relatorios/auditoria" />} />
           
+          <ProtectedRoute path="/debug-logs" component={DebugLogsPage} />
+          
           <Route path="/auth" component={AuthPage} />
           <Route path="/login" component={AuthPage} />
           <Route component={NotFound} />
@@ -318,6 +322,10 @@ function App() {
   const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
+    // Initialize log collector for in-app debugging
+    logCollector.initialize();
+    console.log('[App] Log collector initialized');
+    
     // Only show splash screen on native mobile apps
     if (!isNative) {
       setShowSplash(false);

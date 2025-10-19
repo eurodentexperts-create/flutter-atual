@@ -5,7 +5,8 @@ import {
   Settings, 
   Moon, 
   Sun,
-  LogOut
+  LogOut,
+  Bug
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +76,12 @@ export function HeaderMenu() {
             <Link href="/settings" className="w-full cursor-pointer">
               <Settings className="mr-2 h-4 w-4" />
               <span>{t('navigation.settings')}</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/debug-logs" className="w-full cursor-pointer">
+              <Bug className="mr-2 h-4 w-4" />
+              <span>Debug Logs</span>
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>

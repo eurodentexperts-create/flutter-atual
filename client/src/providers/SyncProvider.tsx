@@ -3,6 +3,7 @@ import { syncQueue } from '../services/sync/SyncQueue';
 import { localDB } from '../services/db/LocalDatabase';
 import { networkMonitor } from '../services/sync/NetworkMonitor';
 import { syncService } from '../services/sync/SyncService';
+import { queryClient } from '@/lib/queryClient';
 
 interface SyncContextType {
   pendingCount: number;
@@ -45,8 +46,22 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
       syncService.init();
       
-      syncService.addListener(() => {
-        updatePendingCount();
+      syncService.addListener(async () => {
+        console.log('[SyncProvider] Sync completed - updating UI');
+        await updatePendingCount();
+        
+        // Invalidate and refetch all queries after sync completes
+        console.log('[SyncProvider] Invalidating queries after sync');
+        await queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
+        await queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+        await queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+        await queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+        
+        // Force refetch to immediately show synced data
+        console.log('[SyncProvider] Refetching queries after sync');
+        await queryClient.refetchQueries({ queryKey: ['/api/service-orders'] });
+        await queryClient.refetchQueries({ queryKey: ['/api/budgets'] });
+        await queryClient.refetchQueries({ queryKey: ['/api/clients'] });
       });
       
       setDbInitError(null);
@@ -89,6 +104,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       await updatePendingCount();
       setLastSyncTime(Date.now());
       await localDB.setMetadata('last_sync', Date.now().toString());
+      
+      // Invalidate and refetch after manual sync
+      console.log('[SyncProvider] Invalidating queries after manual sync');
+      await queryClient.invalidateQueries({ queryKey: ['/api/service-orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/budgets'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/dashboard-stats'] });
+      
+      await queryClient.refetchQueries({ queryKey: ['/api/service-orders'] });
+      await queryClient.refetchQueries({ queryKey: ['/api/budgets'] });
+      await queryClient.refetchQueries({ queryKey: ['/api/clients'] });
     } catch (error) {
       console.error('[SyncProvider] Sync error:', error);
     } finally {

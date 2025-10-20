@@ -18,7 +18,6 @@ import { calculateOrcamentoTotals, type DanosVeiculo } from "@/lib/budget-calcul
 import { useTranslation } from 'react-i18next';
 import { MultipleImageUpload } from "@/components/ui/multiple-image-upload";
 import { useOfflineBudgets } from "@/hooks/use-offline-budgets";
-import { useOfflineMode } from "@/hooks/use-offline-mode";
 
 interface AddBudgetModalProps {
   isOpen: boolean;
@@ -57,7 +56,6 @@ const specialMaterials = [
 export function AddBudgetModal({ isOpen, onClose }: AddBudgetModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { isOffline } = useOfflineMode();
   const { createBudget: createBudgetMutation } = useOfflineBudgets();
   const [vehicleDamageData, setVehicleDamageData] = useState<Record<string, any>>({});
   const [calculatedTotals, setCalculatedTotals] = useState({ totalAW: 0, totalCost: 0 });
@@ -218,9 +216,7 @@ export function AddBudgetModal({ isOpen, onClose }: AddBudgetModalProps) {
       onSuccess: () => {
         toast({
           title: t('budgets.form.success'),
-          description: isOffline 
-            ? t('budgets.createdOffline') || t('budgets.created') + ' (offline)' 
-            : t('budgets.created'),
+          description: t('budgets.created'),
         });
         onClose();
         form.reset();

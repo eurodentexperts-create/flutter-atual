@@ -10,7 +10,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useOfflineClients } from "@/hooks/use-offline-clients";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
-import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 export default function Clients() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -63,11 +62,6 @@ export default function Clients() {
 
   return (
     <div className="p-4 lg:p-0 space-y-4 lg:space-y-6">
-      {/* Sync Status Badge */}
-      <div className="flex justify-end">
-        <SyncStatusBadge />
-      </div>
-
       {/* Search and Add Button */}
       <div className="flex items-center space-x-3">
         <div className="flex-1 relative">

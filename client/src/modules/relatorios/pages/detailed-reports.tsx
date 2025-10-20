@@ -43,7 +43,6 @@ import {
   TrendingDown,
   BarChart2
 } from "lucide-react";
-import { downloadFile } from "@/plugins/capacitor";
 import {
   Table,
   TableBody,
@@ -596,16 +595,23 @@ export default function DetailedReports() {
       doc.text(`${t("common.page", "Página")} ${i} ${t("common.of", "de")} ${totalPages}`, 105, pageHeight - 5, { align: 'center' });
     }
 
-    // Salvar PDF com suporte mobile nativo
+    // Salvar PDF usando web download
     const filename = `${t("reports.detailed.title", "relatorios")}_${format(new Date(), "yyyy-MM-dd_HHmmss")}.pdf`;
     
-    // Converter PDF para blob com MIME type correto para mobile
+    // Converter PDF para blob e fazer download
     const pdfArrayBuffer = doc.output('arraybuffer');
     const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
-    await downloadFile({ 
-      blob: pdfBlob, 
-      fileName: filename
-    });
+    const url = window.URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    }, 100);
   };
 
   // Função auxiliar para download de texto (CSV)

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { downloadFile } from '@/plugins/capacitor';
 import { useToast } from './use-toast';
 
 export function useDownload() {
@@ -10,17 +9,23 @@ export function useDownload() {
     setIsDownloading(true);
     
     try {
-      const success = await downloadFile({ blob, fileName });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
       
-      if (success) {
-        toast({
-          title: "Download concluído",
-          description: successMessage || `Arquivo ${fileName} salvo com sucesso`,
-        });
-        return true;
-      } else {
-        throw new Error('Falha ao salvar arquivo');
-      }
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }, 100);
+      
+      toast({
+        title: "Download concluído",
+        description: successMessage || `Arquivo ${fileName} salvo com sucesso`,
+      });
+      return true;
     } catch (error) {
       toast({
         title: "Erro ao baixar",

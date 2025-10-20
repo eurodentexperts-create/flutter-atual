@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
-import { 
-  getCurrentPosition, 
-  watchPosition, 
-  clearWatch,
-  type LocationCoordinates 
-} from '@/plugins/capacitor';
+
+export interface LocationCoordinates {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  altitude: number | null;
+  altitudeAccuracy: number | null;
+  heading: number | null;
+  speed: number | null;
+}
 
 export function useGeolocation(watch: boolean = false) {
   const [position, setPosition] = useState<LocationCoordinates | null>(null);
@@ -12,23 +16,42 @@ export function useGeolocation(watch: boolean = false) {
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchPosition = useCallback(async () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by this browser');
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const coords = await getCurrentPosition();
-      
-      if (!coords) {
-        setError('Failed to get current position');
-        return;
-      }
-
-      setPosition(coords);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords: LocationCoordinates = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+            altitude: pos.coords.altitude,
+            altitudeAccuracy: pos.coords.altitudeAccuracy,
+            heading: pos.coords.heading,
+            speed: pos.coords.speed
+          };
+          setPosition(coords);
+          setIsLoading(false);
+        },
+        (err) => {
+          setError(err.message);
+          setIsLoading(false);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
-      console.error('Error getting position:', err);
-    } finally {
       setIsLoading(false);
     }
   }, []);
@@ -39,33 +62,43 @@ export function useGeolocation(watch: boolean = false) {
       return;
     }
 
-    let watchId: string | number | null = null;
-    
-    const startWatching = async () => {
-      setIsLoading(true);
-      try {
-        watchId = await watchPosition((coords) => {
-          if (coords) {
-            setPosition(coords);
-            setError(null);
-          } else {
-            setError('Failed to get position update');
-          }
-          setIsLoading(false);
-        });
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        setError(errorMessage);
-        console.error('Error watching position:', err);
-        setIsLoading(false);
-      }
-    };
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by this browser');
+      return;
+    }
 
-    startWatching();
+    let watchId: number | null = null;
+    setIsLoading(true);
+
+    watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const coords: LocationCoordinates = {
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+          altitude: pos.coords.altitude,
+          altitudeAccuracy: pos.coords.altitudeAccuracy,
+          heading: pos.coords.heading,
+          speed: pos.coords.speed
+        };
+        setPosition(coords);
+        setError(null);
+        setIsLoading(false);
+      },
+      (err) => {
+        setError(err.message);
+        setIsLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
 
     return () => {
       if (watchId !== null) {
-        clearWatch(watchId).catch(console.error);
+        navigator.geolocation.clearWatch(watchId);
       }
     };
   }, [watch, fetchPosition]);

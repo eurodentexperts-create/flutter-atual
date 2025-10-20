@@ -1,16 +1,13 @@
-import { useState, useEffect } from 'react';
-import { getPlatformInfo, type PlatformInfo } from '@/plugins/capacitor';
+export interface PlatformInfo {
+  isNative: boolean;
+  isWeb: boolean;
+  platform: 'web' | 'ios' | 'android';
+}
 
 export function usePlatform(): PlatformInfo {
-  const [platform, setPlatform] = useState<PlatformInfo>({
+  return {
     isNative: false,
     isWeb: true,
     platform: 'web'
-  });
-
-  useEffect(() => {
-    setPlatform(getPlatformInfo());
-  }, []);
-
-  return platform;
+  };
 }

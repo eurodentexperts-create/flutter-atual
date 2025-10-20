@@ -19,7 +19,6 @@ import type { Budget, Client, User } from "@shared/schema";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
 import { useOfflineBudgets } from "@/hooks/use-offline-budgets";
-import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 type BudgetWithClient = Budget & { client: Client };
 
@@ -310,11 +309,6 @@ export default function Budgets() {
 
   return (
     <div className="p-4 lg:p-0 space-y-6 lg:space-y-8">
-      {/* Sync Status Badge */}
-      <div className="flex justify-end">
-        <SyncStatusBadge />
-      </div>
-
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 truncate">{t('budgets.title')}</h1>

@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share } from '@capacitor/share';
-import { Capacitor } from '@capacitor/core';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -51,20 +49,7 @@ Generated: ${new Date().toISOString()}
 
 ${logsText}`;
 
-    if (Capacitor.getPlatform() !== 'web' && await Share.canShare()) {
-      try {
-        await Share.share({
-          title: 'GSA Debug Logs',
-          text: shareText,
-          dialogTitle: 'Compartilhar Logs',
-        });
-      } catch (error) {
-        console.error('Share failed:', error);
-        copyToClipboard(shareText);
-      }
-    } else {
-      copyToClipboard(shareText);
-    }
+    copyToClipboard(shareText);
   };
 
   const copyToClipboard = (text: string) => {

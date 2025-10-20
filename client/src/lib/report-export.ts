@@ -3,7 +3,6 @@ import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
 import html2canvas from "html2canvas";
-import { downloadFile } from "@/plugins/capacitor";
 
 interface ExportOptions {
   data: any[];
@@ -156,18 +155,20 @@ export async function exportToPDF(options: ExportOptions): Promise<void> {
 
     const fileName = `relatorio-${type}-${format(new Date(), "yyyy-MM-dd-HHmm")}.pdf`;
     
-    // Convert PDF to Blob with explicit MIME type for mobile compatibility
-    // jsPDF's output('blob') returns a blob with empty type, so we rebuild it
+    // Convert PDF to Blob and download using web API
     const pdfArrayBuffer = doc.output('arraybuffer');
     const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
-    const success = await downloadFile({ 
-      blob: pdfBlob, 
-      fileName
-    });
+    const url = window.URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
     
-    if (!success) {
-      throw new Error(t("reports.export.error"));
-    }
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    }, 100);
   } catch (error) {
     console.error("Error generating PDF:", error);
     throw new Error(t("reports.export.error"));
@@ -442,19 +443,20 @@ export async function exportToExcel(options: ExportOptions): Promise<void> {
 
     const fileName = `relatorio-${type}-${format(new Date(), "yyyy-MM-dd-HHmm")}.xlsx`;
     
-    // Convert Excel to Blob and use downloadFile for mobile compatibility
+    // Convert Excel to Blob and download using web API
     const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     const excelBlob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = window.URL.createObjectURL(excelBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
     
-    const success = await downloadFile({ 
-      blob: excelBlob, 
-      fileName,
-      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    });
-    
-    if (!success) {
-      throw new Error(t("reports.export.error"));
-    }
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    }, 100);
   } catch (error) {
     console.error("Error generating Excel:", error);
     throw new Error(t("reports.export.error"));

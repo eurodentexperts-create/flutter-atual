@@ -15,7 +15,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { usePagination } from "@/hooks/use-pagination";
 import { DataPagination } from "@/components/data-pagination";
 import { useOfflineServiceOrders } from "@/hooks/use-offline-service-orders";
-import { SyncStatusBadge } from "@/components/sync/SyncStatusBadge";
 
 type ServiceOrderWithDetails = ServiceOrder & {
   client: Client;
@@ -290,11 +289,6 @@ export default function Services() {
 
   return (
     <div className="p-4 lg:p-0 space-y-4 lg:space-y-6">
-      {/* Sync Status Badge */}
-      <div className="flex justify-end">
-        <SyncStatusBadge />
-      </div>
-
       {/* Filtros Avançados */}
       <AdvancedFilters
         filters={filters}

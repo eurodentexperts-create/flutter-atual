@@ -1,6 +1,5 @@
 import jsPDF from 'jspdf';
 import { Budget, Client } from '@shared/schema';
-import { downloadFile } from '@/plugins/capacitor';
 
 type TranslationFunction = (key: string, options?: any) => string;
 
@@ -407,12 +406,8 @@ export class BudgetPDFGenerator {
     const defaultFilename = `orcamento_${budget.client.name.replace(/\s+/g, '_')}_${budget.id}.pdf`;
     const fileName = filename || defaultFilename;
     
-    // Convert PDF to Blob and use downloadFile for mobile compatibility
-    const pdfBlob = pdf.output('blob');
-    return await downloadFile({ 
-      blob: pdfBlob, 
-      fileName,
-      mimeType: 'application/pdf'
-    });
+    // Web-only download: use jsPDF's save method
+    pdf.save(fileName);
+    return true;
   }
 }

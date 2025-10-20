@@ -15,7 +15,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { type User as UserType, type InsertUser, type Client, type CompanySettings, type InsertCompanySettings } from "@shared/schema";
-import { downloadFile } from "@/plugins/capacitor";
 
 interface UserWithClientAccess extends Omit<UserType, 'clientAccess'> {
   clientAccess?: number[];
@@ -398,16 +397,21 @@ export default function Settings() {
       if (!response.ok) throw new Error('Failed to download backup');
       
       const blob = await response.blob();
-      const success = await downloadFile({ blob, fileName: filename });
       
-      if (success) {
-        toast({
-          title: t('backup.downloadStarted'),
-          description: `Backup salvo em Documentos: ${filename}`,
-        });
-      } else {
-        throw new Error('Falha ao salvar backup');
-      }
+      // Web-only download: create temporary link and trigger download
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: t('backup.downloadStarted'),
+        description: `Backup: ${filename}`,
+      });
     } catch (error) {
       toast({
         title: "Erro",

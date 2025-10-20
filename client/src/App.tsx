@@ -29,10 +29,6 @@ import { Link, useLocation } from "wouter";
 import { HeaderMenu } from "@/components/header-menu";
 import { GlobalSearch } from "@/components/global-search";
 import { useTranslation } from 'react-i18next';
-import { SplashScreen } from "@/components/SplashScreen";
-import { Capacitor } from '@capacitor/core';
-import { requestPermissions } from "@/plugins/capacitor";
-import { SyncProvider } from "@/providers/SyncProvider";
 import DebugLogsPage from "@/pages/debug-logs";
 import { logCollector } from "@/services/LogCollector";
 
@@ -318,45 +314,17 @@ function Router() {
 }
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const isNative = Capacitor.isNativePlatform();
-
   useEffect(() => {
     // Initialize log collector for in-app debugging
     logCollector.initialize();
     console.log('[App] Log collector initialized');
-    
-    // Only show splash screen on native mobile apps
-    if (!isNative) {
-      setShowSplash(false);
-    } else {
-      // Request permissions on app startup for native mobile
-      console.log('[App] Requesting runtime permissions...');
-      requestPermissions().then(permissions => {
-        console.log('[App] Permissions granted:', permissions);
-      }).catch(error => {
-        const errorMsg = error instanceof Error ? error.message : String(error);
-        console.error('[App] Error requesting permissions:', errorMsg);
-        console.error('[App] Error details:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-      });
-    }
-  }, [isNative]);
-
-  const handleSplashComplete = () => {
-    setShowSplash(false);
-  };
-
-  if (showSplash && isNative) {
-    return <SplashScreen onComplete={handleSplashComplete} />;
-  }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <SyncProvider>
-          <Toaster />
-          <Router />
-        </SyncProvider>
+        <Toaster />
+        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );

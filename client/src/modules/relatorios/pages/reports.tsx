@@ -181,7 +181,7 @@ export default function Reports() {
     enabled: isAdmin || isManager,
   });
 
-  // Query para buscar ordens de serviço (uses default CapacitorHttp-compatible queryFn)
+  // Query para buscar ordens de serviço
   const serviceOrdersQueryKey = useMemo(() => {
     const params = new URLSearchParams();
     params.append('dateFrom', filters.dateFrom);
@@ -205,7 +205,7 @@ export default function Reports() {
     enabled: !!user,
   });
 
-  // Dados para relatório por técnico (uses default CapacitorHttp-compatible queryFn)
+  // Dados para relatório por técnico
   const techniciansQueryKey = useMemo(() => {
     const params = new URLSearchParams();
     params.append('dateFrom', filters.dateFrom);
@@ -220,7 +220,7 @@ export default function Reports() {
     refetchOnMount: true,
   });
   
-  // Dados de usuários (uses default CapacitorHttp-compatible queryFn)
+  // Dados de usuários
   const { data: users = [], isLoading: usersLoading } = useQuery<any[]>({
     queryKey: ['/api/users'],
     enabled: !!user && (isAdmin || isManager),

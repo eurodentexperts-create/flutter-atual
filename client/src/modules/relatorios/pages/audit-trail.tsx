@@ -162,7 +162,7 @@ export default function AuditTrail() {
     };
   }, [selectedPeriod]);
 
-  // Query para logs de auditoria (uses default CapacitorHttp-compatible queryFn)
+  // Query para logs de auditoria
   const auditLogsQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom,
@@ -180,7 +180,7 @@ export default function AuditTrail() {
     enabled: !!user && isAdmin,
   });
 
-  // Query para resumo (uses default CapacitorHttp-compatible queryFn)
+  // Query para resumo
   const summaryQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom,

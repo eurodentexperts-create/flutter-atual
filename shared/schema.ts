@@ -156,6 +156,15 @@ export const companySettings = sqliteTable("company_settings", {
   updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 });
 
+export const refreshTokens = sqliteTable("refresh_tokens", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  token: text("token").notNull().unique(),
+  expiresAt: integer("expires_at", { mode: 'timestamp' }).notNull(),
+  revokedAt: integer("revoked_at", { mode: 'timestamp' }),
+  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+});
+
 export const invoices = sqliteTable("invoices", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   invoiceNumber: text("invoice_number").notNull().unique(), // FT FIZ2025/39
@@ -249,6 +258,13 @@ export const invoicesRelations = relations(invoices, ({ one }) => ({
   }),
 }));
 
+export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
+  user: one(users, {
+    fields: [refreshTokens.userId],
+    references: [users.id],
+  }),
+}));
+
 export const usersRelations = relations(users, ({ many }) => ({
   serviceOrders: many(serviceOrders),
   auditLogs: many(auditLogs),
@@ -256,6 +272,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   paymentRequests: many(paymentRequests),
   schedules: many(schedules),
   invoices: many(invoices),
+  refreshTokens: many(refreshTokens),
 }));
 
 export const clientsRelations = relations(clients, ({ many }) => ({
@@ -288,6 +305,11 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const insertRefreshTokenSchema = createInsertSchema(refreshTokens).omit({
+  id: true,
+  createdAt: true,
+});
 
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -364,6 +386,8 @@ export const insertScheduleSchema = createInsertSchema(schedules).omit({
   status: z.enum(['scheduled', 'confirmed', 'completed', 'cancelled']).default('scheduled'),
 });
 
+export type InsertRefreshToken = z.infer<typeof insertRefreshTokenSchema>;
+export type RefreshToken = typeof refreshTokens.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertClient = z.infer<typeof insertClientSchema>;

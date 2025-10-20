@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useEffect, useRef } from "react";
 import {
   useQuery,
   useMutation,
@@ -8,11 +8,27 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Tipos para o contexto de autenticação
+type JWTPayload = {
+  userId: number;
+  username: string;
+  name: string;
+  role: string;
+  clientAccess?: string | null;
+};
+
+type LoginResponse = {
+  user: JWTPayload;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+};
+
 type AuthContextType = {
-  user: SelectUser | null;
+  user: JWTPayload | null;
   isLoading: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<{ user: SelectUser; token: string }, Error, LoginData>;
+  loginMutation: UseMutationResult<LoginResponse, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<SelectUser, Error, InsertUser>;
 };
@@ -20,24 +36,77 @@ type AuthContextType = {
 type LoginData = Pick<InsertUser, "username" | "password">;
 
 export const AuthContext = createContext<AuthContextType | null>(null);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Query para buscar usuário (valida JWT via middleware)
   const {
     data: user,
     error,
     isLoading,
-  } = useQuery<SelectUser | undefined, Error>({
+  } = useQuery<JWTPayload | undefined, Error>({
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
-  const loginMutation = useMutation<{ user: SelectUser; token: string }, Error, LoginData>({
+  // Auto-refresh: Renovar token a cada 10 minutos
+  useEffect(() => {
+    const accessToken = localStorage.getItem('accessToken');
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    if (accessToken && refreshToken && user) {
+      console.log('[Auth] Starting auto-refresh timer (every 10 minutes)');
+      
+      // Configurar interval de 10 minutos
+      refreshIntervalRef.current = setInterval(async () => {
+        try {
+          console.log('[Auth] Attempting to refresh token...');
+          
+          const res = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            localStorage.setItem('accessToken', data.accessToken);
+            console.log('[Auth] ✅ Token refreshed successfully');
+          } else if (res.status === 401) {
+            // Refresh token expirou ou foi revogado - fazer logout
+            console.log('[Auth] ❌ Refresh token expired - logging out');
+            logoutMutation.mutate();
+          } else {
+            // Erro temporário - ignorar e tentar no próximo ciclo
+            console.warn('[Auth] ⚠️ Failed to refresh token (status ' + res.status + '), will retry');
+          }
+        } catch (error) {
+          // Erro de rede - modo offline, ignorar
+          console.warn('[Auth] ⚠️ Network error during refresh (offline mode), will retry');
+        }
+      }, 10 * 60 * 1000); // 10 minutos
+    }
+
+    return () => {
+      if (refreshIntervalRef.current) {
+        console.log('[Auth] Stopping auto-refresh timer');
+        clearInterval(refreshIntervalRef.current);
+      }
+    };
+  }, [user]);
+
+  const loginMutation = useMutation<LoginResponse, Error, LoginData>({
     mutationFn: async (credentials: LoginData) => {
       const res = await apiRequest("/api/login", "POST", credentials);
       return await res.json();
     },
     onSuccess: (data) => {
-      localStorage.setItem('authToken', data.token);
+      console.log('[Auth] Login successful, storing tokens');
+      // Armazenar ambos os tokens
+      localStorage.setItem('accessToken', data.accessToken);
+      localStorage.setItem('refreshToken', data.refreshToken);
       queryClient.setQueryData(["/api/user"], data.user);
     },
     onError: (error: Error) => {
@@ -68,11 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      await apiRequest("/api/logout", "POST");
+      const refreshToken = localStorage.getItem('refreshToken');
+      await apiRequest("/api/logout", "POST", { refreshToken });
     },
     onSuccess: () => {
-      // Limpar token do localStorage
-      localStorage.removeItem('authToken');
+      console.log('[Auth] Logout successful, clearing data');
+      // Limpar tokens do localStorage
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       
       // Limpar todos os dados em cache
       queryClient.clear();
@@ -81,21 +153,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.location.reload();
     },
     onError: (error: Error) => {
+      console.error('[Auth] Logout error, clearing data anyway');
       // Mesmo em caso de erro, limpar dados locais
-      localStorage.removeItem('authToken');
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       queryClient.clear();
       window.location.reload();
-      
-      toast({
-        title: "Logout failed",
-        description: error.message,
-        variant: "destructive",
-      });
     },
   });
 
-  // Mantemos registerMutation para compatibilidade com os componentes,
-  // mas a rota foi removida no servidor e não será usada na página de login
   return (
     <AuthContext.Provider
       value={{

@@ -43,18 +43,13 @@ export function registerRoutes(app: Express): Server {
       
       const imageFile = req.files.image as any;
       
-      // Security validations
+      // Security validations - STEP 1: Check file size BEFORE loading into memory
       const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
       if (imageFile.size > MAX_FILE_SIZE) {
-        return res.status(400).json({ message: "File too large. Maximum size is 10MB" });
+        console.log('[UPLOAD] File too large:', imageFile.size, 'bytes');
+        return res.status(413).json({ message: "File too large. Maximum size is 10MB" });
       }
       
-      // Accept common image formats and empty/undefined mimetype (some mobile uploads)
-      const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
-      if (imageFile.mimetype && !ALLOWED_MIME_TYPES.includes(imageFile.mimetype)) {
-        console.log('[UPLOAD] Rejected mimetype:', imageFile.mimetype);
-        return res.status(400).json({ message: "Invalid file type. Only JPEG, PNG, WebP, and HEIC are allowed" });
-      }
       const folder = req.body.folder || 'gsa_uploads';
       
       console.log('Processing image file:', {
@@ -86,6 +81,23 @@ export function registerRoutes(app: Express): Server {
       if (!fileData || fileData.length === 0) {
         return res.status(400).json({ message: "Arquivo de imagem vazio" });
       }
+      
+      // Security validations - STEP 2: Validate using magic bytes (CRITICAL)
+      // This prevents malicious files disguised as images
+      const { fileTypeFromBuffer } = await import('file-type');
+      const detectedType = await fileTypeFromBuffer(fileData);
+      
+      const ALLOWED_FORMATS = ['jpg', 'png', 'webp', 'heic', 'heif', 'avif'];
+      
+      if (!detectedType || !ALLOWED_FORMATS.includes(detectedType.ext)) {
+        console.log('[UPLOAD] Invalid file type detected by magic bytes:', detectedType?.ext || 'unknown');
+        return res.status(400).json({ 
+          message: "Invalid file type. Only JPEG, PNG, WebP, and HEIC images are allowed",
+          detectedType: detectedType?.ext || 'unknown'
+        });
+      }
+      
+      console.log('[UPLOAD] File validated - Type:', detectedType.ext, 'MIME:', detectedType.mime);
       
       // Convert buffer to base64 for cloudinary upload
       const base64Data = `data:${imageFile.mimetype};base64,${fileData.toString('base64')}`;

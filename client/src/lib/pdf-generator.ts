@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import { Budget, Client } from '@shared/schema';
+import { Budget, Client, CompanySettings } from '@shared/schema';
 
 type TranslationFunction = (key: string, options?: any) => string;
 
@@ -9,12 +9,14 @@ export class BudgetPDFGenerator {
   private pageHeight: number;
   private margin: number = 20;
   private t: TranslationFunction;
+  private companySettings?: CompanySettings;
 
-  constructor(translationFunction: TranslationFunction) {
+  constructor(translationFunction: TranslationFunction, companySettings?: CompanySettings) {
     this.doc = new jsPDF('p', 'mm', 'a4');
     this.pageWidth = this.doc.internal.pageSize.getWidth();
     this.pageHeight = this.doc.internal.pageSize.getHeight();
     this.t = translationFunction;
+    this.companySettings = companySettings;
   }
 
   private async loadImageAsBase64(url: string): Promise<string> {
@@ -41,17 +43,24 @@ export class BudgetPDFGenerator {
     this.doc.setFillColor(30, 45, 70); // Azul escuro mais claro
     this.doc.rect(0, 14, this.pageWidth, 2, 'F');
     
-    // Logo/Nome da empresa - EURO DENT (tamanho reduzido)
+    // Nome da empresa - dinâmico de company_settings ou fallback para EURO DENT
+    const companyName = this.companySettings?.tradeName || this.companySettings?.companyName || 'EURO DENT';
+    const companySubtitle = this.companySettings?.tradeName && this.companySettings?.companyName 
+      ? '' // Não mostrar subtítulo se temos tradeName
+      : 'EXPERTS';
+    
     this.doc.setFontSize(14);
     this.doc.setFont('helvetica', 'bold');
     this.doc.setTextColor(255, 255, 255); // Branco para contraste
-    this.doc.text('EURO DENT', this.margin, 10);
+    this.doc.text(companyName, this.margin, 10);
     
-    // EXPERTS - em letras menores, elegante
-    this.doc.setFontSize(7);
-    this.doc.setFont('helvetica', 'normal');
-    this.doc.setTextColor(200, 210, 230); // Azul claro suave
-    this.doc.text('EXPERTS', this.margin + 45, 10);
+    // Subtítulo (se existir)
+    if (companySubtitle) {
+      this.doc.setFontSize(7);
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.setTextColor(200, 210, 230); // Azul claro suave
+      this.doc.text(companySubtitle, this.margin + 45, 10);
+    }
     
     // Linha decorativa dourada (mais fina)
     this.doc.setDrawColor(255, 193, 7); // Dourado elegante

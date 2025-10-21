@@ -263,8 +263,8 @@ export default function Budgets() {
     try {
       // Buscar orçamento completo com imagens (lista não inclui por performance)
       console.log('[Budgets] Fetching complete budget data for PDF generation...');
-      const response = await apiRequest(`/api/budgets/${budget.id}`, "GET");
-      const completeBudget = await response.json();
+      const budgetResponse = await apiRequest(`/api/budgets/${budget.id}`, "GET");
+      const completeBudget = await budgetResponse.json();
       
       console.log('[Budgets] Complete budget fetched:', {
         id: completeBudget.id,
@@ -272,7 +272,16 @@ export default function Budgets() {
         vehicleImageLength: completeBudget.vehicleImage?.length
       });
       
-      const pdfGenerator = new BudgetPDFGenerator(t);
+      // Buscar company_settings para branding dinâmico no PDF
+      let companySettings;
+      try {
+        const settingsResponse = await apiRequest('/api/company-settings', "GET");
+        companySettings = await settingsResponse.json();
+      } catch (error) {
+        console.warn('[Budgets] Could not fetch company settings, using defaults');
+      }
+      
+      const pdfGenerator = new BudgetPDFGenerator(t, companySettings);
       const success = await pdfGenerator.downloadPDF(completeBudget);
       
       if (success) {

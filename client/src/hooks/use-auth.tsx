@@ -22,7 +22,6 @@ type LoginData = Pick<InsertUser, "username" | "password">;
 interface LoginResponse {
   user: SelectUser;
   accessToken: string;
-  refreshToken: string;
   expiresIn: number;
 }
 
@@ -31,9 +30,8 @@ interface RefreshResponse {
   expiresIn: number;
 }
 
-// Token management in localStorage
+// Token management - accessToken in memory, refreshToken in httpOnly cookie
 const TOKEN_STORAGE_KEY = 'accessToken';
-const REFRESH_TOKEN_KEY = 'refreshToken';
 
 function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -43,17 +41,8 @@ function setAccessToken(token: string): void {
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 }
 
-function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-function setRefreshToken(token: string): void {
-  localStorage.setItem(REFRESH_TOKEN_KEY, token);
-}
-
 function clearTokens(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
 // Custom fetch function that includes JWT token
@@ -69,26 +58,20 @@ async function fetchWithAuth(url: string, options: RequestInit = {}): Promise<Re
 
   return fetch(url, {
     ...options,
+    credentials: 'include', // Include cookies in all requests
     headers,
   });
 }
 
-// Refresh access token using refresh token
+// Refresh access token using refresh token (from httpOnly cookie)
 async function refreshAccessToken(): Promise<string | null> {
   try {
-    const refreshToken = getRefreshToken();
-    
-    if (!refreshToken) {
-      console.log('[AUTH] No refresh token available');
-      return null;
-    }
-
     const response = await fetch('/api/auth/refresh', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ refreshToken }),
+      credentials: 'include', // Include cookies in request
     });
 
     if (response.ok) {
@@ -163,9 +146,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Setup auto-refresh every 10 minutes
   useEffect(() => {
-    const hasTokens = getAccessToken() && getRefreshToken();
+    const hasAccessToken = !!getAccessToken();
 
-    if (hasTokens && user) {
+    if (hasAccessToken && user) {
       console.log('[AUTH] Setting up auto-refresh (every 10 minutes)');
       
       // Clear any existing interval
@@ -206,6 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include', // Include cookies in request
         body: JSON.stringify(credentials),
       });
 
@@ -217,9 +201,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return await res.json();
     },
     onSuccess: (data) => {
-      // Store both tokens
+      // Store access token (refreshToken is in httpOnly cookie)
       setAccessToken(data.accessToken);
-      setRefreshToken(data.refreshToken);
       
       // Update user in cache
       queryClient.setQueryData(["/api/user"], data.user);
@@ -266,18 +249,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      const refreshToken = getRefreshToken();
-      
-      if (refreshToken) {
-        // Attempt to revoke refresh token on server
-        await fetch('/api/logout', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
-      }
+      // Attempt to revoke refresh token on server (from httpOnly cookie)
+      await fetch('/api/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Include cookies in request
+      });
     },
     onSuccess: () => {
       console.log('[AUTH] Logout successful');

@@ -342,7 +342,7 @@ export default function BudgetDetails() {
     }
   };
 
-  const handleGeneratePDF = () => {
+  const handleGeneratePDF = async () => {
     if (!budget) return;
     
     try {
@@ -353,8 +353,17 @@ export default function BudgetDetails() {
         vehicleImagePreview: budget.vehicleImage?.substring(0, 50)
       });
       
-      const pdfGenerator = new BudgetPDFGenerator(t);
-      pdfGenerator.downloadPDF(budget);
+      // Buscar company_settings para branding dinâmico no PDF
+      let companySettings;
+      try {
+        const settingsResponse = await apiRequest('/api/company-settings', "GET");
+        companySettings = await settingsResponse.json();
+      } catch (error) {
+        console.warn('[BudgetDetails] Could not fetch company settings, using defaults');
+      }
+      
+      const pdfGenerator = new BudgetPDFGenerator(t, companySettings);
+      await pdfGenerator.downloadPDF(budget);
       
       toast({
         title: t('budgets.pdfGenerated'),

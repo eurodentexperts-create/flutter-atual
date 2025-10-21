@@ -139,12 +139,20 @@ export function setupAuth(app: Express) {
         expiresAt: refreshExpiresAt,
       });
 
+      // Set refresh token as httpOnly cookie for security
+      res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: JWT_REFRESH_EXPIRY_DAYS * 24 * 60 * 60 * 1000, // 30 days in milliseconds
+        path: '/',
+      });
+
       console.log('[AUTH] User logged in successfully:', username);
 
       return res.status(200).json({
         user: userData,
         accessToken,
-        refreshToken,
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {
@@ -156,7 +164,8 @@ export function setupAuth(app: Express) {
   // Refresh token endpoint - generates new access token
   app.post("/api/auth/refresh", async (req: Request, res: Response) => {
     try {
-      const { refreshToken } = req.body;
+      // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
+      const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
 
       if (!refreshToken) {
         return res.status(400).json({ message: "Refresh token is required" });
@@ -171,8 +180,9 @@ export function setupAuth(app: Express) {
 
       // Check if token is expired
       if (new Date() > new Date(storedToken.expiresAt)) {
-        // Delete expired token
+        // Delete expired token and clear cookie
         await storageFacade.deleteRefreshToken(refreshToken);
+        res.clearCookie('refreshToken', { path: '/' });
         return res.status(401).json({ message: "Refresh token expired" });
       }
 
@@ -209,11 +219,15 @@ export function setupAuth(app: Express) {
   // Logout endpoint - revokes refresh token
   app.post("/api/logout", async (req: Request, res: Response) => {
     try {
-      const { refreshToken } = req.body;
+      // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
+      const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
 
       if (refreshToken) {
         await storageFacade.revokeRefreshToken(refreshToken);
       }
+
+      // Clear the httpOnly cookie
+      res.clearCookie('refreshToken', { path: '/' });
 
       console.log('[AUTH] User logged out');
       return res.status(200).json({ message: "Logged out successfully" });
@@ -226,11 +240,14 @@ export function setupAuth(app: Express) {
   // Logout from all devices - revokes all user's refresh tokens
   app.post("/api/auth/logout-all", async (req: any, res: Response) => {
     try {
-      if (!req.isAuthenticated()) {
+      if (!req.isAuthenticated || !req.isAuthenticated()) {
         return res.status(401).json({ message: "Not authenticated" });
       }
 
       await storageFacade.revokeAllUserRefreshTokens(req.user.id);
+
+      // Clear the httpOnly cookie
+      res.clearCookie('refreshToken', { path: '/' });
 
       console.log('[AUTH] User logged out from all devices:', req.user.username);
       return res.status(200).json({ message: "Logged out from all devices" });

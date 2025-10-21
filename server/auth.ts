@@ -3,7 +3,7 @@ import { Express, Request } from "express";
 import { storageFacade } from "./storage-facade";
 import { db } from "./db";
 import { refreshTokens } from "@shared/schema";
-import { eq, lt } from "drizzle-orm";
+import { eq, lt, sql } from "drizzle-orm";
 import { 
   generateAccessToken, 
   generateRefreshToken, 
@@ -105,10 +105,13 @@ export function setupAuth(app: Express) {
       const refreshToken = generateRefreshToken();
       const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS);
 
-      // Salvar refresh token no banco
+      // Hashear e salvar refresh token no banco (segurança extra)
+      const { hashRefreshToken } = await import('./jwt-config');
+      const hashedToken = await hashRefreshToken(refreshToken);
+      
       await db.insert(refreshTokens).values({
         userId: user.id,
-        token: refreshToken,
+        token: hashedToken,
         expiresAt: expiresAt,
         revokedAt: null
       });
@@ -134,12 +137,22 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Refresh token required" });
       }
 
-      // Buscar refresh token no banco
-      const [tokenRecord] = await db
+      // Buscar todos os refresh tokens não revogados
+      const allTokens = await db
         .select()
         .from(refreshTokens)
-        .where(eq(refreshTokens.token, refreshToken))
-        .limit(1);
+        .where(sql`${refreshTokens.revokedAt} IS NULL`);
+
+      // Verificar qual token corresponde (comparar hash)
+      const { verifyRefreshTokenHash } = await import('./jwt-config');
+      let tokenRecord = null;
+      
+      for (const record of allTokens) {
+        if (await verifyRefreshTokenHash(refreshToken, record.token)) {
+          tokenRecord = record;
+          break;
+        }
+      }
 
       if (!tokenRecord) {
         return res.status(401).json({ message: "Invalid refresh token" });
@@ -187,10 +200,23 @@ export function setupAuth(app: Express) {
       const { refreshToken } = req.body;
       
       if (refreshToken) {
-        await db
-          .update(refreshTokens)
-          .set({ revokedAt: new Date() })
-          .where(eq(refreshTokens.token, refreshToken));
+        // Buscar e revogar token (comparar hash)
+        const allTokens = await db
+          .select()
+          .from(refreshTokens)
+          .where(sql`${refreshTokens.revokedAt} IS NULL`);
+
+        const { verifyRefreshTokenHash } = await import('./jwt-config');
+        
+        for (const record of allTokens) {
+          if (await verifyRefreshTokenHash(refreshToken, record.token)) {
+            await db
+              .update(refreshTokens)
+              .set({ revokedAt: new Date() })
+              .where(eq(refreshTokens.id, record.id));
+            break;
+          }
+        }
       }
       
       res.status(200).json({ message: "Logged out successfully" });

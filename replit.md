@@ -19,10 +19,17 @@ Preferred communication style: Simple, everyday language.
 ### Technical Implementations
 - **Backend**: Node.js with Express.js.
 - **Database ORM**: Drizzle ORM for type-safe database interactions.
-- **Authentication**: Session-based with bcrypt for password hashing and role-based access control (Administrator, Technician, Manager).
+- **Authentication**: JWT-based authentication with access tokens (15 min expiry) and refresh tokens (30 day expiry). Features include:
+  - Secure token generation using JWT_SECRET environment variable
+  - Refresh tokens hashed with bcrypt before database storage for security
+  - Automatic token refresh every 10 minutes via frontend hook
+  - Network-tolerant: doesn't logout on transient network errors
+  - Auto-cleanup of expired tokens (runs hourly)
+  - Logout from all devices support
+  - Role-based access control (Administrator, Technician, Manager)
 - **File Storage**: Cloudinary integration for image uploads.
-- **API**: RESTful endpoints with error handling.
-- **Data Layer Architecture**: Service-based architecture with 10 domain services (User, Client, Budget, ServiceOrder, Schedule, PaymentRequest, FinancialRecord, Audit, Invoice, CompanySettings) utilizing a `BaseService` pattern for shared logging, DB access, and error handling. A `StorageFacade` provides backward compatibility.
+- **API**: RESTful endpoints with error handling and retry resilience (3 attempts with exponential backoff for read operations).
+- **Data Layer Architecture**: Service-based architecture with 11 domain services (User, Client, Budget, ServiceOrder, Schedule, PaymentRequest, FinancialRecord, Audit, Invoice, CompanySettings, RefreshToken) utilizing a `BaseService` pattern for shared logging, DB access, and error handling. A `StorageFacade` provides backward compatibility.
 - **Pagination**: Client-side pagination implemented for major listing pages (Services, Budgets, Clients) using a reusable `DataPagination` component and `usePagination` hook, optimized for current dataset sizes and compatible with filtering.
 - **File Downloads**: Web-native file downloads using `window.URL.createObjectURL()` and programmatic `<a>` element clicks for PDFs, Excel files, and backups.
 - **Performance Optimization**: Listing endpoints exclude heavy blob columns (e.g., images) to prevent out-of-memory errors and improve query performance.
@@ -33,8 +40,8 @@ Preferred communication style: Simple, everyday language.
 - **In-App Debug Logging**: Comprehensive logging system for debugging. LogCollector service intercepts all console.log/warn/error calls and stores last 1000 entries in memory with timestamps. Debug Logs page (accessible via Menu → Debug Logs) provides terminal-style UI with color-coded log levels, real-time auto-refresh, text search and level filtering, statistics dashboard, and clipboard integration for exporting logs. Enables debugging and troubleshooting without requiring developer tools.
 
 ### Feature Specifications
-- **Database Schema**: Includes Users, Clients, Service Orders, Budgets (with image uploads), Financial Records, Payment Requests, and Audit Logs.
-- **Authentication**: Role-based access control, client access restrictions, manager read-only access with client filtering, secure session management.
+- **Database Schema**: Includes Users, Clients, Service Orders, Budgets (with image uploads), Financial Records, Payment Requests, Audit Logs, and Refresh Tokens (hashed).
+- **Authentication**: Role-based access control, client access restrictions, manager read-only access with client filtering, JWT-based session management with automatic token refresh.
 - **File Upload System**: Cloudinary integration for multiple image uploads per budget, with validation and compression.
 - **Data Flow**: Client requests are processed by the Express.js server, authenticated, business logic applied, database operations handled by Drizzle ORM, and responses returned. Image uploads go directly to Cloudinary, with URLs stored in the database.
 - **Invoice Workflow**: Includes draft functionality, proper numbering considering all invoices, and an observations field for custom notes.

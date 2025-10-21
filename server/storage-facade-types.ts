@@ -18,7 +18,9 @@ import type {
   CompanySettings,
   InsertCompanySettings,
   Invoice,
-  InsertInvoice
+  InsertInvoice,
+  RefreshToken,
+  InsertRefreshToken
 } from "@shared/schema";
 import type { PaginationParams, PaginatedResponse } from "./services/types/pagination";
 
@@ -113,4 +115,11 @@ export interface IStorage {
   deleteIssuedAndCancelledInvoices(): Promise<{ deletedCount: number }>;
   
   generateServiceDescription(serviceOrder: ServiceOrder): string;
+  
+  createRefreshToken(tokenData: InsertRefreshToken): Promise<RefreshToken>;
+  findRefreshToken(token: string): Promise<RefreshToken | undefined>;
+  revokeRefreshToken(token: string): Promise<boolean>;
+  revokeAllUserRefreshTokens(userId: number): Promise<boolean>;
+  cleanupExpiredRefreshTokens(): Promise<number>;
+  deleteRefreshToken(token: string): Promise<boolean>;
 }

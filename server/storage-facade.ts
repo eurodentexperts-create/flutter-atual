@@ -10,6 +10,7 @@ import {
   invoiceService,
   auditService,
   companySettingsService,
+  refreshTokenService,
 } from "./services";
 import type {
   User,
@@ -32,6 +33,8 @@ import type {
   InsertCompanySettings,
   Invoice,
   InsertInvoice,
+  RefreshToken,
+  InsertRefreshToken,
 } from "@shared/schema";
 import type { PaginationParams, PaginatedResponse } from "./services/types/pagination";
 
@@ -393,6 +396,30 @@ export class StorageFacade implements IStorage {
     }
     
     return `OS #${serviceOrder.id} - ${date} - ${serviceOrder.vehicle} - ${plateOrChassis} | Serviço: ${serviceDetails}`;
+  }
+
+  async createRefreshToken(tokenData: InsertRefreshToken): Promise<RefreshToken> {
+    return await refreshTokenService.create(tokenData);
+  }
+
+  async findRefreshToken(token: string): Promise<RefreshToken | undefined> {
+    return await refreshTokenService.findByToken(token);
+  }
+
+  async revokeRefreshToken(token: string): Promise<boolean> {
+    return await refreshTokenService.revokeToken(token);
+  }
+
+  async revokeAllUserRefreshTokens(userId: number): Promise<boolean> {
+    return await refreshTokenService.revokeAllUserTokens(userId);
+  }
+
+  async cleanupExpiredRefreshTokens(): Promise<number> {
+    return await refreshTokenService.cleanupExpiredTokens();
+  }
+
+  async deleteRefreshToken(token: string): Promise<boolean> {
+    return await refreshTokenService.deleteToken(token);
   }
 }
 

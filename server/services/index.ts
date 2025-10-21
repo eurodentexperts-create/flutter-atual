@@ -8,5 +8,6 @@ export * from './financial';
 export * from './invoice';
 export * from './audit';
 export * from './company-settings';
+export * from './refresh-token';
 export * from './base.service';
 export * from './types';

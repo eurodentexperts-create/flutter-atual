@@ -12,16 +12,19 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_ACCESS_EXPIRY = '15m'; // 15 minutes
 const JWT_REFRESH_EXPIRY_DAYS = 30; // 30 days
 
-// Extend Request type for authentication
-interface AuthenticatedRequest extends Request {
-  user?: {
-    id: number;
-    username: string;
-    name: string;
-    role: string;
-    clientAccess?: string | null;
-  };
-  isAuthenticated: () => boolean;
+// Extend Express Request type for authentication
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: number;
+        username: string;
+        name: string;
+        role: string;
+        clientAccess?: string | null;
+      };
+    }
+  }
 }
 
 // Helper functions

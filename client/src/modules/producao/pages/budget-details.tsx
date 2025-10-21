@@ -337,6 +337,13 @@ export default function BudgetDetails() {
     if (!budget) return;
     
     try {
+      console.log('[BudgetDetails] Generating PDF for budget:', {
+        id: budget.id,
+        hasVehicleImage: !!budget.vehicleImage,
+        vehicleImageLength: budget.vehicleImage?.length,
+        vehicleImagePreview: budget.vehicleImage?.substring(0, 50)
+      });
+      
       const pdfGenerator = new BudgetPDFGenerator(t);
       pdfGenerator.downloadPDF(budget);
       
@@ -346,6 +353,7 @@ export default function BudgetDetails() {
       });
     } catch (error) {
       // Error handling: failed to generate PDF
+      console.error('[BudgetDetails] Failed to generate PDF:', error);
       toast({
         title: t('budgets.pdfError'),
         description: t('budgets.pdfErrorDesc'),

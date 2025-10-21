@@ -195,11 +195,11 @@ export class BudgetPDFGenerator {
           this.doc.roundedRect(x + 3, y + 3, cellWidth - 6, cellHeight - 6, 4, 4, 'D');
           
           // Tentar adicionar a imagem do veículo se disponível
-          const vehicleImage = this.getVehicleImageFromBudget(budget);
-          if (vehicleImage) {
+          if (budget.vehicleImage) {
             try {
+              console.log('[PDF] Adding vehicle image to PDF:', budget.vehicleImage.substring(0, 50));
               this.doc.addImage(
-                vehicleImage, 
+                budget.vehicleImage, 
                 'JPEG', 
                 x + 3, 
                 y + 3, 
@@ -210,13 +210,14 @@ export class BudgetPDFGenerator {
               );
             } catch (error) {
               // Error handling: failed to add vehicle image to PDF
-              console.error('Failed to add vehicle image to PDF:', error);
+              console.error('[PDF] Failed to add vehicle image to PDF:', error);
               // Ícone de carro estilizado
               this.doc.setFontSize(10);
               this.doc.setTextColor(150, 150, 150);
               this.doc.text('🚗', x + cellWidth/2, y + cellHeight/2, { align: 'center' });
             }
           } else {
+            console.log('[PDF] No vehicle image found in budget');
             this.doc.setFontSize(8);
             this.doc.setTextColor(150, 150, 150);
             this.doc.text('VEÍCULO', x + cellWidth/2, y + cellHeight/2, { align: 'center' });
@@ -388,31 +389,6 @@ export class BudgetPDFGenerator {
     this.doc.setTextColor(0, 0, 0);
     this.doc.setDrawColor(0, 0, 0);
     this.doc.setLineWidth(1);
-  }
-
-  private getVehicleImageFromBudget(budget: Budget & { client: Client }): string | null {
-    // First try to use vehicleImage field
-    if (budget.vehicleImage) {
-      return budget.vehicleImage;
-    }
-
-    // If no vehicleImage, try to get first image from images array
-    try {
-      let images: string[] = [];
-      if (budget.images && typeof budget.images === 'string') {
-        images = JSON.parse(budget.images);
-      } else if (Array.isArray(budget.images)) {
-        images = budget.images;
-      }
-
-      if (images && images.length > 0) {
-        return images[0]; // Return first image
-      }
-    } catch (error) {
-      console.error('Failed to parse budget images:', error);
-    }
-
-    return null;
   }
 
   generateBudgetPDF(budget: Budget & { client: Client }): jsPDF {

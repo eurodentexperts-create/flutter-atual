@@ -17,6 +17,22 @@ export class BudgetPDFGenerator {
     this.t = translationFunction;
   }
 
+  private async loadImageAsBase64(url: string): Promise<string> {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('[PDF] Failed to load image from URL:', error);
+      throw error;
+    }
+  }
+
   private drawHeader() {
     // Cabeçalho compacto - altura reduzida pela metade
     this.doc.setFillColor(25, 35, 55); // Azul escuro principal
@@ -119,7 +135,7 @@ export class BudgetPDFGenerator {
     }
   }
 
-  private drawVehicleDamageGrid(budget: Budget & { client: Client }) {
+  private async drawVehicleDamageGrid(budget: Budget & { client: Client }) {
     const startY = 48; // Movido para baixo para evitar sobreposição
     
     // Cabeçalho da seção mais compacto
@@ -175,8 +191,10 @@ export class BudgetPDFGenerator {
     const cellHeight = 44; // Aumentado para dar mais espaço
 
     // Desenhar grid
-    vehicleParts.forEach((row, rowIndex) => {
-      row.forEach((part, colIndex) => {
+    for (let rowIndex = 0; rowIndex < vehicleParts.length; rowIndex++) {
+      const row = vehicleParts[rowIndex];
+      for (let colIndex = 0; colIndex < row.length; colIndex++) {
+        const part = row[colIndex];
         const x = this.margin + colIndex * cellWidth;
         const y = gridStartY + rowIndex * cellHeight;
         const partKey = `part_${rowIndex}_${colIndex}`;
@@ -197,9 +215,19 @@ export class BudgetPDFGenerator {
           // Tentar adicionar a imagem do veículo se disponível
           if (budget.vehicleImage) {
             try {
-              console.log('[PDF] Adding vehicle image to PDF:', budget.vehicleImage.substring(0, 50));
+              console.log('[PDF] Processing vehicle image:', budget.vehicleImage.substring(0, 50));
+              
+              let imageData = budget.vehicleImage;
+              
+              // Se for URL do Cloudinary, converter para base64
+              if (budget.vehicleImage.startsWith('http://') || budget.vehicleImage.startsWith('https://')) {
+                console.log('[PDF] Loading image from URL...');
+                imageData = await this.loadImageAsBase64(budget.vehicleImage);
+                console.log('[PDF] Image loaded successfully');
+              }
+              
               this.doc.addImage(
-                budget.vehicleImage, 
+                imageData, 
                 'JPEG', 
                 x + 3, 
                 y + 3, 
@@ -208,6 +236,7 @@ export class BudgetPDFGenerator {
                 undefined,
                 'MEDIUM'
               );
+              console.log('[PDF] Vehicle image added to PDF successfully');
             } catch (error) {
               // Error handling: failed to add vehicle image to PDF
               console.error('[PDF] Failed to add vehicle image to PDF:', error);
@@ -326,8 +355,8 @@ export class BudgetPDFGenerator {
             }
           });
         }
-      });
-    });
+      }
+    }
 
     // Legenda dos materiais especiais com design premium
     const legendY = gridStartY + vehicleParts.length * cellHeight + 8;
@@ -391,7 +420,7 @@ export class BudgetPDFGenerator {
     this.doc.setLineWidth(1);
   }
 
-  generateBudgetPDF(budget: Budget & { client: Client }): jsPDF {
+  async generateBudgetPDF(budget: Budget & { client: Client }): Promise<jsPDF> {
     // Desenhar cabeçalho
     this.drawHeader();
     
@@ -399,13 +428,13 @@ export class BudgetPDFGenerator {
     this.drawClientAndVehicleInfo(budget);
     
     // Desenhar grid de danos do veículo
-    this.drawVehicleDamageGrid(budget);
+    await this.drawVehicleDamageGrid(budget);
     
     return this.doc;
   }
 
   async downloadPDF(budget: Budget & { client: Client }, filename?: string): Promise<boolean> {
-    const pdf = this.generateBudgetPDF(budget);
+    const pdf = await this.generateBudgetPDF(budget);
     const defaultFilename = `orcamento_${budget.client.name.replace(/\s+/g, '_')}_${budget.id}.pdf`;
     const fileName = filename || defaultFilename;
     

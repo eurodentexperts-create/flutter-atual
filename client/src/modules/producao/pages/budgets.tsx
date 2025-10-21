@@ -261,8 +261,19 @@ export default function Budgets() {
 
   const handleGeneratePDF = async (budget: BudgetWithClient) => {
     try {
+      // Buscar orçamento completo com imagens (lista não inclui por performance)
+      console.log('[Budgets] Fetching complete budget data for PDF generation...');
+      const response = await apiRequest(`/api/budgets/${budget.id}`, "GET");
+      const completeBudget = await response.json();
+      
+      console.log('[Budgets] Complete budget fetched:', {
+        id: completeBudget.id,
+        hasVehicleImage: !!completeBudget.vehicleImage,
+        vehicleImageLength: completeBudget.vehicleImage?.length
+      });
+      
       const pdfGenerator = new BudgetPDFGenerator(t);
-      const success = await pdfGenerator.downloadPDF(budget);
+      const success = await pdfGenerator.downloadPDF(completeBudget);
       
       if (success) {
         toast({
@@ -278,6 +289,7 @@ export default function Budgets() {
       }
     } catch (error) {
       // Error handling: failed to generate PDF
+      console.error('[Budgets] Error generating PDF:', error);
       toast({
         title: t('budgets.pdfError'),
         description: t('budgets.pdfErrorDesc'),

@@ -9,10 +9,9 @@ import { sql } from "drizzle-orm";
 
 const app = express();
 
-// Configure CORS for mobile app support
+// Configure CORS
 app.use(cors({
   origin: [
-    'capacitor://localhost',
     'http://localhost',
     'https://localhost',
     'http://localhost:5000',

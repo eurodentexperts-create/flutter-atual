@@ -14,7 +14,7 @@ export async function apiRequest(
   data?: unknown | undefined,
   responseType: 'json' | 'blob' = 'json'
 ): Promise<Response> {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('accessToken');
   const headers: Record<string, string> = {};
   
   if (data) {
@@ -45,7 +45,7 @@ export const getQueryFn: <T>(options: {
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const url = queryKey[0] as string;
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('accessToken');
     const headers: Record<string, string> = {};
     
     if (token) {

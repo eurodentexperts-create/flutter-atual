@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -181,7 +181,7 @@ export default function Reports() {
     enabled: isAdmin || isManager,
   });
 
-  // Query para buscar ordens de serviço
+  // Query para buscar ordens de serviço (uses default CapacitorHttp-compatible queryFn)
   const serviceOrdersQueryKey = useMemo(() => {
     const params = new URLSearchParams();
     params.append('dateFrom', filters.dateFrom);
@@ -205,7 +205,7 @@ export default function Reports() {
     enabled: !!user,
   });
 
-  // Dados para relatório por técnico
+  // Dados para relatório por técnico (uses default CapacitorHttp-compatible queryFn)
   const techniciansQueryKey = useMemo(() => {
     const params = new URLSearchParams();
     params.append('dateFrom', filters.dateFrom);
@@ -220,7 +220,7 @@ export default function Reports() {
     refetchOnMount: true,
   });
   
-  // Dados de usuários
+  // Dados de usuários (uses default CapacitorHttp-compatible queryFn)
   const { data: users = [], isLoading: usersLoading } = useQuery<any[]>({
     queryKey: ['/api/users'],
     enabled: !!user && (isAdmin || isManager),

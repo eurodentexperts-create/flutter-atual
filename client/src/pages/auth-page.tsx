@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -14,23 +14,12 @@ export default function AuthPage() {
   const { t } = useTranslation();
   const [loginData, setLoginData] = useState({ username: "", password: "" });
 
-  useEffect(() => {
-    const accessToken = localStorage.getItem('accessToken');
-    if (accessToken && accessToken.length < 50) {
-      console.log('[Auth] Detected invalid/old token, clearing...');
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-    }
-  }, []);
-
   if (user) {
     return <Redirect to="/" />;
   }
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
     loginMutation.mutate(loginData);
   };
 

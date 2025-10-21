@@ -151,7 +151,7 @@ export default function DetailedReports() {
     sortOrder: "desc",
   });
 
-  // Query para técnicos
+  // Query para técnicos (uses default CapacitorHttp-compatible queryFn)
   const { data: allUsers = [] } = useQuery<any[]>({
     queryKey: ["/api/users"],
     staleTime: 60000,
@@ -170,7 +170,7 @@ export default function DetailedReports() {
     enabled: !!user,
   });
 
-  // Query para ordens de serviço
+  // Query para ordens de serviço (uses default CapacitorHttp-compatible queryFn)
   const ordersQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom: filters.dateFrom,
@@ -210,7 +210,7 @@ export default function DetailedReports() {
     enabled: !!user,
   });
 
-  // Query para resumo
+  // Query para resumo (uses default CapacitorHttp-compatible queryFn)
   const summaryQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom: filters.dateFrom,

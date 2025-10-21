@@ -161,7 +161,7 @@ export default function AnalyticsDashboard() {
 
   const { dateFrom, dateTo } = getDateRange();
 
-  // Query para dados do dashboard
+  // Query para dados do dashboard (uses default CapacitorHttp-compatible queryFn)
   const dashboardQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom,
@@ -181,7 +181,7 @@ export default function AnalyticsDashboard() {
     enabled: !!user,
   });
 
-  // Query para performance dos técnicos
+  // Query para performance dos técnicos (uses default CapacitorHttp-compatible queryFn)
   const techPerformanceQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom,
@@ -201,7 +201,7 @@ export default function AnalyticsDashboard() {
     enabled: !!user && (isAdmin || isManager),
   });
 
-  // Query para análise de tendências
+  // Query para análise de tendências (uses default CapacitorHttp-compatible queryFn)
   const trendsQueryKey = useMemo(() => {
     const params = new URLSearchParams({
       dateFrom,

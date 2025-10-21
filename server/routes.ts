@@ -22,8 +22,13 @@ export function registerRoutes(app: Express): Server {
 
   // Upload image to Cloudinary
   app.post("/api/upload-image", async (req, res) => {
+    console.log('[UPLOAD] Upload request received');
+    console.log('[UPLOAD] User authenticated:', req.isAuthenticated());
+    console.log('[UPLOAD] Has files:', !!req.files);
+    
     // Authentication required - SECURITY CRITICAL
     if (!req.isAuthenticated()) {
+      console.log('[UPLOAD] Authentication failed - user not logged in');
       return res.status(401).json({ message: "Authentication required" });
     }
     
@@ -32,7 +37,7 @@ export function registerRoutes(app: Express): Server {
       const { uploadImage } = await import('./cloudinary');
       
       if (!req.files || !req.files.image) {
-        console.log('[UPLOAD] No image file in request');
+        console.log('[UPLOAD] No image file in request. Files:', req.files);
         return res.status(400).json({ message: "No image file provided" });
       }
       

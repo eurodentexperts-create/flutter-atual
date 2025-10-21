@@ -40,23 +40,38 @@ export function MultipleImageUpload({
     formData.append('folder', 'gsa_budgets');
     
     try {
+      console.log('[uploadToCloudinary] Starting upload:', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type
+      });
+      
       // Get auth token for mobile authentication
       const token = localStorage.getItem('authToken');
       const headers: Record<string, string> = {};
       
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
+        console.log('[uploadToCloudinary] Using token authentication');
+      } else {
+        console.log('[uploadToCloudinary] Using cookie authentication');
       }
       
-      const response = await fetch(getApiUrl('/api/upload-image'), {
+      const apiUrl = getApiUrl('/api/upload-image');
+      console.log('[uploadToCloudinary] API URL:', apiUrl);
+      
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers,
         body: formData,
         credentials: 'include', // Include session cookies for web authentication
       });
 
+      console.log('[uploadToCloudinary] Response status:', response.status);
+
       if (!response.ok) {
         const errorText = await response.text();
+        console.error('[uploadToCloudinary] Error response:', errorText);
         
         if (response.status === 401) {
           throw new Error('Usuário não autenticado. Faça login novamente.');
@@ -68,20 +83,22 @@ export function MultipleImageUpload({
             throw new Error(errorData.message);
           }
         } catch (parseError) {
-          throw new Error(`Upload failed (${response.status}): ${errorText}`);
+          throw new Error(`Erro ao fazer upload (${response.status}): ${errorText.substring(0, 100)}`);
         }
         
-        throw new Error(`Upload failed with status ${response.status}`);
+        throw new Error(`Erro ao fazer upload: código ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('[uploadToCloudinary] Success! URL:', data.url);
       
       if (!data.url) {
-        throw new Error('Response missing image URL');
+        throw new Error('Resposta do servidor não contém URL da imagem');
       }
       
       return data.url;
     } catch (error) {
+      console.error('[uploadToCloudinary] Exception:', error);
       // Error handling: image upload failed
       throw error;
     }
@@ -200,7 +217,24 @@ export function MultipleImageUpload({
     setUploading(true);
     
     try {
-      const uploadPromises = files.map(file => uploadToCloudinary(file));
+      console.log(`[MultipleImageUpload] Starting upload of ${files.length} file(s)`);
+      
+      const uploadPromises = files.map(async (file, index) => {
+        try {
+          console.log(`[MultipleImageUpload] Uploading file ${index + 1}/${files.length}:`, {
+            name: file.name,
+            size: file.size,
+            type: file.type
+          });
+          const url = await uploadToCloudinary(file);
+          console.log(`[MultipleImageUpload] File ${index + 1} uploaded successfully:`, url);
+          return url;
+        } catch (error) {
+          console.error(`[MultipleImageUpload] Error uploading file ${index + 1}:`, error);
+          throw error;
+        }
+      });
+      
       const uploadedUrls = await Promise.all(uploadPromises);
       
       onImagesChange([...images, ...uploadedUrls]);
@@ -210,10 +244,17 @@ export function MultipleImageUpload({
         description: `${uploadedUrls.length} imagem(ns) adicionada(s) com sucesso!`,
       });
     } catch (error) {
-      // Error handling: failed to upload multiple images
+      console.error('[MultipleImageUpload] Upload error:', error);
+      
+      let errorMessage = "Falha ao processar uma ou mais imagens. Tente novamente.";
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Erro no upload",
-        description: "Falha ao processar uma ou mais imagens. Tente novamente.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

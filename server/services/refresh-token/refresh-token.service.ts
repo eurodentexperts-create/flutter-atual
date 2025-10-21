@@ -1,12 +1,22 @@
 import { eq, lt, and, isNull } from "drizzle-orm";
 import { refreshTokens, type RefreshToken, type InsertRefreshToken } from "@shared/schema";
 import { BaseService } from "../base.service";
+import bcrypt from "bcryptjs";
 
 export class RefreshTokenService extends BaseService {
   async create(tokenData: InsertRefreshToken): Promise<RefreshToken> {
     try {
-      const [token] = await this.db.insert(refreshTokens).values(tokenData).returning();
-      this.log('Refresh token created', { userId: token.userId });
+      const hashedToken = await bcrypt.hash(tokenData.token, 10);
+      
+      const [token] = await this.db
+        .insert(refreshTokens)
+        .values({
+          ...tokenData,
+          token: hashedToken,
+        })
+        .returning();
+      
+      this.log('Refresh token created (hashed)', { userId: token.userId });
       return token;
     } catch (error) {
       this.logError('Error creating refresh token', error);
@@ -16,17 +26,19 @@ export class RefreshTokenService extends BaseService {
 
   async findByToken(token: string): Promise<RefreshToken | undefined> {
     try {
-      const [refreshToken] = await this.db
+      const allActiveTokens = await this.db
         .select()
         .from(refreshTokens)
-        .where(
-          and(
-            eq(refreshTokens.token, token),
-            isNull(refreshTokens.revokedAt)
-          )
-        )
-        .limit(1);
-      return refreshToken;
+        .where(isNull(refreshTokens.revokedAt));
+
+      for (const storedToken of allActiveTokens) {
+        const isMatch = await bcrypt.compare(token, storedToken.token);
+        if (isMatch) {
+          return storedToken;
+        }
+      }
+
+      return undefined;
     } catch (error) {
       this.logError('Error finding refresh token', error);
       throw error;
@@ -35,12 +47,19 @@ export class RefreshTokenService extends BaseService {
 
   async revokeToken(token: string): Promise<boolean> {
     try {
-      const result = await this.db
+      const foundToken = await this.findByToken(token);
+      
+      if (!foundToken) {
+        this.log('Token not found for revocation');
+        return false;
+      }
+
+      await this.db
         .update(refreshTokens)
         .set({ revokedAt: new Date() })
-        .where(eq(refreshTokens.token, token));
+        .where(eq(refreshTokens.id, foundToken.id));
       
-      this.log('Refresh token revoked', { token: token.substring(0, 10) + '...' });
+      this.log('Refresh token revoked', { tokenId: foundToken.id });
       return true;
     } catch (error) {
       this.logError('Error revoking refresh token', error);
@@ -76,7 +95,7 @@ export class RefreshTokenService extends BaseService {
         .where(lt(refreshTokens.expiresAt, now));
       
       this.log('Expired tokens cleaned up');
-      return 0; // SQLite doesn't return affected rows count easily
+      return 0;
     } catch (error) {
       this.logError('Error cleaning up expired tokens', error);
       return 0;
@@ -85,11 +104,18 @@ export class RefreshTokenService extends BaseService {
 
   async deleteToken(token: string): Promise<boolean> {
     try {
+      const foundToken = await this.findByToken(token);
+      
+      if (!foundToken) {
+        this.log('Token not found for deletion');
+        return false;
+      }
+
       await this.db
         .delete(refreshTokens)
-        .where(eq(refreshTokens.token, token));
+        .where(eq(refreshTokens.id, foundToken.id));
       
-      this.log('Refresh token deleted', { token: token.substring(0, 10) + '...' });
+      this.log('Refresh token deleted', { tokenId: foundToken.id });
       return true;
     } catch (error) {
       this.logError('Error deleting refresh token', error);

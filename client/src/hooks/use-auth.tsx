@@ -116,31 +116,25 @@ async function refreshAccessToken(): Promise<string | null> {
 
 // Fetch current user with JWT
 async function fetchCurrentUser(): Promise<SelectUser | null> {
-  try {
-    const response = await fetchWithAuth('/api/user');
+  const response = await fetchWithAuth('/api/user');
 
-    if (response.ok) {
-      return await response.json();
-    } else if (response.status === 401) {
-      // Token might be expired, try refreshing
-      const newToken = await refreshAccessToken();
-      
-      if (newToken) {
-        // Retry with new token
-        const retryResponse = await fetchWithAuth('/api/user');
-        if (retryResponse.ok) {
-          return await retryResponse.json();
-        }
+  if (response.ok) {
+    return await response.json();
+  } else if (response.status === 401) {
+    // Token might be expired, try refreshing
+    const newToken = await refreshAccessToken();
+    
+    if (newToken) {
+      // Retry with new token
+      const retryResponse = await fetchWithAuth('/api/user');
+      if (retryResponse.ok) {
+        return await retryResponse.json();
       }
-      
-      return null;
-    } else {
-      console.error('[AUTH] Error fetching user:', response.status);
-      return null;
     }
-  } catch (error) {
-    console.error('[AUTH] Network error fetching user:', error);
-    // Don't clear tokens on network error - user might be offline
+    
+    return null;
+  } else {
+    console.error('[AUTH] Error fetching user:', response.status);
     return null;
   }
 }
@@ -160,9 +154,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   } = useQuery<SelectUser | null, Error>({
     queryKey: ["/api/user"],
     queryFn: fetchCurrentUser,
-    retry: false,
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     refetchOnMount: true,
     refetchOnWindowFocus: false,
+    staleTime: Infinity,
   });
 
   // Setup auto-refresh every 10 minutes

@@ -5,7 +5,10 @@ import { storageFacade } from "./storage-facade";
 import crypto from "crypto";
 
 // JWT Configuration
-const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(64).toString('hex');
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required for token signing');
+}
+const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_ACCESS_EXPIRY = '15m'; // 15 minutes
 const JWT_REFRESH_EXPIRY_DAYS = 30; // 30 days
 

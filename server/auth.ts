@@ -12,10 +12,14 @@ import {
   REFRESH_TOKEN_EXPIRY_MS 
 } from "./jwt-config";
 
-// Estender o tipo Request para incluir propriedades de autenticação
-interface AuthenticatedRequest extends Request {
-  user?: any;
-  isAuthenticated: () => boolean;
+// Estender o tipo Request global do Express para incluir JWT
+declare global {
+  namespace Express {
+    interface Request {
+      user?: JWTPayload;
+      isAuthenticated: () => boolean;
+    }
+  }
 }
 
 async function hashPassword(password: string) {

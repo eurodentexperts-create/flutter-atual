@@ -138,6 +138,40 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Rotas específicas DEVEM vir ANTES de rotas com parâmetros
+  app.put("/api/users/profile", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { name, username } = req.body;
+      const updatedUser = await storageFacade.updateUser(req.user!.userId, { name, username });
+      if (updatedUser) {
+        res.json(updatedUser);
+      } else {
+        res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  app.put("/api/users/change-password", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const success = await storageFacade.changePassword(req.user!.userId, currentPassword, newPassword);
+      if (success) {
+        res.json({ message: "Password changed successfully" });
+      } else {
+        res.status(400).json({ message: "Current password is incorrect" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
+  // Rotas com parâmetros vêm POR ÚLTIMO
   app.put("/api/users/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role !== 'administrator') return res.sendStatus(403);
@@ -174,38 +208,6 @@ export function registerRoutes(app: Express): Server {
       }
     } catch (error) {
       res.status(500).json({ message: "Failed to delete user" });
-    }
-  });
-
-  app.put("/api/users/profile", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
-    try {
-      const { name, username } = req.body;
-      const updatedUser = await storageFacade.updateUser(req.user!.id, { name, username });
-      if (updatedUser) {
-        res.json(updatedUser);
-      } else {
-        res.status(404).json({ message: "User not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ message: "Failed to update profile" });
-    }
-  });
-
-  app.put("/api/users/change-password", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
-    try {
-      const { currentPassword, newPassword } = req.body;
-      const success = await storageFacade.changePassword(req.user!.id, currentPassword, newPassword);
-      if (success) {
-        res.json({ message: "Password changed successfully" });
-      } else {
-        res.status(400).json({ message: "Current password is incorrect" });
-      }
-    } catch (error) {
-      res.status(500).json({ message: "Failed to change password" });
     }
   });
 
@@ -316,9 +318,9 @@ export function registerRoutes(app: Express): Server {
       
       // Role-based access control
       if (req.user!.role === 'technician') {
-        console.log('API: Fetching orders for technician:', req.user!.id);
+        console.log('API: Fetching orders for technician:', req.user!.userId);
         // Technicians can only see their own service orders
-        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
         
         // Hide admin value for technicians
         serviceOrders = serviceOrders.map(order => ({
@@ -410,7 +412,7 @@ export function registerRoutes(app: Express): Server {
       const data = {
         ...req.body,
         serviceValue: serviceValue, // This will always be a number, never null
-        technicianId: req.user!.role === 'administrator' ? req.body.technicianId : req.user!.id,
+        technicianId: req.user!.role === 'administrator' ? req.body.technicianId : req.user!.userId,
         date: req.body.date ? new Date(req.body.date) : new Date(),
       };
       
@@ -496,7 +498,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'service_order',
         entityId: serviceOrder.id,
         action: 'created',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify(validatedData),
         description: `Ordem de serviço #${serviceOrder.id} foi criada`
       });
@@ -517,7 +519,7 @@ export function registerRoutes(app: Express): Server {
       if (!serviceOrder) return res.status(404).json({ message: "Service order not found" });
       
       // Role-based access control
-      if (req.user!.role === 'technician' && serviceOrder.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && serviceOrder.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -570,7 +572,7 @@ export function registerRoutes(app: Express): Server {
       if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
       
       // Role-based access control
-      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -760,7 +762,7 @@ export function registerRoutes(app: Express): Server {
               description: `Pagamento ao técnico - OS #${id}`,
               category: 'other',
               date: new Date(),
-              userId: req.user!.id
+              userId: req.user!.userId
             });
             expenseRecordId = expenseRecord.id;
             console.log(`Created expense record #${expenseRecordId}: €${serviceOrder.serviceValue}`);
@@ -772,7 +774,7 @@ export function registerRoutes(app: Express): Server {
               description: `Receita administrativa - OS #${id}`,
               category: 'other',
               date: new Date(),
-              userId: req.user!.id
+              userId: req.user!.userId
             });
             console.log(`Created income record #${incomeRecord.id}: €${serviceOrder.adminValue}`);
             
@@ -807,7 +809,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'service_order' as const,
         entityId: id,
         action: 'updated' as const,
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify(validatedData),
         description: `Ordem de serviço #${id} foi atualizada`
       };
@@ -833,7 +835,7 @@ export function registerRoutes(app: Express): Server {
       if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
       
       // Role-based access control
-      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -862,7 +864,7 @@ export function registerRoutes(app: Express): Server {
           if (relatedRequest && relatedRequest.status === 'pending') {
             await storageFacade.updatePaymentRequest(relatedRequest.id, {
               status: 'rejected',
-              reviewedBy: req.user!.id,
+              reviewedBy: req.user!.userId,
               reviewDate: new Date(Date.now()),
               notes: 'Ordem de serviço cancelada durante aprovação'
             });
@@ -875,7 +877,7 @@ export function registerRoutes(app: Express): Server {
               entityType: 'payment_request',
               entityId: relatedRequest.id,
               action: 'rejected',
-              userId: req.user!.id,
+              userId: req.user!.userId,
               changes: JSON.stringify({ status: 'rejected', reason: 'service_order_cancelled' }),
               description: `Pedido de pagamento rejeitado automaticamente - Ordem de serviço #${id} cancelada`
             });
@@ -890,7 +892,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'service_order',
         entityId: id,
         action: 'deleted',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: null,
         description: `Ordem de serviço #${id} foi excluída`
       });
@@ -946,7 +948,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'service_order',
         entityId: 1,
         action: 'test',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify({ test: 'data' }),
         description: 'Teste de log de auditoria'
       });
@@ -968,7 +970,7 @@ export function registerRoutes(app: Express): Server {
       if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
       
       // Role-based access control
-      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -1126,7 +1128,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'budget',
         entityId: budget.id,
         action: 'created',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify(validatedData),
         description: `Orçamento #${budget.id} foi criado`
       });
@@ -1341,7 +1343,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'budget',
         entityId: id,
         action: 'updated',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify(validatedData),
         description: `Orçamento #${id} foi atualizado`
       });
@@ -1378,7 +1380,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'budget',
         entityId: id,
         action: 'deleted',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: null,
         description: `Orçamento #${id} foi excluído`
       });
@@ -1465,7 +1467,7 @@ export function registerRoutes(app: Express): Server {
       let serviceOrders;
       
       if (req.user!.role === 'technician') {
-        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
       } else if (req.user!.role === 'manager') {
         // Gestores só veem ordens dos clientes permitidos
         let allowedClientIds: number[] = [];
@@ -1574,7 +1576,7 @@ export function registerRoutes(app: Express): Server {
       let serviceOrders;
       
       if (req.user!.role === 'technician') {
-        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
       } else if (req.user!.role === 'manager') {
         // Gestores não veem dados financeiros
         return res.json([]);
@@ -1716,7 +1718,7 @@ export function registerRoutes(app: Express): Server {
     try {
       const financialRecord = {
         ...req.body,
-        userId: req.user!.id,
+        userId: req.user!.userId,
         date: new Date(req.body.date)
       };
       
@@ -1738,7 +1740,7 @@ export function registerRoutes(app: Express): Server {
 
       if (req.user!.role === 'technician') {
         // Para técnicos: apenas mostrar ganhos das suas ordens de serviço
-        const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
         totalRevenue = serviceOrders
           .filter(order => order.status === 'paid')
           .reduce((sum, order) => sum + (order.serviceValue || 0), 0);
@@ -1779,7 +1781,7 @@ export function registerRoutes(app: Express): Server {
       let serviceOrders;
       
       if (req.user!.role === 'technician') {
-        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
       } else {
         serviceOrders = await storageFacade.getAllServiceOrders();
       }
@@ -1800,7 +1802,7 @@ export function registerRoutes(app: Express): Server {
       const orderIds = JSON.parse(req.body.serviceOrderIds);
       
       // Validar se todas as OS existem e pertencem ao técnico
-      const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
+      const serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.userId);
       const validOrderIds = serviceOrders.map(order => order.id);
       
       // Verificar se todas as OS solicitadas são válidas
@@ -1839,7 +1841,7 @@ export function registerRoutes(app: Express): Server {
       }
       
       const paymentRequest = {
-        technicianId: req.user!.id,
+        technicianId: req.user!.userId,
         serviceOrderIds: req.body.serviceOrderIds,
         totalAmount: req.body.totalAmount,
         status: 'pending'
@@ -1869,7 +1871,7 @@ export function registerRoutes(app: Express): Server {
       } else if (req.user!.role === 'technician') {
         // Técnicos podem ver apenas suas próprias solicitações
         const requests = await storageFacade.getAllPaymentRequests();
-        const technicianRequests = requests.filter(request => request.technicianId === req.user!.id);
+        const technicianRequests = requests.filter(request => request.technicianId === req.user!.userId);
         res.json(technicianRequests);
       } else {
         res.sendStatus(403);
@@ -1893,7 +1895,7 @@ export function registerRoutes(app: Express): Server {
       
       const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
         status: 'approved',
-        reviewedBy: req.user!.id,
+        reviewedBy: req.user!.userId,
         reviewDate: new Date()
       });
       
@@ -2012,7 +2014,7 @@ export function registerRoutes(app: Express): Server {
         description: `Pagamento ao técnico - Solicitação #${requestId}`,
         category: 'other',
         date: new Date(),
-        userId: req.user!.id
+        userId: req.user!.userId
       });
 
       // Criar registro de receita (valor administrativo)
@@ -2022,7 +2024,7 @@ export function registerRoutes(app: Express): Server {
         description: `Receita administrativa - Solicitação #${requestId}`,
         category: 'other',
         date: new Date(),
-        userId: req.user!.id
+        userId: req.user!.userId
       });
       
       res.json({ 
@@ -2048,7 +2050,7 @@ export function registerRoutes(app: Express): Server {
       
       const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
         status: 'rejected',
-        reviewedBy: req.user!.id,
+        reviewedBy: req.user!.userId,
         reviewDate: new Date(),
         notes: notes || 'Solicitação rejeitada pelo administrador'
       });
@@ -2089,7 +2091,7 @@ export function registerRoutes(app: Express): Server {
         entityType: 'payment_request',
         entityId: requestId,
         action: 'rejected',
-        userId: req.user!.id,
+        userId: req.user!.userId,
         changes: JSON.stringify({ status: 'rejected', notes }),
         description: `Pedido de pagamento #${requestId} foi rejeitado`
       });
@@ -2210,7 +2212,7 @@ export function registerRoutes(app: Express): Server {
       const technicianId = parseInt(req.params.technicianId);
       
       // Role-based access control
-      if (req.user!.role === 'technician' && req.user!.id !== technicianId) {
+      if (req.user!.role === 'technician' && req.user!.userId !== technicianId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -2260,7 +2262,7 @@ export function registerRoutes(app: Express): Server {
     try {
       const validatedData = insertScheduleSchema.parse({
         ...req.body,
-        createdBy: req.user!.id
+        createdBy: req.user!.userId
       });
       
       // Check if technician is available
@@ -2310,7 +2312,7 @@ export function registerRoutes(app: Express): Server {
       }
       
       // Role-based access control
-      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -2347,7 +2349,7 @@ export function registerRoutes(app: Express): Server {
       }
       
       // Role-based access control
-      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.id) {
+      if (req.user!.role === 'technician' && existingSchedule.technicianId !== req.user!.userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       
@@ -2499,7 +2501,7 @@ export function registerRoutes(app: Express): Server {
       
       // If user is manager, filter invoices by their ID
       if (req.user!.role === 'manager') {
-        invoices = invoices.filter(inv => inv.managerId === req.user!.id);
+        invoices = invoices.filter(inv => inv.managerId === req.user!.userId);
       }
       // Administrators see all invoices
       
@@ -2522,7 +2524,7 @@ export function registerRoutes(app: Express): Server {
       }
       
       // Managers can only view their own invoices
-      if (req.user!.role === 'manager' && invoice.managerId !== req.user!.id) {
+      if (req.user!.role === 'manager' && invoice.managerId !== req.user!.userId) {
         return res.status(403).json({ message: "You can only view your own invoices" });
       }
       
@@ -2541,7 +2543,7 @@ export function registerRoutes(app: Express): Server {
       
       // Only administrators can view other managers' invoices
       // Managers can only view their own invoices
-      if (req.user!.role === 'manager' && req.user!.id !== managerId) {
+      if (req.user!.role === 'manager' && req.user!.userId !== managerId) {
         return res.status(403).json({ message: "You can only view your own invoices" });
       }
       
@@ -2980,7 +2982,7 @@ export function registerRoutes(app: Express): Server {
         pdfPath: null,
         notes: notes || null,
         internalNotes: null,
-        createdBy: req.user!.id,
+        createdBy: req.user!.userId,
       };
       
       const invoice = await storageFacade.createInvoice(invoiceData);
@@ -3275,7 +3277,7 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const id = parseInt(req.params.id);
-      const invoice = await storageFacade.issueInvoice(id, req.user!.id);
+      const invoice = await storageFacade.issueInvoice(id, req.user!.userId);
       
       if (!invoice) {
         return res.status(404).json({ message: "Invoice not found" });
@@ -3353,7 +3355,7 @@ export function registerRoutes(app: Express): Server {
       
       // Audit log
       await storageFacade.createAuditLog({
-        userId: req.user!.id,
+        userId: req.user!.userId,
         action: 'delete',
         entityType: 'invoices_cleanup',
         entityId: 0,

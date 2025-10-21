@@ -388,7 +388,112 @@ export class BudgetPDFGenerator {
     this.doc.setLineWidth(1);
   }
 
-  generateBudgetPDF(budget: Budget & { client: Client }): jsPDF {
+  private async drawBudgetImages(budget: Budget & { client: Client }, startY: number): Promise<number> {
+    // Parse images array
+    let images: string[] = [];
+    try {
+      if (budget.images && typeof budget.images === 'string') {
+        images = JSON.parse(budget.images);
+      } else if (Array.isArray(budget.images)) {
+        images = budget.images;
+      }
+    } catch (error) {
+      console.error('Failed to parse budget images:', error);
+      return startY;
+    }
+
+    if (!images || images.length === 0) {
+      return startY; // No images to display
+    }
+
+    // Header for images section
+    this.doc.setFillColor(25, 35, 55);
+    this.doc.roundedRect(this.margin, startY, this.pageWidth - 2 * this.margin, 7, 2, 2, 'F');
+    
+    this.doc.setFillColor(255, 193, 7);
+    this.doc.roundedRect(this.margin, startY, this.pageWidth - 2 * this.margin, 1.5, 2, 2, 'F');
+    
+    this.doc.setFontSize(9);
+    this.doc.setFont('helvetica', 'bold');
+    this.doc.setTextColor(255, 255, 255);
+    this.doc.text(this.t('budgets.budgetImages').toUpperCase(), this.margin + 3, startY + 4);
+
+    let currentY = startY + 10;
+    const imagesPerRow = 2;
+    const imageWidth = (this.pageWidth - 2 * this.margin - 10) / imagesPerRow;
+    const imageHeight = imageWidth * 0.75; // 4:3 aspect ratio
+    const padding = 5;
+
+    for (let i = 0; i < images.length; i++) {
+      const col = i % imagesPerRow;
+      const row = Math.floor(i / imagesPerRow);
+      
+      const x = this.margin + col * (imageWidth + padding);
+      const y = currentY + row * (imageHeight + padding);
+
+      // Check if we need a new page
+      if (y + imageHeight > this.pageHeight - this.margin) {
+        this.doc.addPage();
+        currentY = this.margin;
+        // Redraw section header on new page
+        this.doc.setFillColor(25, 35, 55);
+        this.doc.roundedRect(this.margin, currentY, this.pageWidth - 2 * this.margin, 7, 2, 2, 'F');
+        this.doc.setFillColor(255, 193, 7);
+        this.doc.roundedRect(this.margin, currentY, this.pageWidth - 2 * this.margin, 1.5, 2, 2, 'F');
+        this.doc.setFontSize(9);
+        this.doc.setFont('helvetica', 'bold');
+        this.doc.setTextColor(255, 255, 255);
+        this.doc.text(this.t('budgets.budgetImages').toUpperCase() + ' (CONT.)', this.margin + 3, currentY + 4);
+        currentY += 10;
+      }
+
+      // Draw image border
+      this.doc.setDrawColor(220, 225, 235);
+      this.doc.setLineWidth(0.5);
+      this.doc.setFillColor(255, 255, 255);
+      this.doc.roundedRect(x, y, imageWidth, imageHeight, 3, 3, 'FD');
+
+      // Try to add the image
+      try {
+        this.doc.addImage(
+          images[i],
+          'JPEG',
+          x + 2,
+          y + 2,
+          imageWidth - 4,
+          imageHeight - 4,
+          undefined,
+          'MEDIUM'
+        );
+      } catch (error) {
+        console.error(`Failed to add image ${i + 1}:`, error);
+        // Show placeholder text if image fails
+        this.doc.setFontSize(8);
+        this.doc.setTextColor(150, 150, 150);
+        this.doc.text(`Imagem ${i + 1}`, x + imageWidth / 2, y + imageHeight / 2, { align: 'center' });
+      }
+
+      // Image number label
+      this.doc.setFillColor(255, 193, 7);
+      this.doc.roundedRect(x + imageWidth - 18, y + 2, 16, 6, 2, 2, 'F');
+      this.doc.setFontSize(7);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.setTextColor(25, 35, 55);
+      this.doc.text(`${i + 1}/${images.length}`, x + imageWidth - 10, y + 5.5, { align: 'center' });
+    }
+
+    // Calculate final Y position
+    const totalRows = Math.ceil(images.length / imagesPerRow);
+    const finalY = currentY + totalRows * (imageHeight + padding) + 5;
+
+    // Reset styles
+    this.doc.setTextColor(0, 0, 0);
+    this.doc.setDrawColor(0, 0, 0);
+    
+    return finalY;
+  }
+
+  async generateBudgetPDF(budget: Budget & { client: Client }): Promise<jsPDF> {
     // Desenhar cabeçalho
     this.drawHeader();
     
@@ -397,6 +502,9 @@ export class BudgetPDFGenerator {
     
     // Desenhar grid de danos do veículo
     this.drawVehicleDamageGrid(budget);
+    
+    // Desenhar imagens do orçamento (se houver)
+    const finalY = await this.drawBudgetImages(budget, 280);
     
     return this.doc;
   }

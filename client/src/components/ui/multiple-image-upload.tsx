@@ -46,15 +46,15 @@ export function MultipleImageUpload({
         fileType: file.type
       });
       
-      // Get auth token for mobile authentication
-      const token = localStorage.getItem('authToken');
+      // Get auth token for authentication
+      const token = localStorage.getItem('accessToken');
       const headers: Record<string, string> = {};
       
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
         console.log('[uploadToCloudinary] Using token authentication');
       } else {
-        console.log('[uploadToCloudinary] Using cookie authentication');
+        console.log('[uploadToCloudinary] No token found - authentication will fail');
       }
       
       const apiUrl = getApiUrl('/api/upload-image');

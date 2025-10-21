@@ -416,7 +416,7 @@ export default function Invoices() {
       if (saftManagerId) params.append('managerId', saftManagerId);
 
       // Get auth token for authorization
-      const token = localStorage.getItem('authToken');
+      const token = localStorage.getItem('accessToken');
       const headers: Record<string, string> = {};
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;

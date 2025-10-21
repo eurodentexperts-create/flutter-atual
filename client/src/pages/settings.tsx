@@ -385,7 +385,7 @@ export default function Settings() {
   const handleDownloadBackup = async (filename: string) => {
     try {
       // Get auth token for authorization
-      const token = localStorage.getItem('authToken');
+      const token = localStorage.getItem('accessToken');
       const headers: Record<string, string> = {};
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;

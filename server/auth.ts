@@ -1,103 +1,241 @@
 import bcrypt from "bcryptjs";
-import { Express, Request } from "express";
+import jwt from "jsonwebtoken";
+import { Express, Request, Response } from "express";
 import { storageFacade } from "./storage-facade";
+import crypto from "crypto";
 
-// Estender o tipo Request para incluir propriedades de autenticação
+// JWT Configuration
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(64).toString('hex');
+const JWT_ACCESS_EXPIRY = '15m'; // 15 minutes
+const JWT_REFRESH_EXPIRY_DAYS = 30; // 30 days
+
+// Extend Request type for authentication
 interface AuthenticatedRequest extends Request {
-  user?: any;
+  user?: {
+    id: number;
+    username: string;
+    name: string;
+    role: string;
+    clientAccess?: string | null;
+  };
   isAuthenticated: () => boolean;
 }
 
-// Simple in-memory session store for authentication
-const activeSessions = new Map<string, { user: any; expiresAt: number }>();
-
-// Session duration: 24 hours in milliseconds (for offline support)
-const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 horas
-
-async function hashPassword(password: string) {
-  const saltRounds = 10;
-  return await bcrypt.hash(password, saltRounds);
+// Helper functions
+async function hashPassword(password: string): Promise<string> {
+  return await bcrypt.hash(password, 10);
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+async function comparePasswords(supplied: string, stored: string): Promise<boolean> {
   return await bcrypt.compare(supplied, stored);
 }
 
-function generateSessionToken() {
-  return Math.random().toString(36).substring(2) + Date.now().toString(36);
+function generateAccessToken(user: { id: number; username: string; name: string; role: string; clientAccess?: string | null }): string {
+  return jwt.sign(
+    {
+      userId: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role,
+      clientAccess: user.clientAccess,
+    },
+    JWT_SECRET,
+    { expiresIn: JWT_ACCESS_EXPIRY }
+  );
 }
 
-// Clean up expired sessions periodically
-setInterval(() => {
-  const now = Date.now();
-  const entries = Array.from(activeSessions.entries());
-  for (const [token, session] of entries) {
-    if (session.expiresAt < now) {
-      activeSessions.delete(token);
-    }
-  }
-}, 60 * 60 * 1000); // Run cleanup every hour
+function generateRefreshToken(): string {
+  return crypto.randomBytes(64).toString('hex');
+}
 
-// Middleware para autenticação
+function verifyAccessToken(token: string): any {
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    return null;
+  }
+}
+
+// JWT Authentication middleware
 function authMiddleware(req: any, res: any, next: any) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  
-  if (token && activeSessions.has(token)) {
-    const session = activeSessions.get(token);
-    
-    // Check if session has expired
-    if (session && session.expiresAt > Date.now()) {
-      req.user = session.user;
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.replace('Bearer ', '');
+
+  if (token) {
+    const decoded = verifyAccessToken(token);
+    if (decoded) {
+      req.user = {
+        id: decoded.userId,
+        username: decoded.username,
+        name: decoded.name,
+        role: decoded.role,
+        clientAccess: decoded.clientAccess,
+      };
       req.isAuthenticated = () => true;
     } else {
-      // Session expired, remove it
-      activeSessions.delete(token);
       req.isAuthenticated = () => false;
     }
   } else {
     req.isAuthenticated = () => false;
   }
-  
+
   next();
 }
 
+// Cleanup expired refresh tokens periodically (every hour)
+setInterval(async () => {
+  try {
+    await storageFacade.cleanupExpiredRefreshTokens();
+  } catch (error) {
+    console.error('[AUTH] Error cleaning up expired tokens:', error);
+  }
+}, 60 * 60 * 1000); // 1 hour
+
 export function setupAuth(app: Express) {
-  // Aplicar middleware de autenticação
+  // Apply JWT authentication middleware
   app.use(authMiddleware);
 
-  // Rota de registro removida - agora o registro é feito pela rota /api/users 
-  // que já existe e é protegida apenas para administradores
-
-  app.post("/api/login", async (req, res) => {
+  // Login endpoint - generates both access and refresh tokens
+  app.post("/api/login", async (req: Request, res: Response) => {
     try {
       const { username, password } = req.body;
+
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
       const user = await storageFacade.getUserByUsername(username);
-      
+
       if (!user || !(await comparePasswords(password, user.password))) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      const token = generateSessionToken();
-      const userData = { id: user.id, username: user.username, name: user.name, role: user.role, clientAccess: user.clientAccess };
-      const expiresAt = Date.now() + SESSION_DURATION;
-      
-      activeSessions.set(token, { user: userData, expiresAt });
+      // Generate tokens
+      const userData = {
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        role: user.role,
+        clientAccess: user.clientAccess,
+      };
 
-      res.status(200).json({ user: userData, token, expiresAt });
+      const accessToken = generateAccessToken(userData);
+      const refreshToken = generateRefreshToken();
+
+      // Calculate refresh token expiry (30 days from now)
+      const refreshExpiresAt = new Date();
+      refreshExpiresAt.setDate(refreshExpiresAt.getDate() + JWT_REFRESH_EXPIRY_DAYS);
+
+      // Store refresh token in database
+      await storageFacade.createRefreshToken({
+        token: refreshToken,
+        userId: user.id,
+        expiresAt: refreshExpiresAt,
+      });
+
+      console.log('[AUTH] User logged in successfully:', username);
+
+      return res.status(200).json({
+        user: userData,
+        accessToken,
+        refreshToken,
+        expiresIn: 15 * 60, // 15 minutes in seconds
+      });
     } catch (error) {
-      res.status(500).json({ message: "Login failed" });
+      console.error('[AUTH] Login error:', error);
+      return res.status(500).json({ message: "Login failed" });
     }
   });
 
-  app.post("/api/logout", (req, res) => {
-    const token = req.headers.authorization?.replace('Bearer ', '');
-    if (token && activeSessions.has(token)) {
-      activeSessions.delete(token);
+  // Refresh token endpoint - generates new access token
+  app.post("/api/auth/refresh", async (req: Request, res: Response) => {
+    try {
+      const { refreshToken } = req.body;
+
+      if (!refreshToken) {
+        return res.status(400).json({ message: "Refresh token is required" });
+      }
+
+      // Find refresh token in database
+      const storedToken = await storageFacade.findRefreshToken(refreshToken);
+
+      if (!storedToken) {
+        return res.status(401).json({ message: "Invalid refresh token" });
+      }
+
+      // Check if token is expired
+      if (new Date() > new Date(storedToken.expiresAt)) {
+        // Delete expired token
+        await storageFacade.deleteRefreshToken(refreshToken);
+        return res.status(401).json({ message: "Refresh token expired" });
+      }
+
+      // Get user data
+      const user = await storageFacade.getUser(storedToken.userId);
+
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Generate new access token
+      const userData = {
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        role: user.role,
+        clientAccess: user.clientAccess,
+      };
+
+      const accessToken = generateAccessToken(userData);
+
+      console.log('[AUTH] Token refreshed for user:', user.username);
+
+      return res.status(200).json({
+        accessToken,
+        expiresIn: 15 * 60, // 15 minutes in seconds
+      });
+    } catch (error) {
+      console.error('[AUTH] Refresh token error:', error);
+      return res.status(500).json({ message: "Token refresh failed" });
     }
-    res.status(200).json({ message: "Logged out successfully" });
   });
 
-  app.get("/api/user", (req: any, res) => {
+  // Logout endpoint - revokes refresh token
+  app.post("/api/logout", async (req: Request, res: Response) => {
+    try {
+      const { refreshToken } = req.body;
+
+      if (refreshToken) {
+        await storageFacade.revokeRefreshToken(refreshToken);
+      }
+
+      console.log('[AUTH] User logged out');
+      return res.status(200).json({ message: "Logged out successfully" });
+    } catch (error) {
+      console.error('[AUTH] Logout error:', error);
+      return res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
+  // Logout from all devices - revokes all user's refresh tokens
+  app.post("/api/auth/logout-all", async (req: any, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      await storageFacade.revokeAllUserRefreshTokens(req.user.id);
+
+      console.log('[AUTH] User logged out from all devices:', req.user.username);
+      return res.status(200).json({ message: "Logged out from all devices" });
+    } catch (error) {
+      console.error('[AUTH] Logout all error:', error);
+      return res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
+  // Get current user endpoint
+  app.get("/api/user", (req: any, res: Response) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Not authenticated" });
     }

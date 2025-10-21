@@ -152,6 +152,13 @@ export default function BudgetDetails() {
   // Update form when budget data is loaded
   useEffect(() => {
     if (budget) {
+      console.log('[BudgetDetails] Budget data loaded:', {
+        id: budget.id,
+        hasVehicleImage: !!budget.vehicleImage,
+        vehicleImageLength: budget.vehicleImage?.length,
+        vehicleImagePreview: budget.vehicleImage?.substring(0, 50)
+      });
+      
       const budgetDate = budget.date ? new Date(budget.date).toISOString().split('T')[0] : "";
       form.reset({
         date: budgetDate,
@@ -170,8 +177,10 @@ export default function BudgetDetails() {
       
       // Carregar imagem sempre se existir
       if (budget.vehicleImage) {
+        console.log('[BudgetDetails] Setting vehicle image from budget');
         setVehicleImage(budget.vehicleImage);
       } else {
+        console.log('[BudgetDetails] No vehicle image in budget data');
         setVehicleImage(null);
       }
       

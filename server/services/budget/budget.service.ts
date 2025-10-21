@@ -122,6 +122,14 @@ export class BudgetService extends BaseService {
         .from(budgets)
         .innerJoin(clients, eq(budgets.clientId, clients.id))
         .where(eq(budgets.id, id));
+      
+      if (budget) {
+        console.log(`[BudgetService] Budget ${id} fetched:`, {
+          hasVehicleImage: !!budget.vehicleImage,
+          vehicleImageLength: budget.vehicleImage?.length,
+          vehicleImagePreview: budget.vehicleImage?.substring(0, 50)
+        });
+      }
 
       if (!budget) return undefined;
 

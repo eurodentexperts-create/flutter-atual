@@ -3,8 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/service_order_provider.dart';
 import '../providers/client_provider.dart';
-import '../providers/auth_provider.dart';
-import '../models/service_order.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
   const ServiceOrdersScreen({super.key});

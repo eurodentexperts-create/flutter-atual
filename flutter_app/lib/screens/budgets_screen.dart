@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/budget_provider.dart';
-import '../models/budget.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});

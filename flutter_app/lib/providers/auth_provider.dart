@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 
@@ -7,7 +6,6 @@ class AuthProvider with ChangeNotifier {
   User? _user;
   bool _isLoading = false;
   bool _isAuthenticated = false;
-  final _storage = const FlutterSecureStorage();
 
   User? get user => _user;
   bool get isLoading => _isLoading;
@@ -81,6 +79,7 @@ class AuthProvider with ChangeNotifier {
     try {
       await ApiService.post('/api/auth/logout', {});
     } catch (e) {
+      // Ignore logout errors, continue with local cleanup
     }
 
     await ApiService.clearTokens();

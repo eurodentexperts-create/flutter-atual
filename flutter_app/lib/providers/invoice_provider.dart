@@ -28,11 +28,10 @@ class InvoiceProvider with ChangeNotifier {
 
   Future<void> createInvoice(Map<String, dynamic> invoiceData) async {
     try {
-      final response = await ApiService.post(
+      await ApiService.post(
         '/api/invoices/create-from-service-orders',
         invoiceData,
       );
-      final data = ApiService.handleResponse(response);
       
       await fetchInvoices();
     } catch (e) {

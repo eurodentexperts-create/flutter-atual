@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://YOUR_REPLIT_URL';
+  static const String baseUrl = 'https://d3e4a7cc-e6bd-4688-84dc-92fa51694d0e-00-1ldvge7kityrb.spock.replit.dev';
   static const _storage = FlutterSecureStorage();
 
   static Future<String?> getAccessToken() async {

@@ -27,8 +27,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   void initState() {
     super.initState();
     
-    _preloadAssets();
-    
     _logoController = AnimationController(
       duration: const Duration(milliseconds: 3000),
       vsync: this,
@@ -98,7 +96,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       ),
     );
     
-    _startAnimations();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _preloadAssets();
+      _startAnimations();
+    });
   }
 
   Future<void> _preloadAssets() async {

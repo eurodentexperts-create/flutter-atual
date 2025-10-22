@@ -1,10 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
   static const String baseUrl = 'https://eurodentexperts.replit.app';
-  static const _storage = FlutterSecureStorage();
+  static final _storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      encryptedSharedPreferences: true,
+    ),
+  );
+  static const Duration _timeout = Duration(seconds: 30);
 
   static Future<String?> getAccessToken() async {
     return await _storage.read(key: 'accessToken');
@@ -40,24 +47,32 @@ class ApiService {
   }
 
   static Future<http.Response> get(String endpoint, {bool includeAuth = true}) async {
-    final headers = await getHeaders(includeAuth: includeAuth);
-    final response = await http.get(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: headers,
-    );
+    try {
+      final headers = await getHeaders(includeAuth: includeAuth);
+      final response = await http.get(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: headers,
+      ).timeout(_timeout);
 
-    if (response.statusCode == 401) {
-      final refreshed = await refreshAccessToken();
-      if (refreshed) {
-        final newHeaders = await getHeaders(includeAuth: includeAuth);
-        return await http.get(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: newHeaders,
-        );
+      if (response.statusCode == 401) {
+        final refreshed = await refreshAccessToken();
+        if (refreshed) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          return await http.get(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+          ).timeout(_timeout);
+        }
       }
-    }
 
-    return response;
+      return response;
+    } on SocketException {
+      throw Exception('Sem conexão com a internet');
+    } on TimeoutException {
+      throw Exception('Tempo de requisição esgotado');
+    } catch (e) {
+      throw Exception('Erro na requisição: $e');
+    }
   }
 
   static Future<http.Response> post(
@@ -65,26 +80,34 @@ class ApiService {
     Map<String, dynamic> body, {
     bool includeAuth = true,
   }) async {
-    final headers = await getHeaders(includeAuth: includeAuth);
-    final response = await http.post(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: headers,
-      body: jsonEncode(body),
-    );
+    try {
+      final headers = await getHeaders(includeAuth: includeAuth);
+      final response = await http.post(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: headers,
+        body: jsonEncode(body),
+      ).timeout(_timeout);
 
-    if (response.statusCode == 401) {
-      final refreshed = await refreshAccessToken();
-      if (refreshed) {
-        final newHeaders = await getHeaders(includeAuth: includeAuth);
-        return await http.post(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: newHeaders,
-          body: jsonEncode(body),
-        );
+      if (response.statusCode == 401) {
+        final refreshed = await refreshAccessToken();
+        if (refreshed) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          return await http.post(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+            body: jsonEncode(body),
+          ).timeout(_timeout);
+        }
       }
-    }
 
-    return response;
+      return response;
+    } on SocketException {
+      throw Exception('Sem conexão com a internet');
+    } on TimeoutException {
+      throw Exception('Tempo de requisição esgotado');
+    } catch (e) {
+      throw Exception('Erro na requisição: $e');
+    }
   }
 
   static Future<http.Response> put(
@@ -92,47 +115,63 @@ class ApiService {
     Map<String, dynamic> body, {
     bool includeAuth = true,
   }) async {
-    final headers = await getHeaders(includeAuth: includeAuth);
-    final response = await http.put(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: headers,
-      body: jsonEncode(body),
-    );
+    try {
+      final headers = await getHeaders(includeAuth: includeAuth);
+      final response = await http.put(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: headers,
+        body: jsonEncode(body),
+      ).timeout(_timeout);
 
-    if (response.statusCode == 401) {
-      final refreshed = await refreshAccessToken();
-      if (refreshed) {
-        final newHeaders = await getHeaders(includeAuth: includeAuth);
-        return await http.put(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: newHeaders,
-          body: jsonEncode(body),
-        );
+      if (response.statusCode == 401) {
+        final refreshed = await refreshAccessToken();
+        if (refreshed) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          return await http.put(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+            body: jsonEncode(body),
+          ).timeout(_timeout);
+        }
       }
-    }
 
-    return response;
+      return response;
+    } on SocketException {
+      throw Exception('Sem conexão com a internet');
+    } on TimeoutException {
+      throw Exception('Tempo de requisição esgotado');
+    } catch (e) {
+      throw Exception('Erro na requisição: $e');
+    }
   }
 
   static Future<http.Response> delete(String endpoint, {bool includeAuth = true}) async {
-    final headers = await getHeaders(includeAuth: includeAuth);
-    final response = await http.delete(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: headers,
-    );
+    try {
+      final headers = await getHeaders(includeAuth: includeAuth);
+      final response = await http.delete(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: headers,
+      ).timeout(_timeout);
 
-    if (response.statusCode == 401) {
-      final refreshed = await refreshAccessToken();
-      if (refreshed) {
-        final newHeaders = await getHeaders(includeAuth: includeAuth);
-        return await http.delete(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: newHeaders,
-        );
+      if (response.statusCode == 401) {
+        final refreshed = await refreshAccessToken();
+        if (refreshed) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          return await http.delete(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+          ).timeout(_timeout);
+        }
       }
-    }
 
-    return response;
+      return response;
+    } on SocketException {
+      throw Exception('Sem conexão com a internet');
+    } on TimeoutException {
+      throw Exception('Tempo de requisição esgotado');
+    } catch (e) {
+      throw Exception('Erro na requisição: $e');
+    }
   }
 
   static Future<bool> refreshAccessToken() async {
@@ -159,12 +198,21 @@ class ApiService {
   }
 
   static dynamic handleResponse(http.Response response) {
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (response.body.isEmpty) return null;
-      return jsonDecode(response.body);
-    } else {
-      final error = jsonDecode(response.body);
-      throw Exception(error['message'] ?? 'Erro desconhecido');
+    try {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (response.body.isEmpty) return null;
+        return jsonDecode(response.body);
+      } else {
+        try {
+          final error = jsonDecode(response.body);
+          throw Exception(error['message'] ?? 'Erro desconhecido');
+        } catch (e) {
+          throw Exception('Erro na resposta do servidor: ${response.statusCode}');
+        }
+      }
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('Erro ao processar resposta: $e');
     }
   }
 }

@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class Client {
   final int id;
   final String name;
@@ -13,10 +15,10 @@ class Client {
 
   factory Client.fromJson(Map<String, dynamic> json) {
     return Client(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      location: json['location'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      id: JsonHelper.parseInt(json['id']),
+      name: JsonHelper.parseString(json['name']),
+      location: JsonHelper.parseString(json['location']),
+      createdAt: JsonHelper.parseDateTime(json['createdAt']),
     );
   }
 

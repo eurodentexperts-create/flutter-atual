@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class User {
   final int id;
   final String username;
@@ -29,18 +31,18 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] as int,
-      username: json['username'] as String,
-      name: json['name'] as String,
-      role: json['role'] as String,
-      clientAccess: json['clientAccess'] as String?,
-      fiscalName: json['fiscalName'] as String?,
-      nif: json['nif'] as String?,
-      fiscalAddress: json['fiscalAddress'] as String?,
-      postalCode: json['postalCode'] as String?,
-      city: json['city'] as String?,
-      country: json['country'] as String?,
-      invoiceEmail: json['invoiceEmail'] as String?,
+      id: JsonHelper.parseInt(json['id']),
+      username: JsonHelper.parseString(json['username']),
+      name: JsonHelper.parseString(json['name']),
+      role: JsonHelper.parseString(json['role']),
+      clientAccess: JsonHelper.parseStringNullable(json['clientAccess']),
+      fiscalName: JsonHelper.parseStringNullable(json['fiscalName']),
+      nif: JsonHelper.parseStringNullable(json['nif']),
+      fiscalAddress: JsonHelper.parseStringNullable(json['fiscalAddress']),
+      postalCode: JsonHelper.parseStringNullable(json['postalCode']),
+      city: JsonHelper.parseStringNullable(json['city']),
+      country: JsonHelper.parseStringNullable(json['country']),
+      invoiceEmail: JsonHelper.parseStringNullable(json['invoiceEmail']),
     );
   }
 

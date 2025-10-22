@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class Budget {
   final int id;
   final DateTime date;
@@ -34,20 +36,20 @@ class Budget {
 
   factory Budget.fromJson(Map<String, dynamic> json) {
     return Budget(
-      id: json['id'] as int,
-      date: DateTime.parse(json['date'] as String),
-      clientId: json['clientId'] as int,
-      vehicle: json['vehicle'] as String,
-      plate: json['plate'] as String?,
-      chassis: json['chassis'] as String?,
-      vehicleDamage: json['vehicleDamage'] as String?,
-      vehicleImage: json['vehicleImage'] as String?,
-      images: json['images'] as String?,
-      totalValue: json['totalValue'] != null ? (json['totalValue'] as num).toDouble() : null,
-      totalAW: json['totalAW'] != null ? (json['totalAW'] as num).toDouble() : null,
-      status: json['status'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      clientName: json['clientName'] as String?,
+      id: JsonHelper.parseInt(json['id']),
+      date: JsonHelper.parseDateTime(json['date']),
+      clientId: JsonHelper.parseInt(json['clientId']),
+      vehicle: JsonHelper.parseString(json['vehicle']),
+      plate: JsonHelper.parseStringNullable(json['plate']),
+      chassis: JsonHelper.parseStringNullable(json['chassis']),
+      vehicleDamage: JsonHelper.parseStringNullable(json['vehicleDamage']),
+      vehicleImage: JsonHelper.parseStringNullable(json['vehicleImage']),
+      images: JsonHelper.parseStringNullable(json['images']),
+      totalValue: JsonHelper.parseDoubleNullable(json['totalValue']),
+      totalAW: JsonHelper.parseDoubleNullable(json['totalAW']),
+      status: JsonHelper.parseString(json['status']),
+      createdAt: JsonHelper.parseDateTime(json['createdAt']),
+      clientName: JsonHelper.parseStringNullable(json['clientName']),
     );
   }
 

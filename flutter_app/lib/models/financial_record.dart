@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class FinancialRecord {
   final int id;
   final String type;
@@ -24,15 +26,15 @@ class FinancialRecord {
 
   factory FinancialRecord.fromJson(Map<String, dynamic> json) {
     return FinancialRecord(
-      id: json['id'] as int,
-      type: json['type'] as String,
-      amount: (json['amount'] as num).toDouble(),
-      description: json['description'] as String,
-      category: json['category'] as String?,
-      userId: json['userId'] as int,
-      date: DateTime.parse(json['date'] as String),
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      userName: json['userName'] as String?,
+      id: JsonHelper.parseInt(json['id']),
+      type: JsonHelper.parseString(json['type']),
+      amount: JsonHelper.parseDouble(json['amount']),
+      description: JsonHelper.parseString(json['description']),
+      category: JsonHelper.parseStringNullable(json['category']),
+      userId: JsonHelper.parseInt(json['userId']),
+      date: JsonHelper.parseDateTime(json['date']),
+      createdAt: JsonHelper.parseDateTime(json['createdAt']),
+      userName: JsonHelper.parseStringNullable(json['userName']),
     );
   }
 

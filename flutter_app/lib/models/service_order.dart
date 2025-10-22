@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class ServiceOrder {
   final int id;
   final int clientId;
@@ -44,25 +46,25 @@ class ServiceOrder {
 
   factory ServiceOrder.fromJson(Map<String, dynamic> json) {
     return ServiceOrder(
-      id: json['id'] as int,
-      clientId: json['clientId'] as int,
-      technicianId: json['technicianId'] as int,
-      vehicle: json['vehicle'] as String,
-      plate: json['plate'] as String?,
-      chassis: json['chassis'] as String?,
-      serviceType: json['serviceType'] as String,
-      workedParts: json['workedParts'] as String?,
-      awCount: json['awCount'] != null ? (json['awCount'] as num).toDouble() : null,
-      serviceValue: json['serviceValue'] != null ? (json['serviceValue'] as num).toDouble() : null,
-      adminValue: (json['adminValue'] as num).toDouble(),
-      status: json['status'] as String,
-      date: DateTime.parse(json['date'] as String),
-      images: json['images'] as String?,
-      notes: json['notes'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      clientName: json['clientName'] as String?,
-      technicianName: json['technicianName'] as String?,
-      managerName: json['managerName'] as String?,
+      id: JsonHelper.parseInt(json['id']),
+      clientId: JsonHelper.parseInt(json['clientId']),
+      technicianId: JsonHelper.parseInt(json['technicianId']),
+      vehicle: JsonHelper.parseString(json['vehicle']),
+      plate: JsonHelper.parseStringNullable(json['plate']),
+      chassis: JsonHelper.parseStringNullable(json['chassis']),
+      serviceType: JsonHelper.parseString(json['serviceType']),
+      workedParts: JsonHelper.parseStringNullable(json['workedParts']),
+      awCount: JsonHelper.parseDoubleNullable(json['awCount']),
+      serviceValue: JsonHelper.parseDoubleNullable(json['serviceValue']),
+      adminValue: JsonHelper.parseDouble(json['adminValue']),
+      status: JsonHelper.parseString(json['status']),
+      date: JsonHelper.parseDateTime(json['date']),
+      images: JsonHelper.parseStringNullable(json['images']),
+      notes: JsonHelper.parseStringNullable(json['notes']),
+      createdAt: JsonHelper.parseDateTime(json['createdAt']),
+      clientName: JsonHelper.parseStringNullable(json['clientName']),
+      technicianName: JsonHelper.parseStringNullable(json['technicianName']),
+      managerName: JsonHelper.parseStringNullable(json['managerName']),
     );
   }
 

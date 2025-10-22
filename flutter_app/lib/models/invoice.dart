@@ -1,3 +1,5 @@
+import '../utils/json_helper.dart';
+
 class Invoice {
   final int id;
   final String invoiceNumber;
@@ -37,22 +39,22 @@ class Invoice {
 
   factory Invoice.fromJson(Map<String, dynamic> json) {
     return Invoice(
-      id: json['id'] as int,
-      invoiceNumber: json['invoiceNumber'] as String,
-      serie: json['serie'] as String,
-      issueDate: DateTime.parse(json['issueDate'] as String),
-      dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate'] as String) : null,
-      total: (json['total'] as num).toDouble(),
-      vatAmount: (json['vatAmount'] as num).toDouble(),
-      vatRate: (json['vatRate'] as num).toDouble(),
-      vatExemptionReason: json['vatExemptionReason'] as String?,
-      status: json['status'] as String,
-      managerId: json['managerId'] as int,
-      managerFiscalName: json['managerFiscalName'] as String,
-      managerNif: json['managerNif'] as String,
-      serviceOrderIds: json['serviceOrderIds'] as String,
-      notes: json['notes'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      id: JsonHelper.parseInt(json['id']),
+      invoiceNumber: JsonHelper.parseString(json['invoiceNumber']),
+      serie: JsonHelper.parseString(json['serie']),
+      issueDate: JsonHelper.parseDateTime(json['issueDate']),
+      dueDate: JsonHelper.parseDateTimeNullable(json['dueDate']),
+      total: JsonHelper.parseDouble(json['total']),
+      vatAmount: JsonHelper.parseDouble(json['vatAmount']),
+      vatRate: JsonHelper.parseDouble(json['vatRate']),
+      vatExemptionReason: JsonHelper.parseStringNullable(json['vatExemptionReason']),
+      status: JsonHelper.parseString(json['status']),
+      managerId: JsonHelper.parseInt(json['managerId']),
+      managerFiscalName: JsonHelper.parseString(json['managerFiscalName']),
+      managerNif: JsonHelper.parseString(json['managerNif']),
+      serviceOrderIds: JsonHelper.parseString(json['serviceOrderIds']),
+      notes: JsonHelper.parseStringNullable(json['notes']),
+      createdAt: JsonHelper.parseDateTime(json['createdAt']),
     );
   }
 

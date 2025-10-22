@@ -6,12 +6,13 @@ import 'providers/client_provider.dart';
 import 'providers/service_order_provider.dart';
 import 'providers/budget_provider.dart';
 import 'providers/invoice_provider.dart';
-import 'screens/splash_screen.dart';
+import 'screens/splash_screen_simple.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_localizations.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const GSAApp());
 }
 
@@ -57,7 +58,7 @@ class GSAApp extends StatelessWidget {
               Locale('es', 'ES'),
             ],
             locale: const Locale('pt', 'BR'),
-            home: const SplashScreen(),
+            home: const SplashScreenSimple(),
             routes: {
               '/login': (context) => const LoginScreen(),
               '/home': (context) => const HomeScreen(),

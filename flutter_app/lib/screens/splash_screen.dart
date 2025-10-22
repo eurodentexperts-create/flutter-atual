@@ -228,6 +228,13 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                                   child: Image.asset(
                                     'assets/images/logo.png',
                                     fit: BoxFit.contain,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Icon(
+                                        Icons.directions_car,
+                                        size: 120,
+                                        color: Colors.white,
+                                      );
+                                    },
                                   ),
                                 ),
                               ],

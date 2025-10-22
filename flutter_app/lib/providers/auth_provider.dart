@@ -34,7 +34,7 @@ class AuthProvider with ChangeNotifier {
 
     try {
       final response = await ApiService.post(
-        '/api/auth/login',
+        '/api/login',
         {'username': username, 'password': password},
         includeAuth: false,
       );
@@ -62,7 +62,7 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> fetchCurrentUser() async {
     try {
-      final response = await ApiService.get('/api/auth/me');
+      final response = await ApiService.get('/api/user');
       final data = ApiService.handleResponse(response);
       
       _user = User.fromJson(data);
@@ -77,7 +77,7 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await ApiService.post('/api/auth/logout', {});
+      await ApiService.post('/api/logout', {});
     } catch (e) {
       // Ignore logout errors, continue with local cleanup
     }

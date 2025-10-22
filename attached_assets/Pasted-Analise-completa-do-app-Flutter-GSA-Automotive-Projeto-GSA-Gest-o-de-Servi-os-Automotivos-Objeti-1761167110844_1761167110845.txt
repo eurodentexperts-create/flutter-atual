@@ -1,0 +1,136 @@
+Analise completa do app Flutter GSA Automotive
+
+Projeto: GSA – Gestão de Serviços Automotivos
+Objetivo: detectar qualquer bug/crash no launch, problemas de build, ou más práticas.
+
+Etapas de diagnóstico (execute e anexe saídas)
+flutter --version
+flutter doctor -v
+dart --version
+flutter clean
+flutter pub get
+flutter pub outdated
+flutter analyze --preamble
+dart fix --dry-run
+dart run dart_code_metrics:metrics analyze lib/ --reporter=github || true
+
+# Android
+(cd android && ./gradlew --version)
+(cd android && ./gradlew app:dependencies --configuration releaseRuntimeClasspath)
+
+# Build
+flutter build apk --debug -v || true
+flutter build apk --release -v || true
+
+# Execução
+adb logcat -c
+flutter run -v || true
+adb logcat -d | tail -n 500
+
+Itens específicos a revisar no meu projeto:
+
+pubspec.yaml: plugins instalados mas não usados (já identifiquei permission_handler, image_picker, path_provider, etc.).
+
+main.dart: inicialização com WidgetsFlutterBinding.ensureInitialized e runZonedGuarded.
+
+AppLocalizations: verificar se _AppLocalizationsDelegate tem isSupported, load, shouldReload.
+
+SplashScreen: animações → controllers descartados em dispose()?
+
+Providers: inicialização e notifyListeners().
+
+ApiService: tratamento de erros (401/500), parse de JSON seguro.
+
+AndroidManifest.xml: INTERNET, android:exported, ícone e temas válidos.
+
+Gradle: minSdk = 23 (necessário pro flutter_secure_storage v9), compile/target alinhados.
+
+Assets: todos declarados existem?
+
+R8/ProGuard: regras se houver uso de reflexão.
+
+Me entregue: resumo executivo + tabela de problemas (prioridade, causa, impacto, correção) + patches sugeridos (diff).
+
+2) pubspec.yaml enxuto (corrigido)
+
+Troque o seu por este:
+
+name: gsa_automotive
+description: GSA - Gestão de Serviços Automotivos
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.6
+
+  # State Management
+  provider: ^6.1.1
+
+  # HTTP & API
+  http: ^1.1.2
+
+  # Local Storage (Token seguro)
+  flutter_secure_storage: ^9.0.0
+
+  # Internationalization
+  intl: ^0.18.1
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+3) Check-list Android
+
+AndroidManifest.xml
+
+✅ <uses-permission android:name="android.permission.INTERNET" />
+
+✅ application com android:exported="true" no MainActivity
+
+✅ android:label="GSA Automotive"
+
+✅ ícone ic_launcher presente em todos os densities
+
+Gradle
+
+minSdkVersion 23
+
+compileSdkVersion 34
+
+targetSdkVersion 34
+
+Kotlin 1.9+
+
+AGP 8.x
+
+4) Comandos finais
+
+Depois de ajustar o pubspec.yaml:
+
+flutter clean
+flutter pub get
+flutter analyze
+flutter build apk --release
+
+
+Se ainda der crash no launch, rode:
+
+adb logcat -c
+flutter run -v
+adb logcat -d | tail -n 500
+
+
+e veja exatamente onde o Android mata o app

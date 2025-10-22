@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,14 +7,26 @@ import 'providers/client_provider.dart';
 import 'providers/service_order_provider.dart';
 import 'providers/budget_provider.dart';
 import 'providers/invoice_provider.dart';
-import 'screens/splash_screen_simple.dart';
+import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const GSAApp());
+  
+  runZonedGuarded(() {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.presentError(details);
+      debugPrint('Flutter Error: ${details.exception}');
+      debugPrint('Stack trace: ${details.stack}');
+    };
+    
+    runApp(const GSAApp());
+  }, (error, stack) {
+    debugPrint('Uncaught error: $error');
+    debugPrint('Stack trace: $stack');
+  });
 }
 
 class GSAApp extends StatelessWidget {
@@ -58,7 +71,7 @@ class GSAApp extends StatelessWidget {
               Locale('es', 'ES'),
             ],
             locale: const Locale('pt', 'BR'),
-            home: const SplashScreenSimple(),
+            home: const SplashScreen(),
             routes: {
               '/login': (context) => const LoginScreen(),
               '/home': (context) => const HomeScreen(),

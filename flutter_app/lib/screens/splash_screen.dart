@@ -27,6 +27,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   void initState() {
     super.initState();
     
+    _preloadAssets();
+    
     _logoController = AnimationController(
       duration: const Duration(milliseconds: 3000),
       vsync: this,
@@ -97,6 +99,17 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     );
     
     _startAnimations();
+  }
+
+  Future<void> _preloadAssets() async {
+    try {
+      await precacheImage(
+        const AssetImage('assets/images/logo.png'),
+        context,
+      );
+    } catch (e) {
+      debugPrint('Error preloading logo: $e');
+    }
   }
 
   void _startAnimations() async {
@@ -228,7 +241,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                                   child: Image.asset(
                                     'assets/images/logo.png',
                                     fit: BoxFit.contain,
+                                    cacheWidth: 512,
+                                    cacheHeight: 512,
                                     errorBuilder: (context, error, stackTrace) {
+                                      debugPrint('Error loading logo: $error');
                                       return const Icon(
                                         Icons.directions_car,
                                         size: 120,

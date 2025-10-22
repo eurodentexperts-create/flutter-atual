@@ -1,0 +1,93 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+      
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.7'
+          channel: 'stable'
+          cache: true
+      
+      - name: Install dependencies
+        run: |
+          cd flutter_app
+          flutter pub get
+      
+      - name: Analyze code
+        run: |
+          cd flutter_app
+          flutter analyze
+      
+      - name: Build APK (Debug)
+        run: |
+          cd flutter_app
+          flutter build apk --debug
+      
+      - name: Build APK (Release)
+        run: |
+          cd flutter_app
+          flutter build apk --release --split-per-abi
+      
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: flutter_app/build/app/outputs/flutter-apk/app-debug.apk
+      
+      - name: Upload Release APK (ARM64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-arm64-v8a
+          path: flutter_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+      
+      - name: Upload Release APK (ARMv7)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-armeabi-v7a
+          path: flutter_app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+      
+      - name: Upload Release APK (x86_64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-x86_64
+          path: flutter_app/build/app/outputs/flutter-apk/app-x86_64-release.apk
+      
+      - name: Create Release Info
+        run: |
+          cd flutter_app
+          echo "# Build Information" > build-info.txt
+          echo "Build Date: $(date)" >> build-info.txt
+          echo "Flutter Version: $(flutter --version | head -1)" >> build-info.txt
+          echo "Commit: ${{ github.sha }}" >> build-info.txt
+      
+      - name: Upload Build Info
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: flutter_app/build-info.txt

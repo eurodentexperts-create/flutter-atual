@@ -1,0 +1,98 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (e.g., v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+jobs:
+  release:
+    name: Create Release with APKs
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+      
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.7'
+          channel: 'stable'
+          cache: true
+      
+      - name: Install dependencies
+        run: |
+          cd flutter_app
+          flutter pub get
+      
+      - name: Build APK (Release)
+        run: |
+          cd flutter_app
+          flutter build apk --release
+      
+      - name: Get version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          release_name: GSA Automotive ${{ steps.version.outputs.version }}
+          body: |
+            ## GSA - Gestão de Serviços Automotivos
+            
+            ### 📱 Download do APK
+            
+            Baixe o arquivo APK abaixo e instale no seu dispositivo Android.
+            
+            ### 🔧 Novidades desta versão
+            - App Flutter mobile nativo
+            - Integração completa com backend Express.js
+            - Dashboard com analytics
+            - CRUD de Clientes
+            - Visualização de Ordens de Serviço, Orçamentos e Faturas
+            - Gestão Financeira
+            
+            ### 📋 Requisitos
+            - Android 5.0 (API 21) ou superior
+            - Conexão com internet
+            
+            ### 🚀 Como instalar
+            1. Baixe o arquivo `app-release.apk`
+            2. Habilite "Fontes desconhecidas" nas configurações do Android
+            3. Abra o arquivo baixado e instale
+            4. Faça login com suas credenciais
+          draft: false
+          prerelease: false
+      
+      - name: Upload Release APK
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          asset_name: gsa-automotive-${{ steps.version.outputs.version }}.apk
+          asset_content_type: application/vnd.android.package-archive

@@ -6,12 +6,18 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
   static const String baseUrl = 'https://eurodentexperts.replit.app';
-  static final _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
-  );
   static const Duration _timeout = Duration(seconds: 30);
+  
+  static FlutterSecureStorage? _storageInstance;
+  
+  static FlutterSecureStorage get _storage {
+    _storageInstance ??= const FlutterSecureStorage(
+      aOptions: AndroidOptions(
+        encryptedSharedPreferences: true,
+      ),
+    );
+    return _storageInstance!;
+  }
 
   static Future<String?> getAccessToken() async {
     return await _storage.read(key: 'accessToken');

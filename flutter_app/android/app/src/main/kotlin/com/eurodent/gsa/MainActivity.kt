@@ -1,4 +1,4 @@
-package com.eurodent.flutter_app
+package com.eurodent.gsa
 
 import io.flutter.embedding.android.FlutterActivity
 

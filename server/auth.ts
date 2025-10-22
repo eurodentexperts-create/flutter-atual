@@ -153,6 +153,7 @@ export function setupAuth(app: Express) {
       return res.status(200).json({
         user: userData,
         accessToken,
+        refreshToken, // Also return in JSON for mobile apps
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {

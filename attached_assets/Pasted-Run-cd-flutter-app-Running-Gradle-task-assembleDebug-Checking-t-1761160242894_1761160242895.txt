@@ -1,0 +1,42 @@
+Run cd flutter_app
+  
+Running Gradle task 'assembleDebug'...                          
+Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 33.0.1 accepted.
+Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" ready.
+Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
+Checking the license for package Android SDK Platform 33 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 33 accepted.
+Preparing "Install Android SDK Platform 33 (revision 3)".
+"Install Android SDK Platform 33 (revision 3)" ready.
+Installing Android SDK Platform 33 in /usr/local/lib/android/sdk/platforms/android-33
+"Install Android SDK Platform 33 (revision 3)" complete.
+"Install Android SDK Platform 33 (revision 3)" finished.
+Checking the license for package Android SDK Platform 30 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 30 accepted.
+Preparing "Install Android SDK Platform 30 (revision 3)".
+"Install Android SDK Platform 30 (revision 3)" ready.
+Installing Android SDK Platform 30 in /usr/local/lib/android/sdk/platforms/android-30
+"Install Android SDK Platform 30 (revision 3)" complete.
+"Install Android SDK Platform 30 (revision 3)" finished.
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:processDebugResources'.
+> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+   > Android resource linking failed
+     /home/runner/work/GSA-app/GSA-app/flutter_app/build/app/intermediates/packaged_manifests/debug/AndroidManifest.xml:33: error: resource mipmap/ic_launcher (aka com.eurodent.gsa:mipmap/ic_launcher) not found.
+     /home/runner/work/GSA-app/GSA-app/flutter_app/build/app/intermediates/packaged_manifests/debug/AndroidManifest.xml:41: error: resource style/LaunchTheme (aka com.eurodent.gsa:style/LaunchTheme) not found.
+     /home/runner/work/GSA-app/GSA-app/flutter_app/build/app/intermediates/packaged_manifests/debug/AndroidManifest.xml:49: error: resource style/NormalTheme (aka com.eurodent.gsa:style/NormalTheme) not found.
+     error: failed processing manifest.
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+* Get more help at https://help.gradle.org
+BUILD FAILED in 5m 29s
+Running Gradle task 'assembleDebug'...                            330.3s
+Gradle task assembleDebug failed with exit code 1
+Error: Process completed with exit code 1.

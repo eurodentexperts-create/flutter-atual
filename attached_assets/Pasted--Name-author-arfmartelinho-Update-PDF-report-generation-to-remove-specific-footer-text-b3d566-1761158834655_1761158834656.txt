@@ -1,0 +1,296 @@
+
+Name		
+author
+arfmartelinho
+Update PDF report generation to remove specific footer text
+b3d566f
+ · 
+2 minutes ago
+.github
+Add automated workflows for building and testing Android applications
+5 days ago
+attached_assets
+Update PDF report generation to remove specific footer text
+2 minutes ago
+bin
+Update package manager to use Bun for improved performance and effici…
+5 days ago
+client
+Improve authentication security and PDF generation branding
+yesterday
+flutter_app
+Add GitHub Actions for automated Android APK builds and releases
+9 minutes ago
+migrations
+Saved your changes before starting work
+2 days ago
+scripts
+Initial commit - GSA Automotive System
+last week
+server
+Improve authentication security and PDF generation branding
+yesterday
+shared
+Add JWT authentication with refresh tokens for secure user access
+2 days ago
+.gitignore
+feat: atualizar ícone app, corrigir PDF relatórios e adicionar permis…
+5 days ago
+.ionic.yml
+Initial commit - GSA Automotive System
+last week
+.npmrc
+Initial commit - GSA Automotive System
+last week
+.replit
+Fix errors related to PDF report generation and display
+10 minutes ago
+.replit-pre-deploy
+Update deployment configuration to use Bun instead of npm
+5 days ago
+.replit.deploy
+Update deployment configuration to use Bun instead of npm
+5 days ago
+.replitrc
+Update deployment configuration to use Bun instead of npm
+5 days ago
+APK_README.md
+Saved your changes before starting work
+2 days ago
+BUILD-APK-GUIDE.md
+Saved your changes before starting work
+2 days ago
+BUILD_APK_INSTRUCTIONS.md
+Saved your changes before starting work
+2 days ago
+CAPACITOR_GUIDE.md
+Saved your changes before starting work
+2 days ago
+CHANGELOG.md
+Initial commit - GSA Automotive System
+last week
+DEPLOYMENT_FIX_GUIDE.md
+Update deployment configuration to use Bun instead of npm
+5 days ago
+DEPLOYMENT_FIX_SUMMARY.md
+Update deployment configuration to use Bun instead of npm
+5 days ago
+DEPLOY_AUTOMATICO_CONFIGURADO.md
+Enable automatic deployment by configuring a wrapper script
+5 days ago
+GITHUB_ACTIONS_QUICK_START.md
+Add automated workflows for building and testing Android applications
+5 days ago
+GUIA_GITHUB_ACTIONS.md
+Add guide for generating Android app builds automatically
+5 days ago
+MIGRATION_REPORT.md
+Initial commit - GSA Automotive System
+last week
+MOBILE_DEBUG_GUIDE.md
+Saved your changes before starting work
+2 days ago
+OPCOES_DEPLOYMENT.md
+Provide options for switching between Bun and NPM package managers
+5 days ago
+PAGINATION_IMPLEMENTATION.md
+Initial commit - GSA Automotive System
+last week
+Procfile
+Update deployment configuration to use Bun instead of npm
+5 days ago
+README.md
+Initial commit - GSA Automotive System
+last week
+README_DEPLOY.md
+Enable automatic deployment by configuring a wrapper script
+5 days ago
+REFACTORING_PROGRESS.md
+Initial commit - GSA Automotive System
+last week
+REFACTOR_COMPLETION_REPORT.md
+Initial commit - GSA Automotive System
+last week
+REFACTOR_STATUS_REPORT.md
+Initial commit - GSA Automotive System
+last week
+RESUMO_REFATORACAO.md
+Initial commit - GSA Automotive System
+last week
+SOLUCAO_DEPLOYMENT.md
+Update deployment configuration to use Bun package manager
+5 days ago
+SUMMARY_FOR_USER.md
+Initial commit - GSA Automotive System
+last week
+TEST_COMMANDS.md
+Initial commit - GSA Automotive System
+last week
+atualizar-icone-e-gerar-apk.sh
+Saved your changes before starting work
+2 days ago
+build-apk-github.sh
+Saved your changes before starting work
+2 days ago
+build-apk-release.sh
+Saved your changes before starting work
+2 days ago
+build-apk.sh
+Saved your changes before starting work
+2 days ago
+bun.lockb
+Improve authentication security and PDF generation branding
+yesterday
+commit-e-gerar-apk.sh
+Saved your changes before starting work
+2 days ago
+components.json
+Initial commit - GSA Automotive System
+last week
+deploy.sh
+Update deployment configuration to use Bun instead of npm
+5 days ago
+download-apk-github.sh
+Saved your changes before starting work
+2 days ago
+drizzle.config.ts
+Initial commit - GSA Automotive System
+last week
+fix-deployment.sh
+Update deployment configuration to use Bun instead of npm
+5 days ago
+generate_apk.sh
+Saved your changes before starting work
+2 days ago
+gerar-apk.sh
+Saved your changes before starting work
+2 days ago
+install
+Enable automatic deployment by configuring a wrapper script
+5 days ago
+ionic.config.json
+Saved your changes before starting work
+2 days ago
+local.db
+Initial commit - GSA Automotive System
+last week
+npm
+Update package manager to use Bun for improved performance and effici…
+5 days ago
+npx
+Update package manager to use Bun for improved performance and effici…
+5 days ago
+package.json
+Improve authentication security and PDF generation branding
+yesterday
+package.json.new
+Update project configuration and server startup scripts
+last week
+postcss.config.js
+Initial commit - GSA Automotive System
+last week
+refreshTokens
+Improve PDF generation by handling image URLs and updating grid rende…
+yesterday
+refresh_tokens
+Improve PDF generation by handling image URLs and updating grid rende…
+yesterday
+release-apk-github.sh
+Saved your changes before starting work
+2 days ago
+replit.md
+Enhance user authentication and data handling with JWT and improved A…
+2 days ago
+start-server.sh
+Update server startup script to use Bun for execution
+5 days ago
+tailwind.config.ts
+Initial commit - GSA Automotive System
+last week
+translation-audit-report.json
+Initial commit - GSA Automotive System
+last week
+tsconfig.json
+Initial commit - GSA Automotive System
+last week
+validate-github-actions.sh
+Saved your changes before starting work
+2 days ago
+vite.config.ts
+Initial commit - GSA Automotive System
+last week
+vitest.config.ts
+Initial commit - GSA Automotive System
+last week
+Repository files navigation
+README
+🤖 GitHub Actions CI/CD - Euro Dent Experts
+Este diretório contém os workflows automatizados para build e deploy do aplicativo Android.
+
+📁 Estrutura
+.github/
+├── workflows/
+│   ├── build-android.yml      # Build principal (automático + manual)
+│   ├── nightly-build.yml      # Build noturno (todo dia 02:00 UTC)
+│   └── quick-build.yml        # Build rápido (apenas manual)
+├── GITHUB_ACTIONS_SETUP.md    # 📖 Guia completo de configuração
+├── RELEASE_KEYSTORE_SETUP.md  # 🔐 Configuração da keystore
+└── README.md                   # Este arquivo
+🚀 Quick Start
+Para começar a usar:
+Leia o guia completo: GITHUB_ACTIONS_SETUP.md
+Configure os secrets (para release builds)
+Faça push ou execute manualmente
+Baixe o APK dos artifacts
+Build Manual Rápido:
+Vá para Actions > Quick Build (Manual)
+Clique em Run workflow
+Aguarde ~10 minutos
+Baixe o APK dos artifacts
+📋 Workflows Disponíveis
+Workflow	Quando executa	Tempo ~	Output
+Build Android APK	Push, PR, Tag, Manual	15min	APK debug/release
+Nightly Build	Todo dia 02:00 UTC	12min	APK debug
+Quick Build	Manual apenas	10min	APK debug
+🔐 Secrets Necessários (Release)
+Para gerar APK assinado (release):
+
+Secret	Descrição
+ANDROID_KEYSTORE_BASE64	Keystore em base64
+KEYSTORE_PASSWORD	Senha da keystore
+KEY_ALIAS	Alias da key
+KEY_PASSWORD	Senha da key
+Veja: GITHUB_ACTIONS_SETUP.md
+
+📊 Status dos Workflows
+Adicione este badge ao README principal:
+
+[![Build Android](https://github.com/SEU_USUARIO/SEU_REPO/actions/workflows/build-android.yml/badge.svg)](https://github.com/SEU_USUARIO/SEU_REPO/actions/workflows/build-android.yml)
+🛠️ Manutenção
+Atualizar versão do Bun:
+Edite todos os workflows e altere:
+
+env:
+  BUN_VERSION: '1.0.23'  # Altere aqui
+Atualizar versão do Java:
+env:
+  JAVA_VERSION: '17'  # Altere aqui
+Adicionar nova branch para auto-build:
+Em build-android.yml:
+
+on:
+  push:
+    branches:
+      - main
+      - develop  # Adicione aqui
+📞 Ajuda
+📖 Guia Completo
+🔐 Setup Keystore
+🐛 Troubleshooting
+✅ Checklist Pré-Deploy
+ Workflows commitados
+ Secrets configurados (se usar release)
+ Testado build manual
+ APK testado em dispositivo
+ Keystore em backup seguro
+ Versão atualizada em package.json

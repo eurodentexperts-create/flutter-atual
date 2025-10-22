@@ -41,9 +41,20 @@ class AuthProvider with ChangeNotifier {
 
       final data = ApiService.handleResponse(response);
       
+      // Validate required fields
+      if (data['accessToken'] == null) {
+        throw Exception('Login response missing accessToken');
+      }
+      if (data['refreshToken'] == null) {
+        throw Exception('Login response missing refreshToken');
+      }
+      if (data['user'] == null) {
+        throw Exception('Login response missing user data');
+      }
+      
       await ApiService.saveTokens(
-        data['accessToken'],
-        data['refreshToken'],
+        data['accessToken'] as String,
+        data['refreshToken'] as String,
       );
 
       _user = User.fromJson(data['user']);

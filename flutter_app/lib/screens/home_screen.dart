@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('GSA Automotive'),
+        title: const Text('Euro Dent Experts'),
         actions: [
           IconButton(
             icon: CircleAvatar(

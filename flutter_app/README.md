@@ -1,6 +1,6 @@
-# GSA Automotive - Flutter Mobile App
+# Euro Dent Experts - Flutter Mobile App
 
-Aplicativo móvel Flutter para o sistema GSA - Gestão de Serviços Automotivos.
+Aplicativo móvel Flutter para o sistema Euro Dent Experts - Gestão de Serviços Automotivos.
 
 ## 🚀 Funcionalidades
 
@@ -28,7 +28,7 @@ Aplicativo móvel Flutter para o sistema GSA - Gestão de Serviços Automotivos.
 
 - Flutter SDK (>=3.0.0)
 - Android Studio / Xcode
-- Backend GSA rodando
+- Backend Euro Dent Experts rodando
 
 ### Instalação
 

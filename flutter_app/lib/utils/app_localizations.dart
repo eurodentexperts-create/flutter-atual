@@ -15,7 +15,7 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _localizedValues = {
     'pt_BR': {
-      'title': 'GSA Automotive',
+      'title': 'Euro Dent Experts',
       'dashboard': 'Dashboard',
       'clients': 'Clientes',
       'service_orders': 'Ordens de Serviço',
@@ -24,7 +24,7 @@ class AppLocalizations {
       'financial': 'Financeiro',
     },
     'de_DE': {
-      'title': 'GSA Automotive',
+      'title': 'Euro Dent Experts',
       'dashboard': 'Dashboard',
       'clients': 'Kunden',
       'service_orders': 'Aufträge',
@@ -33,7 +33,7 @@ class AppLocalizations {
       'financial': 'Finanzen',
     },
     'es_ES': {
-      'title': 'GSA Automotive',
+      'title': 'Euro Dent Experts',
       'dashboard': 'Panel',
       'clients': 'Clientes',
       'service_orders': 'Órdenes de Servicio',

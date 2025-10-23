@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Paleta de cores do GSA Automotive - sincronizada com o app web
+/// Paleta de cores do Euro Dent Experts - sincronizada com o app web
 /// Baseada em client/src/index.css
 class AppColors {
   // ========================================

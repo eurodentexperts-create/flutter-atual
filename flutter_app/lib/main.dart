@@ -22,15 +22,15 @@ void main() {
       debugPrint('Stack trace: ${details.stack}');
     };
     
-    runApp(const GSAApp());
+    runApp(const EuroDentApp());
   }, (error, stack) {
     debugPrint('Uncaught error: $error');
     debugPrint('Stack trace: $stack');
   });
 }
 
-class GSAApp extends StatelessWidget {
-  const GSAApp({super.key});
+class EuroDentApp extends StatelessWidget {
+  const EuroDentApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class GSAApp extends StatelessWidget {
       child: Consumer<AuthProvider>(
         builder: (context, authProvider, _) {
           return MaterialApp(
-            title: 'GSA Automotive',
+            title: 'Euro Dent Experts',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               primarySwatch: Colors.blue,

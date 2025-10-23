@@ -1502,11 +1502,11 @@ export function registerRoutes(app: Express): Server {
       
       // Para gestores, remover informações financeiras
       if (req.user!.role === 'manager') {
-        const openOrders = serviceOrders.filter(order => order.status === 'open').length;
+        const inProgressCount = serviceOrders.filter(order => order.status === 'in_progress').length;
         const stats = {
           totalOrders: serviceOrders.length,
-          pendingOrders: openOrders, // Mantido para compatibilidade com web
-          inProgressOrders: openOrders, // Novo campo mais descritivo
+          pendingOrders: inProgressCount, // Mantido para compatibilidade com web
+          inProgressOrders: inProgressCount, // Novo campo mais descritivo
           completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
           totalRevenue: 0, // Ocultar para gestores
           avgTicket: 0,    // Ocultar para gestores
@@ -1516,9 +1516,13 @@ export function registerRoutes(app: Express): Server {
             outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
           },
           serviceOrdersByStatus: {
-            open: serviceOrders.filter(order => order.status === 'open').length,
+            open: serviceOrders.filter(order => order.status === 'in_progress').length, // Alias for web compatibility
+            in_progress: serviceOrders.filter(order => order.status === 'in_progress').length,
             completed: serviceOrders.filter(order => order.status === 'completed').length,
-            cancelled: serviceOrders.filter(order => order.status === 'cancelled').length,
+            pending_approval: serviceOrders.filter(order => order.status === 'pending_approval').length,
+            approved: serviceOrders.filter(order => order.status === 'approved').length,
+            invoiced: serviceOrders.filter(order => order.status === 'invoiced').length,
+            paid: serviceOrders.filter(order => order.status === 'paid').length,
           }
         };
         
@@ -1569,11 +1573,11 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
-      const openOrders = serviceOrders.filter(order => order.status === 'open').length;
+      const inProgressCount = serviceOrders.filter(order => order.status === 'in_progress').length;
       const stats = {
         totalOrders: serviceOrders.length,
-        pendingOrders: openOrders, // Mantido para compatibilidade com web
-        inProgressOrders: openOrders, // Novo campo mais descritivo
+        pendingOrders: inProgressCount, // Mantido para compatibilidade com web
+        inProgressOrders: inProgressCount, // Novo campo mais descritivo
         completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
         totalRevenue,
         avgTicket,
@@ -1583,9 +1587,13 @@ export function registerRoutes(app: Express): Server {
           outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
         },
         serviceOrdersByStatus: {
-          open: serviceOrders.filter(order => order.status === 'open').length,
+          open: serviceOrders.filter(order => order.status === 'in_progress').length, // Alias for web compatibility
+          in_progress: serviceOrders.filter(order => order.status === 'in_progress').length,
           completed: serviceOrders.filter(order => order.status === 'completed').length,
-          cancelled: serviceOrders.filter(order => order.status === 'cancelled').length,
+          pending_approval: serviceOrders.filter(order => order.status === 'pending_approval').length,
+          approved: serviceOrders.filter(order => order.status === 'approved').length,
+          invoiced: serviceOrders.filter(order => order.status === 'invoiced').length,
+          paid: serviceOrders.filter(order => order.status === 'paid').length,
         },
         ...(req.user!.role === 'technician' ? technicianStats : {})
       };

@@ -380,19 +380,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     // Localize status labels
     final Map<String, String> statusLabels = {
-      'open': 'Em Andamento',
+      'in_progress': 'Em Andamento',
       'completed': 'Concluídas',
-      'cancelled': 'Canceladas',
+      'pending_approval': 'Aguardando Aprovação',
+      'approved': 'Aprovadas',
+      'invoiced': 'Faturadas',
+      'paid': 'Pagas',
     };
 
     final Map<String, Color> statusColors = {
-      'open': Colors.orange,
+      'in_progress': Colors.orange,
       'completed': Colors.green,
-      'cancelled': Colors.red,
+      'pending_approval': Colors.blue,
+      'approved': Colors.teal,
+      'invoiced': Colors.purple,
+      'paid': Colors.indigo,
     };
 
+    // Filter out statuses with 0 count
+    final activeStatuses = statusCounts.entries.where((entry) {
+      final count = entry.value is int ? entry.value : int.tryParse(entry.value.toString()) ?? 0;
+      return count > 0;
+    }).toList();
+
+    if (activeStatuses.isEmpty) {
+      return const Text('Nenhuma ordem de serviço');
+    }
+
     return Column(
-      children: statusCounts.entries.map((entry) {
+      children: activeStatuses.map((entry) {
         final label = statusLabels[entry.key] ?? entry.key;
         final color = statusColors[entry.key] ?? Colors.grey;
         

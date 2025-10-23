@@ -34,7 +34,6 @@ class ServiceOrderUtils {
   // ========================================
   
   static const Map<String, String> statusNames = {
-    'pending': 'Pendente',
     'in_progress': 'Em Andamento',
     'completed': 'Concluído',
     'pending_approval': 'Aguardando Aprovação',
@@ -44,7 +43,6 @@ class ServiceOrderUtils {
   };
 
   static const Map<String, Color> statusColors = {
-    'pending': AppColors.statusInProgress, // Usa mesma cor de in_progress
     'in_progress': AppColors.statusInProgress,
     'completed': AppColors.statusCompleted,
     'pending_approval': AppColors.statusPendingApproval,

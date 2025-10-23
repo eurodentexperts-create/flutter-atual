@@ -4,6 +4,15 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+// Custom exception for warm-up/HTML responses
+class _WarmupException implements Exception {
+  final String message;
+  _WarmupException(this.message);
+  
+  @override
+  String toString() => message;
+}
+
 class ApiService {
   static const String baseUrl = 'https://eurodentexperts.replit.app';
   static const Duration _timeout = Duration(seconds: 30);
@@ -217,10 +226,17 @@ class ApiService {
         throw Exception('Resposta vazia do servidor (${response.statusCode})');
       }
 
+      // Check content-type header to detect HTML responses (Replit warm-up pages)
+      final contentType = response.headers['content-type'] ?? '';
+      if (contentType.contains('text/html')) {
+        // This happens during Replit cold-start - throw specific error for retry
+        throw _WarmupException('Servidor em inicialização - tente novamente');
+      }
+
       // Check if response is HTML (error page)
       final trimmedBody = response.body.trim();
       if (trimmedBody.startsWith('<') || trimmedBody.startsWith('<!DOCTYPE')) {
-        throw Exception('Servidor retornou HTML ao invés de JSON (${response.statusCode})');
+        throw _WarmupException('Servidor em inicialização - tente novamente');
       }
 
       // Try to parse JSON

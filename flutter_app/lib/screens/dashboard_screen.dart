@@ -19,7 +19,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadStats();
   }
 
-  Future<void> _loadStats() async {
+  Future<void> _loadStats({int retryCount = 0}) async {
+    setState(() => _isLoading = true);
+    
     try {
       final response = await ApiService.get('/api/dashboard-stats');
       final data = ApiService.handleResponse(response);
@@ -29,10 +31,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _isLoading = false;
       });
     } catch (e) {
+      // Retry once on warm-up error after brief delay
+      if (e.toString().contains('inicialização') && retryCount < 1) {
+        await Future.delayed(const Duration(seconds: 2));
+        return _loadStats(retryCount: retryCount + 1);
+      }
+      
       setState(() => _isLoading = false);
       if (mounted) {
+        final errorMessage = e.toString().contains('inicialização')
+            ? 'Servidor indisponível - tente novamente'
+            : 'Erro ao carregar dados: $e';
+        
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar dados: $e')),
+          SnackBar(
+            content: Text(errorMessage),
+            duration: const Duration(seconds: 2),
+          ),
         );
       }
     }
@@ -397,8 +412,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'paid': Colors.indigo,
     };
 
-    // Filter out statuses with 0 count
+    // Filter out statuses with 0 count AND exclude "open" alias (backend compatibility)
     final activeStatuses = statusCounts.entries.where((entry) {
+      // Skip the "open" alias - it's the same as "in_progress" (for web compatibility)
+      if (entry.key == 'open') return false;
+      
       final count = entry.value is int ? entry.value : int.tryParse(entry.value.toString()) ?? 0;
       return count > 0;
     }).toList();

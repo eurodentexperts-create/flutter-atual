@@ -81,21 +81,21 @@ Preferred communication style: Simple, everyday language.
 - Financeiro (3): Financial Records, Payment Management, Invoices
 - Relatórios (3): Analytics Dashboard, Detailed Reports, Audit Trail
 
-**Flutter Current State (13 screens):**
-✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, Financial, Invoices, Settings (stub)
+**Flutter Current State (15 screens):**
+✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, **Budget Details + Edit + Image Gallery**, Financial, Invoices, Settings (stub)
 
 **Completed Features (Jan 2026):**
 1. ✅ **Modular Navigation**: IndexedStack-based navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings), global AppBar, no nested Scaffolds, state preservation
 2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total/completed/pending orders, revenue), service history with role-based display
 3. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
+4. ✅ **Budget Details Screen**: Full budget viewing, image gallery (JSON parsing + fullscreen viewer with pinch-to-zoom), basic editing (vehicle, plate, chassis, values), status management, delete with confirmation, result propagation (Advanced features deferred: Cloudinary upload, vehicle damage grid editor, PDF generation)
 
 **Bug Fixes:**
 - Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status
 
-**Implementation Plan (15 tasks remaining in 3 phases):**
+**Implementation Plan (14 tasks remaining in 3 phases):**
 
 **Phase 1 - Critical (3-4 weeks remaining):**
-4. Budget Details Screen (image uploads via Cloudinary)
 5. Scheduling Screen (calendar + time slots)
 6. Role-based dashboards (Admin/Technician/Manager variants)
 7. Multi-language support (Portuguese + German)

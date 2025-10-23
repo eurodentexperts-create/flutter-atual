@@ -5,8 +5,10 @@ import 'dashboard_screen.dart';
 import 'clients_screen.dart';
 import 'service_orders_screen.dart';
 import 'budgets_screen.dart';
+import 'scheduling_screen.dart';
 import 'invoices_screen.dart';
 import 'financial_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -204,29 +206,11 @@ class _ProducaoModuleState extends State<ProducaoModule> with SingleTickerProvid
         Expanded(
           child: TabBarView(
         controller: _tabController,
-        children: [
-          const ClientsScreen(),
-          const ServiceOrdersScreen(),
-          const BudgetsScreen(),
-          // Agenda será implementado depois
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.calendar_month, size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Agenda',
-                  style: TextStyle(fontSize: 20, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Em desenvolvimento',
-                  style: TextStyle(color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
+        children: const [
+          ClientsScreen(),
+          ServiceOrdersScreen(),
+          BudgetsScreen(),
+          SchedulingScreen(),
           ],
           ),
         ),

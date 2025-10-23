@@ -386,26 +386,31 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           
           // Materials checkboxes (A, K, P)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: _specialMaterials.map((material) {
               final materials = partData['materials'] as Map<String, bool>? ?? {};
               final isChecked = materials[material['key']] ?? false;
               
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: Checkbox(
-                      value: isChecked,
-                      onChanged: (value) => _updateMaterial(partKey, material['key'], value ?? false),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              return Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: Checkbox(
+                        value: isChecked,
+                        onChanged: (value) => _updateMaterial(partKey, material['key'], value ?? false),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 2),
-                  Text(material['key'], style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                ],
+                    const SizedBox(width: 2),
+                    Text(
+                      material['key'], 
+                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
               );
             }).toList(),
           ),

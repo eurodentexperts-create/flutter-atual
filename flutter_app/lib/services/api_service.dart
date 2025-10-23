@@ -209,16 +209,42 @@ class ApiService {
 
   static dynamic handleResponse(http.Response response) {
     try {
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        if (response.body.isEmpty) return null;
-        return jsonDecode(response.body);
-      } else {
-        try {
-          final error = jsonDecode(response.body);
-          throw Exception(error['message'] ?? 'Erro desconhecido');
-        } catch (e) {
-          throw Exception('Erro na resposta do servidor: ${response.statusCode}');
+      // Check if response body is empty
+      if (response.body.isEmpty) {
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          return null;
         }
+        throw Exception('Resposta vazia do servidor (${response.statusCode})');
+      }
+
+      // Check if response is HTML (error page)
+      final trimmedBody = response.body.trim();
+      if (trimmedBody.startsWith('<') || trimmedBody.startsWith('<!DOCTYPE')) {
+        throw Exception('Servidor retornou HTML ao invés de JSON (${response.statusCode})');
+      }
+
+      // Try to parse JSON
+      dynamic data;
+      try {
+        data = jsonDecode(response.body);
+      } on FormatException {
+        // If JSON parsing fails, use the plain text as error message
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          // Success status with non-JSON body is unusual, but return the text
+          return response.body;
+        } else {
+          // Error status with plain text - use it as error message
+          throw Exception('Erro (${response.statusCode}): ${response.body.length > 100 ? response.body.substring(0, 100) + "..." : response.body}');
+        }
+      }
+
+      // Check status code
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return data;
+      } else {
+        // Try to get error message from response
+        final errorMessage = data['message'] ?? data['error'] ?? 'Erro desconhecido (${response.statusCode})';
+        throw Exception(errorMessage);
       }
     } catch (e) {
       if (e is Exception) rethrow;

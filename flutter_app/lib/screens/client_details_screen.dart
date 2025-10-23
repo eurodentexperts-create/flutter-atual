@@ -6,6 +6,8 @@ import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/client.dart';
 import '../models/service_order.dart';
+import '../theme/app_colors.dart';
+import '../utils/service_order_utils.dart';
 
 class ClientDetailsScreen extends StatefulWidget {
   final int clientId;
@@ -48,118 +50,276 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
       
       if (ordersData is List) {
         _serviceOrders = ordersData.map((json) => ServiceOrder.fromJson(json)).toList();
+        // Ordenar por data descendente (mais recente primeiro)
         _serviceOrders.sort((a, b) => b.date.compareTo(a.date));
       }
 
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'Erro ao carregar dados: $e';
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Erro ao carregar dados: $e';
+        });
+      }
     }
   }
+
+  // ========================================
+  // ESTATÍSTICAS
+  // ========================================
 
   int get totalOrders => _serviceOrders.length;
   
   int get completedOrders => _serviceOrders.where((o) => o.status == 'completed').length;
   
-  // Pending orders = orders that are NOT in final states (completed, invoiced, paid)
+  // Pending orders = orders NOT in final states (completed, invoiced, paid)
   int get pendingOrders => _serviceOrders
       .where((o) => !['completed', 'invoiced', 'paid'].contains(o.status))
       .length;
   
+  double getOrderValue(ServiceOrder order, String? userRole) {
+    if (userRole == 'administrator' && order.adminValue > 0) {
+      return order.adminValue;
+    }
+    return order.serviceValue ?? 0.0;
+  }
+  
   double getTotalRevenue(String? userRole) {
     return _serviceOrders
         .where((o) => o.status == 'completed')
-        .fold(0.0, (sum, order) {
-          if (userRole == 'administrator') {
-            return sum + order.adminValue;
-          }
-          return sum + (order.serviceValue ?? 0.0);
-        });
+        .fold(0.0, (sum, order) => sum + getOrderValue(order, userRole));
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'pending':
-        return Colors.orange;
-      case 'in_progress':
-        return Colors.blue;
-      case 'completed':
-        return Colors.green;
-      case 'pending_approval':
-        return Colors.purple;
-      case 'approved':
-        return Colors.teal;
-      case 'invoiced':
-        return Colors.indigo;
-      case 'paid':
-        return Colors.lightGreen;
-      default:
-        return Colors.grey;
-    }
+  // ========================================
+  // WIDGETS
+  // ========================================
+
+  Widget _buildStatCard(String label, String value, Color color, IconData icon) {
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.mutedForeground,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Color _getServiceTypeColor(String serviceType) {
-    switch (serviceType) {
-      case 'painting':
-        return Colors.blue;
-      case 'dent_removal':
-        return Colors.orange;
-      case 'polishing':
-        return Colors.purple;
-      case 'detailing':
-        return Colors.green;
-      case 'wheel_repair':
-        return Colors.brown;
-      case 'glass_repair':
-        return Colors.cyan;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  String _getServiceTypeName(String serviceType) {
-    switch (serviceType) {
-      case 'painting':
-        return 'Pintura';
-      case 'dent_removal':
-        return 'Remoção de Amassados';
-      case 'polishing':
-        return 'Polimento';
-      case 'detailing':
-        return 'Detalhamento';
-      case 'wheel_repair':
-        return 'Reparação de Rodas';
-      case 'glass_repair':
-        return 'Reparação de Vidros';
-      default:
-        return serviceType;
-    }
-  }
-
-  String _getStatusName(String status) {
-    switch (status) {
-      case 'pending':
-        return 'Pendente';
-      case 'in_progress':
-        return 'Em Progresso';
-      case 'completed':
-        return 'Concluído';
-      case 'pending_approval':
-        return 'Aguardando Aprovação';
-      case 'approved':
-        return 'Aprovado';
-      case 'invoiced':
-        return 'Faturado';
-      case 'paid':
-        return 'Pago';
-      default:
-        return status;
-    }
+  Widget _buildServiceOrderCard(ServiceOrder order, String? userRole) {
+    final orderValue = getOrderValue(order, userRole);
+    final hasAdminValue = userRole == 'administrator' && order.adminValue > 0;
+    
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header: Vehicle/Plate + Value
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Left: Vehicle info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.directions_car, size: 16, color: AppColors.mutedForeground),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              order.vehicle,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (order.plate != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          '- ${order.plate}',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(Icons.calendar_today, size: 12, color: AppColors.mutedForeground),
+                          const SizedBox(width: 4),
+                          Text(
+                            DateFormat('dd/MM/yyyy').format(order.date),
+                            style: TextStyle(
+                              color: AppColors.mutedForeground,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // Right: Value
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.euro, size: 16, color: AppColors.success),
+                        const SizedBox(width: 2),
+                        Text(
+                          orderValue.toStringAsFixed(2),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                    // Base value for admin
+                    if (hasAdminValue && order.serviceValue != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Valor base: €${order.serviceValue!.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            
+            const SizedBox(height: 12),
+            Divider(height: 1, color: AppColors.border),
+            const SizedBox(height: 12),
+            
+            // Badges: Service Type + Status
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.withOpacity(
+                      ServiceOrderUtils.getServiceTypeColor(order.serviceType),
+                      0.15,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    ServiceOrderUtils.getServiceTypeName(order.serviceType),
+                    style: TextStyle(
+                      color: ServiceOrderUtils.getServiceTypeColor(order.serviceType),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.withOpacity(
+                      ServiceOrderUtils.getStatusColor(order.status),
+                      0.15,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    ServiceOrderUtils.getStatusName(order.status),
+                    style: TextStyle(
+                      color: ServiceOrderUtils.getStatusColor(order.status),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            
+            const SizedBox(height: 12),
+            
+            // Technician
+            if (order.technicianName != null) ...[
+              Row(
+                children: [
+                  Icon(Icons.person, size: 12, color: AppColors.mutedForeground),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Técnico: ${order.technicianName}',
+                    style: TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            
+            // Chassis
+            if (order.chassis != null && order.chassis!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Chassis: ${order.chassis}',
+                style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+            
+            // Admin Value (adicional info)
+            if (hasAdminValue) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Valor administrativo: €${order.adminValue.toStringAsFixed(2)}',
+                style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -170,36 +330,56 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detalhes do Cliente'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.primaryForeground,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
               ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.error_outline, size: 80, color: Colors.grey[400]),
-                      const SizedBox(height: 16),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: _loadData,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Tentar Novamente'),
-                      ),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.error_outline, size: 80, color: AppColors.mutedForeground),
+                        const SizedBox(height: 16),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.mutedForeground),
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton.icon(
+                          onPressed: _loadData,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Tentar Novamente'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.primaryForeground,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : _client == null
-                  ? const Center(child: Text('Cliente não encontrado'))
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.search_off, size: 80, color: AppColors.mutedForeground),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Cliente não encontrado',
+                              style: TextStyle(color: AppColors.mutedForeground, fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
                   : RefreshIndicator(
                       onRefresh: _loadData,
                       child: SingleChildScrollView(
@@ -208,8 +388,11 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Client Info Card
+                            // ========================================
+                            // CLIENT INFO CARD
+                            // ========================================
                             Card(
+                              elevation: 2,
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
@@ -217,7 +400,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(Icons.person, size: 20),
+                                        Icon(Icons.person, size: 20, color: AppColors.primary),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -233,22 +416,22 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                     const SizedBox(height: 16),
                                     Row(
                                       children: [
-                                        const Icon(Icons.location_on, size: 16, color: Colors.grey),
+                                        Icon(Icons.location_on, size: 16, color: AppColors.mutedForeground),
                                         const SizedBox(width: 8),
                                         Text(
                                           _client!.location,
-                                          style: const TextStyle(color: Colors.grey),
+                                          style: TextStyle(color: AppColors.mutedForeground),
                                         ),
                                       ],
                                     ),
                                     const SizedBox(height: 8),
                                     Row(
                                       children: [
-                                        const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                                        Icon(Icons.calendar_today, size: 16, color: AppColors.mutedForeground),
                                         const SizedBox(width: 8),
                                         Text(
                                           'Cliente desde ${DateFormat('dd/MM/yyyy').format(_client!.createdAt)}',
-                                          style: const TextStyle(color: Colors.grey),
+                                          style: TextStyle(color: AppColors.mutedForeground),
                                         ),
                                       ],
                                     ),
@@ -256,49 +439,53 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 20),
 
-                            // Statistics Grid
+                            // ========================================
+                            // STATISTICS GRID (2x2)
+                            // ========================================
                             GridView.count(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               crossAxisCount: 2,
                               mainAxisSpacing: 12,
                               crossAxisSpacing: 12,
-                              childAspectRatio: 1.8,
+                              childAspectRatio: 1.5,
                               children: [
                                 _buildStatCard(
                                   'Total de Ordens',
                                   totalOrders.toString(),
-                                  Colors.blue,
+                                  AppColors.primary,
                                   Icons.list_alt,
                                 ),
                                 _buildStatCard(
                                   'Receita Total',
-                                  '€ ${getTotalRevenue(userRole).toStringAsFixed(2)}',
-                                  Colors.green,
+                                  '€${getTotalRevenue(userRole).toStringAsFixed(2)}',
+                                  AppColors.success,
                                   Icons.euro,
                                 ),
                                 _buildStatCard(
                                   'Concluídas',
                                   completedOrders.toString(),
-                                  Colors.green,
+                                  AppColors.statusCompleted,
                                   Icons.check_circle,
                                 ),
                                 _buildStatCard(
                                   'Pendentes',
                                   pendingOrders.toString(),
-                                  Colors.orange,
+                                  AppColors.statusInProgress,
                                   Icons.pending,
                                 ),
                               ],
                             ),
                             const SizedBox(height: 24),
 
-                            // Service History
+                            // ========================================
+                            // SERVICE HISTORY
+                            // ========================================
                             Row(
                               children: [
-                                const Icon(Icons.history, size: 20),
+                                Icon(Icons.history, size: 20, color: AppColors.primary),
                                 const SizedBox(width: 8),
                                 const Text(
                                   'Histórico de Serviços',
@@ -309,20 +496,20 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 16),
 
                             _serviceOrders.isEmpty
                                 ? Card(
                                     child: Padding(
-                                      padding: const EdgeInsets.all(32),
+                                      padding: const EdgeInsets.all(48),
                                       child: Center(
                                         child: Column(
                                           children: [
-                                            Icon(Icons.search_off, size: 60, color: Colors.grey[400]),
+                                            Icon(Icons.search_off, size: 60, color: AppColors.mutedForeground),
                                             const SizedBox(height: 16),
                                             Text(
                                               'Nenhum serviço encontrado',
-                                              style: TextStyle(color: Colors.grey[600]),
+                                              style: TextStyle(color: AppColors.mutedForeground),
                                             ),
                                           ],
                                         ),
@@ -330,191 +517,14 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                     ),
                                   )
                                 : Column(
-                                    children: _serviceOrders.map((order) {
-                                      final orderValue = userRole == 'administrator'
-                                          ? order.adminValue
-                                          : (order.serviceValue ?? 0.0);
-
-                                      return Card(
-                                        margin: const EdgeInsets.only(bottom: 12),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(16),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              // Header
-                                              Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Row(
-                                                          children: [
-                                                            const Icon(Icons.directions_car, size: 16, color: Colors.grey),
-                                                            const SizedBox(width: 4),
-                                                            Expanded(
-                                                              child: Text(
-                                                                order.vehicle,
-                                                                style: const TextStyle(
-                                                                  fontWeight: FontWeight.bold,
-                                                                  fontSize: 16,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        if (order.plate != null)
-                                                          Text(
-                                                            order.plate!,
-                                                            style: const TextStyle(
-                                                              color: Colors.grey,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                        const SizedBox(height: 4),
-                                                        Row(
-                                                          children: [
-                                                            const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                                                            const SizedBox(width: 4),
-                                                            Text(
-                                                              DateFormat('dd/MM/yyyy').format(order.date),
-                                                              style: const TextStyle(
-                                                                color: Colors.grey,
-                                                                fontSize: 12,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          const Icon(Icons.euro, size: 16, color: Colors.green),
-                                                          const SizedBox(width: 4),
-                                                          Text(
-                                                            orderValue.toStringAsFixed(2),
-                                                            style: const TextStyle(
-                                                              fontWeight: FontWeight.bold,
-                                                              fontSize: 18,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      if (userRole == 'administrator' && order.serviceValue != null)
-                                                        Text(
-                                                          'Base: € ${order.serviceValue!.toStringAsFixed(2)}',
-                                                          style: const TextStyle(
-                                                            color: Colors.grey,
-                                                            fontSize: 10,
-                                                          ),
-                                                        ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                              const Divider(height: 24),
-
-                                              // Badges
-                                              Wrap(
-                                                spacing: 8,
-                                                runSpacing: 8,
-                                                children: [
-                                                  Chip(
-                                                    label: Text(
-                                                      _getServiceTypeName(order.serviceType),
-                                                      style: const TextStyle(fontSize: 11, color: Colors.white),
-                                                    ),
-                                                    backgroundColor: _getServiceTypeColor(order.serviceType),
-                                                    padding: EdgeInsets.zero,
-                                                  ),
-                                                  Chip(
-                                                    label: Text(
-                                                      _getStatusName(order.status),
-                                                      style: const TextStyle(fontSize: 11, color: Colors.white),
-                                                    ),
-                                                    backgroundColor: _getStatusColor(order.status),
-                                                    padding: EdgeInsets.zero,
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 12),
-
-                                              // Technician
-                                              if (order.technicianName != null)
-                                                Row(
-                                                  children: [
-                                                    const Icon(Icons.person, size: 12, color: Colors.grey),
-                                                    const SizedBox(width: 4),
-                                                    Text(
-                                                      'Técnico: ${order.technicianName}',
-                                                      style: const TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-
-                                              // Chassis
-                                              if (order.chassis != null)
-                                                Padding(
-                                                  padding: const EdgeInsets.only(top: 4),
-                                                  child: Text(
-                                                    'Chassis: ${order.chassis}',
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
+                                    children: _serviceOrders
+                                        .map((order) => _buildServiceOrderCard(order, userRole))
+                                        .toList(),
                                   ),
                           ],
                         ),
                       ),
                     ),
-    );
-  }
-
-  Widget _buildStatCard(String label, String value, Color color, IconData icon) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

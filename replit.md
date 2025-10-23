@@ -91,18 +91,19 @@ Preferred communication style: Simple, everyday language.
 3. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
 4. ✅ **Budget Details Screen**: Full budget viewing, image gallery (JSON parsing + fullscreen viewer with pinch-to-zoom), basic editing (vehicle, plate, chassis, values), status management, delete with confirmation, result propagation (Advanced features deferred: Cloudinary upload, vehicle damage grid editor, PDF generation)
 5. ✅ **Scheduling Screen**: Monthly calendar view using table_calendar package, period-specific colored markers (morning=green, afternoon=orange, full_day=blue), schedule creation form, status management (scheduled→confirmed→completed→cancelled), role-based permissions (admin/tech can manage, manager read-only), filter cancelled schedules
+6. ✅ **Settings Screen**: 4 tabs (Profile, Password, Users, Company) with dynamic TabController that rebuilds on user role changes, all users access Profile+Password tabs, admin-only access to Users+Company tabs, full CRUD for users (create/edit/delete with role assignment), profile management (name/username), password change with validation, basic company settings (name, NIF, address, email, phone)
 
 **Bug Fixes:**
 - Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status
+- Fixed TabController lifecycle in Settings: recreate controller in didChangeDependencies when user role changes to prevent length mismatch crashes
 
-**Implementation Plan (13 tasks remaining in 3 phases):**
+**Implementation Plan (12 tasks remaining in 3 phases):**
 
 **Phase 1 - Critical (2-3 weeks remaining):**
-6. Role-based dashboards (Admin/Technician/Manager variants)
 7. Multi-language support (Portuguese + German)
+8. Role-based dashboards (Admin/Technician/Manager variants)
 
 **Phase 2 - Important (4-6 weeks):**
-8. Settings Screen (Profile, Password, Users, Company tabs)
 9. Financial Records Screen (with filters)
 10. Payment Management Screen (approval/rejection)
 11. Enhanced Invoices (PDF preview + download)

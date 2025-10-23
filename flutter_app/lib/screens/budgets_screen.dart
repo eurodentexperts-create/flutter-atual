@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/budget_provider.dart';
+import 'budget_details_screen.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
@@ -141,6 +142,16 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             backgroundColor: _getStatusColor(budget.status).withOpacity(0.2),
                           ),
                           onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BudgetDetailsScreen(budgetId: budget.id),
+                              ),
+                            ).then((result) {
+                              if (result == true) {
+                                provider.fetchBudgets();
+                              }
+                            });
                           },
                         ),
                       );

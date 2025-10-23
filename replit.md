@@ -81,15 +81,20 @@ Preferred communication style: Simple, everyday language.
 - Financeiro (3): Financial Records, Payment Management, Invoices
 - Relatórios (3): Analytics Dashboard, Detailed Reports, Audit Trail
 
-**Flutter Current State (10 screens):**
-✅ Splash, Login, Home, Dashboard, Clients List, Service Orders List, Budgets List, Financial, Invoices
+**Flutter Current State (13 screens):**
+✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, Financial, Invoices, Settings (stub)
 
-**Implementation Plan (18 tasks in 3 phases):**
+**Completed Features (Jan 2026):**
+1. ✅ **Modular Navigation**: IndexedStack-based navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings), global AppBar, no nested Scaffolds, state preservation
+2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total/completed/pending orders, revenue), service history with role-based display
+3. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
 
-**Phase 1 - Critical (4-5 weeks):**
-1. Modular navigation structure (Bottom nav + nested navigators)
-2. Client Details Screen (history + service orders)
-3. Service Order Details Screen (full CRUD + status management)
+**Bug Fixes:**
+- Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status
+
+**Implementation Plan (15 tasks remaining in 3 phases):**
+
+**Phase 1 - Critical (3-4 weeks remaining):**
 4. Budget Details Screen (image uploads via Cloudinary)
 5. Scheduling Screen (calendar + time slots)
 6. Role-based dashboards (Admin/Technician/Manager variants)

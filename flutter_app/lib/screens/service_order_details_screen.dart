@@ -1,10 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
+import '../theme/app_colors.dart';
+import '../utils/service_order_utils.dart';
+import '../utils/toast_utils.dart';
+import '../widgets/image_gallery_viewer.dart';
 
 class ServiceOrderDetailsScreen extends StatefulWidget {
   final int serviceOrderId;
@@ -20,20 +26,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   ServiceOrder? _serviceOrder;
   String? _errorMessage;
   bool _hasChanges = false;
+  List<String> _imageUrls = [];
 
   @override
   void initState() {
     super.initState();
     _loadData();
-  }
-  
-  @override
-  void dispose() {
-    // Return true if there were changes so the list can refresh
-    if (_hasChanges) {
-      // This is handled by WillPopScope instead
-    }
-    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -49,6 +47,19 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       
       setState(() {
         _serviceOrder = ServiceOrder.fromJson(data);
+        
+        // Parse images
+        if (data['images'] != null) {
+          try {
+            final imageData = data['images'] is String 
+                ? jsonDecode(data['images']) 
+                : data['images'];
+            _imageUrls = (imageData as List).map((e) => e.toString()).toList();
+          } catch (e) {
+            _imageUrls = [];
+          }
+        }
+        
         _isLoading = false;
       });
     } catch (e) {
@@ -79,7 +90,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     try {
       final response = await ApiService.delete('/api/service-orders/${widget.serviceOrderId}');
@@ -89,16 +100,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       }
       
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ordem de serviço excluída com sucesso')),
-        );
+        ToastUtils.showSuccess('Ordem de serviço excluída com sucesso');
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao excluir: $e'), backgroundColor: Colors.red),
-        );
+        ToastUtils.showError('Erro ao excluir: $e');
       }
     }
   }
@@ -115,16 +122,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       
       if (mounted) {
         setState(() => _hasChanges = true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Status atualizado com sucesso')),
-        );
+        ToastUtils.showSuccess('Status atualizado com sucesso');
         _loadData();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao atualizar status: $e'), backgroundColor: Colors.red),
-        );
+        ToastUtils.showError('Erro ao atualizar status: $e');
       }
     }
   }
@@ -140,7 +143,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildStatusOption('in_progress', 'Em Progresso', userRole),
+            _buildStatusOption('in_progress', 'Em Andamento', userRole),
             _buildStatusOption('completed', 'Concluído', userRole),
             _buildStatusOption('pending_approval', 'Aguardando Aprovação', userRole),
             _buildStatusOption('approved', 'Aprovado', userRole),
@@ -162,13 +165,14 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     final currentStatus = _serviceOrder?.status ?? '';
     final isCurrentStatus = status == currentStatus;
     
-    // Simple role-based permissions
+    // Role-based permissions
     bool canChange = true;
     if (userRole == 'manager') {
       canChange = false; // Managers are read-only
     } else if (userRole == 'technician') {
-      // Technicians can only mark as completed
-      canChange = status == 'completed';
+      // Technicians can only toggle between in_progress and completed
+      canChange = (status == 'in_progress' || status == 'completed') &&
+                  (currentStatus == 'in_progress' || currentStatus == 'completed');
     }
     
     return ListTile(
@@ -189,12 +193,10 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   }
 
   void _showEditDialog() async {
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ServiceOrderEditScreen(
-          serviceOrder: _serviceOrder!,
-        ),
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => ServiceOrderEditDialog(
+        serviceOrder: _serviceOrder!,
       ),
     );
     
@@ -204,48 +206,26 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     }
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'in_progress':
-        return Colors.blue;
-      case 'completed':
-        return Colors.green;
-      case 'pending_approval':
-        return Colors.purple;
-      case 'approved':
-        return Colors.teal;
-      case 'invoiced':
-        return Colors.indigo;
-      case 'paid':
-        return Colors.lightGreen;
-      default:
-        return Colors.grey;
-    }
-  }
+  void _openImageGallery(int initialIndex) {
+    if (_imageUrls.isEmpty) return;
 
-  String _getStatusName(String status) {
-    switch (status) {
-      case 'in_progress':
-        return 'Em Progresso';
-      case 'completed':
-        return 'Concluído';
-      case 'pending_approval':
-        return 'Aguardando Aprovação';
-      case 'approved':
-        return 'Aprovado';
-      case 'invoiced':
-        return 'Faturado';
-      case 'paid':
-        return 'Pago';
-      default:
-        return status;
-    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ImageGalleryViewer(
+          images: _imageUrls,
+          initialIndex: initialIndex,
+          canDelete: false, // For now, no delete from details screen
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final userRole = authProvider.user?.role;
+    final isAdmin = userRole == 'administrator';
 
     return WillPopScope(
       onWillPop: () async {
@@ -254,232 +234,312 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-        title: const Text('Detalhes da Ordem de Serviço'),
-        actions: [
-          if (_serviceOrder != null && userRole != 'manager')
-            IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: _showEditDialog,
-              tooltip: 'Editar',
-            ),
-          if (_serviceOrder != null && userRole == 'administrator')
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: _deleteServiceOrder,
-              tooltip: 'Excluir',
-            ),
-        ],
+          title: Text('OS #${widget.serviceOrderId.toString().padLeft(3, '0')}'),
+          actions: [
+            if (_serviceOrder != null && userRole != 'manager')
+              IconButton(
+                icon: const Icon(Icons.edit),
+                onPressed: _showEditDialog,
+                tooltip: 'Editar',
+              ),
+            if (_serviceOrder != null && isAdmin)
+              IconButton(
+                icon: const Icon(Icons.delete, color: Colors.red),
+                onPressed: _deleteServiceOrder,
+                tooltip: 'Excluir',
+              ),
+          ],
+        ),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _errorMessage != null
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.error_outline, size: 80, color: Colors.grey[400]),
+                        const SizedBox(height: 16),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: _loadData,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Tentar Novamente'),
+                        ),
+                      ],
+                    ),
+                  )
+                : _serviceOrder == null
+                    ? const Center(child: Text('Ordem de serviço não encontrada'))
+                    : RefreshIndicator(
+                        onRefresh: _loadData,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Status Card
+                              _buildStatusCard(userRole),
+                              const SizedBox(height: 16),
+
+                              // Images Gallery
+                              if (_imageUrls.isNotEmpty) ...[
+                                _buildImagesSection(),
+                                const SizedBox(height: 16),
+                              ],
+
+                              // Vehicle Info
+                              _buildVehicleInfoCard(),
+                              const SizedBox(height: 16),
+
+                              // Service Info
+                              _buildServiceInfoCard(isAdmin),
+                              const SizedBox(height: 16),
+
+                              // Client & Technician
+                              _buildPeopleCard(),
+                              const SizedBox(height: 16),
+
+                              // Notes
+                              if (_serviceOrder!.notes != null && _serviceOrder!.notes!.isNotEmpty)
+                                _buildNotesCard(),
+                            ],
+                          ),
+                        ),
+                      ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _errorMessage != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.error_outline, size: 80, color: Colors.grey[400]),
-                      const SizedBox(height: 16),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: _loadData,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Tentar Novamente'),
-                      ),
-                    ],
+    );
+  }
+
+  Widget _buildStatusCard(String? userRole) {
+    final statusColor = ServiceOrderUtils.getStatusColor(_serviceOrder!.status);
+    final statusName = ServiceOrderUtils.getStatusName(_serviceOrder!.status);
+
+    return Card(
+      color: statusColor.withOpacity(0.1),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Status Atual',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
-                )
-              : _serviceOrder == null
-                  ? const Center(child: Text('Ordem de serviço não encontrada'))
-                  : RefreshIndicator(
-                      onRefresh: _loadData,
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Status Card
-                            Card(
-                              color: _getStatusColor(_serviceOrder!.status).withOpacity(0.1),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'Status Atual',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _getStatusName(_serviceOrder!.status),
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold,
-                                              color: _getStatusColor(_serviceOrder!.status),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (userRole != 'manager')
-                                      ElevatedButton.icon(
-                                        onPressed: _showStatusDialog,
-                                        icon: const Icon(Icons.swap_horiz, size: 18),
-                                        label: const Text('Alterar'),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: _getStatusColor(_serviceOrder!.status),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
+                  const SizedBox(height: 4),
+                  Text(
+                    statusName,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (userRole != 'manager')
+              ElevatedButton.icon(
+                onPressed: _showStatusDialog,
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: const Text('Alterar'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: statusColor,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                            // Vehicle Info
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.directions_car, size: 20),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'Informações do Veículo',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    _buildInfoRow('Veículo', _serviceOrder!.vehicle),
-                                    if (_serviceOrder!.plate != null)
-                                      _buildInfoRow('Placa', _serviceOrder!.plate!),
-                                    if (_serviceOrder!.chassis != null)
-                                      _buildInfoRow('Chassis', _serviceOrder!.chassis!),
-                                    _buildInfoRow('Data', DateFormat('dd/MM/yyyy').format(_serviceOrder!.date)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Service Info
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.build, size: 20),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'Informações do Serviço',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    _buildInfoRow('Tipo de Serviço', _serviceOrder!.serviceType),
-                                    if (_serviceOrder!.serviceValue != null)
-                                      _buildInfoRow('Valor Base', '€ ${_serviceOrder!.serviceValue!.toStringAsFixed(2)}'),
-                                    if (userRole == 'administrator')
-                                      _buildInfoRow('Valor Admin', '€ ${_serviceOrder!.adminValue.toStringAsFixed(2)}'),
-                                    if (_serviceOrder!.awCount != null)
-                                      _buildInfoRow('AW Count', _serviceOrder!.awCount!.toString()),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Client & Technician
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.people, size: 20),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'Pessoas',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    if (_serviceOrder!.clientName != null)
-                                      _buildInfoRow('Cliente', _serviceOrder!.clientName!),
-                                    if (_serviceOrder!.technicianName != null)
-                                      _buildInfoRow('Técnico', _serviceOrder!.technicianName!),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Notes
-                            if (_serviceOrder!.notes != null && _serviceOrder!.notes!.isNotEmpty)
-                              Card(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.notes, size: 20),
-                                          const SizedBox(width: 8),
-                                          const Text(
-                                            'Observações',
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        _serviceOrder!.notes!,
-                                        style: const TextStyle(fontSize: 14),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
+  Widget _buildImagesSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.photo_library, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  'Imagens (${_imageUrls.length})',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 100,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _imageUrls.length,
+                itemBuilder: (context, index) {
+                  return GestureDetector(
+                    onTap: () => _openImageGallery(index),
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      width: 100,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey[300]!),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          _imageUrls[index],
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Center(
+                              child: Icon(Icons.broken_image, color: Colors.grey),
+                            );
+                          },
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            );
+                          },
                         ),
                       ),
                     ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVehicleInfoCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.directions_car, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Informações do Veículo',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildInfoRow('Veículo', _serviceOrder!.vehicle),
+            if (_serviceOrder!.plate != null)
+              _buildInfoRow('Placa', _serviceOrder!.plate!),
+            if (_serviceOrder!.chassis != null)
+              _buildInfoRow('Chassis', _serviceOrder!.chassis!),
+            _buildInfoRow('Data', DateFormat('dd/MM/yyyy').format(_serviceOrder!.date)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildServiceInfoCard(bool isAdmin) {
+    final serviceTypeColor = ServiceOrderUtils.getServiceTypeColor(_serviceOrder!.serviceType);
+    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(_serviceOrder!.serviceType);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.build, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Informações do Serviço',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildInfoRow('Tipo de Serviço', serviceTypeName),
+            if (_serviceOrder!.serviceValue != null)
+              _buildInfoRow('Valor Base', '€ ${_serviceOrder!.serviceValue!.toStringAsFixed(2)}'),
+            if (isAdmin)
+              _buildInfoRow('Valor Admin', '€ ${_serviceOrder!.adminValue.toStringAsFixed(2)}'),
+            if (_serviceOrder!.awCount != null)
+              _buildInfoRow('AW Count', _serviceOrder!.awCount!.toString()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPeopleCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.people, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Pessoas',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_serviceOrder!.clientName != null)
+              _buildInfoRow('Cliente', _serviceOrder!.clientName!),
+            if (_serviceOrder!.technicianName != null)
+              _buildInfoRow('Técnico', _serviceOrder!.technicianName!),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotesCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.notes, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Observações',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _serviceOrder!.notes!,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -494,10 +554,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
             width: 120,
             child: Text(
               '$label:',
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey),
             ),
           ),
           Expanded(
@@ -512,20 +569,20 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   }
 }
 
-// Edit Screen
-class ServiceOrderEditScreen extends StatefulWidget {
+// Edit Dialog (inline)
+class ServiceOrderEditDialog extends StatefulWidget {
   final ServiceOrder serviceOrder;
 
-  const ServiceOrderEditScreen({
+  const ServiceOrderEditDialog({
     super.key,
     required this.serviceOrder,
   });
 
   @override
-  State<ServiceOrderEditScreen> createState() => _ServiceOrderEditScreenState();
+  State<ServiceOrderEditDialog> createState() => _ServiceOrderEditDialogState();
 }
 
-class _ServiceOrderEditScreenState extends State<ServiceOrderEditScreen> {
+class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _vehicleController;
   late TextEditingController _plateController;
@@ -597,16 +654,12 @@ class _ServiceOrderEditScreenState extends State<ServiceOrderEditScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ordem de serviço atualizada com sucesso')),
-        );
+        ToastUtils.showSuccess('Ordem de serviço atualizada com sucesso');
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red),
-        );
+        ToastUtils.showError('Erro ao salvar: $e');
       }
     } finally {
       if (mounted) {
@@ -617,134 +670,145 @@ class _ServiceOrderEditScreenState extends State<ServiceOrderEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Editar Ordem de Serviço'),
-        actions: [
-          if (!_isSaving)
-            IconButton(
-              icon: const Icon(Icons.check),
-              onPressed: _saveChanges,
-              tooltip: 'Salvar',
-            ),
-        ],
-      ),
-      body: _isSaving
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    controller: _vehicleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Veículo *',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _plateController,
-                    decoration: const InputDecoration(
-                      labelText: 'Placa',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _chassisController,
-                    decoration: const InputDecoration(
-                      labelText: 'Chassis',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: _selectedServiceType,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo de Serviço *',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'painting', child: Text('Pintura')),
-                      DropdownMenuItem(value: 'dent_removal', child: Text('Remoção de Amassados')),
-                      DropdownMenuItem(value: 'polishing', child: Text('Polimento')),
-                      DropdownMenuItem(value: 'detailing', child: Text('Detalhamento')),
-                      DropdownMenuItem(value: 'wheel_repair', child: Text('Reparação de Rodas')),
-                      DropdownMenuItem(value: 'glass_repair', child: Text('Reparação de Vidros')),
-                    ],
-                    onChanged: (value) {
-                      setState(() => _selectedServiceType = value);
-                    },
-                    validator: (value) {
-                      if (value == null) return 'Campo obrigatório';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _serviceValueController,
-                    decoration: const InputDecoration(
-                      labelText: 'Valor Base (€)',
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _adminValueController,
-                    decoration: const InputDecoration(
-                      labelText: 'Valor Admin (€) *',
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
-                      }
-                      if (double.tryParse(value.trim()) == null) {
-                        return 'Valor inválido';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _awCountController,
-                    decoration: const InputDecoration(
-                      labelText: 'AW Count',
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _notesController,
-                    decoration: const InputDecoration(
-                      labelText: 'Observações',
-                      border: OutlineInputBorder(),
-                    ),
-                    maxLines: 4,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
-                    onPressed: _saveChanges,
-                    icon: const Icon(Icons.save),
-                    label: const Text('Salvar Alterações'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.all(16),
-                    ),
-                  ),
-                ],
+    return Dialog(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Editar Ordem de Serviço'),
+            automaticallyImplyLeading: false,
+            actions: [
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
               ),
-            ),
+            ],
+          ),
+          body: _isSaving
+              ? const Center(child: CircularProgressIndicator())
+              : Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      TextFormField(
+                        controller: _vehicleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Veículo *',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Campo obrigatório';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _plateController,
+                        decoration: const InputDecoration(
+                          labelText: 'Placa',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _chassisController,
+                        decoration: const InputDecoration(
+                          labelText: 'Chassis',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        value: _selectedServiceType,
+                        decoration: const InputDecoration(
+                          labelText: 'Tipo de Serviço *',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'amassado', child: Text('Amassado')),
+                          DropdownMenuItem(value: 'granizo', child: Text('Granizo')),
+                          DropdownMenuItem(value: 'outros', child: Text('Outros')),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedServiceType = value);
+                        },
+                        validator: (value) {
+                          if (value == null) return 'Campo obrigatório';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _serviceValueController,
+                        decoration: const InputDecoration(
+                          labelText: 'Valor Base (€)',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _adminValueController,
+                        decoration: const InputDecoration(
+                          labelText: 'Valor Admin (€) *',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Campo obrigatório';
+                          }
+                          if (double.tryParse(value.trim()) == null) {
+                            return 'Valor inválido';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _awCountController,
+                        decoration: const InputDecoration(
+                          labelText: 'AW Count',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _notesController,
+                        decoration: const InputDecoration(
+                          labelText: 'Observações',
+                          border: OutlineInputBorder(),
+                        ),
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cancelar'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: _saveChanges,
+                              icon: const Icon(Icons.save),
+                              label: const Text('Salvar'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ),
     );
   }
 }

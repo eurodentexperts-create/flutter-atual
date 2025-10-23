@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
+import '../theme/app_colors.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -12,11 +14,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _stats;
   bool _isLoading = true;
   bool _hideValues = false; // Privacy toggle
+  static const String _privacyPrefKey = 'dashboard_hide_values';
 
   @override
   void initState() {
     super.initState();
+    _loadPrivacyPreference();
     _loadStats();
+  }
+  
+  /// Carrega a preferência de privacidade salva
+  Future<void> _loadPrivacyPreference() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final hideValues = prefs.getBool(_privacyPrefKey) ?? false;
+      if (mounted) {
+        setState(() {
+          _hideValues = hideValues;
+        });
+      }
+    } catch (e) {
+      // Silenciosamente ignora erro de carregamento
+      print('Erro ao carregar preferência de privacidade: $e');
+    }
+  }
+  
+  /// Salva a preferência de privacidade
+  Future<void> _savePrivacyPreference(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_privacyPrefKey, value);
+    } catch (e) {
+      print('Erro ao salvar preferência de privacidade: $e');
+    }
   }
 
   Future<void> _loadStats({int retryCount = 0}) async {
@@ -114,12 +144,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     IconButton(
                       icon: Icon(
                         _hideValues ? Icons.visibility_off : Icons.visibility,
-                        color: _hideValues ? Colors.grey : Theme.of(context).colorScheme.primary,
+                        color: _hideValues ? AppColors.mutedForeground : AppColors.primary,
                       ),
                       onPressed: () {
+                        final newValue = !_hideValues;
                         setState(() {
-                          _hideValues = !_hideValues;
+                          _hideValues = newValue;
                         });
+                        _savePrivacyPreference(newValue);
                       },
                       tooltip: _hideValues ? 'Mostrar valores' : 'Ocultar valores',
                     ),
@@ -148,28 +180,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   'Total de Ordens',
                   _stats?['totalOrders']?.toString() ?? '0',
                   Icons.build,
-                  Colors.blue,
+                  AppColors.primary,
                   false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Em Andamento',
                   _stats?['inProgressOrders']?.toString() ?? '0',
                   Icons.hourglass_empty,
-                  Colors.orange,
+                  AppColors.statusInProgress,
                   false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Concluídas',
                   _stats?['completedOrders']?.toString() ?? '0',
                   Icons.check_circle,
-                  Colors.green,
+                  AppColors.statusCompleted,
                   false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Ticket Médio',
                   '€ ${_formatNumber(_stats?['avgTicket'], 0)}',
                   Icons.euro,
-                  Colors.purple,
+                  AppColors.chart4,
                   true, // Hide monetary value when privacy is on
                 ),
               ],
@@ -179,7 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             // Total Revenue Card
             Card(
               elevation: 3,
-              color: Colors.green[50],
+              color: AppColors.withOpacity(AppColors.success, 0.1),
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Row(
@@ -187,7 +219,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.green,
+                        color: AppColors.success,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -204,7 +236,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Text(
                             'Receita Total',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Colors.green[800],
+                              color: AppColors.darker(AppColors.success, 0.2),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -214,7 +246,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ? '€ •••••' 
                                 : '€ ${_formatNumber(_stats?['totalRevenue'], 2)}',
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              color: Colors.green[900],
+                              color: AppColors.darker(AppColors.success, 0.3),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -365,9 +397,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     };
 
     final Map<String, Color> typeColors = {
-      'amassado': Colors.blue,
-      'granizo': Colors.green,
-      'outros': Colors.orange,
+      'amassado': AppColors.serviceAmassado,
+      'granizo': AppColors.serviceGranizo,
+      'outros': AppColors.serviceOutros,
     };
 
     return Column(
@@ -423,12 +455,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     };
 
     final Map<String, Color> statusColors = {
-      'in_progress': Colors.orange,
-      'completed': Colors.green,
-      'pending_approval': Colors.blue,
-      'approved': Colors.teal,
-      'invoiced': Colors.purple,
-      'paid': Colors.indigo,
+      'in_progress': AppColors.statusInProgress,
+      'completed': AppColors.statusCompleted,
+      'pending_approval': AppColors.statusPendingApproval,
+      'approved': AppColors.statusApproved,
+      'invoiced': AppColors.statusInvoiced,
+      'paid': AppColors.statusPaid,
     };
 
     // Filter out statuses with 0 count AND exclude "open" alias (backend compatibility)

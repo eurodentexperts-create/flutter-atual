@@ -74,6 +74,12 @@ Preferred communication style: Simple, everyday language.
   - Server enhanced: Returns refreshToken in JSON response for mobile compatibility (in addition to httpOnly cookie)
   - FlutterSecureStorage: Lazy initialization prevents crashes on app launch
   - MainActivity.kt: Corrected package name to com.eurodent.gsa
+  - **Dashboard Status Fix** (Jan 2026):
+    - Backend: Added "open" alias in serviceOrdersByStatus for web compatibility (maps to "in_progress")
+    - Flutter: Filters out "open" alias to show only "Em Andamento" (prevents duplicate display)
+    - HTML/JSON Error: Implemented warm-up detection and automatic retry for Replit cold-start responses
+    - Error handling: Content-type check detects HTML responses, retries once after 2s delay
+    - UX: Loading spinner stays active during retry, friendly error messages
 
 #### Flutter Feature Parity Roadmap (Oct 2025)
 **Web Application Structure (20+ pages):**

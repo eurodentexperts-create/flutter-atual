@@ -40,13 +40,17 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
       // Fetch client data
       final clientResponse = await ApiService.get('/api/clients/${widget.clientId}');
       final clientResponseData = jsonDecode(clientResponse.body);
-      final clientData = clientResponseData['data'] ?? clientResponseData;
+      final clientData = (clientResponseData is Map && clientResponseData.containsKey('data'))
+          ? clientResponseData['data']
+          : clientResponseData;
       _client = Client.fromJson(clientData);
 
       // Fetch service orders for this client
       final ordersResponse = await ApiService.get('/api/service-orders/client/${widget.clientId}');
       final ordersResponseData = jsonDecode(ordersResponse.body);
-      final ordersData = ordersResponseData['data'] ?? ordersResponseData;
+      final ordersData = (ordersResponseData is Map && ordersResponseData.containsKey('data'))
+          ? ordersResponseData['data']
+          : ordersResponseData;
       
       if (ordersData is List) {
         _serviceOrders = ordersData.map((json) => ServiceOrder.fromJson(json)).toList();

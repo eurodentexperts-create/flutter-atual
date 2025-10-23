@@ -4,6 +4,11 @@ import 'package:intl/intl.dart';
 import '../providers/service_order_provider.dart';
 import '../providers/client_provider.dart';
 import '../providers/auth_provider.dart';
+import '../models/service_order.dart';
+import '../models/client.dart';
+import '../theme/app_colors.dart';
+import '../utils/service_order_utils.dart';
+import '../widgets/service_order_filters.dart';
 import 'service_order_details_screen.dart';
 import 'add_service_order_screen.dart';
 
@@ -15,7 +20,26 @@ class ServiceOrdersScreen extends StatefulWidget {
 }
 
 class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
+  // Filter states
+  String _searchQuery = '';
   String _statusFilter = 'all';
+  String _clientFilter = 'all';
+  String _technicianFilter = 'all';
+  String _serviceTypeFilter = 'all';
+  String _dateFrom = '';
+  String _dateTo = '';
+  String _valueFrom = '';
+  String _valueTo = '';
+  
+  // Sorting states
+  String _sortField = 'date';
+  String _sortDirection = 'desc';
+  
+  // Pagination
+  final int _itemsPerPage = 20;
+  int _currentPage = 1;
+
+  List<Map<String, dynamic>> _technicians = [];
 
   @override
   void initState() {
@@ -23,246 +47,512 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ServiceOrderProvider>().fetchServiceOrders();
       context.read<ClientProvider>().fetchClients();
+      _loadTechnicians();
     });
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'in_progress':
-        return Colors.orange;
-      case 'completed':
-        return Colors.blue;
-      case 'pending_approval':
-        return Colors.purple;
-      case 'approved':
-        return Colors.green;
-      case 'invoiced':
-        return Colors.teal;
-      case 'paid':
-        return Colors.lightGreen;
-      default:
-        return Colors.grey;
+  Future<void> _loadTechnicians() async {
+    try {
+      final authProvider = context.read<AuthProvider>();
+      if (authProvider.user != null) {
+        // For now, use a simple list - in production, load from API
+        setState(() {
+          _technicians = [];
+        });
+      }
+    } catch (e) {
+      // Handle error silently
     }
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchQuery = '';
+      _statusFilter = 'all';
+      _clientFilter = 'all';
+      _technicianFilter = 'all';
+      _serviceTypeFilter = 'all';
+      _dateFrom = '';
+      _dateTo = '';
+      _valueFrom = '';
+      _valueTo = '';
+      _currentPage = 1;
+    });
+  }
+
+  List<ServiceOrder> _getFilteredAndSortedOrders(List<ServiceOrder> orders, List<Client> clients) {
+    // Apply filters
+    var filtered = orders.where((order) {
+      // Search filter
+      if (_searchQuery.isNotEmpty) {
+        final searchLower = _searchQuery.toLowerCase();
+        final searchableText = [
+          order.plate ?? '',
+          order.chassis ?? '',
+          order.clientName ?? '',
+          order.vehicle,
+        ].join(' ').toLowerCase();
+        
+        if (!searchableText.contains(searchLower)) return false;
+      }
+
+      // Status filter
+      if (_statusFilter != 'all' && order.status != _statusFilter) return false;
+
+      // Client filter
+      if (_clientFilter != 'all' && order.clientId.toString() != _clientFilter) return false;
+
+      // Technician filter
+      if (_technicianFilter != 'all' && order.technicianId.toString() != _technicianFilter) return false;
+
+      // Service type filter
+      if (_serviceTypeFilter != 'all' && order.serviceType != _serviceTypeFilter) return false;
+
+      // Date from filter
+      if (_dateFrom.isNotEmpty) {
+        final fromDate = DateTime.parse(_dateFrom);
+        if (order.date.isBefore(fromDate)) return false;
+      }
+
+      // Date to filter
+      if (_dateTo.isNotEmpty) {
+        final toDate = DateTime.parse(_dateTo).add(const Duration(days: 1));
+        if (order.date.isAfter(toDate)) return false;
+      }
+
+      // Value from filter
+      if (_valueFrom.isNotEmpty) {
+        final minValue = double.tryParse(_valueFrom) ?? 0;
+        final orderValue = order.serviceValue ?? 0;
+        if (orderValue < minValue) return false;
+      }
+
+      // Value to filter
+      if (_valueTo.isNotEmpty) {
+        final maxValue = double.tryParse(_valueTo) ?? double.infinity;
+        final orderValue = order.serviceValue ?? 0;
+        if (orderValue > maxValue) return false;
+      }
+
+      return true;
+    }).toList();
+
+    // Apply sorting
+    filtered.sort((a, b) {
+      dynamic aValue, bValue;
+
+      switch (_sortField) {
+        case 'date':
+          aValue = a.date;
+          bValue = b.date;
+          break;
+        case 'client':
+          aValue = (a.clientName ?? '').toLowerCase();
+          bValue = (b.clientName ?? '').toLowerCase();
+          break;
+        case 'technician':
+          aValue = (a.technicianName ?? '').toLowerCase();
+          bValue = (b.technicianName ?? '').toLowerCase();
+          break;
+        case 'status':
+          aValue = a.status;
+          bValue = b.status;
+          break;
+        case 'value':
+          aValue = a.serviceValue ?? 0;
+          bValue = b.serviceValue ?? 0;
+          break;
+        case 'vehicle':
+          aValue = a.vehicle.toLowerCase();
+          bValue = b.vehicle.toLowerCase();
+          break;
+        default:
+          return 0;
+      }
+
+      final comparison = Comparable.compare(aValue as Comparable, bValue as Comparable);
+      return _sortDirection == 'asc' ? comparison : -comparison;
+    });
+
+    return filtered;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip('Todos', 'all'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Em Progresso', 'in_progress'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Concluído', 'completed'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Aprovado', 'approved'),
-                  const SizedBox(width: 8),
-                  _buildFilterChip('Faturado', 'invoiced'),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: Consumer<ServiceOrderProvider>(
-              builder: (context, provider, child) {
-                if (provider.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+    final authProvider = context.watch<AuthProvider>();
+    final user = authProvider.user;
+    final isManager = user?.role == 'manager';
 
-                var orders = provider.serviceOrders;
-                if (_statusFilter != 'all') {
-                  orders = orders.where((o) => o.status == _statusFilter).toList();
-                }
+    return Consumer2<ServiceOrderProvider, ClientProvider>(
+      builder: (context, serviceOrderProvider, clientProvider, child) {
+        final allOrders = serviceOrderProvider.serviceOrders;
+        final clients = clientProvider.clients;
+        
+        // Apply filters and sorting
+        final filteredOrders = _getFilteredAndSortedOrders(allOrders, clients);
+        
+        // Apply pagination
+        final totalPages = (filteredOrders.length / _itemsPerPage).ceil();
+        final startIndex = (_currentPage - 1) * _itemsPerPage;
+        final endIndex = (startIndex + _itemsPerPage).clamp(0, filteredOrders.length);
+        final paginatedOrders = filteredOrders.sublist(
+          startIndex.clamp(0, filteredOrders.length),
+          endIndex,
+        );
 
-                if (orders.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.build_outlined,
-                          size: 80,
-                          color: Colors.grey[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Nenhuma ordem de serviço',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
+        return Stack(
+          children: [
+            Column(
+              children: [
+                // Filters
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: ServiceOrderFilters(
+                    searchQuery: _searchQuery,
+                    statusFilter: _statusFilter,
+                    clientFilter: _clientFilter,
+                    technicianFilter: _technicianFilter,
+                    serviceTypeFilter: _serviceTypeFilter,
+                    dateFrom: _dateFrom,
+                    dateTo: _dateTo,
+                    valueFrom: _valueFrom,
+                    valueTo: _valueTo,
+                    sortField: _sortField,
+                    sortDirection: _sortDirection,
+                    clients: clients,
+                    technicians: _technicians,
+                    onSearchChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onStatusFilterChanged: (value) {
+                      setState(() {
+                        _statusFilter = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onClientFilterChanged: (value) {
+                      setState(() {
+                        _clientFilter = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onTechnicianFilterChanged: (value) {
+                      setState(() {
+                        _technicianFilter = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onServiceTypeFilterChanged: (value) {
+                      setState(() {
+                        _serviceTypeFilter = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onDateFromChanged: (value) {
+                      setState(() {
+                        _dateFrom = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onDateToChanged: (value) {
+                      setState(() {
+                        _dateTo = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onValueFromChanged: (value) {
+                      setState(() {
+                        _valueFrom = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onValueToChanged: (value) {
+                      setState(() {
+                        _valueTo = value;
+                        _currentPage = 1;
+                      });
+                    },
+                    onSortFieldChanged: (value) {
+                      setState(() {
+                        _sortField = value;
+                      });
+                    },
+                    onSortDirectionChanged: (value) {
+                      setState(() {
+                        _sortDirection = value;
+                      });
+                    },
+                    onClearFilters: _clearFilters,
+                  ),
+                ),
 
-                return RefreshIndicator(
-                  onRefresh: () => provider.fetchServiceOrders(),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: orders.length,
-                    itemBuilder: (context, index) {
-                      final order = orders[index];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: ExpansionTile(
-                          leading: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: _getStatusColor(order.status),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          title: Text(
-                            order.vehicle,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(order.clientName ?? 'Cliente não encontrado'),
-                              Text(
-                                DateFormat('dd/MM/yyyy').format(order.date),
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ],
-                          ),
-                          trailing: Chip(
-                            label: Text(
-                              order.statusDisplayName,
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            backgroundColor: _getStatusColor(order.status).withOpacity(0.2),
-                          ),
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(16),
+                // Order list
+                Expanded(
+                  child: serviceOrderProvider.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : filteredOrders.isEmpty
+                          ? Center(
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  _buildInfoRow('Placa', order.plate ?? 'N/A'),
-                                  _buildInfoRow('Chassis', order.chassis ?? 'N/A'),
-                                  _buildInfoRow('Tipo de Serviço', order.serviceType),
-                                  _buildInfoRow('Técnico', order.technicianName ?? 'N/A'),
-                                  _buildInfoRow(
-                                    'Valor Admin',
-                                    '€ ${order.adminValue.toStringAsFixed(2)}',
+                                  Icon(
+                                    Icons.build_outlined,
+                                    size: 80,
+                                    color: Colors.grey[400],
                                   ),
-                                  if (order.notes != null && order.notes!.isNotEmpty)
-                                    _buildInfoRow('Notas', order.notes!),
-                                  const SizedBox(height: 12),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: ElevatedButton.icon(
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => ServiceOrderDetailsScreen(
-                                              serviceOrderId: order.id,
-                                            ),
-                                          ),
-                                        ).then((result) {
-                                          if (result == true) {
-                                            provider.fetchServiceOrders();
-                                          }
-                                        });
-                                      },
-                                      icon: const Icon(Icons.visibility),
-                                      label: const Text('Ver Detalhes'),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                        ? 'Nenhuma ordem encontrada com os filtros aplicados'
+                                        : 'Nenhuma ordem de serviço',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
                                     ),
+                                    textAlign: TextAlign.center,
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-        ),
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: Consumer<AuthProvider>(
-            builder: (context, authProvider, _) {
-              // Only show FAB for admin and technician
-              if (authProvider.user?.role == 'manager') {
-                return const SizedBox.shrink();
-              }
-              
-              return FloatingActionButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddServiceOrderScreen(),
-                    ),
-                  ).then((result) {
-                    if (result == true) {
-                      context.read<ServiceOrderProvider>().fetchServiceOrders();
-                    }
-                  });
-                },
-                child: const Icon(Icons.add),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+                            )
+                          : RefreshIndicator(
+                              onRefresh: () => serviceOrderProvider.fetchServiceOrders(),
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      itemCount: paginatedOrders.length,
+                                      itemBuilder: (context, index) {
+                                        final order = paginatedOrders[index];
+                                        return _buildOrderCard(order, user?.role);
+                                      },
+                                    ),
+                                  ),
 
-  Widget _buildFilterChip(String label, String value) {
-    return FilterChip(
-      label: Text(label),
-      selected: _statusFilter == value,
-      onSelected: (selected) {
-        setState(() {
-          _statusFilter = value;
-        });
+                                  // Pagination controls
+                                  if (totalPages > 1)
+                                    Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Página $_currentPage de $totalPages (${filteredOrders.length} itens)',
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
+                                          Row(
+                                            children: [
+                                              IconButton(
+                                                onPressed: _currentPage > 1
+                                                    ? () => setState(() => _currentPage--)
+                                                    : null,
+                                                icon: const Icon(Icons.chevron_left),
+                                              ),
+                                              Text('$_currentPage'),
+                                              IconButton(
+                                                onPressed: _currentPage < totalPages
+                                                    ? () => setState(() => _currentPage++)
+                                                    : null,
+                                                icon: const Icon(Icons.chevron_right),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                ),
+              ],
+            ),
+
+            // FAB
+            if (!isManager)
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: FloatingActionButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddServiceOrderScreen(),
+                      ),
+                    ).then((result) {
+                      if (result == true) {
+                        serviceOrderProvider.fetchServiceOrders();
+                      }
+                    });
+                  },
+                  child: const Icon(Icons.add),
+                ),
+              ),
+          ],
+        );
       },
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              '$label:',
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Colors.grey,
+  Widget _buildOrderCard(ServiceOrder order, String? userRole) {
+    final statusColor = ServiceOrderUtils.getStatusColor(order.status);
+    final statusName = ServiceOrderUtils.getStatusName(order.status);
+    final serviceTypeColor = ServiceOrderUtils.getServiceTypeColor(order.serviceType);
+    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(order.serviceType);
+
+    final displayValue = userRole == 'administrator' && order.adminValue > 0
+        ? order.adminValue
+        : (order.serviceValue ?? 0.0);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 1,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ServiceOrderDetailsScreen(
+                serviceOrderId: order.id,
               ),
             ),
+          ).then((result) {
+            if (result == true) {
+              context.read<ServiceOrderProvider>().fetchServiceOrders();
+            }
+          });
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Left: OS number + status badge
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Text(
+                          '#OS-${order.id.toString().padLeft(3, '0')}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: statusColor.withOpacity(0.3)),
+                          ),
+                          child: Text(
+                            statusName,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Right: Value
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.euro, size: 14, color: AppColors.success),
+                          const SizedBox(width: 2),
+                          Text(
+                            displayValue.toStringAsFixed(2),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (userRole == 'administrator' && order.adminValue > 0 && order.serviceValue != null)
+                        Text(
+                          'Base: €${order.serviceValue!.toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 10, color: Colors.grey),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Client name
+              Text(
+                order.clientName ?? 'Cliente não encontrado',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 4),
+
+              // Vehicle + plate
+              Text(
+                '${order.vehicle}${order.plate != null ? ' - ${order.plate}' : ''}',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // Bottom row: service type badge + technician + date
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: serviceTypeColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: serviceTypeColor.withOpacity(0.3)),
+                        ),
+                        child: Text(
+                          serviceTypeName,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: serviceTypeColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        order.technicianName ?? '',
+                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    DateFormat('dd/MM/yyyy').format(order.date),
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ],
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

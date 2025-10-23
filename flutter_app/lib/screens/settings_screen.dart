@@ -770,7 +770,6 @@ class _CompanyTabState extends State<CompanyTab> {
   final _phoneController = TextEditingController();
   bool _isLoading = true;
   bool _isSaving = false;
-  int? _settingsId;
 
   @override
   void initState() {
@@ -797,7 +796,6 @@ class _CompanyTabState extends State<CompanyTab> {
       
       if (responseData != null && responseData is Map) {
         setState(() {
-          _settingsId = responseData['id'];
           _companyNameController.text = responseData['companyName'] ?? '';
           _nifController.text = responseData['nif'] ?? '';
           _addressController.text = responseData['fiscalAddress'] ?? '';

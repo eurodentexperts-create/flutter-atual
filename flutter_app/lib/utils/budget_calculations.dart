@@ -123,7 +123,6 @@ class BudgetCalculations {
   // Calcular totais do orçamento
   static Map<String, double> calculateTotals(Map<String, Map<String, dynamic>> damageData) {
     double totalAW = 0;
-    double totalCost = 0;
 
     damageData.forEach((partKey, partData) {
       final isVertical = !isHorizontalPart(partKey);
@@ -146,7 +145,6 @@ class BudgetCalculations {
         );
 
         totalAW += result['aw']!;
-        totalCost += result['cost']!;
       });
     });
 

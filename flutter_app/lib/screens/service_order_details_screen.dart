@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
-import '../models/client.dart';
 
 class ServiceOrderDetailsScreen extends StatefulWidget {
   final int serviceOrderId;

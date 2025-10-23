@@ -50,7 +50,27 @@ Preferred communication style: Simple, everyday language.
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.
 - **Database Strategy**: Turso (LibSQL) for production with global replication; local SQLite for development. Drizzle for migrations.
-- **Platform**: Web-only application accessible via modern web browsers (Chrome, Firefox, Safari, Edge).
+- **Platform**: Web application accessible via modern web browsers (Chrome, Firefox, Safari, Edge) + Flutter mobile app (Android/iOS).
+
+### Mobile Application (Flutter)
+- **Architecture**: Flutter app → Express.js API (HTTPS) → Turso Database (LibSQL). No direct database connection from mobile.
+- **Authentication**: JWT-based with secure token storage using FlutterSecureStorage with encrypted shared preferences on Android.
+- **API Integration**: All endpoints accessed via ApiService with automatic token refresh and retry logic.
+- **Error Handling**: User-friendly error messages in Portuguese with proper null-safety validation.
+- **Security**: 
+  - Lazy initialization of FlutterSecureStorage to prevent crashes
+  - Explicit null checks before type casts to prevent runtime errors
+  - Auto-refresh token only on authenticated requests (prevents false errors on login failures)
+  - Token validation before storage with clear error messages
+- **Build System**: GitHub Actions for automated APK compilation on push to main branch.
+- **Package Name**: com.eurodent.gsa (Euro Dent Experts GSA Automotive).
+- **Recent Fixes** (Oct 2025):
+  - Fixed login flow: Added null-safe token validation before storage (prevents "Null is not a subtype of String" errors)
+  - Fixed auto-refresh: Only attempts token refresh on requests requiring authentication (includeAuth flag)
+  - Corrected API endpoints: /api/login, /api/user, /api/logout (not /api/auth/*)
+  - Server enhanced: Returns refreshToken in JSON response for mobile compatibility (in addition to httpOnly cookie)
+  - FlutterSecureStorage: Lazy initialization prevents crashes on app launch
+  - MainActivity.kt: Corrected package name to com.eurodent.gsa
 
 ## External Dependencies
 

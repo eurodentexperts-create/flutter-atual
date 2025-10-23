@@ -41,10 +41,18 @@ class AuthProvider with ChangeNotifier {
 
       final data = ApiService.handleResponse(response);
       
-      await ApiService.saveTokens(
-        data['accessToken'],
-        data['refreshToken'],
-      );
+      // Validate tokens before saving (prevent null→String cast errors)
+      final accessToken = data['accessToken'] as String?;
+      final refreshToken = data['refreshToken'] as String?;
+      
+      if (accessToken == null || accessToken.isEmpty) {
+        throw Exception('Resposta inválida: token de acesso ausente');
+      }
+      if (refreshToken == null || refreshToken.isEmpty) {
+        throw Exception('Resposta inválida: token de atualização ausente');
+      }
+      
+      await ApiService.saveTokens(accessToken, refreshToken);
 
       _user = User.fromJson(data['user']);
       _isAuthenticated = true;

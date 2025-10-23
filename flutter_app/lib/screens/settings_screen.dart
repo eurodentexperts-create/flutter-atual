@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -117,16 +118,19 @@ class _ProfileTabState extends State<ProfileTab> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-      await apiService.put('/api/users/profile', {
+      final response = await ApiService.put('/api/users/profile', {
         'name': _nameController.text.trim(),
         'username': _usernameController.text.trim(),
       });
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar perfil');
+      }
 
       // Refresh user data
-      await authProvider.refreshUser();
+      await authProvider.fetchCurrentUser();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -281,12 +285,14 @@ class _PasswordTabState extends State<PasswordTab> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-
-      await apiService.put('/api/users/change-password', {
+      final response = await ApiService.put('/api/users/change-password', {
         'currentPassword': _currentPasswordController.text,
         'newPassword': _newPasswordController.text,
       });
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao alterar senha');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -434,9 +440,9 @@ class _UsersTabState extends State<UsersTab> {
     setState(() => _isLoading = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      final response = await apiService.get('/api/users');
-      final usersList = (response['data'] ?? response) as List;
+      final response = await ApiService.get('/api/users');
+      final responseData = jsonDecode(response.body);
+      final usersList = (responseData['data'] ?? responseData) as List;
       
       setState(() {
         _users = usersList.map((u) => u as Map<String, dynamic>).toList();
@@ -475,8 +481,11 @@ class _UsersTabState extends State<UsersTab> {
     if (confirmed != true) return;
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.delete('/api/users/$userId');
+      final response = await ApiService.delete('/api/users/$userId');
+      
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Falha ao excluir usuário');
+      }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -605,7 +614,6 @@ class _UserFormDialogState extends State<_UserFormDialog> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
       final data = {
         'name': _nameController.text.trim(),
         'username': _usernameController.text.trim(),
@@ -616,12 +624,12 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         data['password'] = _passwordController.text;
       }
 
-      if (widget.user == null) {
-        // Create
-        await apiService.post('/api/users', data);
-      } else {
-        // Update
-        await apiService.put('/api/users/${widget.user!['id']}', data);
+      final response = widget.user == null
+        ? await ApiService.post('/api/users', data)
+        : await ApiService.put('/api/users/${widget.user!['id']}', data);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao salvar usuário');
       }
 
       if (mounted) {
@@ -784,17 +792,17 @@ class _CompanyTabState extends State<CompanyTab> {
     setState(() => _isLoading = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      final response = await apiService.get('/api/company-settings');
+      final response = await ApiService.get('/api/company-settings');
+      final responseData = jsonDecode(response.body);
       
-      if (response != null && response is Map) {
+      if (responseData != null && responseData is Map) {
         setState(() {
-          _settingsId = response['id'];
-          _companyNameController.text = response['companyName'] ?? '';
-          _nifController.text = response['nif'] ?? '';
-          _addressController.text = response['fiscalAddress'] ?? '';
-          _emailController.text = response['email'] ?? '';
-          _phoneController.text = response['phone'] ?? '';
+          _settingsId = responseData['id'];
+          _companyNameController.text = responseData['companyName'] ?? '';
+          _nifController.text = responseData['nif'] ?? '';
+          _addressController.text = responseData['fiscalAddress'] ?? '';
+          _emailController.text = responseData['email'] ?? '';
+          _phoneController.text = responseData['phone'] ?? '';
         });
       }
     } catch (e) {
@@ -810,8 +818,6 @@ class _CompanyTabState extends State<CompanyTab> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      
       final data = {
         'companyName': _companyNameController.text.trim(),
         'nif': _nifController.text.trim(),
@@ -820,7 +826,11 @@ class _CompanyTabState extends State<CompanyTab> {
         'phone': _phoneController.text.trim(),
       };
 
-      await apiService.post('/api/company-settings', data);
+      final response = await ApiService.post('/api/company-settings', data);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao salvar configurações');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

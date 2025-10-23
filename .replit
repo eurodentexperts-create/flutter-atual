@@ -1,4 +1,4 @@
-modules = ["bun", "java-21", "nodejs-20", "postgresql-16", "web"]
+modules = ["bun", "java-21", "nodejs-20", "postgresql-16", "web", "flutter"]
 run = "npm run dev"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 

@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../utils/budget_calculations.dart';
@@ -91,9 +90,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     setState(() => _isLoadingData = true);
     
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      final clientsResponse = await apiService.get('/api/clients');
-      final clientsList = (clientsResponse['data'] ?? clientsResponse) as List;
+      final response = await ApiService.get('/api/clients');
+      final responseData = jsonDecode(response.body);
+      final clientsList = (responseData['data'] ?? responseData) as List;
       
       setState(() {
         _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
@@ -250,8 +249,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         'status': 'draft',
       };
 
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.post('/api/budgets', data);
+      final response = await ApiService.post('/api/budgets', data);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao criar orçamento');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

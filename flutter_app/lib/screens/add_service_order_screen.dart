@@ -76,18 +76,19 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     setState(() => _isLoadingData = true);
     
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       
       // Load clients
-      final clientsResponse = await apiService.get('/api/clients');
-      final clientsList = (clientsResponse['data'] ?? clientsResponse) as List;
+      final clientsResponse = await ApiService.get('/api/clients');
+      final clientsData = jsonDecode(clientsResponse.body);
+      final clientsList = (clientsData['data'] ?? clientsData) as List;
       
       // Load technicians (only if admin)
       List<Map<String, dynamic>> techniciansList = [];
       if (authProvider.user?.role == 'administrator') {
-        final usersResponse = await apiService.get('/api/users');
-        final usersList = (usersResponse['data'] ?? usersResponse) as List;
+        final usersResponse = await ApiService.get('/api/users');
+        final usersData = jsonDecode(usersResponse.body);
+        final usersList = (usersData['data'] ?? usersData) as List;
         techniciansList = usersList
             .where((u) => u['role'] == 'technician' || u['role'] == 'administrator')
             .map((u) => u as Map<String, dynamic>)
@@ -316,8 +317,11 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         if (_selectedParts.isNotEmpty) 'workedParts': jsonEncode(_selectedParts),
       };
 
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.post('/api/service-orders', data);
+      final response = await ApiService.post('/api/service-orders', data);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao criar ordem de serviço');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

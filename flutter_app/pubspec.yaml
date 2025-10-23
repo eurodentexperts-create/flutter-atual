@@ -26,7 +26,12 @@ dependencies:
   intl: ^0.18.1
   flutter_localizations:
     sdk: flutter
+  
+  # Calendar
   table_calendar: ^3.0.9
+  
+  # Image Picker
+  image_picker: ^1.0.7
   
 dev_dependencies:
   flutter_test:

@@ -393,10 +393,9 @@ class _RelatoriosModuleState extends State<RelatoriosModule> with SingleTickerPr
                 ),
               ],
             ),
-          ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

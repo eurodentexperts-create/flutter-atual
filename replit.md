@@ -65,6 +65,7 @@ Preferred communication style: Simple, everyday language.
 - **Build System**: GitHub Actions for automated APK compilation on push to main branch.
 - **Package Name**: com.eurodent.gsa (Euro Dent Experts GSA Automotive).
 - **Navigation**: Modular bottom navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings) mirroring web structure.
+- **Calendar**: Uses table_calendar package (v3.0.9) for scheduling functionality.
 - **Recent Fixes** (Oct 2025):
   - Fixed login flow: Added null-safe token validation before storage (prevents "Null is not a subtype of String" errors)
   - Fixed auto-refresh: Only attempts token refresh on requests requiring authentication (includeAuth flag)
@@ -81,22 +82,22 @@ Preferred communication style: Simple, everyday language.
 - Financeiro (3): Financial Records, Payment Management, Invoices
 - Relatórios (3): Analytics Dashboard, Detailed Reports, Audit Trail
 
-**Flutter Current State (15 screens):**
-✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, **Budget Details + Edit + Image Gallery**, Financial, Invoices, Settings (stub)
+**Flutter Current State (16 screens):**
+✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, **Budget Details + Edit + Image Gallery**, **Scheduling Calendar**, Financial, Invoices, Settings (stub)
 
 **Completed Features (Jan 2026):**
 1. ✅ **Modular Navigation**: IndexedStack-based navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings), global AppBar, no nested Scaffolds, state preservation
 2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total/completed/pending orders, revenue), service history with role-based display
 3. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
 4. ✅ **Budget Details Screen**: Full budget viewing, image gallery (JSON parsing + fullscreen viewer with pinch-to-zoom), basic editing (vehicle, plate, chassis, values), status management, delete with confirmation, result propagation (Advanced features deferred: Cloudinary upload, vehicle damage grid editor, PDF generation)
+5. ✅ **Scheduling Screen**: Monthly calendar view using table_calendar package, period-specific colored markers (morning=green, afternoon=orange, full_day=blue), schedule creation form, status management (scheduled→confirmed→completed→cancelled), role-based permissions (admin/tech can manage, manager read-only), filter cancelled schedules
 
 **Bug Fixes:**
 - Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status
 
-**Implementation Plan (14 tasks remaining in 3 phases):**
+**Implementation Plan (13 tasks remaining in 3 phases):**
 
-**Phase 1 - Critical (3-4 weeks remaining):**
-5. Scheduling Screen (calendar + time slots)
+**Phase 1 - Critical (2-3 weeks remaining):**
 6. Role-based dashboards (Admin/Technician/Manager variants)
 7. Multi-language support (Portuguese + German)
 

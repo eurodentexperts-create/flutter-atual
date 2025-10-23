@@ -1,13 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
-import '../theme/app_colors.dart';
 import '../utils/service_order_utils.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/image_gallery_viewer.dart';
@@ -455,7 +452,6 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   }
 
   Widget _buildServiceInfoCard(bool isAdmin) {
-    final serviceTypeColor = ServiceOrderUtils.getServiceTypeColor(_serviceOrder!.serviceType);
     final serviceTypeName = ServiceOrderUtils.getServiceTypeName(_serviceOrder!.serviceType);
 
     return Card(

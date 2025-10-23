@@ -95,7 +95,7 @@ Preferred communication style: Simple, everyday language.
 
 **Completed Features (Jan 2026):**
 1. ✅ **Modular Navigation**: IndexedStack-based navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings), global AppBar, no nested Scaffolds, state preservation
-2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total/completed/pending orders, revenue), service history with role-based display
+2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total orders/revenue/completed/pending), service history with complete web parity - shows vehicle, plate, date, Euro symbol + value, adminValue display for administrators with base value, service type & status badges with AppColors, technician name, chassis, visual dividers between sections, role-based value display
 3. ✅ **Service Order Create**: Complete creation form matching web (12 fields: client, vehicle, plate/chassis, date, service type, worked parts multi-select, AW count with auto-calc, technician assignment, service/admin values, images up to 15), role-based field visibility (admin: all fields, technician: auto-assigned no admin fields, manager: FAB hidden), automatic granizo pricing (AW×3.5, tax calculation), image capture via camera/gallery with base64 conversion
 4. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
 5. ✅ **Budget Create**: Complete creation form with 3x5 vehicle damage grid (14 parts + vehicle image slot), semantic part keys (pLamaE, capo, teto, etc.), 3 damage type inputs per part (20/30/40mm with color coding), 3 material checkboxes (A=Alumínio +25%, K=Cola +30%, P=Pintura), complex AW calculation engine with 600+ data points in lookup tables, horizontal/vertical part classification (capo/teto/pMalasS=horizontal, others=vertical), real-time total recalculation (totalAW × 2.8€), vehicle image upload (camera/gallery), budget images up to 30, role-based FAB (hidden for managers)
@@ -111,6 +111,8 @@ Preferred communication style: Simple, everyday language.
 - **Theme System**: Created AppColors class with complete web app color palette parity (primary, success, destructive, status colors, service type colors, chart colors)
 - **Privacy Persistence**: Dashboard privacy toggle now persists across sessions using SharedPreferences with graceful error handling
 - **Visual Consistency**: All dashboard components now use AppColors for consistent theming (stat cards, service types, status indicators, revenue card)
+- **Service Order Utils**: Created centralized utility class (ServiceOrderUtils) for status/service type mappings with complete coverage (pending, in_progress, completed, pending_approval, approved, invoiced, paid) and AppColors integration
+- **Client Details Enhancement** (Jan 2026): Complete refactor for web parity - proper adminValue handling, badge styling with AppColors, visual dividers, technician/chassis display, Euro icon integration
 
 **Implementation Plan (12 tasks remaining in 3 phases):**
 

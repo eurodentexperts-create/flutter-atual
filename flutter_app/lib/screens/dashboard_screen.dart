@@ -20,7 +20,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadStats({int retryCount = 0}) async {
-    setState(() => _isLoading = true);
+    // Only show loading on first attempt to preserve current data during retries
+    if (retryCount == 0) {
+      setState(() => _isLoading = true);
+    }
     
     try {
       final response = await ApiService.get('/api/dashboard-stats');
@@ -31,22 +34,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      // Retry once on warm-up error after brief delay
-      if (e.toString().contains('inicialização') && retryCount < 1) {
-        await Future.delayed(const Duration(seconds: 2));
+      // Check if this is a warm-up error
+      final isWarmupError = e.toString().contains('inicialização');
+      
+      // Retry up to 2 times on warm-up error with increasing delay
+      if (isWarmupError && retryCount < 2) {
+        // Exponential backoff: 2s, 3s
+        final delaySeconds = 2 + retryCount;
+        await Future.delayed(Duration(seconds: delaySeconds));
         return _loadStats(retryCount: retryCount + 1);
       }
       
+      // Stop loading indicator
       setState(() => _isLoading = false);
-      if (mounted) {
-        final errorMessage = e.toString().contains('inicialização')
-            ? 'Servidor indisponível - tente novamente'
+      
+      // Show error to user
+      // For warm-up errors: only show after all retries exhausted
+      // For other errors: show immediately
+      final shouldShowError = !isWarmupError || retryCount >= 2;
+      
+      if (mounted && shouldShowError) {
+        final errorMessage = isWarmupError
+            ? 'Servidor temporariamente indisponível'
             : 'Erro ao carregar dados: $e';
         
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
-            duration: const Duration(seconds: 2),
+            duration: const Duration(seconds: 3),
+            action: SnackBarAction(
+              label: 'Tentar novamente',
+              onPressed: () => _loadStats(),
+            ),
           ),
         );
       }

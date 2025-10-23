@@ -38,8 +38,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
+    return Stack(
+      children: [
+        Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -150,12 +151,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-        },
-        child: const Icon(Icons.add),
-      ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton(
+            onPressed: () {
+            },
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 

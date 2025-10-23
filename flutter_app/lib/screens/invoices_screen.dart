@@ -38,8 +38,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
+    return Stack(
+      children: [
+        Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -184,12 +185,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-        },
-        child: const Icon(Icons.add),
-      ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton(
+            onPressed: () {
+            },
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 

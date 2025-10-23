@@ -64,13 +64,63 @@ Preferred communication style: Simple, everyday language.
   - Token validation before storage with clear error messages
 - **Build System**: GitHub Actions for automated APK compilation on push to main branch.
 - **Package Name**: com.eurodent.gsa (Euro Dent Experts GSA Automotive).
+- **Navigation**: Modular bottom navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings) mirroring web structure.
 - **Recent Fixes** (Oct 2025):
   - Fixed login flow: Added null-safe token validation before storage (prevents "Null is not a subtype of String" errors)
   - Fixed auto-refresh: Only attempts token refresh on requests requiring authentication (includeAuth flag)
   - Corrected API endpoints: /api/login, /api/user, /api/logout (not /api/auth/*)
+  - Corrected dashboard endpoint: Changed from /api/analytics/summary to /api/dashboard-stats with proper field mappings (totalOrders, pendingOrders, completedOrders, avgTicket)
   - Server enhanced: Returns refreshToken in JSON response for mobile compatibility (in addition to httpOnly cookie)
   - FlutterSecureStorage: Lazy initialization prevents crashes on app launch
   - MainActivity.kt: Corrected package name to com.eurodent.gsa
+
+#### Flutter Feature Parity Roadmap (Oct 2025)
+**Web Application Structure (20+ pages):**
+- Core: Auth, Dashboard (3 role variants), Settings (4 tabs), Debug Logs
+- Produção (7): Clients List/Details, Services List/Details, Budgets List/Details, Scheduling
+- Financeiro (3): Financial Records, Payment Management, Invoices
+- Relatórios (3): Analytics Dashboard, Detailed Reports, Audit Trail
+
+**Flutter Current State (10 screens):**
+✅ Splash, Login, Home, Dashboard, Clients List, Service Orders List, Budgets List, Financial, Invoices
+
+**Implementation Plan (18 tasks in 3 phases):**
+
+**Phase 1 - Critical (4-5 weeks):**
+1. Modular navigation structure (Bottom nav + nested navigators)
+2. Client Details Screen (history + service orders)
+3. Service Order Details Screen (full CRUD + status management)
+4. Budget Details Screen (image uploads via Cloudinary)
+5. Scheduling Screen (calendar + time slots)
+6. Role-based dashboards (Admin/Technician/Manager variants)
+7. Multi-language support (Portuguese + German)
+
+**Phase 2 - Important (4-6 weeks):**
+8. Settings Screen (Profile, Password, Users, Company tabs)
+9. Financial Records Screen (with filters)
+10. Payment Management Screen (approval/rejection)
+11. Enhanced Invoices (PDF preview + download)
+12. Global Search (clients, orders, budgets)
+13. Missing services: ScheduleService, PaymentRequestService, ReportsService, CompanySettingsService, AuditService
+
+**Phase 3 - Nice-to-have (3-4 weeks):**
+14. Analytics Dashboard (charts via syncfusion_flutter_charts)
+15. Detailed Reports (Excel export)
+16. Audit Trail Screen
+17. Debug Logs Screen
+18. Reusable components (DataCard, FilterDrawer, StatusChip, MetricWidget)
+
+**Recommended Flutter Packages:**
+- Navigation: go_router or auto_route
+- State: provider (current), optional riverpod migration
+- HTTP: dio (enhanced networking)
+- i18n: flutter_i18n
+- PDF: syncfusion_flutter_pdfviewer
+- Charts: syncfusion_flutter_charts
+- Calendar: calendar_view
+- Excel: excel package
+- File operations: file_picker, flutter_downloader
+- Images: image_picker + http for Cloudinary
 
 ## External Dependencies
 

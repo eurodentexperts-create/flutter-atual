@@ -58,8 +58,9 @@ class _FinancialScreenState extends State<FinancialScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _isLoading
+    return Stack(
+      children: [
+        _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _loadRecords,
@@ -139,11 +140,16 @@ class _FinancialScreenState extends State<FinancialScreen> {
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-        },
-        child: const Icon(Icons.add),
-      ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton(
+            onPressed: () {
+            },
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 

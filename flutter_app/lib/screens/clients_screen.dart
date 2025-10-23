@@ -162,8 +162,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Consumer<ClientProvider>(
+    return Stack(
+      children: [
+        Consumer<ClientProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator());
@@ -229,11 +230,16 @@ class _ClientsScreenState extends State<ClientsScreen> {
             ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showClientDialog(),
-        child: const Icon(Icons.add),
-      ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton(
+            onPressed: () => _showClientDialog(),
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 }

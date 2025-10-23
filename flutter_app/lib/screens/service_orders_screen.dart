@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/service_order_provider.dart';
 import '../providers/client_provider.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_service.dart';
 import '../models/service_order.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
@@ -55,9 +57,15 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     try {
       final authProvider = context.read<AuthProvider>();
       if (authProvider.user != null) {
-        // For now, use a simple list - in production, load from API
+        final response = await ApiService.get('/api/users');
+        final responseData = jsonDecode(response.body);
+        final usersList = (responseData['data'] ?? responseData) as List;
+        
         setState(() {
-          _technicians = [];
+          _technicians = usersList
+              .where((u) => u['role'] == 'technician' || u['role'] == 'administrator')
+              .map((u) => u as Map<String, dynamic>)
+              .toList();
         });
       }
     } catch (e) {
@@ -191,11 +199,23 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         // Apply filters and sorting
         final filteredOrders = _getFilteredAndSortedOrders(allOrders, clients);
         
-        // Apply pagination
-        final totalPages = (filteredOrders.length / _itemsPerPage).ceil();
+        // Apply pagination with page clamping
+        final totalPages = filteredOrders.isEmpty ? 1 : (filteredOrders.length / _itemsPerPage).ceil();
+        
+        // Clamp current page to valid range to prevent RangeError
+        if (_currentPage > totalPages && totalPages > 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _currentPage > totalPages) {
+              setState(() {
+                _currentPage = totalPages;
+              });
+            }
+          });
+        }
+        
         final startIndex = (_currentPage - 1) * _itemsPerPage;
         final endIndex = (startIndex + _itemsPerPage).clamp(0, filteredOrders.length);
-        final paginatedOrders = filteredOrders.sublist(
+        final paginatedOrders = filteredOrders.isEmpty ? <ServiceOrder>[] : filteredOrders.sublist(
           startIndex.clamp(0, filteredOrders.length),
           endIndex,
         );

@@ -167,9 +167,17 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     if (userRole == 'manager') {
       canChange = false; // Managers are read-only
     } else if (userRole == 'technician') {
-      // Technicians can only toggle between in_progress and completed
-      canChange = (status == 'in_progress' || status == 'completed') &&
-                  (currentStatus == 'in_progress' || currentStatus == 'completed');
+      // Technicians workflow (matching web behavior):
+      // - Can move any status (except completed) TO in_progress (start work)
+      // - Can move in_progress TO completed (finish work)
+      // - Cannot move completed TO anything (downgrade forbidden)
+      if (status == 'in_progress') {
+        canChange = currentStatus != 'completed';
+      } else if (status == 'completed') {
+        canChange = currentStatus == 'in_progress';
+      } else {
+        canChange = false; // Technicians can't set other statuses
+      }
     }
     
     return ListTile(

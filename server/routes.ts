@@ -1502,9 +1502,11 @@ export function registerRoutes(app: Express): Server {
       
       // Para gestores, remover informações financeiras
       if (req.user!.role === 'manager') {
+        const openOrders = serviceOrders.filter(order => order.status === 'open').length;
         const stats = {
           totalOrders: serviceOrders.length,
-          pendingOrders: serviceOrders.filter(order => order.status === 'pending').length,
+          pendingOrders: openOrders, // Mantido para compatibilidade com web
+          inProgressOrders: openOrders, // Novo campo mais descritivo
           completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
           totalRevenue: 0, // Ocultar para gestores
           avgTicket: 0,    // Ocultar para gestores
@@ -1512,6 +1514,11 @@ export function registerRoutes(app: Express): Server {
             amassado: serviceOrders.filter(order => order.serviceType === 'amassado').length,
             granizo: serviceOrders.filter(order => order.serviceType === 'granizo').length,
             outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
+          },
+          serviceOrdersByStatus: {
+            open: serviceOrders.filter(order => order.status === 'open').length,
+            completed: serviceOrders.filter(order => order.status === 'completed').length,
+            cancelled: serviceOrders.filter(order => order.status === 'cancelled').length,
           }
         };
         
@@ -1562,9 +1569,11 @@ export function registerRoutes(app: Express): Server {
         };
       }
 
+      const openOrders = serviceOrders.filter(order => order.status === 'open').length;
       const stats = {
         totalOrders: serviceOrders.length,
-        pendingOrders: serviceOrders.filter(order => order.status === 'pending').length,
+        pendingOrders: openOrders, // Mantido para compatibilidade com web
+        inProgressOrders: openOrders, // Novo campo mais descritivo
         completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
         totalRevenue,
         avgTicket,
@@ -1572,6 +1581,11 @@ export function registerRoutes(app: Express): Server {
           amassado: serviceOrders.filter(order => order.serviceType === 'amassado').length,
           granizo: serviceOrders.filter(order => order.serviceType === 'granizo').length,
           outros: serviceOrders.filter(order => order.serviceType === 'outros').length,
+        },
+        serviceOrdersByStatus: {
+          open: serviceOrders.filter(order => order.status === 'open').length,
+          completed: serviceOrders.filter(order => order.status === 'completed').length,
+          cancelled: serviceOrders.filter(order => order.status === 'cancelled').length,
         },
         ...(req.user!.role === 'technician' ? technicianStats : {})
       };

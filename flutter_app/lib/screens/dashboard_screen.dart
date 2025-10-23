@@ -118,8 +118,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
-                  'Pendentes',
-                  _stats?['pendingOrders']?.toString() ?? '0',
+                  'Em Andamento',
+                  _stats?['inProgressOrders']?.toString() ?? '0',
                   Icons.hourglass_empty,
                   Colors.orange,
                   false, // Don't hide non-monetary value
@@ -192,6 +192,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             const SizedBox(height: 20),
+            
+            // Service Types Distribution
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.category,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Distribuição de Serviços',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildServiceTypesList(),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             
             // Service Orders Status
             Card(
@@ -285,6 +316,61 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return numValue.toStringAsFixed(decimals);
   }
 
+  Widget _buildServiceTypesList() {
+    final serviceTypes = _stats?['serviceTypes'] as Map? ?? {};
+    
+    if (serviceTypes.isEmpty) {
+      return const Text('Nenhum serviço registrado');
+    }
+
+    // Map service type names to Portuguese
+    final Map<String, String> typeNames = {
+      'amassado': 'Amassado',
+      'granizo': 'Granizo',
+      'outros': 'Outros',
+    };
+
+    final Map<String, Color> typeColors = {
+      'amassado': Colors.blue,
+      'granizo': Colors.green,
+      'outros': Colors.orange,
+    };
+
+    return Column(
+      children: serviceTypes.entries.map((entry) {
+        final name = typeNames[entry.key] ?? entry.key;
+        final color = typeColors[entry.key] ?? Colors.grey;
+        
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(name),
+                ],
+              ),
+              Chip(
+                label: Text('${entry.value}'),
+                backgroundColor: color.withOpacity(0.2),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   Widget _buildStatusList() {
     final statusCounts = _stats?['serviceOrdersByStatus'] as Map? ?? {};
     
@@ -292,17 +378,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const Text('Nenhuma ordem de serviço');
     }
 
+    // Localize status labels
+    final Map<String, String> statusLabels = {
+      'open': 'Em Andamento',
+      'completed': 'Concluídas',
+      'cancelled': 'Canceladas',
+    };
+
+    final Map<String, Color> statusColors = {
+      'open': Colors.orange,
+      'completed': Colors.green,
+      'cancelled': Colors.red,
+    };
+
     return Column(
       children: statusCounts.entries.map((entry) {
+        final label = statusLabels[entry.key] ?? entry.key;
+        final color = statusColors[entry.key] ?? Colors.grey;
+        
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(entry.key),
+              Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(label),
+                ],
+              ),
               Chip(
                 label: Text('${entry.value}'),
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                backgroundColor: color.withOpacity(0.2),
               ),
             ],
           ),

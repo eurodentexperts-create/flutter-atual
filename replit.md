@@ -107,6 +107,11 @@ Preferred communication style: Simple, everyday language.
 - Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status
 - Fixed TabController lifecycle in Settings: recreate controller in didChangeDependencies when user role changes to prevent length mismatch crashes
 
+**Recent Improvements (Oct 2025):**
+- **Theme System**: Created AppColors class with complete web app color palette parity (primary, success, destructive, status colors, service type colors, chart colors)
+- **Privacy Persistence**: Dashboard privacy toggle now persists across sessions using SharedPreferences with graceful error handling
+- **Visual Consistency**: All dashboard components now use AppColors for consistent theming (stat cards, service types, status indicators, revenue card)
+
 **Implementation Plan (12 tasks remaining in 3 phases):**
 
 **Phase 1 - Critical (2-3 weeks remaining):**

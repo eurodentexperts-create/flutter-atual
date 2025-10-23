@@ -54,8 +54,20 @@ Preferred communication style: Simple, everyday language.
 - **Build System**: GitHub Actions for automated APK compilation.
 - **Navigation**: Modular bottom navigation with 5 tabs mirroring web structure.
 - **Calendar**: Uses `table_calendar` package for scheduling.
-- **Completed Features**: Modular Navigation, Client Details, Service Order Create/Details/Edit, Budget Create/Details, Scheduling Screen, Settings Screen (Profile, Password, Users, Company tabs with role-based access).
-- **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings.
+- **Notifications**: Uses fluttertoast (v8.2.5) for consistent toast notifications replacing SnackBars.
+- **Completed Features**: 
+  - Modular Navigation
+  - Client Details
+  - Service Orders Module (COMPLETE WEB PARITY):
+    - List screen with search bar, 9 advanced filters (status/client/technician/service type/date range/value range), multi-field sorting (6 fields), client-side pagination (20/page)
+    - Inline creation modal
+    - Details screen with rich header, image gallery with zoom/swipe/delete, role-based status permissions
+    - Edit dialog with all fields
+    - Technician workflow: can move any non-completed status → in_progress, in_progress → completed, cannot downgrade completed
+  - Budget Create/Details
+  - Scheduling Screen
+  - Settings Screen (Profile, Password, Users, Company tabs with role-based access)
+- **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings, advanced filtering widget, image gallery viewer.
 
 ## External Dependencies
 

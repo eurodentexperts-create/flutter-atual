@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/service_order_provider.dart';
 import '../providers/client_provider.dart';
+import 'service_order_details_screen.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
   const ServiceOrdersScreen({super.key});
@@ -158,26 +159,26 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                                   if (order.notes != null && order.notes!.isNotEmpty)
                                     _buildInfoRow('Notas', order.notes!),
                                   const SizedBox(height: 12),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      TextButton.icon(
-                                        onPressed: () {
-                                        },
-                                        icon: const Icon(Icons.edit, size: 18),
-                                        label: const Text('Editar'),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      TextButton.icon(
-                                        onPressed: () {
-                                        },
-                                        icon: const Icon(Icons.delete, size: 18),
-                                        label: const Text('Excluir'),
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: Colors.red,
-                                        ),
-                                      ),
-                                    ],
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton.icon(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => ServiceOrderDetailsScreen(
+                                              serviceOrderId: order.id,
+                                            ),
+                                          ),
+                                        ).then((result) {
+                                          if (result == true) {
+                                            provider.fetchServiceOrders();
+                                          }
+                                        });
+                                      },
+                                      icon: const Icon(Icons.visibility),
+                                      label: const Text('Ver Detalhes'),
+                                    ),
                                   ),
                                 ],
                               ),

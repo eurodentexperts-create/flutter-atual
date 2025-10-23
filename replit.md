@@ -78,8 +78,10 @@ Preferred communication style: Simple, everyday language.
     - Backend: Added "open" alias in serviceOrdersByStatus for web compatibility (maps to "in_progress")
     - Flutter: Filters out "open" alias to show only "Em Andamento" (prevents duplicate display)
     - HTML/JSON Error: Implemented warm-up detection and automatic retry for Replit cold-start responses
-    - Error handling: Content-type check detects HTML responses, retries once after 2s delay
-    - UX: Loading spinner stays active during retry, friendly error messages
+    - Error handling: Content-type check detects HTML responses, retries up to 2 times with exponential backoff (2s, 3s)
+    - UX: Loading spinner stays active during retry, friendly error messages with "Try again" action
+    - Smart error display: Warm-up errors retry silently, real errors (network/auth) show immediately
+    - Data preservation: Previous data remains visible during retries for seamless UX
 
 #### Flutter Feature Parity Roadmap (Oct 2025)
 **Web Application Structure (20+ pages):**

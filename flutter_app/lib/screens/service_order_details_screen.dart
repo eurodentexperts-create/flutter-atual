@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -43,9 +44,9 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     });
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      final response = await apiService.get('/api/service-orders/${widget.serviceOrderId}');
-      final data = response['data'] ?? response;
+      final response = await ApiService.get('/api/service-orders/${widget.serviceOrderId}');
+      final responseData = jsonDecode(response.body);
+      final data = responseData['data'] ?? responseData;
       
       setState(() {
         _serviceOrder = ServiceOrder.fromJson(data);
@@ -82,8 +83,11 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     if (confirmed != true) return;
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.delete('/api/service-orders/${widget.serviceOrderId}');
+      final response = await ApiService.delete('/api/service-orders/${widget.serviceOrderId}');
+      
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Falha ao excluir ordem de serviço');
+      }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -102,10 +106,13 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
 
   Future<void> _changeStatus(String newStatus) async {
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.put('/api/service-orders/${widget.serviceOrderId}', {
+      final response = await ApiService.put('/api/service-orders/${widget.serviceOrderId}', {
         'status': newStatus,
       });
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar status');
+      }
       
       if (mounted) {
         setState(() => _hasChanges = true);
@@ -569,8 +576,6 @@ class _ServiceOrderEditScreenState extends State<ServiceOrderEditScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      
       final updateData = {
         'vehicle': _vehicleController.text.trim(),
         'plate': _plateController.text.trim().isEmpty ? null : _plateController.text.trim(),
@@ -586,7 +591,11 @@ class _ServiceOrderEditScreenState extends State<ServiceOrderEditScreen> {
         'notes': _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
       };
 
-      await apiService.put('/api/service-orders/${widget.serviceOrder.id}', updateData);
+      final response = await ApiService.put('/api/service-orders/${widget.serviceOrder.id}', updateData);
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar ordem de serviço');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

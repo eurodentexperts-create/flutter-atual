@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -34,27 +35,28 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      
       // Load schedules
-      final schedulesResponse = await apiService.get('/api/schedules');
-      final schedulesList = (schedulesResponse['data'] ?? schedulesResponse) as List;
+      final schedulesResponse = await ApiService.get('/api/schedules');
+      final schedulesData = jsonDecode(schedulesResponse.body);
+      final schedulesList = (schedulesData['data'] ?? schedulesData) as List;
       _schedules = schedulesList
           .map((json) => Schedule.fromJson(json))
           .where((s) => s.status != 'cancelled')
           .toList();
       
       // Load technicians
-      final usersResponse = await apiService.get('/api/users');
-      final usersList = (usersResponse['data'] ?? usersResponse) as List;
+      final usersResponse = await ApiService.get('/api/users');
+      final usersData = jsonDecode(usersResponse.body);
+      final usersList = (usersData['data'] ?? usersData) as List;
       _technicians = usersList
           .where((u) => u['role'] == 'technician')
           .map((u) => {'id': u['id'], 'name': u['name']})
           .toList();
       
       // Load clients
-      final clientsResponse = await apiService.get('/api/clients');
-      final clientsList = (clientsResponse['data'] ?? clientsResponse) as List;
+      final clientsResponse = await ApiService.get('/api/clients');
+      final clientsData = jsonDecode(clientsResponse.body);
+      final clientsList = (clientsData['data'] ?? clientsData) as List;
       _clients = clientsList
           .map((c) => {'id': c['id'], 'name': c['name'], 'location': c['location']})
           .toList();
@@ -380,7 +382,6 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final apiService = Provider.of<ApiService>(context, listen: false);
 
       final scheduleData = {
         'date': _selectedDate.toIso8601String(),
@@ -396,7 +397,11 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
         'createdBy': authProvider.user!.id,
       };
 
-      await apiService.post('/api/schedules', scheduleData);
+      final response = await ApiService.post('/api/schedules', scheduleData);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao criar agendamento');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -614,8 +619,11 @@ class _ScheduleDetailsDialog extends StatelessWidget {
 
   Future<void> _updateStatus(BuildContext context, String newStatus) async {
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.put('/api/schedules/${schedule.id}', {'status': newStatus});
+      final response = await ApiService.put('/api/schedules/${schedule.id}', {'status': newStatus});
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar status');
+      }
       
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

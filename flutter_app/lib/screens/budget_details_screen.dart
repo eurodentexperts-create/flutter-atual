@@ -35,9 +35,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     });
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      final response = await apiService.get('/api/budgets/${widget.budgetId}');
-      final data = response['data'] ?? response;
+      final response = await ApiService.get('/api/budgets/${widget.budgetId}');
+      final responseData = jsonDecode(response.body);
+      final data = responseData['data'] ?? responseData;
       
       _budget = Budget.fromJson(data);
       
@@ -86,8 +86,11 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     if (confirmed != true) return;
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.delete('/api/budgets/${widget.budgetId}');
+      final response = await ApiService.delete('/api/budgets/${widget.budgetId}');
+      
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Falha ao excluir orçamento');
+      }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -106,10 +109,13 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
 
   Future<void> _changeStatus(String newStatus) async {
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      await apiService.put('/api/budgets/${widget.budgetId}', {
+      final response = await ApiService.put('/api/budgets/${widget.budgetId}', {
         'status': newStatus,
       });
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar status');
+      }
       
       if (mounted) {
         setState(() => _hasChanges = true);
@@ -659,8 +665,6 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      
       final updateData = {
         'vehicle': _vehicleController.text.trim(),
         'plate': _plateController.text.trim().isEmpty ? null : _plateController.text.trim(),
@@ -673,7 +677,11 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
             : double.tryParse(_totalAWController.text.trim()),
       };
 
-      await apiService.put('/api/budgets/${widget.budget.id}', updateData);
+      final response = await ApiService.put('/api/budgets/${widget.budget.id}', updateData);
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao atualizar orçamento');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

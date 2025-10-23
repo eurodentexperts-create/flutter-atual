@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -34,16 +35,16 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
     });
 
     try {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      
       // Fetch client data
-      final clientResponse = await apiService.get('/api/clients/${widget.clientId}');
-      final clientData = clientResponse['data'] ?? clientResponse;
+      final clientResponse = await ApiService.get('/api/clients/${widget.clientId}');
+      final clientResponseData = jsonDecode(clientResponse.body);
+      final clientData = clientResponseData['data'] ?? clientResponseData;
       _client = Client.fromJson(clientData);
 
       // Fetch service orders for this client
-      final ordersResponse = await apiService.get('/api/service-orders/client/${widget.clientId}');
-      final ordersData = ordersResponse['data'] ?? ordersResponse;
+      final ordersResponse = await ApiService.get('/api/service-orders/client/${widget.clientId}');
+      final ordersResponseData = jsonDecode(ordersResponse.body);
+      final ordersData = ordersResponseData['data'] ?? ordersResponseData;
       
       if (ordersData is List) {
         _serviceOrders = ordersData.map((json) => ServiceOrder.fromJson(json)).toList();

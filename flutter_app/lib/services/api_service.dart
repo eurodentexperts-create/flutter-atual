@@ -60,7 +60,8 @@ class ApiService {
         headers: headers,
       ).timeout(_timeout);
 
-      if (response.statusCode == 401) {
+      // Only try to refresh token if this request requires authentication
+      if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth);
@@ -94,7 +95,8 @@ class ApiService {
         body: jsonEncode(body),
       ).timeout(_timeout);
 
-      if (response.statusCode == 401) {
+      // Only try to refresh token if this request requires authentication
+      if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth);
@@ -129,7 +131,8 @@ class ApiService {
         body: jsonEncode(body),
       ).timeout(_timeout);
 
-      if (response.statusCode == 401) {
+      // Only try to refresh token if this request requires authentication
+      if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth);
@@ -159,7 +162,8 @@ class ApiService {
         headers: headers,
       ).timeout(_timeout);
 
-      if (response.statusCode == 401) {
+      // Only try to refresh token if this request requires authentication
+      if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth);

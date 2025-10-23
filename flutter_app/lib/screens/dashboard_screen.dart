@@ -11,6 +11,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _stats;
   bool _isLoading = true;
+  bool _hideValues = false; // Privacy toggle
 
   @override
   void initState() {
@@ -51,7 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with greeting
+            // Header with title and actions
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -67,53 +68,75 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'Visão geral do sistema',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Colors.grey[600],
                       ),
                     ),
                   ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _loadStats,
-                  tooltip: 'Atualizar',
+                Row(
+                  children: [
+                    // Privacy toggle button
+                    IconButton(
+                      icon: Icon(
+                        _hideValues ? Icons.visibility_off : Icons.visibility,
+                        color: _hideValues ? Colors.grey : Theme.of(context).colorScheme.primary,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _hideValues = !_hideValues;
+                        });
+                      },
+                      tooltip: _hideValues ? 'Mostrar valores' : 'Ocultar valores',
+                    ),
+                    // Refresh button
+                    IconButton(
+                      icon: const Icon(Icons.refresh),
+                      onPressed: _loadStats,
+                      tooltip: 'Atualizar',
+                    ),
+                  ],
                 ),
               ],
             ),
             const SizedBox(height: 20),
             
-            // Stats Cards
+            // Stats Cards Grid - 2x2
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.4,
+              childAspectRatio: 1.2,
               children: [
                 _buildStatCard(
                   'Total de Ordens',
                   _stats?['totalOrders']?.toString() ?? '0',
                   Icons.build,
                   Colors.blue,
+                  false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Pendentes',
                   _stats?['pendingOrders']?.toString() ?? '0',
                   Icons.hourglass_empty,
                   Colors.orange,
+                  false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Concluídas',
                   _stats?['completedOrders']?.toString() ?? '0',
                   Icons.check_circle,
                   Colors.green,
+                  false, // Don't hide non-monetary value
                 ),
                 _buildStatCard(
                   'Ticket Médio',
                   '€ ${_formatNumber(_stats?['avgTicket'], 0)}',
                   Icons.euro,
                   Colors.purple,
+                  true, // Hide monetary value when privacy is on
                 ),
               ],
             ),
@@ -153,7 +176,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '€ ${_formatNumber(_stats?['totalRevenue'], 2)}',
+                            _hideValues 
+                                ? '€ •••••' 
+                                : '€ ${_formatNumber(_stats?['totalRevenue'], 2)}',
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                               color: Colors.green[900],
                               fontWeight: FontWeight.bold,
@@ -203,9 +228,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title, 
+    String value, 
+    IconData icon, 
+    Color color,
+    bool isMonetary,
+  ) {
+    // Show dots if privacy is on AND this is a monetary value
+    final displayValue = (_hideValues && isMonetary) ? '•••••' : value;
+    
     return Card(
       elevation: 2,
+      color: color.withOpacity(0.1),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -214,17 +249,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Icon(icon, size: 40, color: color),
             const SizedBox(height: 8),
             Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              displayValue,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -233,12 +271,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String _formatNumber(dynamic value, int decimals) {
-    if (value == null) return '0${decimals > 0 ? '.${"0" * decimals}' : ''}';
+    if (value == null) {
+      return decimals == 0 ? '0' : '0.${''.padRight(decimals, '0')}';
+    }
     
     // Try to parse as number if it's a string
     final num? numValue = value is num ? value : num.tryParse(value.toString());
     
-    if (numValue == null) return '0${decimals > 0 ? '.${"0" * decimals}' : ''}';
+    if (numValue == null) {
+      return decimals == 0 ? '0' : '0.${''.padRight(decimals, '0')}';
+    }
     
     return numValue.toStringAsFixed(decimals);
   }

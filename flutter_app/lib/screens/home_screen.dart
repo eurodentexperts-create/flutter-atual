@@ -91,86 +91,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            UserAccountsDrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              currentAccountPicture: CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Text(
-                  user?.name.substring(0, 1).toUpperCase() ?? 'U',
-                  style: TextStyle(
-                    fontSize: 24,
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              accountName: Text(user?.name ?? 'Usuário'),
-              accountEmail: Text(_getRoleLabel(user?.role ?? '')),
-            ),
-            ListTile(
-              leading: Icon(Icons.home, color: _selectedIndex == 0 ? Theme.of(context).colorScheme.primary : null),
-              title: Text('Home', style: TextStyle(fontWeight: _selectedIndex == 0 ? FontWeight.bold : FontWeight.normal)),
-              selected: _selectedIndex == 0,
-              onTap: () {
-                _onItemTapped(0);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.build, color: _selectedIndex == 1 ? Theme.of(context).colorScheme.primary : null),
-              title: Text('Produção', style: TextStyle(fontWeight: _selectedIndex == 1 ? FontWeight.bold : FontWeight.normal)),
-              selected: _selectedIndex == 1,
-              onTap: () {
-                _onItemTapped(1);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.attach_money, color: _selectedIndex == 2 ? Theme.of(context).colorScheme.primary : null),
-              title: Text('Financeiro', style: TextStyle(fontWeight: _selectedIndex == 2 ? FontWeight.bold : FontWeight.normal)),
-              selected: _selectedIndex == 2,
-              onTap: () {
-                _onItemTapped(2);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.bar_chart, color: _selectedIndex == 3 ? Theme.of(context).colorScheme.primary : null),
-              title: Text('Relatórios', style: TextStyle(fontWeight: _selectedIndex == 3 ? FontWeight.bold : FontWeight.normal)),
-              selected: _selectedIndex == 3,
-              onTap: () {
-                _onItemTapped(3);
-                Navigator.pop(context);
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: Icon(Icons.settings, color: _selectedIndex == 4 ? Theme.of(context).colorScheme.primary : null),
-              title: Text('Configurações', style: TextStyle(fontWeight: _selectedIndex == 4 ? FontWeight.bold : FontWeight.normal)),
-              selected: _selectedIndex == 4,
-              onTap: () {
-                _onItemTapped(4);
-                Navigator.pop(context);
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text('Sair', style: TextStyle(color: Colors.red)),
-              onTap: () {
-                Navigator.pop(context);
-                _handleLogout();
-              },
-            ),
-          ],
-        ),
-      ),
       body: IndexedStack(
         index: _selectedIndex,
         children: _mainScreens,
@@ -207,18 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  String _getRoleLabel(String role) {
-    switch (role) {
-      case 'administrator':
-        return 'Administrador';
-      case 'technician':
-        return 'Técnico';
-      case 'manager':
-        return 'Gerente';
-      default:
-        return role;
-    }
-  }
 }
 
 // MÓDULO PRODUÇÃO - Com sub-navegação

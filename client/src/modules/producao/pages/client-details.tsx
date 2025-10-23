@@ -82,7 +82,10 @@ export default function ClientDetails() {
   const ordersArray = Array.isArray(serviceOrders) ? serviceOrders : [];
   const totalOrders = ordersArray.length;
   const completedOrders = ordersArray.filter((order: any) => order.status === 'completed').length;
-  const pendingOrders = ordersArray.filter((order: any) => order.status === 'pending').length;
+  // Pending orders = orders NOT in final states (completed, invoiced, paid)
+  const pendingOrders = ordersArray.filter((order: any) => 
+    !['completed', 'invoiced', 'paid'].includes(order.status)
+  ).length;
   
   // Para administradores, usar preço administrativo quando disponível
   const getOrderValue = (order: any) => {

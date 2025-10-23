@@ -20,7 +20,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _loadStats() async {
     try {
-      final response = await ApiService.get('/api/analytics/summary');
+      final response = await ApiService.get('/api/dashboard-stats');
       final data = ApiService.handleResponse(response);
       
       setState(() {
@@ -67,27 +67,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               childAspectRatio: 1.5,
               children: [
                 _buildStatCard(
-                  'Clientes',
-                  _stats?['totalClients']?.toString() ?? '0',
-                  Icons.people,
+                  'Total de Ordens',
+                  _stats?['totalOrders']?.toString() ?? '0',
+                  Icons.build,
                   Colors.blue,
                 ),
                 _buildStatCard(
-                  'Ordens de Serviço',
-                  _stats?['totalServiceOrders']?.toString() ?? '0',
-                  Icons.build,
+                  'Pendentes',
+                  _stats?['pendingOrders']?.toString() ?? '0',
+                  Icons.hourglass_empty,
                   Colors.orange,
                 ),
                 _buildStatCard(
-                  'Orçamentos',
-                  _stats?['totalBudgets']?.toString() ?? '0',
-                  Icons.description,
+                  'Concluídas',
+                  _stats?['completedOrders']?.toString() ?? '0',
+                  Icons.check_circle,
                   Colors.green,
                 ),
                 _buildStatCard(
-                  'Faturas',
-                  _stats?['totalInvoices']?.toString() ?? '0',
-                  Icons.receipt_long,
+                  'Ticket Médio',
+                  '€ ${(_stats?['avgTicket'] ?? 0).toStringAsFixed(0)}',
+                  Icons.euro,
                   Colors.purple,
                 ),
               ],

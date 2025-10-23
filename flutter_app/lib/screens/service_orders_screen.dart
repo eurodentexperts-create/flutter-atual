@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/service_order_provider.dart';
 import '../providers/client_provider.dart';
+import '../providers/auth_provider.dart';
 import 'service_order_details_screen.dart';
+import 'add_service_order_screen.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
   const ServiceOrdersScreen({super.key});
@@ -197,10 +199,29 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         Positioned(
           right: 16,
           bottom: 16,
-          child: FloatingActionButton(
-            onPressed: () {
+          child: Consumer<AuthProvider>(
+            builder: (context, authProvider, _) {
+              // Only show FAB for admin and technician
+              if (authProvider.user?.role == 'manager') {
+                return const SizedBox.shrink();
+              }
+              
+              return FloatingActionButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddServiceOrderScreen(),
+                    ),
+                  ).then((result) {
+                    if (result == true) {
+                      context.read<ServiceOrderProvider>().fetchServiceOrders();
+                    }
+                  });
+                },
+                child: const Icon(Icons.add),
+              );
             },
-            child: const Icon(Icons.add),
           ),
         ),
       ],

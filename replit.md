@@ -82,16 +82,17 @@ Preferred communication style: Simple, everyday language.
 - Financeiro (3): Financial Records, Payment Management, Invoices
 - Relatórios (3): Analytics Dashboard, Detailed Reports, Audit Trail
 
-**Flutter Current State (16 screens):**
-✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Details + Edit**, Budgets List, **Budget Details + Edit + Image Gallery**, **Scheduling Calendar**, Financial, Invoices, Settings (stub)
+**Flutter Current State (17 screens):**
+✅ Splash, Login, Home (modular navigation), Dashboard, Clients List, **Client Details**, Service Orders List, **Service Order Create**, **Service Order Details + Edit**, Budgets List, **Budget Details + Edit + Image Gallery**, **Scheduling Calendar**, Financial, Invoices, Settings (4 tabs)
 
 **Completed Features (Jan 2026):**
 1. ✅ **Modular Navigation**: IndexedStack-based navigation with 5 tabs (Home, Produção, Financeiro, Relatórios, Settings), global AppBar, no nested Scaffolds, state preservation
 2. ✅ **Client Details Screen**: Full client info, 4 statistics cards (total/completed/pending orders, revenue), service history with role-based display
-3. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
-4. ✅ **Budget Details Screen**: Full budget viewing, image gallery (JSON parsing + fullscreen viewer with pinch-to-zoom), basic editing (vehicle, plate, chassis, values), status management, delete with confirmation, result propagation (Advanced features deferred: Cloudinary upload, vehicle damage grid editor, PDF generation)
-5. ✅ **Scheduling Screen**: Monthly calendar view using table_calendar package, period-specific colored markers (morning=green, afternoon=orange, full_day=blue), schedule creation form, status management (scheduled→confirmed→completed→cancelled), role-based permissions (admin/tech can manage, manager read-only), filter cancelled schedules
-6. ✅ **Settings Screen**: 4 tabs (Profile, Password, Users, Company) with dynamic TabController that rebuilds on user role changes, all users access Profile+Password tabs, admin-only access to Users+Company tabs, full CRUD for users (create/edit/delete with role assignment), profile management (name/username), password change with validation, basic company settings (name, NIF, address, email, phone)
+3. ✅ **Service Order Create**: Complete creation form matching web (12 fields: client, vehicle, plate/chassis, date, service type, worked parts multi-select, AW count with auto-calc, technician assignment, service/admin values, images up to 15), role-based field visibility (admin: all fields, technician: auto-assigned no admin fields, manager: FAB hidden), automatic granizo pricing (AW×3.5, tax calculation), image capture via camera/gallery with base64 conversion
+4. ✅ **Service Order Details + Edit**: Full CRUD with role-based permissions (admin: full, tech: edit+complete, manager: read-only), status management, result propagation for list refresh
+5. ✅ **Budget Details Screen**: Full budget viewing, image gallery (JSON parsing + fullscreen viewer with pinch-to-zoom), basic editing (vehicle, plate, chassis, values), status management, delete with confirmation, result propagation (Advanced features deferred: Cloudinary upload, vehicle damage grid editor, PDF generation)
+6. ✅ **Scheduling Screen**: Monthly calendar view using table_calendar package, period-specific colored markers (morning=green, afternoon=orange, full_day=blue), schedule creation form, status management (scheduled→confirmed→completed→cancelled), role-based permissions (admin/tech can manage, manager read-only), filter cancelled schedules
+7. ✅ **Settings Screen**: 4 tabs (Profile, Password, Users, Company) with dynamic TabController that rebuilds on user role changes, all users access Profile+Password tabs, admin-only access to Users+Company tabs, full CRUD for users (create/edit/delete with role assignment), profile management (name/username), password change with validation, basic company settings (name, NIF, address, email, phone)
 
 **Bug Fixes:**
 - Fixed pending orders calculation (web + mobile): now excludes final states instead of filtering for non-existent 'pending' status

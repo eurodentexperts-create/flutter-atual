@@ -1382,7 +1382,13 @@ export function registerRoutes(app: Express): Server {
       if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
       
       const validatedData = insertBudgetSchema.partial().parse(req.body);
-      const budget = await storageFacade.updateBudget(id, validatedData);
+      
+      // CRITICAL: Remove undefined fields to preserve existing data (e.g., images during partial updates)
+      const sanitizedData = Object.fromEntries(
+        Object.entries(validatedData).filter(([_, value]) => value !== undefined)
+      );
+      
+      const budget = await storageFacade.updateBudget(id, sanitizedData);
       
       // Create audit log
       await storageFacade.createAuditLog({

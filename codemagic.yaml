@@ -1,0 +1,140 @@
+workflows:
+  android-production:
+    name: Android Production Build
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      flutter: 3.16.7
+      groups:
+        - google_play
+      vars:
+        PACKAGE_NAME: "com.eurodent.gsa"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+    scripts:
+      - name: Set up keystore
+        script: |
+          echo $CM_KEYSTORE | base64 --decode > $CM_BUILD_DIR/keystore.jks
+      - name: Set up key properties
+        script: |
+          cat >> "$CM_BUILD_DIR/flutter_app/android/key.properties" <<EOF
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_BUILD_DIR/keystore.jks
+          EOF
+      - name: Get Flutter packages
+        script: |
+          cd flutter_app
+          flutter packages pub get
+      - name: Analyze code
+        script: |
+          cd flutter_app
+          flutter analyze --no-fatal-infos
+      - name: Build APK
+        script: |
+          cd flutter_app
+          flutter build apk --release --split-per-abi
+    artifacts:
+      - flutter_app/build/app/outputs/flutter-apk/*.apk
+      - flutter_app/build/app/outputs/bundle/**/*.aab
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
+
+  android-debug:
+    name: Android Debug Build
+    max_build_duration: 30
+    instance_type: mac_mini_m1
+    environment:
+      flutter: 3.16.7
+    triggering:
+      events:
+        - pull_request
+      branch_patterns:
+        - pattern: '*'
+          include: true
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          cd flutter_app
+          flutter packages pub get
+      - name: Analyze code
+        script: |
+          cd flutter_app
+          flutter analyze --no-fatal-infos
+      - name: Build Debug APK
+        script: |
+          cd flutter_app
+          flutter build apk --debug
+    artifacts:
+      - flutter_app/build/app/outputs/flutter-apk/*.apk
+
+  ios-production:
+    name: iOS Production Build
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: CodeMagic API Key
+    environment:
+      flutter: 3.16.7
+      xcode: latest
+      cocoapods: default
+      groups:
+        - app_store
+      vars:
+        BUNDLE_ID: "com.eurodent.gsa"
+        XCODE_WORKSPACE: "Runner.xcworkspace"
+        XCODE_SCHEME: "Runner"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: |
+          cd flutter_app/ios
+          xcode-project use-profiles
+      - name: Get Flutter packages
+        script: |
+          cd flutter_app
+          flutter packages pub get
+      - name: Install pods
+        script: |
+          cd flutter_app/ios
+          pod install
+      - name: Analyze code
+        script: |
+          cd flutter_app
+          flutter analyze --no-fatal-infos
+      - name: Build iOS
+        script: |
+          cd flutter_app
+          flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - flutter_app/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_app/flutter_drive.log
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID

@@ -16,27 +16,7 @@ class ServiceOrderProvider with ChangeNotifier {
     try {
       final response = await ApiService.get('/api/service-orders');
       final data = ApiService.handleResponse(response);
-      
-      // Handle both formats: direct array OR paginated {data: {items: [...]}}
-      List<dynamic> ordersList;
-      if (data is List) {
-        ordersList = data;
-      } else if (data is Map) {
-        if (data.containsKey('data')) {
-          final dataField = data['data'];
-          if (dataField is List) {
-            ordersList = dataField;
-          } else if (dataField is Map && dataField.containsKey('items')) {
-            ordersList = dataField['items'] as List;
-          } else {
-            ordersList = [];
-          }
-        } else {
-          ordersList = [];
-        }
-      } else {
-        ordersList = [];
-      }
+      final ordersList = ApiService.extractList(data);
       
       _serviceOrders = ordersList.map((json) => ServiceOrder.fromJson(json)).toList();
     } catch (e) {

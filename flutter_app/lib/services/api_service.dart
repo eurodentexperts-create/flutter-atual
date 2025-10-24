@@ -267,4 +267,26 @@ class ApiService {
       throw Exception('Erro ao processar resposta: $e');
     }
   }
+
+  /// Extracts a list from API response data that can be in multiple formats:
+  /// - Direct array: [...]
+  /// - Paginated object: {data: [...]}
+  /// - Paginated object with items: {data: {items: [...]}}
+  /// 
+  /// Returns an empty list if the format doesn't match any expected pattern.
+  static List<dynamic> extractList(dynamic data) {
+    if (data is List) {
+      return data;
+    } else if (data is Map) {
+      if (data.containsKey('data')) {
+        final dataField = data['data'];
+        if (dataField is List) {
+          return dataField;
+        } else if (dataField is Map && dataField.containsKey('items')) {
+          return dataField['items'] as List;
+        }
+      }
+    }
+    return [];
+  }
 }

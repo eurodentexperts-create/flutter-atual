@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
+import '../models/user.dart';
 import '../utils/service_order_utils.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/image_gallery_viewer.dart';

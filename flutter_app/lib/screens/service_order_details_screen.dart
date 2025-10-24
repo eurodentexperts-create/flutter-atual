@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
@@ -45,14 +47,25 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       setState(() {
         _serviceOrder = ServiceOrder.fromJson(data);
         
-        // Parse images
+        // Parse images with robust error handling - always reset to empty first
+        _imageUrls = [];
         if (data['images'] != null) {
           try {
-            final imageData = data['images'] is String 
-                ? jsonDecode(data['images']) 
-                : data['images'];
-            _imageUrls = (imageData as List).map((e) => e.toString()).toList();
+            var imageData = data['images'];
+            
+            // If it's a string, parse it as JSON
+            if (imageData is String) {
+              // Remove escape characters if present
+              imageData = imageData.replaceAll('\\', '');
+              imageData = jsonDecode(imageData);
+            }
+            
+            // Ensure it's a List
+            if (imageData is List) {
+              _imageUrls = imageData.map((e) => e.toString()).toList();
+            }
           } catch (e) {
+            print('Error parsing images: $e');
             _imageUrls = [];
           }
         }
@@ -71,16 +84,19 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar Exclusão'),
+        title: const Text('Excluir Ordem de Serviço'),
         content: const Text('Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancelar'),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Excluir'),
           ),
         ],
@@ -306,6 +322,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                               _buildServiceInfoCard(isAdmin),
                               const SizedBox(height: 16),
 
+                              // Worked Parts (only for 'amassado' with parts)
+                              if (_serviceOrder!.serviceType == 'amassado' && _hasWorkedParts())
+                                _buildWorkedPartsCard(),
+                              if (_serviceOrder!.serviceType == 'amassado' && _hasWorkedParts())
+                                const SizedBox(height: 16),
+
                               // Client & Technician
                               _buildPeopleCard(),
                               const SizedBox(height: 16),
@@ -453,6 +475,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
             if (_serviceOrder!.chassis != null)
               _buildInfoRow('Chassis', _serviceOrder!.chassis!),
             _buildInfoRow('Data', DateFormat('dd/MM/yyyy').format(_serviceOrder!.date)),
+            _buildInfoRow('Criado em', DateFormat('dd/MM/yyyy HH:mm').format(_serviceOrder!.createdAt)),
           ],
         ),
       ),
@@ -514,6 +537,93 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               _buildInfoRow('Cliente', _serviceOrder!.clientName!),
             if (_serviceOrder!.technicianName != null)
               _buildInfoRow('Técnico', _serviceOrder!.technicianName!),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Helper to check if worked parts exist and are not empty
+  bool _hasWorkedParts() {
+    if (_serviceOrder!.workedParts == null) return false;
+    
+    try {
+      var partsData = _serviceOrder!.workedParts!;
+      partsData = partsData.replaceAll('\\', '');
+      final parsed = jsonDecode(partsData);
+      if (parsed is List) {
+        return parsed.isNotEmpty;
+      }
+    } catch (e) {
+      return false;
+    }
+    return false;
+  }
+
+  Widget _buildWorkedPartsCard() {
+    // Parse worked parts
+    List<String> parts = [];
+    try {
+      if (_serviceOrder!.workedParts != null) {
+        var partsData = _serviceOrder!.workedParts!;
+        // Remove escape characters if present
+        partsData = partsData.replaceAll('\\', '');
+        final parsed = jsonDecode(partsData);
+        if (parsed is List) {
+          parts = parsed.map((e) => e.toString()).toList();
+        }
+      }
+    } catch (e) {
+      print('Error parsing worked parts: $e');
+    }
+
+    // Map values to Portuguese labels
+    final Map<String, String> partsLabels = {
+      'leftMudguard': 'Para-lama Esquerdo',
+      'hood': 'Capô',
+      'rightMudguard': 'Para-lama Direito',
+      'leftColumn': 'Coluna Esquerda',
+      'roof': 'Teto',
+      'rightColumn': 'Coluna Direita',
+      'leftFrontDoor': 'Porta Dianteira Esquerda',
+      'rightFrontDoor': 'Porta Dianteira Direita',
+      'leftRearDoor': 'Porta Traseira Esquerda',
+      'upperTrunk': 'Tampa Superior Mala',
+      'rightRearDoor': 'Porta Traseira Direita',
+      'leftSide': 'Lateral Esquerda',
+      'lowerTrunk': 'Tampa Inferior Mala',
+      'rightSide': 'Lateral Direita',
+    };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.build_circle, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Peças Trabalhadas',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: parts.map((part) {
+                final label = partsLabels[part] ?? part;
+                return Chip(
+                  label: Text(label, style: const TextStyle(fontSize: 12)),
+                  backgroundColor: Colors.blue.shade50,
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                );
+              }).toList(),
+            ),
           ],
         ),
       ),
@@ -597,7 +707,31 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
   late TextEditingController _notesController;
   
   String? _selectedServiceType;
+  String? _selectedStatus;
   bool _isSaving = false;
+  
+  // Images and worked parts
+  List<String> _editImages = []; // Existing images
+  List<File> _newImages = []; // New images to upload
+  List<String> _selectedParts = []; // Worked parts
+  
+  // Vehicle parts options
+  final List<Map<String, String>> _vehicleParts = [
+    {'value': 'leftMudguard', 'label': 'Para-lama Esquerdo'},
+    {'value': 'hood', 'label': 'Capô'},
+    {'value': 'rightMudguard', 'label': 'Para-lama Direito'},
+    {'value': 'leftColumn', 'label': 'Coluna Esquerda'},
+    {'value': 'roof', 'label': 'Teto'},
+    {'value': 'rightColumn', 'label': 'Coluna Direita'},
+    {'value': 'leftFrontDoor', 'label': 'Porta Dianteira Esquerda'},
+    {'value': 'rightFrontDoor', 'label': 'Porta Dianteira Direita'},
+    {'value': 'leftRearDoor', 'label': 'Porta Traseira Esquerda'},
+    {'value': 'upperTrunk', 'label': 'Tampa Superior Mala'},
+    {'value': 'rightRearDoor', 'label': 'Porta Traseira Direita'},
+    {'value': 'leftSide', 'label': 'Lateral Esquerda'},
+    {'value': 'lowerTrunk', 'label': 'Tampa Inferior Mala'},
+    {'value': 'rightSide', 'label': 'Lateral Direita'},
+  ];
 
   @override
   void initState() {
@@ -616,6 +750,49 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
     );
     _notesController = TextEditingController(text: widget.serviceOrder.notes ?? '');
     _selectedServiceType = widget.serviceOrder.serviceType;
+    _selectedStatus = widget.serviceOrder.status;
+    
+    // Load existing images
+    if (widget.serviceOrder.images != null) {
+      try {
+        final dynamic imagesData = widget.serviceOrder.images;
+        if (imagesData is String && imagesData.isNotEmpty) {
+          String cleanImageString = imagesData;
+          if (cleanImageString.startsWith('"') && cleanImageString.endsWith('"')) {
+            cleanImageString = cleanImageString.substring(1, cleanImageString.length - 1);
+          }
+          final parsed = jsonDecode(cleanImageString.replaceAll('\\"', '"'));
+          if (parsed is List) {
+            _editImages = List<String>.from(parsed);
+          }
+        } else if (imagesData is List) {
+          _editImages = List<String>.from(imagesData);
+        }
+      } catch (e) {
+        _editImages = [];
+      }
+    }
+    
+    // Load existing worked parts
+    if (widget.serviceOrder.workedParts != null) {
+      try {
+        final dynamic partsData = widget.serviceOrder.workedParts;
+        if (partsData is String && partsData.isNotEmpty) {
+          String cleanPartsString = partsData;
+          if (cleanPartsString.startsWith('"') && cleanPartsString.endsWith('"')) {
+            cleanPartsString = cleanPartsString.substring(1, cleanPartsString.length - 1);
+          }
+          final parsed = jsonDecode(cleanPartsString.replaceAll('\\"', '"'));
+          if (parsed is List) {
+            _selectedParts = List<String>.from(parsed);
+          }
+        } else if (partsData is List) {
+          _selectedParts = List<String>.from(partsData);
+        }
+      } catch (e) {
+        _selectedParts = [];
+      }
+    }
   }
 
   @override
@@ -630,17 +807,64 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
     super.dispose();
   }
 
+  Future<void> _pickImages() async {
+    final ImagePicker picker = ImagePicker();
+    final List<XFile> images = await picker.pickMultiImage();
+    
+    if (images.isNotEmpty) {
+      // Check total count
+      final totalImages = _editImages.length + _newImages.length + images.length;
+      if (totalImages > 15) {
+        ToastUtils.showError('Máximo de 15 imagens permitido');
+        return;
+      }
+      
+      setState(() {
+        _newImages.addAll(images.map((xfile) => File(xfile.path)));
+      });
+    }
+  }
+  
+  void _removeExistingImage(int index) {
+    setState(() {
+      _editImages.removeAt(index);
+    });
+  }
+  
+  void _removeNewImage(int index) {
+    setState(() {
+      _newImages.removeAt(index);
+    });
+  }
+
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
+    
+    // Validate workedParts for amassado
+    if (_selectedServiceType == 'amassado' && _selectedParts.isEmpty) {
+      ToastUtils.showError('Selecione pelo menos uma peça trabalhada');
+      return;
+    }
 
     setState(() => _isSaving = true);
 
     try {
+      // Combine existing and new images
+      final List<String> allImages = List<String>.from(_editImages);
+      
+      // Convert new images to base64
+      for (final file in _newImages) {
+        final bytes = await file.readAsBytes();
+        final base64Image = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        allImages.add(base64Image);
+      }
+      
       final updateData = {
         'vehicle': _vehicleController.text.trim(),
         'plate': _plateController.text.trim().isEmpty ? null : _plateController.text.trim(),
         'chassis': _chassisController.text.trim().isEmpty ? null : _chassisController.text.trim(),
         'serviceType': _selectedServiceType,
+        'status': _selectedStatus,
         'serviceValue': _serviceValueController.text.trim().isEmpty 
             ? null 
             : double.tryParse(_serviceValueController.text.trim()),
@@ -649,6 +873,8 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
             ? null
             : double.tryParse(_awCountController.text.trim()),
         'notes': _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+        'images': jsonEncode(allImages),
+        'workedParts': _selectedParts.isEmpty ? null : jsonEncode(_selectedParts),
       };
 
       final response = await ApiService.put('/api/service-orders/${widget.serviceOrder.id}', updateData);
@@ -744,42 +970,232 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           return null;
                         },
                       ),
+                      
+                      // Worked Parts (only for amassado) - MOVED UP before values
+                      if (_selectedServiceType == 'amassado') ...[
+                        const SizedBox(height: 16),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Peças Trabalhadas *',
+                              style: TextStyle(fontSize: 12, color: Colors.grey),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _vehicleParts.map((part) {
+                                final isSelected = _selectedParts.contains(part['value']);
+                                return FilterChip(
+                                  label: Text(part['label']!),
+                                  selected: isSelected,
+                                  onSelected: (selected) {
+                                    setState(() {
+                                      if (selected) {
+                                        _selectedParts.add(part['value']!);
+                                      } else {
+                                        _selectedParts.remove(part['value']);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ],
+                      
+                      // AW Count (only for granizo + administrator)
+                      if (_selectedServiceType == 'granizo' && widget.user.role == 'administrator') ...[
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _awCountController,
+                          decoration: const InputDecoration(
+                            labelText: 'AW (Granizo)',
+                            border: OutlineInputBorder(),
+                          ),
+                          keyboardType: TextInputType.number,
+                          onChanged: (value) {
+                            final awValue = double.tryParse(value);
+                            if (awValue != null && awValue > 0) {
+                              final calculatedAdminValue = awValue * 3.5;
+                              final afterTax = calculatedAdminValue * 0.73;
+                              final technicianValue = afterTax * 0.4;
+                              final roundedTechValue = (technicianValue * 10).ceil() / 10;
+                              
+                              setState(() {
+                                _adminValueController.text = calculatedAdminValue.toStringAsFixed(2);
+                                _serviceValueController.text = roundedTechValue.toStringAsFixed(2);
+                              });
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                      
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _serviceValueController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Valor Base (€)',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
+                          helperText: widget.user.role == 'technician' 
+                              ? 'Técnicos não podem editar o preço'
+                              : null,
                         ),
                         keyboardType: TextInputType.number,
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _adminValueController,
-                        decoration: const InputDecoration(
-                          labelText: 'Valor Admin (€) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        keyboardType: TextInputType.number,
+                        enabled: widget.user.role != 'technician',
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Campo obrigatório';
                           }
-                          if (double.tryParse(value.trim()) == null) {
-                            return 'Valor inválido';
-                          }
                           return null;
                         },
                       ),
+                      
+                      // Admin value (hidden for technicians)
+                      if (widget.user.role != 'technician') ...[
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _adminValueController,
+                          decoration: const InputDecoration(
+                            labelText: 'Valor Admin (€)',
+                            border: OutlineInputBorder(),
+                          ),
+                          keyboardType: TextInputType.number,
+                        ),
+                      ],
+                      
+                      // Status dropdown
                       const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _awCountController,
+                      DropdownButtonFormField<String>(
+                        value: _selectedStatus,
                         decoration: const InputDecoration(
-                          labelText: 'AW Count',
+                          labelText: 'Status *',
                           border: OutlineInputBorder(),
                         ),
-                        keyboardType: TextInputType.number,
+                        items: const [
+                          DropdownMenuItem(value: 'pending', child: Text('Pendente')),
+                          DropdownMenuItem(value: 'in_progress', child: Text('Em Progresso')),
+                          DropdownMenuItem(value: 'completed', child: Text('Concluído')),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedStatus = value);
+                        },
+                        validator: (value) {
+                          if (value == null) return 'Campo obrigatório';
+                          return null;
+                        },
                       ),
+                      
+                      // Images section
+                      const SizedBox(height: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Imagens',
+                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                              Text(
+                                '${_editImages.length + _newImages.length}/15',
+                                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          
+                          // Display existing and new images
+                          if (_editImages.isNotEmpty || _newImages.isNotEmpty)
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                              itemCount: _editImages.length + _newImages.length,
+                              itemBuilder: (context, index) {
+                                final isExisting = index < _editImages.length;
+                                
+                                if (isExisting) {
+                                  // Existing image
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.memory(
+                                        base64Decode(_editImages[index].split(',').last),
+                                        fit: BoxFit.cover,
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: GestureDetector(
+                                          onTap: () => _removeExistingImage(index),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.red,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                } else {
+                                  // New image
+                                  final newIndex = index - _editImages.length;
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.file(
+                                        _newImages[newIndex],
+                                        fit: BoxFit.cover,
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: GestureDetector(
+                                          onTap: () => _removeNewImage(newIndex),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.red,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+                              },
+                            ),
+                          
+                          const SizedBox(height: 8),
+                          
+                          // Add images button
+                          if (_editImages.length + _newImages.length < 15)
+                            OutlinedButton.icon(
+                              onPressed: _pickImages,
+                              icon: const Icon(Icons.add_photo_alternate),
+                              label: const Text('Adicionar Imagens'),
+                            ),
+                        ],
+                      ),
+                      
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _notesController,
@@ -801,8 +1217,14 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: _saveChanges,
-                              icon: const Icon(Icons.save),
+                              onPressed: _isSaving ? null : _saveChanges,
+                              icon: _isSaving 
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : const Icon(Icons.save),
                               label: const Text('Salvar'),
                             ),
                           ),

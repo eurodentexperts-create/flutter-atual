@@ -69,7 +69,9 @@ Preferred communication style: Simple, everyday language.
   - Scheduling Screen
   - Settings Screen (Profile, Password, Users, Company tabs with role-based access)
 - **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings, advanced filtering widget, image gallery viewer, robust API response parsing.
-- **Recent Fixes** (Oct 2025): Fixed critical parsing bug where dropdowns showed "Cliente não encontrado" by implementing flexible API response unwrapping via centralized `ApiService.extractList()` helper, ensuring client/technician data loads correctly across all screens and providers.
+- **Recent Fixes** (Oct 2025): 
+  - Fixed critical parsing bug where dropdowns showed "Cliente não encontrado" by implementing flexible API response unwrapping via centralized `ApiService.extractList()` helper, ensuring client/technician data loads correctly across all screens and providers.
+  - Fixed image preservation during status updates: Backend now sanitizes update payloads to remove undefined fields, preventing Drizzle from overwriting existing images/data during partial updates (affects service orders and budgets).
 
 ## External Dependencies
 

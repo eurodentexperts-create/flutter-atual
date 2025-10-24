@@ -26,6 +26,16 @@ class BudgetProvider with ChangeNotifier {
     }
   }
 
+  Future<Budget> getBudgetById(int id) async {
+    try {
+      final response = await ApiService.get('/api/budgets/$id');
+      final data = ApiService.handleResponse(response);
+      return Budget.fromJson(data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<void> createBudget(Map<String, dynamic> budgetData) async {
     try {
       final response = await ApiService.post('/api/budgets', budgetData);

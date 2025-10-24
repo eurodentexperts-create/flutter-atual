@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +8,7 @@ import '../models/budget.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../utils/budget_utils.dart';
+import '../utils/toast_utils.dart';
 import '../widgets/budget_filters.dart';
 import 'budget_details_screen.dart';
 import 'add_budget_screen.dart';
@@ -321,11 +321,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                 ],
                               ),
                             )
-                          : RefreshIndicator(
-                              onRefresh: () => budgetProvider.fetchBudgets(),
-                              child: Column(
-                                children: [
-                                  Expanded(
+                          : Column(
+                              children: [
+                                Expanded(
+                                  child: RefreshIndicator(
+                                    onRefresh: () => budgetProvider.fetchBudgets(),
                                     child: ListView.builder(
                                       padding: const EdgeInsets.symmetric(horizontal: 16),
                                       itemCount: paginatedBudgets.length,
@@ -335,40 +335,40 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                       },
                                     ),
                                   ),
+                                ),
 
-                                  // Pagination controls
-                                  if (totalPages > 1)
-                                    Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            'Página $_currentPage de $totalPages (${filteredBudgets.length} itens)',
-                                            style: const TextStyle(fontSize: 12),
-                                          ),
-                                          Row(
-                                            children: [
-                                              IconButton(
-                                                onPressed: _currentPage > 1
-                                                    ? () => setState(() => _currentPage--)
-                                                    : null,
-                                                icon: const Icon(Icons.chevron_left),
-                                              ),
-                                              Text('$_currentPage'),
-                                              IconButton(
-                                                onPressed: _currentPage < totalPages
-                                                    ? () => setState(() => _currentPage++)
-                                                    : null,
-                                                icon: const Icon(Icons.chevron_right),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                // Pagination controls
+                                if (totalPages > 1)
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Página $_currentPage de $totalPages (${filteredBudgets.length} itens)',
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                        Row(
+                                          children: [
+                                            IconButton(
+                                              onPressed: _currentPage > 1
+                                                  ? () => setState(() => _currentPage--)
+                                                  : null,
+                                              icon: const Icon(Icons.chevron_left),
+                                            ),
+                                            Text('$_currentPage'),
+                                            IconButton(
+                                              onPressed: _currentPage < totalPages
+                                                  ? () => setState(() => _currentPage++)
+                                                  : null,
+                                              icon: const Icon(Icons.chevron_right),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                ],
-                              ),
+                                  ),
+                              ],
                             ),
                 ),
               ],
@@ -440,142 +440,179 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => BudgetDetailsScreen(budgetId: budget.id),
-            ),
-          ).then((result) {
-            if (result == true) {
-              context.read<BudgetProvider>().fetchBudgets();
-            }
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Left: Budget number + status badge
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Text(
-                          '#ORC-${budget.id.toString().padLeft(3, '0')}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: statusColor.withOpacity(0.3)),
-                          ),
-                          child: Text(
-                            statusName,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: statusColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Right: Value
-                  if (budget.totalValue != null && !isManager)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.euro, size: 14, color: AppColors.success),
-                            const SizedBox(width: 2),
-                            Text(
-                              budget.totalValue!.toStringAsFixed(2),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: AppColors.success,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              // Client name
-              Text(
-                budget.clientName ?? 'Cliente não encontrado',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 4),
-
-              // Vehicle + plate
-              Text(
-                '${budget.vehicle}${budget.plate != null ? ' - ${budget.plate}' : ''}',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[600],
-                ),
-              ),
-              
-              // Chassis if available
-              if (budget.chassis != null && budget.chassis!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    'Chassi: ${budget.chassis}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[500],
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                ),
-              
-              const SizedBox(height: 8),
-
-              // Bottom row: date + created date
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Left: Budget number + status badge
+                Expanded(
+                  child: Row(
                     children: [
-                      const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                      const SizedBox(width: 4),
                       Text(
-                        DateFormat('dd/MM/yyyy').format(budget.date),
-                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        '#ORC-${budget.id.toString().padLeft(3, '0')}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: statusColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: statusColor.withOpacity(0.3)),
+                        ),
+                        child: Text(
+                          statusName,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  Text(
-                    'Criado: ${DateFormat('dd/MM/yyyy').format(budget.createdAt)}',
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
+
+                // Right: Value
+                if (budget.totalValue != null && !isManager)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.euro, size: 14, color: AppColors.success),
+                          const SizedBox(width: 2),
+                          Text(
+                            budget.totalValue!.toStringAsFixed(2),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Client name
+            Text(
+              budget.clientName ?? 'Cliente não encontrado',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+
+            // Vehicle + plate
+            Text(
+              '${budget.vehicle}${budget.plate != null ? ' - ${budget.plate}' : ''}',
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.grey[600],
+              ),
+            ),
+            
+            // Chassis if available
+            if (budget.chassis != null && budget.chassis!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Chassi: ${budget.chassis}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey[500],
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
+            
+            const SizedBox(height: 8),
+
+            // Bottom row: date + created date
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Text(
+                      DateFormat('dd/MM/yyyy').format(budget.date),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Criado: ${DateFormat('dd/MM/yyyy').format(budget.createdAt)}',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
+              ],
+            ),
+            
+            const SizedBox(height: 12),
+
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BudgetDetailsScreen(budgetId: budget.id),
+                        ),
+                      ).then((result) {
+                        if (result == true) {
+                          context.read<BudgetProvider>().fetchBudgets();
+                        }
+                      });
+                    },
+                    icon: const Icon(Icons.visibility, size: 18),
+                    label: const Text('Ver Detalhes'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      try {
+                        await context.read<BudgetProvider>().getBudgetById(budget.id);
+                        if (context.mounted) {
+                          ToastUtils.showSuccess('PDF baixado com sucesso');
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ToastUtils.showError('Erro ao baixar PDF: $e');
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.picture_as_pdf, size: 18),
+                    label: const Text('Download PDF'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

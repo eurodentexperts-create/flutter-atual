@@ -59,7 +59,27 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
       if (authProvider.user != null) {
         final response = await ApiService.get('/api/users');
         final responseData = jsonDecode(response.body);
-        final usersList = (responseData['data'] ?? responseData) as List;
+        
+        // Handle both formats: direct array OR paginated {data: {items: [...]}}
+        List<dynamic> usersList;
+        if (responseData is List) {
+          usersList = responseData;
+        } else if (responseData is Map) {
+          if (responseData.containsKey('data')) {
+            final data = responseData['data'];
+            if (data is List) {
+              usersList = data;
+            } else if (data is Map && data.containsKey('items')) {
+              usersList = data['items'] as List;
+            } else {
+              usersList = [];
+            }
+          } else {
+            usersList = [];
+          }
+        } else {
+          usersList = [];
+        }
         
         setState(() {
           _technicians = usersList

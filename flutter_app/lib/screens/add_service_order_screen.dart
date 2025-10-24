@@ -81,14 +81,55 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       // Load clients
       final clientsResponse = await ApiService.get('/api/clients');
       final clientsData = jsonDecode(clientsResponse.body);
-      final clientsList = (clientsData['data'] ?? clientsData) as List;
+      
+      // Handle both formats: direct array OR paginated {data: {items: [...]}}
+      List<dynamic> clientsList;
+      if (clientsData is List) {
+        clientsList = clientsData;
+      } else if (clientsData is Map) {
+        if (clientsData.containsKey('data')) {
+          final data = clientsData['data'];
+          if (data is List) {
+            clientsList = data;
+          } else if (data is Map && data.containsKey('items')) {
+            clientsList = data['items'] as List;
+          } else {
+            clientsList = [];
+          }
+        } else {
+          clientsList = [];
+        }
+      } else {
+        clientsList = [];
+      }
       
       // Load technicians (only if admin)
       List<Map<String, dynamic>> techniciansList = [];
       if (authProvider.user?.role == 'administrator') {
         final usersResponse = await ApiService.get('/api/users');
         final usersData = jsonDecode(usersResponse.body);
-        final usersList = (usersData['data'] ?? usersData) as List;
+        
+        // Handle both formats: direct array OR paginated {data: {items: [...]}}
+        List<dynamic> usersList;
+        if (usersData is List) {
+          usersList = usersData;
+        } else if (usersData is Map) {
+          if (usersData.containsKey('data')) {
+            final data = usersData['data'];
+            if (data is List) {
+              usersList = data;
+            } else if (data is Map && data.containsKey('items')) {
+              usersList = data['items'] as List;
+            } else {
+              usersList = [];
+            }
+          } else {
+            usersList = [];
+          }
+        } else {
+          usersList = [];
+        }
+        
         techniciansList = usersList
             .where((u) => u['role'] == 'technician' || u['role'] == 'administrator')
             .map((u) => u as Map<String, dynamic>)

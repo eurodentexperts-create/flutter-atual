@@ -15,9 +15,30 @@ class ClientProvider with ChangeNotifier {
 
     try {
       final response = await ApiService.get('/api/clients');
-      final data = ApiService.handleResponse(response) as List;
+      final data = ApiService.handleResponse(response);
       
-      _clients = data.map((json) => Client.fromJson(json)).toList();
+      // Handle both formats: direct array OR paginated {data: {items: [...]}}
+      List<dynamic> clientsList;
+      if (data is List) {
+        clientsList = data;
+      } else if (data is Map) {
+        if (data.containsKey('data')) {
+          final dataField = data['data'];
+          if (dataField is List) {
+            clientsList = dataField;
+          } else if (dataField is Map && dataField.containsKey('items')) {
+            clientsList = dataField['items'] as List;
+          } else {
+            clientsList = [];
+          }
+        } else {
+          clientsList = [];
+        }
+      } else {
+        clientsList = [];
+      }
+      
+      _clients = clientsList.map((json) => Client.fromJson(json)).toList();
     } catch (e) {
       rethrow;
     } finally {

@@ -394,7 +394,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
             if (!isManager)
               Positioned(
                 right: 16,
-                bottom: 16,
+                bottom: 80,
                 child: FloatingActionButton(
                   onPressed: () {
                     Navigator.push(

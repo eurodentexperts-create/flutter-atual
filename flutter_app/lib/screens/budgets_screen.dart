@@ -622,7 +622,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     icon: const Icon(Icons.picture_as_pdf, size: 18),
                     label: const Text('Download PDF'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.error,
+                      foregroundColor: AppColors.destructive,
                     ),
                   ),
                 ),

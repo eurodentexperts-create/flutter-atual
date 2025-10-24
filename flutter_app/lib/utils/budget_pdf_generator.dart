@@ -7,7 +7,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import '../models/budget.dart';
 import '../models/client.dart';
-import '../theme/app_colors.dart';
 import 'dart:convert';
 
 class BudgetPdfGenerator {
@@ -218,10 +217,10 @@ class BudgetPdfGenerator {
               pw.Container(
                 padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: pw.BoxDecoration(
-                  color: PdfColor.fromHex(statusColor).flatten(0.15),
+                  color: PdfColor.fromHex(statusColor),
                   borderRadius: pw.BorderRadius.circular(12),
                   border: pw.Border.all(
-                    color: PdfColor.fromHex(statusColor).flatten(0.3),
+                    color: PdfColor.fromHex(statusColor),
                     width: 1,
                   ),
                 ),

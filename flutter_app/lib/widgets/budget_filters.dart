@@ -263,7 +263,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                       icon: const Icon(Icons.clear),
                       label: const Text('Limpar Filtros'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
+                        foregroundColor: AppColors.destructive,
                       ),
                     ),
                 ],

@@ -7,11 +7,11 @@ class BudgetUtils {
       case 'draft':
         return Colors.grey;
       case 'sent':
-        return AppColors.info;
+        return Colors.blue;
       case 'approved':
         return AppColors.success;
       case 'rejected':
-        return AppColors.error;
+        return AppColors.destructive;
       default:
         return Colors.grey;
     }

@@ -49,6 +49,7 @@ Preferred communication style: Simple, everyday language.
 - **Architecture**: Flutter app → Express.js API (HTTPS) → Turso Database (LibSQL).
 - **Authentication**: JWT-based with secure token storage.
 - **API Integration**: All endpoints accessed via ApiService with automatic token refresh and retry logic.
+- **API Response Parsing**: Centralized `ApiService.extractList()` helper handles multiple response formats (direct arrays, `{data: [...]}`, `{data: {items: [...]}}`), eliminating parsing errors and ensuring consistency across all API consumers.
 - **Error Handling**: User-friendly error messages and null-safety validation.
 - **Security**: Lazy initialization of FlutterSecureStorage, explicit null checks, and auto-refresh token only on authenticated requests.
 - **Build System**: GitHub Actions for automated APK compilation.
@@ -67,7 +68,8 @@ Preferred communication style: Simple, everyday language.
   - Budget Create/Details
   - Scheduling Screen
   - Settings Screen (Profile, Password, Users, Company tabs with role-based access)
-- **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings, advanced filtering widget, image gallery viewer.
+- **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings, advanced filtering widget, image gallery viewer, robust API response parsing.
+- **Recent Fixes** (Oct 2025): Fixed critical parsing bug where dropdowns showed "Cliente não encontrado" by implementing flexible API response unwrapping via centralized `ApiService.extractList()` helper, ensuring client/technician data loads correctly across all screens and providers.
 
 ## External Dependencies
 

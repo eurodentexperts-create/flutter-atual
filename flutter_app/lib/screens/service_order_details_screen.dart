@@ -214,10 +214,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   }
 
   void _showEditDialog() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => ServiceOrderEditDialog(
         serviceOrder: _serviceOrder!,
+        user: authProvider.user!,
       ),
     );
     
@@ -686,10 +688,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
 // Edit Dialog (inline)
 class ServiceOrderEditDialog extends StatefulWidget {
   final ServiceOrder serviceOrder;
+  final User user;
 
   const ServiceOrderEditDialog({
     super.key,
     required this.serviceOrder,
+    required this.user,
   });
 
   @override

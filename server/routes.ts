@@ -770,7 +770,13 @@ export function registerRoutes(app: Express): Server {
       
       const validatedData = insertServiceOrderSchema.partial().parse(processedData);
       
-      const serviceOrder = await storageFacade.updateServiceOrder(id, validatedData);
+      // CRITICAL: Remove undefined fields to preserve existing data (e.g., images during status-only updates)
+      // This prevents Drizzle from overwriting columns with null when fields are absent from the request
+      const sanitizedData = Object.fromEntries(
+        Object.entries(validatedData).filter(([_, value]) => value !== undefined)
+      );
+      
+      const serviceOrder = await storageFacade.updateServiceOrder(id, sanitizedData);
       
       if (!serviceOrder) {
         return res.status(404).json({ message: "Service order not found after update" });

@@ -3,6 +3,7 @@ workflows:
     name: Android Production Build
     max_build_duration: 60
     instance_type: mac_mini_m1
+    working_directory: flutter_app
     environment:
       flutter: 3.16.7
       groups:
@@ -22,7 +23,7 @@ workflows:
           echo $CM_KEYSTORE | base64 --decode > $CM_BUILD_DIR/keystore.jks
       - name: Set up key properties
         script: |
-          cat >> "$CM_BUILD_DIR/flutter_app/android/key.properties" <<EOF
+          cat >> "$CM_BUILD_DIR/android/key.properties" <<EOF
           storePassword=$CM_KEYSTORE_PASSWORD
           keyPassword=$CM_KEY_PASSWORD
           keyAlias=$CM_KEY_ALIAS
@@ -30,19 +31,16 @@ workflows:
           EOF
       - name: Get Flutter packages
         script: |
-          cd flutter_app
           flutter packages pub get
       - name: Analyze code
         script: |
-          cd flutter_app
           flutter analyze --no-fatal-infos
       - name: Build APK
         script: |
-          cd flutter_app
           flutter build apk --release --split-per-abi
     artifacts:
-      - flutter_app/build/app/outputs/flutter-apk/*.apk
-      - flutter_app/build/app/outputs/bundle/**/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/bundle/**/*.aab
     publishing:
       email:
         recipients:
@@ -55,6 +53,7 @@ workflows:
     name: Android Debug Build
     max_build_duration: 30
     instance_type: mac_mini_m1
+    working_directory: flutter_app
     environment:
       flutter: 3.16.7
     triggering:
@@ -66,23 +65,21 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: |
-          cd flutter_app
           flutter packages pub get
       - name: Analyze code
         script: |
-          cd flutter_app
           flutter analyze --no-fatal-infos
       - name: Build Debug APK
         script: |
-          cd flutter_app
           flutter build apk --debug
     artifacts:
-      - flutter_app/build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/flutter-apk/*.apk
 
   ios-production:
     name: iOS Production Build
     max_build_duration: 60
     instance_type: mac_mini_m1
+    working_directory: flutter_app
     integrations:
       app_store_connect: CodeMagic API Key
     environment:
@@ -105,28 +102,25 @@ workflows:
     scripts:
       - name: Set up code signing settings on Xcode project
         script: |
-          cd flutter_app/ios
+          cd ios
           xcode-project use-profiles
       - name: Get Flutter packages
         script: |
-          cd flutter_app
           flutter packages pub get
       - name: Install pods
         script: |
-          cd flutter_app/ios
+          cd ios
           pod install
       - name: Analyze code
         script: |
-          cd flutter_app
           flutter analyze --no-fatal-infos
       - name: Build iOS
         script: |
-          cd flutter_app
           flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
     artifacts:
-      - flutter_app/build/ios/ipa/*.ipa
+      - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-      - flutter_app/flutter_drive.log
+      - flutter_drive.log
     publishing:
       email:
         recipients:

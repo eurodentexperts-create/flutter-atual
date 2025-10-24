@@ -17,7 +17,18 @@
 3. Conecte seu repositório Git
 4. Selecione o repositório **gsa-automotive**
 
-### 2. Configurar Workflows
+### 2. Configuração Automática
+
+✅ **O arquivo `codemagic.yaml` já está configurado!**
+
+O CodeMagic irá:
+- Detectar automaticamente o arquivo `codemagic.yaml` na raiz
+- Usar o diretório `flutter_app/` como working directory
+- Executar os workflows configurados
+
+**Não é necessário configuração manual na interface!**
+
+### 3. Configurar Workflows
 
 O arquivo `codemagic.yaml` já está configurado com 3 workflows:
 

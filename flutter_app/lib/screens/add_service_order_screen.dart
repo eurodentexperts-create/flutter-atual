@@ -113,10 +113,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   }
 
   void _calculatePrices() {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    if (_serviceType == 'granizo' && 
-        authProvider.user?.role == 'administrator' &&
-        _awCountController.text.isNotEmpty) {
+    if (_serviceType == 'granizo' && _awCountController.text.isNotEmpty) {
       try {
         final awValue = double.parse(_awCountController.text);
         if (awValue > 0) {
@@ -249,37 +246,57 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     // Validations
     if (_selectedClientId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um cliente'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Por favor, selecione um cliente'), backgroundColor: Colors.orange),
       );
       return;
     }
 
-    if (_serviceType.isEmpty) {
+    if (_vehicleController.text.trim().isEmpty || _serviceType.isEmpty || _serviceValueController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione o tipo de serviço'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Preencha os campos obrigatórios'), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha placa OU chassi'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Preencha placa ou chassi'), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_serviceType == 'amassado' && _selectedParts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione as peças trabalhadas para serviço de amassado'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Selecione as peças trabalhadas'), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_selectedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Adicione pelo menos 1 imagem'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Adicione pelo menos uma imagem'), backgroundColor: Colors.orange),
       );
       return;
+    }
+    
+    // Validate service value
+    final parsedServiceValue = double.tryParse(_serviceValueController.text.trim());
+    if (parsedServiceValue == null || parsedServiceValue < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Por favor, insira um valor de serviço válido (número maior ou igual a 0)'), backgroundColor: Colors.orange),
+      );
+      return;
+    }
+    
+    // Validate admin value if provided
+    if (_adminValueController.text.trim().isNotEmpty) {
+      final parsedAdminValue = double.tryParse(_adminValueController.text.trim());
+      if (parsedAdminValue == null || parsedAdminValue < 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Por favor, insira um valor administrativo válido (número maior ou igual a 0)'), backgroundColor: Colors.orange),
+        );
+        return;
+      }
     }
 
     setState(() => _isSaving = true);
@@ -293,13 +310,12 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         imageUrls.add(base64Image);
       }
 
-      // Parse values
-      final serviceValue = double.tryParse(_serviceValueController.text) ?? 0.0;
-      final adminValue = _adminValueController.text.isNotEmpty 
-          ? double.tryParse(_adminValueController.text) 
+      // Use already validated values
+      final adminValue = _adminValueController.text.trim().isNotEmpty 
+          ? double.parse(_adminValueController.text.trim())
           : null;
-      final awCount = _awCountController.text.isNotEmpty 
-          ? double.tryParse(_awCountController.text) 
+      final awCount = _awCountController.text.trim().isNotEmpty 
+          ? double.parse(_awCountController.text.trim())
           : null;
 
       final data = {
@@ -310,7 +326,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         'chassis': _chassisController.text.trim().isNotEmpty ? _chassisController.text.trim() : null,
         'serviceType': _serviceType,
         'date': _selectedDate.toIso8601String(),
-        'serviceValue': serviceValue,
+        'serviceValue': parsedServiceValue,
         if (adminValue != null) 'adminValue': adminValue,
         if (awCount != null) 'awCount': awCount,
         'images': jsonEncode(imageUrls),
@@ -325,7 +341,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ordem de serviço criada com sucesso')),
+          const SnackBar(content: Text('Ordem criada com sucesso'), backgroundColor: Colors.green),
         );
         Navigator.pop(context, true); // Return true to refresh list
       }
@@ -390,7 +406,6 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 );
               }).toList(),
               onChanged: (value) => setState(() => _selectedClientId = value),
-              validator: (value) => value == null ? 'Campo obrigatório' : null,
             ),
             const SizedBox(height: 16),
 
@@ -402,12 +417,6 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 border: OutlineInputBorder(),
                 hintText: 'Ex: BMW X5 2020',
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Campo obrigatório';
-                }
-                return null;
-              },
             ),
             const SizedBox(height: 16),
 
@@ -485,39 +494,65 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 DropdownMenuItem(value: 'outros', child: Text('Outros')),
               ],
               onChanged: (value) => setState(() => _serviceType = value ?? ''),
-              validator: (value) => value == null || value.isEmpty ? 'Campo obrigatório' : null,
             ),
             const SizedBox(height: 16),
 
             // Peças Trabalhadas (only for 'amassado')
             if (_serviceType == 'amassado') ...[
-              InkWell(
-                onTap: _showPartsSelector,
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: 'Peças Trabalhadas *',
-                    border: const OutlineInputBorder(),
-                    errorText: _serviceType == 'amassado' && _selectedParts.isEmpty 
-                        ? 'Selecione pelo menos uma peça' 
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _selectedParts.isEmpty 
-                              ? 'Selecionar peças...' 
-                              : '${_selectedParts.length} peças selecionadas',
-                          style: TextStyle(
-                            color: _selectedParts.isEmpty ? Colors.grey : null,
-                          ),
-                        ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: _showPartsSelector,
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Peças Trabalhadas *',
+                        border: OutlineInputBorder(),
                       ),
-                      const Icon(Icons.arrow_drop_down),
-                    ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _selectedParts.isEmpty 
+                                  ? 'Selecionar peças...' 
+                                  : '${_selectedParts.length} peças selecionadas',
+                              style: TextStyle(
+                                color: _selectedParts.isEmpty ? Colors.grey : null,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  if (_selectedParts.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _selectedParts.map((partValue) {
+                        final partLabel = _vehicleParts
+                            .firstWhere((p) => p['value'] == partValue)['label']!;
+                        return Chip(
+                          label: Text(
+                            partLabel,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          deleteIcon: const Icon(Icons.close, size: 18),
+                          onDeleted: () {
+                            setState(() {
+                              _selectedParts.remove(partValue);
+                            });
+                          },
+                          backgroundColor: Colors.blue.shade50,
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
               ),
               const SizedBox(height: 16),
             ],
@@ -530,10 +565,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   labelText: 'AW (Granizo)',
                   border: OutlineInputBorder(),
                   hintText: 'Número de AW',
-                  helperText: 'Preço calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
+                  helperText: 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
                   helperMaxLines: 2,
                 ),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
               const SizedBox(height: 16),
             ],
@@ -547,24 +582,26 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
                 value: _selectedTechnicianId,
                 items: _technicians.map((tech) {
+                  final isCurrentUser = tech['id'] == authProvider.user?.id;
                   return DropdownMenuItem<int>(
                     value: tech['id'],
                     child: Text(
-                      '${tech['name']}${tech['id'] == authProvider.user?.id ? ' (Você)' : ''}',
+                      '${tech['name']}${isCurrentUser ? ' (Você)' : ''}',
                     ),
                   );
                 }).toList(),
                 onChanged: (value) => setState(() => _selectedTechnicianId = value),
-                validator: (value) => value == null ? 'Campo obrigatório' : null,
+                validator: (value) => value == null ? 'Selecione um técnico' : null,
               )
             else
               TextFormField(
                 decoration: const InputDecoration(
-                  labelText: 'Técnico Responsável',
+                  labelText: 'Técnico Responsável *',
                   border: OutlineInputBorder(),
                 ),
                 initialValue: authProvider.user?.name ?? '',
                 enabled: false,
+                style: const TextStyle(color: Colors.grey),
               ),
             const SizedBox(height: 16),
 
@@ -576,17 +613,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 border: OutlineInputBorder(),
                 hintText: '0.00',
               ),
-              keyboardType: TextInputType.numberWithOptions(decimal: true),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Campo obrigatório';
-                }
-                final numValue = double.tryParse(value);
-                if (numValue == null || numValue < 0) {
-                  return 'Valor inválido';
-                }
-                return null;
-              },
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
             const SizedBox(height: 16),
 

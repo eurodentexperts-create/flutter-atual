@@ -337,10 +337,12 @@ export function registerRoutes(app: Express): Server {
         // Technicians can only see their own service orders
         serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
         
-        // Hide admin value for technicians
+        // Hide admin value and add clientName/technicianName for technicians
         serviceOrders = serviceOrders.map(order => ({
           ...order,
-          adminValue: undefined
+          adminValue: undefined,
+          clientName: order.client?.name,
+          technicianName: order.technician?.name,
         }));
       } else if (req.user!.role === 'manager') {
         console.log('API: Fetching orders for manager with client access');
@@ -356,15 +358,24 @@ export function registerRoutes(app: Express): Server {
         const allOrders = await storageFacade.getAllServiceOrders();
         serviceOrders = allOrders.filter(order => allowedClientIds.includes(order.clientId));
         
-        // Remover informações financeiras para gestores
+        // Remover informações financeiras e adicionar clientName/technicianName para gestores
         serviceOrders = serviceOrders.map(order => ({
           ...order,
           serviceValue: undefined,
-          adminValue: undefined
+          adminValue: undefined,
+          clientName: order.client?.name,
+          technicianName: order.technician?.name,
         }));
       } else {
         console.log('API: Fetching all orders for admin');
         serviceOrders = await storageFacade.getAllServiceOrders();
+        
+        // Add clientName/technicianName for admins
+        serviceOrders = serviceOrders.map(order => ({
+          ...order,
+          clientName: order.client?.name,
+          technicianName: order.technician?.name,
+        }));
       }
       
       console.log('API: Service orders fetched successfully:', serviceOrders.length);
@@ -382,6 +393,13 @@ export function registerRoutes(app: Express): Server {
     try {
       const clientId = parseInt(req.params.clientId);
       let serviceOrders = await storageFacade.getServiceOrdersByClient(clientId);
+      
+      // Add clientName and technicianName to all orders
+      serviceOrders = serviceOrders.map(order => ({
+        ...order,
+        clientName: order.client?.name,
+        technicianName: order.technician?.name,
+      }));
       
       // For managers, remove financial information and check client access
       if (req.user!.role === 'manager') {
@@ -538,6 +556,13 @@ export function registerRoutes(app: Express): Server {
         return res.status(403).json({ message: "Access denied" });
       }
       
+      // Add clientName and technicianName for compatibility
+      const enrichedServiceOrder = {
+        ...serviceOrder,
+        clientName: serviceOrder.client?.name,
+        technicianName: serviceOrder.technician?.name,
+      };
+      
       // For managers, check client access and hide financial information
       if (req.user!.role === 'manager') {
         let allowedClientIds: number[] = [];
@@ -556,7 +581,7 @@ export function registerRoutes(app: Express): Server {
         
         // Remove financial information for managers
         const serviceOrderForManager = {
-          ...serviceOrder,
+          ...enrichedServiceOrder,
           serviceValue: undefined,
           adminValue: undefined
         };
@@ -566,13 +591,13 @@ export function registerRoutes(app: Express): Server {
       // For technicians, hide admin value
       if (req.user!.role === 'technician') {
         const serviceOrderForTechnician = {
-          ...serviceOrder,
+          ...enrichedServiceOrder,
           adminValue: undefined
         };
         return res.json(serviceOrderForTechnician);
       }
       
-      res.json(serviceOrder);
+      res.json(enrichedServiceOrder);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch service order" });
     }

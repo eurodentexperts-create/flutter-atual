@@ -9,6 +9,7 @@ import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../utils/budget_utils.dart';
 import '../utils/toast_utils.dart';
+import '../utils/budget_pdf_generator.dart';
 import '../widgets/budget_filters.dart';
 import 'budget_details_screen.dart';
 import 'add_budget_screen.dart';
@@ -148,6 +149,32 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     });
 
     return filtered;
+  }
+
+  Future<void> _handleDownloadPDF(BuildContext context, Budget budget) async {
+    try {
+      ToastUtils.showInfo('Gerando PDF...');
+      
+      final clientProvider = context.read<ClientProvider>();
+      final clients = clientProvider.clients;
+      
+      final client = clients.firstWhere(
+        (c) => c.id == budget.clientId,
+        orElse: () => throw Exception('Cliente não encontrado'),
+      );
+      
+      final pdfFile = await BudgetPdfGenerator.generatePdf(budget, client);
+      
+      await BudgetPdfGenerator.savePdf(pdfFile);
+      
+      if (context.mounted) {
+        ToastUtils.showSuccess('PDF gerado com sucesso!');
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ToastUtils.showError('Erro ao gerar PDF: $e');
+      }
+    }
   }
 
   @override
@@ -591,18 +618,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () async {
-                      try {
-                        await context.read<BudgetProvider>().getBudgetById(budget.id);
-                        if (context.mounted) {
-                          ToastUtils.showSuccess('PDF baixado com sucesso');
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ToastUtils.showError('Erro ao baixar PDF: $e');
-                        }
-                      }
-                    },
+                    onPressed: () => _handleDownloadPDF(context, budget),
                     icon: const Icon(Icons.picture_as_pdf, size: 18),
                     label: const Text('Download PDF'),
                     style: OutlinedButton.styleFrom(

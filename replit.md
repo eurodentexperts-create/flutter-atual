@@ -65,7 +65,12 @@ Preferred communication style: Simple, everyday language.
     - Details screen with rich header, image gallery with zoom/swipe/delete, role-based status permissions
     - Edit dialog with all fields
     - Technician workflow: can move any non-completed status → in_progress, in_progress → completed, cannot downgrade completed
-  - Budget Create/Details
+  - Budgets Module (COMPLETE WEB PARITY):
+    - List screen with search bar, 6 advanced filters (status/client/date range/value range), multi-field sorting (5 fields: date/client/status/value/vehicle), client-side pagination (20/page)
+    - Professional PDF generation with native sharing (logo, client info, vehicle details, images)
+    - Inline creation modal
+    - Details screen with image gallery
+    - Note: Technician/service type filters intentionally excluded (budgets schema lacks these fields)
   - Scheduling Screen
   - Settings Screen (Profile, Password, Users, Company tabs with role-based access)
 - **Improvements**: Web app color palette parity, persistent privacy toggle, consistent visual theming, centralized utility class for service order mappings, advanced filtering widget, image gallery viewer, robust API response parsing.

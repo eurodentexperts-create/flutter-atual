@@ -89,6 +89,15 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           vsync: this,
         );
         
+        if (_currentUser?.role == 'administrator') {
+          _tabListener = () {
+            setState(() {
+              _currentPage = 1;
+            });
+          };
+          _tabController?.addListener(_tabListener!);
+        }
+        
         _loadData();
       } else {
         setState(() {
@@ -249,13 +258,22 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   }
   
   List<PaymentRequest> _getPaginatedRequests(List<PaymentRequest> requests) {
-    final start = (_currentPage - 1) * _itemsPerPage;
-    final end = start + _itemsPerPage;
+    if (requests.isEmpty) return [];
     
-    return requests.sublist(
-      start,
-      end > requests.length ? requests.length : end,
-    );
+    final totalPages = _getTotalPages(requests);
+    if (_currentPage > totalPages) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() {
+          _currentPage = 1;
+        });
+      });
+      return requests.sublist(0, _itemsPerPage.clamp(0, requests.length));
+    }
+    
+    final start = (_currentPage - 1) * _itemsPerPage;
+    final end = (start + _itemsPerPage).clamp(0, requests.length);
+    
+    return requests.sublist(start, end);
   }
   
   Map<String, dynamic> get _statistics {

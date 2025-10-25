@@ -1,0 +1,138 @@
+Run cd flutter_app
+  
+Running Gradle task 'assembleDebug'...                          
+Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 33.0.1 accepted.
+Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" ready.
+Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
+Checking the license for package Android SDK Platform 33 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 33 accepted.
+Preparing "Install Android SDK Platform 33 (revision 3)".
+"Install Android SDK Platform 33 (revision 3)" ready.
+Installing Android SDK Platform 33 in /usr/local/lib/android/sdk/platforms/android-33
+"Install Android SDK Platform 33 (revision 3)" complete.
+"Install Android SDK Platform 33 (revision 3)" finished.
+Checking the license for package Android SDK Platform 30 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 30 accepted.
+Preparing "Install Android SDK Platform 30 (revision 3)".
+"Install Android SDK Platform 30 (revision 3)" ready.
+Installing Android SDK Platform 30 in /usr/local/lib/android/sdk/platforms/android-30
+"Install Android SDK Platform 30 (revision 3)" complete.
+"Install Android SDK Platform 30 (revision 3)" finished.
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/base/axis_chart/axis_chart_data.dart:1469:43: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (strokeWidth != 0.0 && strokeColor.a != 0.0) {
+                                          ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/base/axis_chart/axis_chart_data.dart:1566:43: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (strokeWidth != 0.0 && strokeColor.a != 0.0) {
+                                          ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/line_chart/line_chart_data.dart:549:35: Error: The method 'withValues' isn't defined for the class 'MaterialColor'.
+ - 'MaterialColor' is from 'package:flutter/src/material/colors.dart' ('/opt/hostedtoolcache/flutter/stable-3.16.7-x64/packages/flutter/lib/src/material/colors.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'withValues'.
+                ? Colors.blueGrey.withValues(alpha: 0.5)
+                                  ^^^^^^^^^^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/line_chart/line_chart_data.dart:605:35: Error: The method 'withValues' isn't defined for the class 'MaterialColor'.
+ - 'MaterialColor' is from 'package:flutter/src/material/colors.dart' ('/opt/hostedtoolcache/flutter/stable-3.16.7-x64/packages/flutter/lib/src/material/colors.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'withValues'.
+                ? Colors.blueGrey.withValues(alpha: 0.5)
+                                  ^^^^^^^^^^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/radar_chart/radar_chart_data.dart:301:46: Error: The method 'withValues' isn't defined for the class 'MaterialColor'.
+ - 'MaterialColor' is from 'package:flutter/src/material/colors.dart' ('/opt/hostedtoolcache/flutter/stable-3.16.7-x64/packages/flutter/lib/src/material/colors.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'withValues'.
+        fillColor = fillColor ?? Colors.cyan.withValues(alpha: 0.2),
+                                             ^^^^^^^^^^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/color_extension.dart:9:20: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+      _floatToInt8(a),
+                   ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/color_extension.dart:10:21: Error: The getter 'r' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'r'.
+      (_floatToInt8(r) * value).round(),
+                    ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/color_extension.dart:11:21: Error: The getter 'g' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'g'.
+      (_floatToInt8(g) * value).round(),
+                    ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/color_extension.dart:12:21: Error: The getter 'b' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'b'.
+      (_floatToInt8(b) * value).round(),
+                    ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/base/axis_chart/axis_chart_painter.dart:159:30: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (data.backgroundColor.a == 0.0) {
+                             ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/border_extension.dart:12:20: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (left.color.a == 0.0 &&
+                   ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/border_extension.dart:13:19: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+        top.color.a == 0.0 &&
+                  ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/border_extension.dart:14:21: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+        right.color.a == 0.0 &&
+                    ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/border_extension.dart:15:22: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+        bottom.color.a == 0.0) {
+                     ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/bar_chart/bar_chart_painter.dart:339:56: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+          if (borderSide.width > 0 && borderSide.color.a > 0) {
+                                                       ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/bar_chart/bar_chart_painter.dart:636:71: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (stackItem.borderSide.width == 0 || stackItem.borderSide.color.a == 0) {
+                                                                      ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/line_chart/line_chart_painter.dart:1001:47: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (!barData.show || barData.shadow.color.a == 0.0) {
+                                              ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/extensions/paint_extension.dart:8:21: Error: The method 'withValues' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing method, or defining a method named 'withValues'.
+      color = color.withValues(alpha: 0);
+                    ^^^^^^^^^^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/pie_chart/pie_chart_painter.dart:146:38: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+            section.borderSide.color.a != 0.0) {
+                                     ^
+../../../../.pub-cache/hosted/pub.dev/fl_chart-0.71.0/lib/src/chart/pie_chart/pie_chart_painter.dart:332:69: Error: The getter 'a' isn't defined for the class 'Color'.
+ - 'Color' is from 'dart:ui'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'a'.
+    if (section.borderSide.width != 0.0 && section.borderSide.color.a != 0.0) {
+                                                                    ^
+Target kernel_snapshot failed: Exception
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command '/opt/hostedtoolcache/flutter/stable-3.16.7-x64/bin/flutter'' finished with non-zero exit value 1
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 3m 31s
+Running Gradle task 'assembleDebug'...                            212.4s
+Gradle task assembleDebug failed with exit code 1
+Error: Process completed with exit code 1.

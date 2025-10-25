@@ -43,7 +43,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   PaymentRequest? _selectedPaymentRequest;
   bool _isDetailDialogOpen = false;
   
-  int? _rejectingRequestId;
   String _rejectNotes = '';
   final _rejectNotesController = TextEditingController();
   
@@ -336,8 +335,8 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     
     final clientMap = <int, Map<String, dynamic>>{};
     for (var order in technicianOrders) {
-      if (order.clientId != null && order.clientName != null) {
-        clientMap[order.clientId!] = {
+      if (order.clientName != null) {
+        clientMap[order.clientId] = {
           'id': order.clientId,
           'name': order.clientName,
         };
@@ -421,7 +420,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       if (response.statusCode == 200) {
         ToastUtils.showSuccess(loc.translate('request_rejected_success'));
         setState(() {
-          _rejectingRequestId = null;
           _rejectNotes = '';
           _rejectNotesController.clear();
         });
@@ -953,9 +951,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              setState(() {
-                                _rejectingRequestId = request.id;
-                              });
                               _showRejectDialog(request.id);
                             },
                             icon: const Icon(Icons.close, size: 16),
@@ -1069,7 +1064,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           TextButton(
             onPressed: () {
               setState(() {
-                _rejectingRequestId = null;
                 _rejectNotes = '';
                 _rejectNotesController.clear();
               });
@@ -1452,7 +1446,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('${loc.translate('client')}: ${order.clientName ?? loc.translate('unknown')}'),
-                              Text('${loc.translate('vehicle')}: ${order.vehicle ?? loc.translate('unknown')}'),
+                              Text('${loc.translate('vehicle')}: ${order.vehicle}'),
                               Text('${loc.translate('base_value')}: €${order.serviceValue?.toStringAsFixed(2) ?? '0.00'}'),
                             ],
                           ),

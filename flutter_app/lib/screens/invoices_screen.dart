@@ -3,8 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/invoice_provider.dart';
 import '../models/invoice.dart';
-import '../models/service_order.dart';
-import '../models/user.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
 

@@ -1163,6 +1163,56 @@ export function registerRoutes(app: Express): Server {
           // Continua mesmo com erro no upload da imagem
         }
       }
+
+      // Processar imagens do orçamento (campo images)
+      console.log("Processing budget images...", req.body.images);
+      if (req.body.images) {
+        try {
+          let processedImages: string[] = [];
+          
+          // Se images é uma string JSON, fazer parse
+          let imagesToProcess: string[];
+          if (typeof req.body.images === 'string') {
+            imagesToProcess = JSON.parse(req.body.images);
+          } else if (Array.isArray(req.body.images)) {
+            imagesToProcess = req.body.images;
+          } else {
+            imagesToProcess = [];
+          }
+          
+          console.log("Images to process:", imagesToProcess.length);
+          
+          // Upload de cada imagem para o Cloudinary
+          for (const image of imagesToProcess) {
+            if (typeof image === 'string') {
+              // Se é uma URL base64, fazer upload
+              if (image.startsWith('data:image')) {
+                try {
+                  const uploadedUrl = await uploadImage(image, 'orcamentos/images');
+                  processedImages.push(uploadedUrl);
+                  console.log("Budget image uploaded successfully to Cloudinary");
+                } catch (uploadError) {
+                  console.error("Error uploading budget image:", uploadError);
+                  // Continua processando as outras imagens
+                }
+              } 
+              // Se já é uma URL do Cloudinary, manter
+              else if (image.includes('cloudinary.com') || image.startsWith('http')) {
+                processedImages.push(image);
+              }
+            }
+          }
+          
+          // Atualizar o campo images com as URLs processadas
+          req.body.images = JSON.stringify(processedImages);
+          console.log("Final processed images count:", processedImages.length);
+          
+        } catch (error) {
+          console.error("Error processing budget images:", error);
+          // Em caso de erro, manter valor original ou definir como array vazio
+          req.body.images = JSON.stringify([]);
+        }
+      }
       
       console.log("About to validate with schema...");
       const validatedData = insertBudgetSchema.parse(req.body);

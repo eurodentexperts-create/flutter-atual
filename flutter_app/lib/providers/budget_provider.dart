@@ -15,7 +15,8 @@ class BudgetProvider with ChangeNotifier {
 
     try {
       final response = await ApiService.get('/api/budgets');
-      final data = ApiService.handleResponse(response) as List;
+      final responseData = ApiService.handleResponse(response);
+      final data = ApiService.extractList(responseData);
       
       _budgets = data.map((json) => Budget.fromJson(json)).toList();
     } catch (e) {

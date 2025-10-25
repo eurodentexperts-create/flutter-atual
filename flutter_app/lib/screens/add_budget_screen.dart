@@ -28,31 +28,19 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   List<Map<String, dynamic>> _clients = [];
   bool _isLoadingData = true;
 
-  // Grid de peças do veículo (3x5)
-  final List<List<String>> _vehiclePartsKeys = [
-    ['pLamaE', 'capo', 'pLamaD'],           // Para-lamas e Capô
-    ['colunaE', 'teto', 'colunaD'],         // Colunas e Teto
-    ['pDiantE', '', 'pDiantD'],             // Portas Dianteiras + Imagem do Veículo
-    ['pTrasE', 'pMalasS', 'pTrasD'],        // Portas Traseiras e Porta Malas Superior
-    ['lateralE', 'pMalasI', 'lateralD']     // Laterais e Porta Malas Inferior
+  // Grid de peças do veículo (3x5) - usando mesma estrutura do web
+  final List<List<String>> _vehiclePartsGrid = [
+    ['Para-lama Esq.', 'Capô', 'Para-lama Dir.'],
+    ['Coluna Esq.', 'Teto', 'Coluna Dir.'],
+    ['Porta Diant. Esq.', '', 'Porta Diant. Dir.'],
+    ['Porta Tras. Esq.', 'P. Malas Sup.', 'Porta Tras. Dir.'],
+    ['Lateral Esq.', 'P. Malas Inf.', 'Lateral Dir.']
   ];
 
-  final Map<String, String> _partLabels = {
-    'pLamaE': 'Para-lama Esquerdo',
-    'capo': 'Capô',
-    'pLamaD': 'Para-lama Direito',
-    'colunaE': 'Coluna Esquerda',
-    'teto': 'Teto',
-    'colunaD': 'Coluna Direita',
-    'pDiantE': 'Porta Dianteira Esquerda',
-    'pDiantD': 'Porta Dianteira Direita',
-    'pTrasE': 'Porta Traseira Esquerda',
-    'pMalasS': 'Porta Malas Superior',
-    'pTrasD': 'Porta Traseira Direita',
-    'lateralE': 'Lateral Esquerda',
-    'pMalasI': 'Porta Malas Inferior',
-    'lateralD': 'Lateral Direita',
-  };
+  // Gera chave compatível com web: part_rowIndex_colIndex
+  String _getPartKey(int rowIndex, int colIndex) {
+    return 'part_${rowIndex}_$colIndex';
+  }
 
   // Tipos de dano
   final List<Map<String, dynamic>> _damageTypes = [
@@ -191,15 +179,6 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     });
   }
 
-  String _getPartKey(int rowIndex, int colIndex) {
-    // Return empty string for center cell (vehicle image)
-    if (rowIndex == 2 && colIndex == 1) {
-      return '';
-    }
-    // Return the semantic key from the grid
-    return _vehiclePartsKeys[rowIndex][colIndex];
-  }
-
   Future<void> _saveBudget() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -327,8 +306,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       );
     }
 
-    // Get the semantic part key
-    final partKey = _vehiclePartsKeys[rowIndex][colIndex];
+    // Get part key compatible with web (part_rowIndex_colIndex)
+    final partKey = _getPartKey(rowIndex, colIndex);
+    final partLabel = _vehiclePartsGrid[rowIndex][colIndex];
     final partData = _vehicleDamageData[partKey] ?? {};
 
     return Container(
@@ -343,7 +323,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         children: [
           // Part name
           Text(
-            _partLabels[partKey] ?? partKey,
+            partLabel,
             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
             maxLines: 2,

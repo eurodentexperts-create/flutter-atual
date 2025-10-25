@@ -542,31 +542,19 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
   }
 
   Widget _buildVehicleDamageCard() {
-    // Grid de peças do veículo (3x5)
-    final List<List<String>> vehiclePartsKeys = [
-      ['pLamaE', 'capo', 'pLamaD'],
-      ['colunaE', 'teto', 'colunaD'],
-      ['pDiantE', '', 'pDiantD'],
-      ['pTrasE', 'pMalasS', 'pTrasD'],
-      ['lateralE', 'pMalasI', 'lateralD']
+    // Grid de peças do veículo (3x5) - compatível com web
+    final List<List<String>> vehiclePartsGrid = [
+      ['Para-lama Esq.', 'Capô', 'Para-lama Dir.'],
+      ['Coluna Esq.', 'Teto', 'Coluna Dir.'],
+      ['Porta Diant. Esq.', '', 'Porta Diant. Dir.'],
+      ['Porta Tras. Esq.', 'P. Malas Sup.', 'Porta Tras. Dir.'],
+      ['Lateral Esq.', 'P. Malas Inf.', 'Lateral Dir.']
     ];
 
-    final Map<String, String> partLabels = {
-      'pLamaE': 'Para-lama Esq.',
-      'capo': 'Capô',
-      'pLamaD': 'Para-lama Dir.',
-      'colunaE': 'Coluna Esq.',
-      'teto': 'Teto',
-      'colunaD': 'Coluna Dir.',
-      'pDiantE': 'Porta Diant. Esq.',
-      'pDiantD': 'Porta Diant. Dir.',
-      'pTrasE': 'Porta Tras. Esq.',
-      'pMalasS': 'P. Malas Sup.',
-      'pTrasD': 'Porta Tras. Dir.',
-      'lateralE': 'Lateral Esq.',
-      'pMalasI': 'P. Malas Inf.',
-      'lateralD': 'Lateral Dir.',
-    };
+    // Gera chave compatível com web: part_rowIndex_colIndex
+    String getPartKey(int rowIndex, int colIndex) {
+      return 'part_${rowIndex}_$colIndex';
+    }
 
     final List<Map<String, dynamic>> damageTypes = [
       {'value': '20', 'label': '20', 'color': Colors.blue},
@@ -604,10 +592,11 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
               itemBuilder: (context, index) {
                 final rowIndex = index ~/ 3;
                 final colIndex = index % 3;
-                final partKey = vehiclePartsKeys[rowIndex][colIndex];
+                final partLabel = vehiclePartsGrid[rowIndex][colIndex];
+                final partKey = getPartKey(rowIndex, colIndex);
 
                 // Center cell (vehicle icon placeholder)
-                if (partKey.isEmpty) {
+                if (partLabel.isEmpty) {
                   return Container(
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey[300]!),
@@ -636,7 +625,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          partLabels[partKey] ?? partKey,
+                          partLabel,
                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey[400]),
                           textAlign: TextAlign.center,
                         ),
@@ -658,7 +647,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        partLabels[partKey] ?? partKey,
+                        partLabel,
                         style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                         maxLines: 2,

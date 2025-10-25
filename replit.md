@@ -31,6 +31,16 @@ Preferred communication style: Simple, everyday language.
 - **Geolocation**: Uses standard browser `navigator.geolocation` API.
 - **In-App Debug Logging**: Comprehensive logging system with in-memory storage, terminal-style UI, search, filtering, and export capabilities.
 - **Regression Testing**: Comprehensive test suite using Vitest to prevent critical bugs, specifically data preservation during partial updates, covering `BaseService.sanitizeUpdate()` and all services with update methods.
+- **Security Hardening** (Oct 25, 2025): Comprehensive security measures implemented:
+  - **Rate Limiting**: IP-based (100 req/15min API-wide) and auth-specific (5 attempts/15min on login) using `express-rate-limit`
+  - **Brute-Force Protection**: Dual-layer account lockout system (5 failed attempts = 30 min lockout) with automatic cleanup
+  - **Input Validation**: Zod validation on all user management endpoints (create/update/profile/password) prevents data injection
+  - **Refresh Token Rotation**: Tokens auto-rotate on each refresh, reducing replay window from 30 days to ~15 minutes
+  - **Payload Limits**: Reduced from 50MB to 10MB to prevent DoS attacks
+  - **Log Sanitization**: Automatic redaction of sensitive fields (passwords, tokens, secrets) in all API logs
+  - **Security Headers**: Helmet.js provides XSS, clickjacking, and MIME-sniffing protection
+  - **Environment-Based CORS**: HTTP localhost only in dev, HTTPS-only in production
+  - **Proxy Trust**: Configured for accurate IP detection behind load balancers/proxies
 
 ### Feature Specifications
 - **Database Schema**: Includes Users, Clients, Service Orders, Budgets (with image uploads), Financial Records, Payment Requests, Audit Logs, and Refresh Tokens.
@@ -64,3 +74,4 @@ Preferred communication style: Simple, everyday language.
 - **UI Components**: shadcn/ui
 - **Build Tools**: Vite, TypeScript, Tailwind CSS
 - **Deployment Platform**: Replit Deployments
+- **Security Libraries**: express-rate-limit (v8.1.0), helmet (v8.1.0)

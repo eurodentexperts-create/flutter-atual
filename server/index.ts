@@ -13,6 +13,9 @@ import { sanitizeForLog } from "./utils/log-sanitizer";
 
 const app = express();
 
+// SECURITY: Trust proxy - required for accurate IP detection behind proxies (Replit, load balancers)
+app.set('trust proxy', 1);
+
 // SECURITY: Add helmet for security headers (protects against common vulnerabilities)
 app.use(helmet({
   contentSecurityPolicy: false, // Disabled to allow Vite HMR in development

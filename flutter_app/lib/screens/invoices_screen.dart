@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/invoice_provider.dart';
+import '../utils/app_localizations.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});
@@ -38,7 +39,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    final loc = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(loc.translate('invoices')),
+      ),
+      body: Stack(
       children: [
         Column(
         children: [
@@ -196,6 +203,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 

@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/financial_record.dart';
 import '../services/api_service.dart';
+import '../utils/app_localizations.dart';
 
-class FinancialScreen extends StatefulWidget {
-  const FinancialScreen({super.key});
+class FinancialRecordsScreen extends StatefulWidget {
+  const FinancialRecordsScreen({super.key});
 
   @override
-  State<FinancialScreen> createState() => _FinancialScreenState();
+  State<FinancialRecordsScreen> createState() => _FinancialRecordsScreenState();
 }
 
-class _FinancialScreenState extends State<FinancialScreen> {
+class _FinancialRecordsScreenState extends State<FinancialRecordsScreen> {
   List<FinancialRecord> _records = [];
   bool _isLoading = true;
   String _typeFilter = 'all';
@@ -25,7 +26,7 @@ class _FinancialScreenState extends State<FinancialScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await ApiService.get('/api/financial');
+      final response = await ApiService.get('/api/finances/records');
       final data = ApiService.handleResponse(response) as List;
       
       setState(() {
@@ -58,98 +59,105 @@ class _FinancialScreenState extends State<FinancialScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadRecords,
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.primaryContainer,
+    final loc = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(loc.translate('financial_records_title')),
+      ),
+      body: Stack(
+        children: [
+          _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _loadRecords,
+                child: Column(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Theme.of(context).colorScheme.primary,
+                            Theme.of(context).colorScheme.primaryContainer,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildSummaryItem(
+                                'Receitas',
+                                totalIncome,
+                                Colors.green,
+                                Icons.arrow_upward,
+                              ),
+                              _buildSummaryItem(
+                                'Despesas',
+                                totalExpenses,
+                                Colors.red,
+                                Icons.arrow_downward,
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 32, color: Colors.white54),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Saldo: ',
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.9),
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                '€ ${balance.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildSummaryItem(
-                              'Receitas',
-                              totalIncome,
-                              Colors.green,
-                              Icons.arrow_upward,
-                            ),
-                            _buildSummaryItem(
-                              'Despesas',
-                              totalExpenses,
-                              Colors.red,
-                              Icons.arrow_downward,
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 32, color: Colors.white54),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Saldo: ',
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              '€ ${balance.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          _buildFilterChip('Todos', 'all'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('Receitas', 'income'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('Despesas', 'expense'),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        _buildFilterChip('Todos', 'all'),
-                        const SizedBox(width: 8),
-                        _buildFilterChip('Receitas', 'income'),
-                        const SizedBox(width: 8),
-                        _buildFilterChip('Despesas', 'expense'),
-                      ],
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: _buildRecordsList(),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: _buildRecordsList(),
-                  ),
-                ],
+                  ],
+                ),
               ),
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: FloatingActionButton(
+              onPressed: () {
+              },
+              child: const Icon(Icons.add),
             ),
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: FloatingActionButton(
-            onPressed: () {
-            },
-            child: const Icon(Icons.add),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

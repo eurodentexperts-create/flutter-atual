@@ -6,8 +6,7 @@ import 'clients_screen.dart';
 import 'service_orders_screen.dart';
 import 'budgets_screen.dart';
 import 'scheduling_screen.dart';
-import 'invoices_screen.dart';
-import 'financial_screen.dart';
+import 'financial_module_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> _mainScreens = [
     const DashboardScreen(),
     const ProducaoModule(),
-    const FinanceiroModule(),
+    const FinancialModuleScreen(),
     const RelatoriosModule(),
     const SettingsModule(),
   ];
@@ -179,80 +178,6 @@ class _ProducaoModuleState extends State<ProducaoModule> with SingleTickerProvid
           ServiceOrdersScreen(),
           BudgetsScreen(),
           SchedulingScreen(),
-          ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// MÓDULO FINANCEIRO - Com sub-navegação
-class FinanceiroModule extends StatefulWidget {
-  const FinanceiroModule({super.key});
-
-  @override
-  State<FinanceiroModule> createState() => _FinanceiroModuleState();
-}
-
-class _FinanceiroModuleState extends State<FinanceiroModule> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Material(
-          color: Theme.of(context).colorScheme.surface,
-          elevation: 1,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            labelColor: Theme.of(context).colorScheme.primary,
-            tabs: const [
-              Tab(icon: Icon(Icons.account_balance_wallet), text: 'Registros'),
-              Tab(icon: Icon(Icons.payment), text: 'Pagamentos'),
-              Tab(icon: Icon(Icons.receipt_long), text: 'Faturas'),
-            ],
-          ),
-        ),
-        Expanded(
-          child: TabBarView(
-        controller: _tabController,
-        children: [
-          const FinancialScreen(),
-          // Payment Management será implementado depois
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.payment, size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Gestão de Pagamentos',
-                  style: TextStyle(fontSize: 20, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Em desenvolvimento',
-                  style: TextStyle(color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
-          const InvoicesScreen(),
           ],
           ),
         ),

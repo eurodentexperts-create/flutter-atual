@@ -20,6 +20,7 @@ class ServiceOrder {
   
   final String? clientName;
   final String? technicianName;
+  final int? managerId;
   final String? managerName;
 
   ServiceOrder({
@@ -41,6 +42,7 @@ class ServiceOrder {
     required this.createdAt,
     this.clientName,
     this.technicianName,
+    this.managerId,
     this.managerName,
   });
 
@@ -64,6 +66,7 @@ class ServiceOrder {
       createdAt: JsonHelper.parseDateTime(json['createdAt']),
       clientName: JsonHelper.parseStringNullable(json['clientName']),
       technicianName: JsonHelper.parseStringNullable(json['technicianName']),
+      managerId: JsonHelper.parseIntNullable(json['managerId']),
       managerName: JsonHelper.parseStringNullable(json['managerName']),
     );
   }

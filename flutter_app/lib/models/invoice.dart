@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../utils/json_helper.dart';
 
 class Invoice {
@@ -17,6 +18,13 @@ class Invoice {
   final String serviceOrderIds;
   final String? notes;
   final DateTime createdAt;
+  final String? managerName;
+  final double subtotal;
+  final String? items;
+  final String? pdfPath;
+  final DateTime? paymentDate;
+  final int? createdBy;
+  final DateTime? updatedAt;
 
   Invoice({
     required this.id,
@@ -35,6 +43,13 @@ class Invoice {
     required this.serviceOrderIds,
     this.notes,
     required this.createdAt,
+    this.managerName,
+    required this.subtotal,
+    this.items,
+    this.pdfPath,
+    this.paymentDate,
+    this.createdBy,
+    this.updatedAt,
   });
 
   factory Invoice.fromJson(Map<String, dynamic> json) {
@@ -55,6 +70,13 @@ class Invoice {
       serviceOrderIds: JsonHelper.parseString(json['serviceOrderIds']),
       notes: JsonHelper.parseStringNullable(json['notes']),
       createdAt: JsonHelper.parseDateTime(json['createdAt']),
+      managerName: JsonHelper.parseStringNullable(json['managerName']),
+      subtotal: JsonHelper.parseDouble(json['subtotal'] ?? json['total'] - json['vatAmount']),
+      items: JsonHelper.parseStringNullable(json['items']),
+      pdfPath: JsonHelper.parseStringNullable(json['pdfPath']),
+      paymentDate: JsonHelper.parseDateTimeNullable(json['paymentDate']),
+      createdBy: JsonHelper.parseIntNullable(json['createdBy']),
+      updatedAt: JsonHelper.parseDateTimeNullable(json['updatedAt']),
     );
   }
 
@@ -72,4 +94,52 @@ class Invoice {
         return status;
     }
   }
+
+  List<int> getServiceOrderIds() {
+    try {
+      return serviceOrderIds
+          .split(',')
+          .where((id) => id.trim().isNotEmpty)
+          .map((id) => int.parse(id.trim()))
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Color getStatusColor() {
+    switch (status) {
+      case 'draft':
+        return Colors.grey;
+      case 'issued':
+        return Colors.blue;
+      case 'paid':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData getStatusIcon() {
+    switch (status) {
+      case 'draft':
+        return Icons.edit_document;
+      case 'issued':
+        return Icons.receipt_long;
+      case 'paid':
+        return Icons.check_circle;
+      case 'cancelled':
+        return Icons.cancel;
+      default:
+        return Icons.receipt;
+    }
+  }
+
+  bool get isDraft => status == 'draft';
+  
+  bool get canEdit => status == 'draft';
+  
+  bool get canCancel => status == 'draft' || status == 'issued';
 }

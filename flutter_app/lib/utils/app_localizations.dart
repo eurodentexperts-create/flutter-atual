@@ -412,6 +412,90 @@ class AppLocalizations {
       'no_payment_requests': 'Nenhuma solicitação de pagamento encontrada',
       'all_clients': 'Todos os Clientes',
       'selected': 'selecionadas',
+      
+      // Invoices Module - Screen
+      'invoices_title': 'Faturas',
+      'invoices_subtitle': 'Gerencie suas faturas fiscais',
+      'create_invoice': 'Criar Fatura',
+      'edit_invoice_title': 'Editar Fatura',
+      'invoice_details': 'Detalhes da Fatura',
+      'all_invoices': 'Todas as Faturas',
+      
+      // Invoices Module - Status
+      'invoice_status_draft': 'Rascunho',
+      'invoice_status_issued': 'Emitida',
+      'invoice_status_paid': 'Paga',
+      'invoice_status_cancelled': 'Cancelada',
+      
+      // Invoices Module - Fields
+      'invoice_number': 'Número da Fatura',
+      'invoice_serie': 'Série',
+      'invoice_total': 'Total',
+      'invoice_subtotal': 'Subtotal',
+      'invoice_vat': 'IVA',
+      'invoice_notes': 'Observações',
+      'manager_name': 'Responsável Fiscal',
+      'manager_nif': 'NIF',
+      'issue_date': 'Data de Emissão',
+      'due_date': 'Data de Vencimento',
+      'payment_date': 'Data de Pagamento',
+      'document_type': 'Tipo de Documento',
+      
+      // Invoices Module - Actions
+      'create_draft': 'Salvar Rascunho',
+      'issue_invoice_action': 'Emitir Fatura',
+      'cancel_invoice_action': 'Cancelar Fatura',
+      'download_pdf_action': 'Baixar PDF',
+      'export_saft_action': 'Exportar SAF-T',
+      'select_service_orders_action': 'Selecionar Ordens',
+      
+      // Invoices Module - Filters
+      'filter_by_status': 'Filtrar por Status',
+      'filter_by_search': 'Pesquisar faturas',
+      'filter_by_manager': 'Filtrar por Responsável',
+      
+      // Invoices Module - Document Types
+      'select_document_type': 'Selecione o tipo de documento',
+      'document_type_ft': 'FT - Fatura',
+      'document_type_fr': 'FR - Fatura-Recibo',
+      'document_type_nc': 'NC - Nota de Crédito',
+      'document_type_nd': 'ND - Nota de Débito',
+      
+      // Invoices Module - SAF-T Dialog
+      'saft_export': 'Exportar SAF-T',
+      'saft_start_date': 'Data Inicial',
+      'saft_end_date': 'Data Final',
+      'saft_select_manager': 'Selecionar Responsável',
+      'saft_select_status': 'Selecionar Status',
+      'saft_export_button': 'Exportar XML',
+      
+      // Invoices Module - Dialogs
+      'select_manager': 'Selecionar Responsável Fiscal',
+      'create_invoice_dialog_title': 'Criar Nova Fatura',
+      'edit_invoice_dialog_title': 'Editar Fatura',
+      'export_saft_dialog_title': 'Exportar SAF-T',
+      
+      // Invoices Module - Messages
+      'invoice_created_success': 'Fatura criada com sucesso',
+      'invoice_updated_success': 'Fatura atualizada com sucesso',
+      'invoice_cancelled_success': 'Fatura cancelada com sucesso',
+      'pdf_download_success': 'PDF baixado com sucesso',
+      'no_invoices_found': 'Nenhuma fatura encontrada',
+      'no_service_orders_available': 'Nenhuma ordem de serviço disponível',
+      'draft_saved_success': 'Rascunho salvo com sucesso',
+      'saft_exported_success': 'SAF-T exportado com sucesso',
+      
+      // Invoices Module - Validation
+      'select_at_least_one_order_invoice': 'Selecione pelo menos uma ordem de serviço',
+      'same_manager_required': 'Todas as ordens devem ser do mesmo responsável fiscal',
+      'confirm_cancel_invoice': 'Tem certeza que deseja cancelar esta fatura?',
+      'cancel_invoice_warning': 'Esta ação não pode ser desfeita.',
+      
+      // Invoices Module - Other
+      'downloading_pdf': 'Baixando PDF...',
+      'exporting_saft': 'Exportando SAF-T...',
+      'total_invoices': 'Total de Faturas',
+      'invoice_created_at': 'Criada em',
     },
     'de_DE': {
       // Navigation
@@ -811,6 +895,90 @@ class AppLocalizations {
       'no_payment_requests': 'Keine Zahlungsanfragen gefunden',
       'all_clients': 'Alle Kunden',
       'selected': 'ausgewählt',
+      
+      // Invoices Module - Screen
+      'invoices_title': 'Rechnungen',
+      'invoices_subtitle': 'Verwalten Sie Ihre Steuerrechnungen',
+      'create_invoice': 'Rechnung erstellen',
+      'edit_invoice_title': 'Rechnung bearbeiten',
+      'invoice_details': 'Rechnungsdetails',
+      'all_invoices': 'Alle Rechnungen',
+      
+      // Invoices Module - Status
+      'invoice_status_draft': 'Entwurf',
+      'invoice_status_issued': 'Ausgestellt',
+      'invoice_status_paid': 'Bezahlt',
+      'invoice_status_cancelled': 'Storniert',
+      
+      // Invoices Module - Fields
+      'invoice_number': 'Rechnungsnummer',
+      'invoice_serie': 'Serie',
+      'invoice_total': 'Gesamt',
+      'invoice_subtotal': 'Zwischensumme',
+      'invoice_vat': 'MwSt.',
+      'invoice_notes': 'Anmerkungen',
+      'manager_name': 'Steuerverantwortlicher',
+      'manager_nif': 'Steuernummer',
+      'issue_date': 'Ausstellungsdatum',
+      'due_date': 'Fälligkeitsdatum',
+      'payment_date': 'Zahlungsdatum',
+      'document_type': 'Dokumenttyp',
+      
+      // Invoices Module - Actions
+      'create_draft': 'Entwurf speichern',
+      'issue_invoice_action': 'Rechnung ausstellen',
+      'cancel_invoice_action': 'Rechnung stornieren',
+      'download_pdf_action': 'PDF herunterladen',
+      'export_saft_action': 'SAF-T exportieren',
+      'select_service_orders_action': 'Aufträge auswählen',
+      
+      // Invoices Module - Filters
+      'filter_by_status': 'Nach Status filtern',
+      'filter_by_search': 'Rechnungen durchsuchen',
+      'filter_by_manager': 'Nach Verantwortlichem filtern',
+      
+      // Invoices Module - Document Types
+      'select_document_type': 'Dokumenttyp auswählen',
+      'document_type_ft': 'FT - Rechnung',
+      'document_type_fr': 'FR - Rechnungsbeleg',
+      'document_type_nc': 'NC - Gutschrift',
+      'document_type_nd': 'ND - Lastschrift',
+      
+      // Invoices Module - SAF-T Dialog
+      'saft_export': 'SAF-T exportieren',
+      'saft_start_date': 'Startdatum',
+      'saft_end_date': 'Enddatum',
+      'saft_select_manager': 'Verantwortlichen auswählen',
+      'saft_select_status': 'Status auswählen',
+      'saft_export_button': 'XML exportieren',
+      
+      // Invoices Module - Dialogs
+      'select_manager': 'Steuerverantwortlichen auswählen',
+      'create_invoice_dialog_title': 'Neue Rechnung erstellen',
+      'edit_invoice_dialog_title': 'Rechnung bearbeiten',
+      'export_saft_dialog_title': 'SAF-T exportieren',
+      
+      // Invoices Module - Messages
+      'invoice_created_success': 'Rechnung erfolgreich erstellt',
+      'invoice_updated_success': 'Rechnung erfolgreich aktualisiert',
+      'invoice_cancelled_success': 'Rechnung erfolgreich storniert',
+      'pdf_download_success': 'PDF erfolgreich heruntergeladen',
+      'no_invoices_found': 'Keine Rechnungen gefunden',
+      'no_service_orders_available': 'Keine Serviceaufträge verfügbar',
+      'draft_saved_success': 'Entwurf erfolgreich gespeichert',
+      'saft_exported_success': 'SAF-T erfolgreich exportiert',
+      
+      // Invoices Module - Validation
+      'select_at_least_one_order_invoice': 'Wählen Sie mindestens einen Serviceauftrag aus',
+      'same_manager_required': 'Alle Aufträge müssen denselben Steuerverantwortlichen haben',
+      'confirm_cancel_invoice': 'Sind Sie sicher, dass Sie diese Rechnung stornieren möchten?',
+      'cancel_invoice_warning': 'Diese Aktion kann nicht rückgängig gemacht werden.',
+      
+      // Invoices Module - Other
+      'downloading_pdf': 'PDF wird heruntergeladen...',
+      'exporting_saft': 'SAF-T wird exportiert...',
+      'total_invoices': 'Gesamtrechnungen',
+      'invoice_created_at': 'Erstellt am',
     },
     'es_ES': {
       // Navigation
@@ -1210,6 +1378,90 @@ class AppLocalizations {
       'no_payment_requests': 'No se encontraron solicitudes de pago',
       'all_clients': 'Todos los Clientes',
       'selected': 'seleccionadas',
+      
+      // Invoices Module - Screen
+      'invoices_title': 'Facturas',
+      'invoices_subtitle': 'Gestione sus facturas fiscales',
+      'create_invoice': 'Crear Factura',
+      'edit_invoice_title': 'Editar Factura',
+      'invoice_details': 'Detalles de la Factura',
+      'all_invoices': 'Todas las Facturas',
+      
+      // Invoices Module - Status
+      'invoice_status_draft': 'Borrador',
+      'invoice_status_issued': 'Emitida',
+      'invoice_status_paid': 'Pagada',
+      'invoice_status_cancelled': 'Cancelada',
+      
+      // Invoices Module - Fields
+      'invoice_number': 'Número de Factura',
+      'invoice_serie': 'Serie',
+      'invoice_total': 'Total',
+      'invoice_subtotal': 'Subtotal',
+      'invoice_vat': 'IVA',
+      'invoice_notes': 'Observaciones',
+      'manager_name': 'Responsable Fiscal',
+      'manager_nif': 'NIF',
+      'issue_date': 'Fecha de Emisión',
+      'due_date': 'Fecha de Vencimiento',
+      'payment_date': 'Fecha de Pago',
+      'document_type': 'Tipo de Documento',
+      
+      // Invoices Module - Actions
+      'create_draft': 'Guardar Borrador',
+      'issue_invoice_action': 'Emitir Factura',
+      'cancel_invoice_action': 'Cancelar Factura',
+      'download_pdf_action': 'Descargar PDF',
+      'export_saft_action': 'Exportar SAF-T',
+      'select_service_orders_action': 'Seleccionar Órdenes',
+      
+      // Invoices Module - Filters
+      'filter_by_status': 'Filtrar por Estado',
+      'filter_by_search': 'Buscar facturas',
+      'filter_by_manager': 'Filtrar por Responsable',
+      
+      // Invoices Module - Document Types
+      'select_document_type': 'Seleccione el tipo de documento',
+      'document_type_ft': 'FT - Factura',
+      'document_type_fr': 'FR - Factura-Recibo',
+      'document_type_nc': 'NC - Nota de Crédito',
+      'document_type_nd': 'ND - Nota de Débito',
+      
+      // Invoices Module - SAF-T Dialog
+      'saft_export': 'Exportar SAF-T',
+      'saft_start_date': 'Fecha de Inicio',
+      'saft_end_date': 'Fecha de Fin',
+      'saft_select_manager': 'Seleccionar Responsable',
+      'saft_select_status': 'Seleccionar Estado',
+      'saft_export_button': 'Exportar XML',
+      
+      // Invoices Module - Dialogs
+      'select_manager': 'Seleccionar Responsable Fiscal',
+      'create_invoice_dialog_title': 'Crear Nueva Factura',
+      'edit_invoice_dialog_title': 'Editar Factura',
+      'export_saft_dialog_title': 'Exportar SAF-T',
+      
+      // Invoices Module - Messages
+      'invoice_created_success': 'Factura creada con éxito',
+      'invoice_updated_success': 'Factura actualizada con éxito',
+      'invoice_cancelled_success': 'Factura cancelada con éxito',
+      'pdf_download_success': 'PDF descargado con éxito',
+      'no_invoices_found': 'No se encontraron facturas',
+      'no_service_orders_available': 'No hay órdenes de servicio disponibles',
+      'draft_saved_success': 'Borrador guardado con éxito',
+      'saft_exported_success': 'SAF-T exportado con éxito',
+      
+      // Invoices Module - Validation
+      'select_at_least_one_order_invoice': 'Seleccione al menos una orden de servicio',
+      'same_manager_required': 'Todas las órdenes deben ser del mismo responsable fiscal',
+      'confirm_cancel_invoice': '¿Está seguro de que desea cancelar esta factura?',
+      'cancel_invoice_warning': 'Esta acción no se puede deshacer.',
+      
+      // Invoices Module - Other
+      'downloading_pdf': 'Descargando PDF...',
+      'exporting_saft': 'Exportando SAF-T...',
+      'total_invoices': 'Total de Facturas',
+      'invoice_created_at': 'Creada el',
     },
   };
 

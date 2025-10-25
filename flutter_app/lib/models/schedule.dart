@@ -44,6 +44,27 @@ class Schedule {
   });
 
   factory Schedule.fromJson(Map<String, dynamic> json) {
+    // Helper to extract relation field (handles both nested objects and direct strings)
+    String? extractRelationField(dynamic field, String propertyName, String? fallbackKey) {
+      if (field == null) {
+        // Try fallback key if main field is null
+        return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+      }
+      
+      // If it's already a string, return it directly
+      if (field is String) {
+        return field;
+      }
+      
+      // If it's a Map, extract the property
+      if (field is Map<String, dynamic>) {
+        return JsonHelper.parseStringNullable(field[propertyName]);
+      }
+      
+      // Try fallback key as last resort
+      return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+    }
+    
     return Schedule(
       id: JsonHelper.parseInt(json['id']),
       technicianId: JsonHelper.parseInt(json['technicianId']),
@@ -59,10 +80,10 @@ class Schedule {
       createdBy: JsonHelper.parseInt(json['createdBy']),
       createdAt: JsonHelper.parseDateTime(json['createdAt']),
       updatedAt: JsonHelper.parseDateTime(json['updatedAt']),
-      technicianName: JsonHelper.parseStringNullable(json['technician']?['name']),
-      clientName: JsonHelper.parseStringNullable(json['client']?['name']),
-      clientLocation: JsonHelper.parseStringNullable(json['client']?['location']),
-      createdByName: JsonHelper.parseStringNullable(json['createdByUser']?['name']),
+      technicianName: extractRelationField(json['technician'], 'name', 'technicianName'),
+      clientName: extractRelationField(json['client'], 'name', 'clientName'),
+      clientLocation: extractRelationField(json['client'], 'location', 'clientLocation'),
+      createdByName: extractRelationField(json['createdByUser'], 'name', 'createdByName'),
     );
   }
 

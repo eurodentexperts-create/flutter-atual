@@ -156,6 +156,14 @@ class AppLocalizations {
       'action_complete': 'Concluir',
       'action_cancel_schedule': 'Cancelar',
       
+      // Scheduling - Details Dialog
+      'schedule_details': 'Detalhes do Agendamento',
+      'location_client': 'Localização do Cliente',
+      'service_location': 'Local do Atendimento',
+      'actions': 'Ações',
+      'action_mark_completed': 'Marcar como Concluído',
+      'not_available': 'N/D',
+      
       // Day names (short)
       'day_sunday': 'Dom',
       'day_monday': 'Seg',
@@ -307,6 +315,14 @@ class AppLocalizations {
       'action_complete': 'Abschließen',
       'action_cancel_schedule': 'Stornieren',
       
+      // Scheduling - Details Dialog
+      'schedule_details': 'Termindetails',
+      'location_client': 'Kundenstandort',
+      'service_location': 'Servicestandort',
+      'actions': 'Aktionen',
+      'action_mark_completed': 'Als erledigt markieren',
+      'not_available': 'N/V',
+      
       // Day names (short)
       'day_sunday': 'So',
       'day_monday': 'Mo',
@@ -457,6 +473,14 @@ class AppLocalizations {
       'action_confirm': 'Confirmar',
       'action_complete': 'Completar',
       'action_cancel_schedule': 'Cancelar',
+      
+      // Scheduling - Details Dialog
+      'schedule_details': 'Detalles de la Cita',
+      'location_client': 'Ubicación del Cliente',
+      'service_location': 'Ubicación del servicio',
+      'actions': 'Acciones',
+      'action_mark_completed': 'Marcar como Completado',
+      'not_available': 'N/D',
       
       // Day names (short)
       'day_sunday': 'Dom',

@@ -181,7 +181,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                 focusedDay: _focusedDay,
                 selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                 calendarFormat: _calendarFormat,
-                locale: 'pt_BR',
+                locale: Localizations.localeOf(context).toString(),
                 headerStyle: const HeaderStyle(
                   formatButtonVisible: false,
                   titleCentered: true,
@@ -201,6 +201,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                   markerBuilder: (context, date, schedules) {
                     if (schedules.isEmpty) return const SizedBox.shrink();
                     
+                    final loc = AppLocalizations.of(context)!;
                     final typedSchedules = schedules.cast<Schedule>();
                     final visibleSchedules = typedSchedules.take(3).toList();
                     final remainingCount = typedSchedules.length - visibleSchedules.length;
@@ -211,7 +212,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ...visibleSchedules.map((schedule) {
-                            final techName = schedule.technicianName ?? 'N/A';
+                            final techName = schedule.technicianName ?? loc.translate('not_available');
                             final truncatedName = techName.length > 8 
                                 ? techName.substring(0, 8)
                                 : techName;
@@ -355,8 +356,8 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${loc.translate('form_technician')}: ${schedule.technicianName ?? "N/A"}'),
-                      Text('${loc.translate('form_client')}: ${schedule.clientName ?? "N/A"}'),
+                      Text('${loc.translate('form_technician')}: ${schedule.technicianName ?? loc.translate('not_available')}'),
+                      Text('${loc.translate('form_client')}: ${schedule.clientName ?? loc.translate('not_available')}'),
                       Text('${loc.translate('form_service_type')}: ${schedule.serviceTypeDisplayName}'),
                       if (schedule.vehicle.isNotEmpty)
                         Text('${loc.translate('form_vehicle')}: ${schedule.vehicle}'),
@@ -781,6 +782,7 @@ class _ScheduleDetailsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final userRole = authProvider.user?.role;
     final canManage = userRole == 'administrator' || userRole == 'technician';
@@ -790,7 +792,7 @@ class _ScheduleDetailsDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 500),
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Detalhes do Agendamento'),
+            title: Text(loc.translate('schedule_details')),
             leading: IconButton(
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.pop(context),
@@ -813,7 +815,7 @@ class _ScheduleDetailsDialog extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Status Atual', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                          Text(loc.translate('current_status'), style: const TextStyle(fontSize: 12, color: Colors.grey)),
                           const SizedBox(height: 4),
                           Text(
                             schedule.statusDisplayName,
@@ -831,31 +833,31 @@ class _ScheduleDetailsDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              _buildInfoRow(Icons.calendar_today, 'Data', DateFormat('dd/MM/yyyy').format(schedule.date)),
-              _buildInfoRow(Icons.schedule, 'Período', schedule.periodDisplayName),
-              _buildInfoRow(Icons.person, 'Técnico', schedule.technicianName ?? 'N/A'),
-              _buildInfoRow(Icons.business, 'Cliente', schedule.clientName ?? 'N/A'),
+              _buildInfoRow(Icons.calendar_today, loc.translate('form_date'), DateFormat('dd/MM/yyyy').format(schedule.date)),
+              _buildInfoRow(Icons.schedule, loc.translate('form_period'), schedule.periodDisplayName),
+              _buildInfoRow(Icons.person, loc.translate('form_technician'), schedule.technicianName ?? loc.translate('not_available')),
+              _buildInfoRow(Icons.business, loc.translate('form_client'), schedule.clientName ?? loc.translate('not_available')),
               if (schedule.clientLocation != null)
-                _buildInfoRow(Icons.location_on, 'Localização do Cliente', schedule.clientLocation!),
-              _buildInfoRow(Icons.build, 'Tipo de Serviço', schedule.serviceTypeDisplayName),
+                _buildInfoRow(Icons.location_on, loc.translate('location_client'), schedule.clientLocation!),
+              _buildInfoRow(Icons.build, loc.translate('form_service_type'), schedule.serviceTypeDisplayName),
               if (schedule.vehicle.isNotEmpty)
-                _buildInfoRow(Icons.directions_car, 'Veículo', schedule.vehicle),
+                _buildInfoRow(Icons.directions_car, loc.translate('form_vehicle'), schedule.vehicle),
               if (schedule.plate != null)
-                _buildInfoRow(Icons.confirmation_number, 'Placa', schedule.plate!),
+                _buildInfoRow(Icons.confirmation_number, loc.translate('form_plate'), schedule.plate!),
               if (schedule.location != null)
-                _buildInfoRow(Icons.place, 'Local do Atendimento', schedule.location!),
+                _buildInfoRow(Icons.place, loc.translate('service_location'), schedule.location!),
               if (schedule.notes != null && schedule.notes!.isNotEmpty)
-                _buildInfoRow(Icons.note, 'Observações', schedule.notes!),
+                _buildInfoRow(Icons.note, loc.translate('form_notes'), schedule.notes!),
 
               if (canManage && schedule.status != 'completed' && schedule.status != 'cancelled') ...[
                 const SizedBox(height: 24),
-                const Text('Ações', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(loc.translate('actions'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 if (schedule.status == 'scheduled')
                   ElevatedButton.icon(
                     onPressed: () => _updateStatus(context, 'confirmed'),
                     icon: const Icon(Icons.check_circle),
-                    label: const Text('Confirmar'),
+                    label: Text(loc.translate('action_confirm')),
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
                   ),
                 const SizedBox(height: 8),
@@ -863,14 +865,14 @@ class _ScheduleDetailsDialog extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () => _updateStatus(context, 'completed'),
                     icon: const Icon(Icons.done_all),
-                    label: const Text('Marcar como Concluído'),
+                    label: Text(loc.translate('action_mark_completed')),
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
                   ),
                 const SizedBox(height: 8),
                 ElevatedButton.icon(
                   onPressed: () => _updateStatus(context, 'cancelled'),
                   icon: const Icon(Icons.cancel),
-                  label: const Text('Cancelar Agendamento'),
+                  label: Text(loc.translate('action_cancel_schedule')),
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 ),
               ],

@@ -60,7 +60,14 @@ Preferred communication style: Simple, everyday language.
     - **Navigation**: Modular bottom navigation with 5 tabs mirroring web structure.
     - **Calendar**: Uses `table_calendar` package for scheduling.
     - **Notifications**: Uses `fluttertoast` for consistent toast notifications.
-    - **Key Modules**: Complete parity for Service Orders and Budgets modules (list, create, detail, edit, PDF generation with vehicle damage grid and images), Client Details, Scheduling, and Settings with role-based access.
+    - **Key Modules**: Complete parity for Service Orders, Budgets, and Scheduling modules (list, create, detail, edit, PDF generation with vehicle damage grid and images), Client Details, and Settings with role-based access.
+    - **Scheduling Parity** (Oct 25, 2025): Achieved 100% feature and UX parity between Web and Flutter:
+        - Full i18n support (PT/DE/ES) with 50+ translated strings
+        - Calendar displays technician names with period-based color coding (green=morning, orange=afternoon, blue=full_day)
+        - "+N" overflow indicator for days with more than 3 schedules
+        - Inline confirm/cancel actions on schedule cards
+        - Dynamic locale support for calendar month/day names
+        - Identical form fields, validation, and error handling
 
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.

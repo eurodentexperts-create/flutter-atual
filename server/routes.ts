@@ -230,7 +230,15 @@ export function registerRoutes(app: Express): Server {
       
       const validatedData = profileSchema.parse(req.body);
       
-      const updatedUser = await storageFacade.updateUser(req.user!.id, validatedData);
+      // FIX: Ensure userId is a valid number
+      const userId = Number(req.user!.id);
+      if (!userId || isNaN(userId)) {
+        console.error('[PROFILE_UPDATE] Invalid user ID:', req.user);
+        return res.status(400).json({ message: "Invalid user session" });
+      }
+      
+      console.log('[PROFILE_UPDATE] Updating user:', userId, 'with data:', validatedData);
+      const updatedUser = await storageFacade.updateUser(userId, validatedData);
       if (updatedUser) {
         res.json(updatedUser);
       } else {

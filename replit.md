@@ -93,6 +93,7 @@ Preferred communication style: Simple, everyday language.
     4. **Flutter BudgetProvider standardization**: Changed from `ApiService.put` to `ApiService.patch` for consistency with Web client.
     5. **ApiService.patch implementation**: Added `patch()` method to Flutter ApiService with timeout handling, 401 token refresh, and retry logic matching other HTTP verbs.
     6. **Budget list clientName enrichment**: Fixed GET `/api/budgets` endpoint to include `clientName` in response for all roles (technician/manager/administrator), mirroring service orders behavior. Leverages existing INNER JOIN in budgetService.getAll() to populate client data.
+    7. **Flutter budget vehicle image display**: Fixed vehicle damage grid center cell to display actual vehicle image (supports both Cloudinary URLs and base64 data). Implemented robust format detection: HTTP/HTTPS URLs use Image.network(), everything else treated as base64 (with or without data URI prefix) using Image.memory(). Ensures parity with web display.
 
 ## External Dependencies
 

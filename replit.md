@@ -82,6 +82,10 @@ Preferred communication style: Simple, everyday language.
   - Budgets details screen now displays vehicle damage grid matching web functionality (3x5 grid with damage types and materials).
   - Budget creation form fixed to load clients correctly using ApiService.extractList().
   - Vehicle damage grid layout optimized to prevent component overlap (childAspectRatio adjusted from 0.75 to 0.58, reduced padding and font sizes).
+  - **Three Critical Budget Module Fixes** (Oct 25, 2025):
+    1. **Budget list "Cliente não encontrado"**: BudgetProvider now uses `ApiService.extractList()` for robust API response parsing, matching service orders fix.
+    2. **Cross-platform damage grid compatibility**: Standardized damage grid keys to `part_{row}_{col}` format in both Flutter screens (AddBudget, BudgetDetails), ensuring data created on Flutter displays correctly on web and vice-versa.
+    3. **Flutter budget images not appearing on web**: POST `/api/budgets` endpoint now processes `images` array identically to PATCH endpoint (parses JSON, uploads base64 to Cloudinary, stores URLs), ensuring image persistence across platforms.
 
 ## External Dependencies
 

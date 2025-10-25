@@ -47,38 +47,4 @@ class PaymentRequest {
       'notes': notes,
     };
   }
-
-  String get statusDisplayName {
-    switch (status) {
-      case 'pending':
-        return 'Pendente';
-      case 'approved':
-        return 'Aprovado';
-      case 'invoiced':
-        return 'Faturado';
-      case 'paid':
-        return 'Pago';
-      case 'rejected':
-        return 'Rejeitado';
-      default:
-        return status;
-    }
-  }
-
-  String getStatusColor() {
-    switch (status) {
-      case 'pending':
-        return 'yellow';
-      case 'approved':
-        return 'blue';
-      case 'invoiced':
-        return 'purple';
-      case 'paid':
-        return 'green';
-      case 'rejected':
-        return 'red';
-      default:
-        return 'gray';
-    }
-  }
 }

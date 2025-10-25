@@ -52,7 +52,7 @@ class BudgetProvider with ChangeNotifier {
 
   Future<void> updateBudget(int id, Map<String, dynamic> budgetData) async {
     try {
-      final response = await ApiService.put('/api/budgets/$id', budgetData);
+      final response = await ApiService.patch('/api/budgets/$id', budgetData);
       final data = ApiService.handleResponse(response);
       final updatedBudget = Budget.fromJson(data);
       

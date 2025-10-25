@@ -309,6 +309,22 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // PATCH handler for clients (for Web compatibility - same as PUT)
+  app.patch("/api/clients/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem editar clientes" });
+    
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertClientSchema.partial().parse(req.body);
+      const client = await storageFacade.updateClient(id, validatedData);
+      if (!client) return res.status(404).json({ message: "Client not found" });
+      res.json(client);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid client data" });
+    }
+  });
+
   app.delete("/api/clients/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem excluir clientes" });
@@ -861,6 +877,267 @@ export function registerRoutes(app: Express): Server {
       };
       
       // Create audit log in the background without blocking the response
+      storageFacade.createAuditLog(logEntry).catch(err => {
+        console.error('Audit log creation failed:', err);
+      });
+      
+      res.json(serviceOrder);
+    } catch (error) {
+      console.error('Service order update error:', error);
+      res.status(400).json({ message: "Invalid service order data" });
+    }
+  });
+
+  // PATCH handler for service orders (for Web compatibility - same as PUT)
+  app.patch("/api/service-orders/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const existingOrder = await storageFacade.getServiceOrder(id);
+      if (!existingOrder) return res.status(404).json({ message: "Service order not found" });
+      
+      // Role-based access control
+      if (req.user!.role === 'technician' && existingOrder.technicianId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Managers cannot update service orders
+      if (req.user!.role === 'manager') {
+        return res.status(403).json({ message: "Gestores não podem editar ordens de serviço" });
+      }
+      
+      // Pre-process the data to convert string numbers to actual numbers
+      const processedData = { ...req.body };
+      if (processedData.serviceValue && typeof processedData.serviceValue === 'string') {
+        processedData.serviceValue = parseFloat(processedData.serviceValue);
+      }
+      
+      // Only administrators can update adminValue
+      if (req.user!.role === 'technician') {
+        // Technicians cannot modify the adminValue
+        delete processedData.adminValue;
+      } else if (processedData.adminValue && typeof processedData.adminValue === 'string') {
+        processedData.adminValue = parseFloat(processedData.adminValue);
+      }
+      
+      // Processar imagens se houver alterações
+      if (processedData.images && typeof processedData.images === 'string') {
+        console.log("=== ATUALIZAÇÃO DE IMAGEM DA ORDEM DE SERVIÇO ===");
+        console.log("Imagens recebidas:", processedData.images.substring(0, 100) + "...");
+        
+        // Importar funções do Cloudinary
+        const { uploadImage, deleteImage } = await import('./cloudinary');
+        
+        // Verificar se o campo images contém um JSON de imagens
+        try {
+          let imageUrls = [];
+          let imagesData;
+          
+          // Verificar se o campo images contém um JSON de imagens
+          if (processedData.images.startsWith('[') && processedData.images.endsWith(']')) {
+            try {
+              imagesData = JSON.parse(processedData.images);
+              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              
+              // Verificar se as imagens existentes estão no Cloudinary para possível exclusão
+              let existingCloudinaryImages = [];
+              if (existingOrder.images && existingOrder.images.startsWith('[') && existingOrder.images.endsWith(']')) {
+                try {
+                  const existingImagesData = JSON.parse(existingOrder.images);
+                  existingCloudinaryImages = existingImagesData.filter((url: string) => 
+                    typeof url === 'string' && url.includes('cloudinary.com'));
+                  console.log("Imagens existentes no Cloudinary:", existingCloudinaryImages.length);
+                } catch (parseError) {
+                  console.error("Erro ao processar JSON de imagens existentes:", parseError);
+                }
+              }
+              
+              // Processar cada imagem do array
+              for (let i = 0; i < imagesData.length; i++) {
+                const imageData = imagesData[i];
+                if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
+                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
+                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  
+                  // Upload da imagem e obtenção da URL
+                  const imageUrl = await uploadImage(imageData, 'ordens-servico');
+                  imageUrls.push(imageUrl);
+                  
+                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
+                  console.log("URL do Cloudinary:", imageUrl);
+                } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
+                  // Se já for uma URL do Cloudinary, manter
+                  imageUrls.push(imageData);
+                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                  
+                  // Remover da lista de imagens a serem excluídas
+                  const index = existingCloudinaryImages.indexOf(imageData);
+                  if (index !== -1) {
+                    existingCloudinaryImages.splice(index, 1);
+                  }
+                }
+              }
+              
+              // Excluir imagens antigas que não foram mantidas
+              for (const oldImageUrl of existingCloudinaryImages) {
+                try {
+                  await deleteImage(oldImageUrl);
+                  console.log("Imagem antiga excluída do Cloudinary:", oldImageUrl);
+                } catch (deleteError) {
+                  console.error("Erro ao excluir imagem antiga:", deleteError);
+                }
+              }
+              
+              // Substituir o array de imagens base64 por um array de URLs do Cloudinary
+              if (imageUrls.length > 0) {
+                processedData.images = JSON.stringify(imageUrls);
+                console.log("=== RESULTADO FINAL DO UPLOAD ===");
+                console.log("Todas as imagens foram enviadas para o Cloudinary");
+                console.log("Tamanho final do JSON de URLs:", processedData.images.length, "caracteres");
+              }
+            } catch (parseError) {
+              console.error("Erro ao processar JSON de imagens:", parseError);
+            }
+          } else if (processedData.images.startsWith('data:image')) {
+            // Caso seja apenas uma imagem base64 direta
+            console.log("Formato base64 direto detectado");
+            console.log("Tamanho da imagem base64:", Math.round(processedData.images.length / 1024), "KB");
+            
+            // Se houver uma imagem antiga no Cloudinary, excluí-la
+            if (existingOrder.images && existingOrder.images.includes('cloudinary.com')) {
+              try {
+                await deleteImage(existingOrder.images);
+                console.log("Imagem anterior excluída do Cloudinary com sucesso");
+              } catch (deleteError) {
+                console.error("Erro ao excluir imagem anterior do Cloudinary:", deleteError);
+              }
+            }
+            
+            // Upload da imagem e substituição da base64 pela URL
+            const originalImage = processedData.images;
+            const imageUrl = await uploadImage(originalImage, 'ordens-servico');
+            processedData.images = imageUrl;
+            
+            console.log("=== RESULTADO DO UPLOAD ===");
+            console.log("Imagem enviada para o Cloudinary com sucesso!");
+            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
+            console.log("URL do Cloudinary:", processedData.images);
+          } else {
+            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+          }
+        } catch (uploadError) {
+          console.error("Erro no processamento/upload das imagens:", uploadError);
+          // Continua mesmo com erro no upload das imagens
+        }
+      } else if (processedData.images === null || processedData.images === '') {
+        // Se a imagem foi removida
+        if (existingOrder.images) {
+          const { deleteImage } = await import('./cloudinary');
+          try {
+            // Verificar se é uma única URL ou um array JSON de URLs
+            if (existingOrder.images.startsWith('[') && existingOrder.images.endsWith(']')) {
+              const existingImagesData = JSON.parse(existingOrder.images);
+              for (const imageUrl of existingImagesData) {
+                if (imageUrl && imageUrl.includes('cloudinary.com')) {
+                  await deleteImage(imageUrl);
+                  console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço:", imageUrl);
+                }
+              }
+            } else if (existingOrder.images.includes('cloudinary.com')) {
+              await deleteImage(existingOrder.images);
+              console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço");
+            }
+          } catch (deleteError) {
+            console.error("Erro ao excluir imagem removida:", deleteError);
+          }
+        }
+      }
+      
+      const validatedData = insertServiceOrderSchema.partial().parse(processedData);
+      
+      // CRITICAL: Remove undefined fields to preserve existing data (e.g., images during status-only updates)
+      const sanitizedData = Object.fromEntries(
+        Object.entries(validatedData).filter(([_, value]) => value !== undefined)
+      );
+      
+      const serviceOrder = await storageFacade.updateServiceOrder(id, sanitizedData);
+      
+      if (!serviceOrder) {
+        return res.status(404).json({ message: "Service order not found after update" });
+      }
+      
+      // PAGAMENTO MANUAL: Criar registros financeiros quando status muda para 'paid'
+      if (validatedData.status === 'paid' && existingOrder.status !== 'paid') {
+        console.log(`Status change detected from ${existingOrder.status} to paid for order #${id}`);
+        
+        // Verificar se já existem registros financeiros para esta OS exatamente
+        const allFinancialRecords = await storageFacade.getAllFinancialRecords();
+        const existingRecords = allFinancialRecords.filter(record => {
+          const description = record.description || '';
+          const pattern = new RegExp(`OS\\s*#\\s*${id}(?:[^0-9]|$)`);
+          return pattern.test(description);
+        });
+        
+        if (existingRecords.length === 0) {
+          console.log(`Creating financial records for order #${id}...`);
+          
+          let expenseRecordId: number | null = null;
+          
+          try {
+            const expenseRecord = await storageFacade.createFinancialRecord({
+              type: 'expense',
+              amount: serviceOrder.serviceValue || 0,
+              description: `Pagamento ao técnico - OS #${id}`,
+              category: 'other',
+              date: new Date(),
+              userId: req.user!.id
+            });
+            expenseRecordId = expenseRecord.id;
+            console.log(`Created expense record #${expenseRecordId}: €${serviceOrder.serviceValue}`);
+            
+            const incomeRecord = await storageFacade.createFinancialRecord({
+              type: 'income',
+              amount: serviceOrder.adminValue || 0,
+              description: `Receita administrativa - OS #${id}`,
+              category: 'other',
+              date: new Date(),
+              userId: req.user!.id
+            });
+            console.log(`Created income record #${incomeRecord.id}: €${serviceOrder.adminValue}`);
+            
+            console.log(`Financial records created successfully for order #${id}`);
+          } catch (error) {
+            console.error(`Error creating financial records for order #${id}:`, error);
+            
+            if (expenseRecordId !== null) {
+              try {
+                console.log(`Rolled back expense record #${expenseRecordId}`);
+              } catch (deleteError) {
+                console.error(`Failed to rollback expense record #${expenseRecordId}:`, deleteError);
+              }
+            }
+            
+            await storageFacade.updateServiceOrder(id, { status: existingOrder.status });
+            return res.status(500).json({ 
+              message: "Falha ao criar registros financeiros. Status não foi alterado para 'pago'." 
+            });
+          }
+        } else {
+          console.log(`Financial records already exist for order #${id}, skipping creation`);
+        }
+      }
+      
+      // Create audit log
+      const logEntry = {
+        entityType: 'service_order' as const,
+        entityId: id,
+        action: 'updated' as const,
+        userId: req.user!.id,
+        changes: JSON.stringify(validatedData),
+        description: `Ordem de serviço #${id} foi atualizada`
+      };
+      
       storageFacade.createAuditLog(logEntry).catch(err => {
         console.error('Audit log creation failed:', err);
       });
@@ -1430,6 +1707,84 @@ export function registerRoutes(app: Express): Server {
       const id = parseInt(req.params.id);
       const existingBudget = await storageFacade.getBudget(id);
       if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
+      
+      // Gerenciar imagem do veículo (same as PATCH)
+      const { uploadImage, deleteImage } = await import('./cloudinary');
+      
+      // Se a imagem foi removida, excluir do Cloudinary
+      if (existingBudget.vehicleImage && 
+          existingBudget.vehicleImage.includes('cloudinary.com') && 
+          (!req.body.vehicleImage || req.body.vehicleImage === null)) {
+        try {
+          await deleteImage(existingBudget.vehicleImage);
+          console.log("Deleted previous vehicle image from Cloudinary");
+        } catch (deleteError) {
+          console.error("Error deleting image:", deleteError);
+        }
+      }
+      
+      // Se uma nova imagem foi enviada, fazer upload para o Cloudinary
+      if (req.body.vehicleImage && 
+          typeof req.body.vehicleImage === 'string' && 
+          req.body.vehicleImage.startsWith('data:image')) {
+        try {
+          req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
+          console.log("New vehicle image uploaded to Cloudinary");
+        } catch (uploadError) {
+          console.error("Error uploading image:", uploadError);
+        }
+      }
+
+      // Processar imagens do orçamento (campo images) - same as PATCH
+      console.log("Processing budget images...", req.body.images);
+      if (req.body.images) {
+        try {
+          let processedImages: string[] = [];
+          
+          // Se images é uma string JSON, fazer parse
+          let imagesToProcess: string[];
+          if (typeof req.body.images === 'string') {
+            imagesToProcess = JSON.parse(req.body.images);
+          } else if (Array.isArray(req.body.images)) {
+            imagesToProcess = req.body.images;
+          } else {
+            imagesToProcess = [];
+          }
+          
+          console.log("Images to process:", imagesToProcess.length);
+          
+          // Processar cada imagem
+          for (let i = 0; i < imagesToProcess.length; i++) {
+            const imageData = imagesToProcess[i];
+            
+            if (imageData && typeof imageData === 'string') {
+              if (imageData.includes('cloudinary.com')) {
+                // Já é URL do Cloudinary, manter
+                processedImages.push(imageData);
+                console.log(`Image ${i+1}: Already Cloudinary URL`);
+              } else if (imageData.startsWith('data:image')) {
+                // É base64, fazer upload
+                try {
+                  console.log(`Image ${i+1}: Uploading base64 to Cloudinary...`);
+                  const imageUrl = await uploadImage(imageData, 'gsa_budgets');
+                  processedImages.push(imageUrl);
+                  console.log(`Image ${i+1}: Uploaded successfully - ${imageUrl}`);
+                } catch (uploadError) {
+                  console.error(`Error uploading image ${i+1}:`, uploadError);
+                }
+              }
+            }
+          }
+          
+          // Atualizar o campo images com as URLs processadas
+          req.body.images = JSON.stringify(processedImages);
+          console.log("Final processed images count:", processedImages.length);
+          
+        } catch (error) {
+          console.error("Error processing budget images:", error);
+          req.body.images = JSON.stringify([]);
+        }
+      }
       
       const validatedData = insertBudgetSchema.partial().parse(req.body);
       

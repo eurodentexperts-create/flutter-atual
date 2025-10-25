@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 import '../models/budget.dart';
 import '../models/client.dart';
 import 'dart:convert';
@@ -12,7 +13,86 @@ import 'dart:convert';
 class BudgetPdfGenerator {
   static const double margin = 20.0;
   
+  // Colors matching Web PDF
+  static final PdfColor headerBg = PdfColor.fromHex('#192337');
+  static final PdfColor goldAccent = PdfColor.fromHex('#FFC107');
+  static final PdfColor cellBg = PdfColors.white;
+  static final PdfColor legendBg = PdfColor.fromHex('#FCFDFF');
+  static final PdfColor borderColor = PdfColor.fromHex('#E6EAF2');
+  static final PdfColor damageBlue = PdfColor.fromInt(0xFF4682B4);  // SteelBlue
+  static final PdfColor damageOrange = PdfColor.fromInt(0xFFFF8C00); // DarkOrange
+  static final PdfColor damageRed = PdfColor.fromInt(0xFFDC143C);   // Crimson
+
+  // Vehicle parts grid (3x5) - hardcoded in Portuguese
+  static const List<List<String>> vehiclePartsGrid = [
+    ["Para-lama Esq.", "Capô", "Para-lama Dir."],
+    ["Coluna Esq.", "Teto", "Coluna Dir."],
+    ["Porta Diant. Esq.", "", "Porta Diant. Dir."],  // Center empty = vehicle image
+    ["Porta Tras. Esq.", "Tampa Mala S", "Porta Tras. Dir."],
+    ["Lateral Esq.", "Tampa Mala I", "Lateral Dir."]
+  ];
+
+  // Damage types
+  static const List<Map<String, dynamic>> damageTypes = [
+    {'value': 20, 'label': '20', 'color': 'blue'},
+    {'value': 30, 'label': '30', 'color': 'orange'},
+    {'value': 40, 'label': '40', 'color': 'red'},
+  ];
+
+  // Special materials
+  static const List<Map<String, String>> specialMaterials = [
+    {'key': 'A', 'label': 'Alumínio (+25%)'},
+    {'key': 'K', 'label': 'Cola (+30%)'},
+    {'key': 'P', 'label': 'Pintura'},
+  ];
+  
+  static Future<Uint8List?> _loadImageFromUrl(String url) async {
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        return response.bodyBytes;
+      }
+    } catch (e) {
+      print('[PDF] Failed to load image from URL: $e');
+    }
+    return null;
+  }
+  
+  static Map<String, dynamic> _parseVehicleDamage(String? vehicleDamageJson) {
+    if (vehicleDamageJson == null || vehicleDamageJson.isEmpty) {
+      return {};
+    }
+    try {
+      return json.decode(vehicleDamageJson) as Map<String, dynamic>;
+    } catch (e) {
+      print('[PDF] Failed to parse vehicleDamage: $e');
+      return {};
+    }
+  }
+  
   static Future<File> generatePdf(Budget budget, Client client) async {
+    // Pre-load data before creating PDF page (pw.Page builder must be synchronous)
+    final vehicleDamageData = _parseVehicleDamage(budget.vehicleDamage);
+    
+    // Pre-load vehicle image if available
+    Uint8List? vehicleImageBytes;
+    if (budget.vehicleImage != null && budget.vehicleImage!.isNotEmpty) {
+      if (budget.vehicleImage!.startsWith('http://') || budget.vehicleImage!.startsWith('https://')) {
+        vehicleImageBytes = await _loadImageFromUrl(budget.vehicleImage!);
+      } else {
+        // Try to decode as base64
+        try {
+          String base64String = budget.vehicleImage!;
+          if (budget.vehicleImage!.contains(',')) {
+            base64String = budget.vehicleImage!.split(',').last;
+          }
+          vehicleImageBytes = base64Decode(base64String);
+        } catch (e) {
+          print('[PDF] Failed to decode vehicle image: $e');
+        }
+      }
+    }
+    
     final pdf = pw.Document();
     
     pdf.addPage(
@@ -26,13 +106,11 @@ class BudgetPdfGenerator {
               _buildHeader(),
               pw.SizedBox(height: 10),
               _buildClientAndVehicleInfo(budget, client),
-              pw.SizedBox(height: 15),
+              pw.SizedBox(height: 10),
+              _buildVehicleDamageGrid(vehicleDamageData, vehicleImageBytes),
+              _buildMaterialsLegend(),
+              pw.SizedBox(height: 10),
               _buildBudgetDetails(budget),
-              pw.SizedBox(height: 15),
-              if (budget.vehicleImage != null) ...[
-                _buildVehicleImage(budget.vehicleImage!),
-                pw.SizedBox(height: 15),
-              ],
               pw.Spacer(),
               _buildFooter(),
             ],
@@ -264,79 +342,336 @@ class BudgetPdfGenerator {
     );
   }
   
-  static pw.Widget _buildVehicleImage(String imageData) {
-    try {
-      Uint8List imageBytes;
-      
-      if (imageData.startsWith('data:image')) {
-        final base64String = imageData.split(',').last;
-        imageBytes = base64Decode(base64String);
-      } else if (imageData.startsWith('http://') || imageData.startsWith('https://')) {
-        return pw.Container(
-          padding: const pw.EdgeInsets.all(12),
+  static pw.Widget _buildVehicleDamageGrid(Map<String, dynamic> vehicleDamageData, Uint8List? vehicleImageBytes) {
+    // Data is already pre-loaded and parsed in generatePdf() method
+    final cellWidth = (PdfPageFormat.a4.width - 2 * margin) / 3;
+    final cellHeight = 44.0;
+    
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        // Grid header with gold accent
+        pw.Container(
+          padding: const pw.EdgeInsets.all(6),
           decoration: pw.BoxDecoration(
-            border: pw.Border.all(color: PdfColor.fromHex('#E6EAF2'), width: 0.5),
-            borderRadius: pw.BorderRadius.circular(4),
+            color: headerBg,
+            borderRadius: pw.BorderRadius.circular(2),
           ),
-          child: pw.Center(
-            child: pw.Text(
-              'Imagem do veículo disponível em: ${imageData.substring(0, 50)}...',
-              style: pw.TextStyle(
-                fontSize: 9,
-                color: PdfColor.fromHex('#6B7280'),
+          child: pw.Row(
+            children: [
+              pw.Container(
+                width: PdfPageFormat.a4.width - 2 * margin - 12,
+                height: 1.5,
+                decoration: pw.BoxDecoration(
+                  color: goldAccent,
+                  borderRadius: pw.BorderRadius.circular(2),
+                ),
               ),
+            ],
+          ),
+        ),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+          decoration: pw.BoxDecoration(
+            color: headerBg,
+            borderRadius: const pw.BorderRadius.only(
+              bottomLeft: pw.Radius.circular(2),
+              bottomRight: pw.Radius.circular(2),
             ),
           ),
-        );
-      } else {
-        imageBytes = base64Decode(imageData);
-      }
-      
-      return pw.Container(
-        padding: const pw.EdgeInsets.all(8),
+          child: pw.Text(
+            'MAPA DE DANOS DO VEÍCULO',
+            style: pw.TextStyle(
+              color: PdfColors.white,
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        
+        // Grid cells (5 rows x 3 columns)
+        ...List.generate(vehiclePartsGrid.length, (rowIndex) {
+          return pw.Row(
+            children: List.generate(vehiclePartsGrid[rowIndex].length, (colIndex) {
+              final part = vehiclePartsGrid[rowIndex][colIndex];
+              final partKey = 'part_${rowIndex}_${colIndex}';
+              final partData = vehicleDamageData[partKey] ?? {};
+              
+              if (part.isEmpty) {
+                // Center cell - vehicle image
+                return _buildVehicleImageCell(cellWidth, cellHeight, vehicleImageBytes);
+              } else {
+                // Regular part cell
+                return _buildPartCell(part, partData, cellWidth, cellHeight);
+              }
+            }),
+          );
+        }),
+      ],
+    );
+  }
+  
+  static pw.Widget _buildPartCell(String partName, Map<String, dynamic> partData, double width, double height) {
+    return pw.Container(
+      width: width,
+      height: height,
+      padding: const pw.EdgeInsets.all(1),
+      child: pw.Container(
         decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: PdfColor.fromHex('#E6EAF2'), width: 0.5),
+          color: cellBg,
+          border: pw.Border.all(color: borderColor, width: 0.3),
           borderRadius: pw.BorderRadius.circular(4),
         ),
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(
-              'IMAGEM DO VEÍCULO',
-              style: pw.TextStyle(
-                fontSize: 8,
-                fontWeight: pw.FontWeight.bold,
-                color: PdfColor.fromHex('#192337'),
+            // Part name header
+            pw.Container(
+              width: double.infinity,
+              padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              decoration: pw.BoxDecoration(
+                color: PdfColor.fromHex('#F8FAFC'),
+                borderRadius: const pw.BorderRadius.only(
+                  topLeft: pw.Radius.circular(4),
+                  topRight: pw.Radius.circular(4),
+                ),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    partName,
+                    style: pw.TextStyle(
+                      fontSize: 7.5,
+                      fontWeight: pw.FontWeight.bold,
+                      color: headerBg,
+                    ),
+                  ),
+                  pw.Container(
+                    margin: const pw.EdgeInsets.only(top: 2),
+                    height: 1.5,
+                    width: double.infinity,
+                    color: headerBg,
+                  ),
+                ],
               ),
             ),
-            pw.SizedBox(height: 8),
-            pw.Center(
-              child: pw.Image(
-                pw.MemoryImage(imageBytes),
-                width: 300,
-                height: 200,
-                fit: pw.BoxFit.contain,
+            
+            // Damage fields
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: pw.Column(
+                children: damageTypes.map((damage) {
+                  final value = partData[damage['value'].toString()] ?? 0;
+                  final PdfColor damageColor = damage['color'] == 'blue' 
+                      ? damageBlue 
+                      : damage['color'] == 'orange' 
+                        ? damageOrange 
+                        : damageRed;
+                  
+                  return pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 2),
+                    child: pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Row(
+                          children: [
+                            pw.Container(
+                              width: 3,
+                              height: 3,
+                              decoration: pw.BoxDecoration(
+                                color: damageColor,
+                                shape: pw.BoxShape.circle,
+                              ),
+                            ),
+                            pw.SizedBox(width: 2),
+                            pw.Text(
+                              '${damage['label']}mm:',
+                              style: pw.TextStyle(
+                                fontSize: 6.5,
+                                color: PdfColor.fromHex('#4B5563'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        pw.Container(
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                          decoration: pw.BoxDecoration(
+                            color: value > 0 ? PdfColor.fromHex('#F0F8FF') : PdfColor.fromHex('#FAFAFA'),
+                            border: pw.Border.all(
+                              color: value > 0 ? damageColor : PdfColor.fromHex('#DCDCDC'),
+                              width: value > 0 ? 0.8 : 0.3,
+                            ),
+                            borderRadius: pw.BorderRadius.circular(2),
+                          ),
+                          child: pw.Text(
+                            value.toString(),
+                            style: pw.TextStyle(
+                              fontSize: value > 0 ? 7 : 6,
+                              fontWeight: value > 0 ? pw.FontWeight.bold : pw.FontWeight.normal,
+                              color: value > 0 ? headerBg : PdfColor.fromHex('#A0A0A0'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            
+            pw.Spacer(),
+            
+            // Material badges (A, K, P)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(left: 4, right: 4, bottom: 4),
+              child: pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: specialMaterials.map((material) {
+                  final materials = partData['materials'] ?? {};
+                  final isSelected = materials[material['key']] == true;
+                  
+                  return pw.Container(
+                    width: 10,
+                    height: 7,
+                    decoration: pw.BoxDecoration(
+                      color: isSelected ? goldAccent : PdfColor.fromHex('#F8FAFC'),
+                      border: pw.Border.all(
+                        color: isSelected ? goldAccent : borderColor,
+                        width: 0.5,
+                      ),
+                      borderRadius: pw.BorderRadius.circular(2),
+                    ),
+                    child: pw.Center(
+                      child: pw.Text(
+                        material['key']!,
+                        style: pw.TextStyle(
+                          fontSize: isSelected ? 6 : 5.5,
+                          fontWeight: isSelected ? pw.FontWeight.bold : pw.FontWeight.normal,
+                          color: isSelected ? headerBg : PdfColor.fromHex('#A0BAC5'),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
           ],
         ),
-      );
-    } catch (e) {
-      return pw.Container(
-        padding: const pw.EdgeInsets.all(12),
+      ),
+    );
+  }
+  
+  static pw.Widget _buildVehicleImageCell(double width, double height, Uint8List? imageBytes) {
+    return pw.Container(
+      width: width,
+      height: height,
+      padding: const pw.EdgeInsets.all(2),
+      child: pw.Container(
         decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: PdfColor.fromHex('#E6EAF2'), width: 0.5),
-          borderRadius: pw.BorderRadius.circular(4),
+          color: PdfColor.fromHex('#FCFDFF'),
+          border: pw.Border.all(color: borderColor, width: 0.5),
+          borderRadius: pw.BorderRadius.circular(5),
         ),
-        child: pw.Text(
-          'Erro ao carregar imagem do veículo',
-          style: pw.TextStyle(
-            fontSize: 9,
-            color: PdfColor.fromHex('#EF4444'),
+        child: imageBytes != null
+          ? pw.ClipRRect(
+              horizontalRadius: 4,
+              verticalRadius: 4,
+              child: pw.Image(
+                pw.MemoryImage(imageBytes),
+                fit: pw.BoxFit.cover,
+              ),
+            )
+          : pw.Center(
+              child: pw.Text(
+                'VEÍCULO',
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  color: PdfColor.fromHex('#969696'),
+                ),
+              ),
+            ),
+      ),
+    );
+  }
+  
+  static pw.Widget _buildMaterialsLegend() {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 8),
+      padding: const pw.EdgeInsets.all(12),
+      decoration: pw.BoxDecoration(
+        color: legendBg,
+        border: pw.Border.all(color: borderColor, width: 0.5),
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          // Gold accent line
+          pw.Container(
+            height: 2,
+            width: double.infinity,
+            decoration: pw.BoxDecoration(
+              color: goldAccent,
+              borderRadius: pw.BorderRadius.circular(2),
+            ),
           ),
-        ),
-      );
-    }
+          pw.SizedBox(height: 6),
+          
+          // Title
+          pw.Text(
+            'MATERIAIS ESPECIAIS',
+            style: pw.TextStyle(
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+              color: headerBg,
+            ),
+          ),
+          pw.SizedBox(height: 6),
+          
+          // Material badges in horizontal layout
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.start,
+            children: specialMaterials.map((material) {
+              return pw.Padding(
+                padding: const pw.EdgeInsets.only(right: 20),
+                child: pw.Row(
+                  children: [
+                    pw.Container(
+                      width: 8,
+                      height: 6,
+                      decoration: pw.BoxDecoration(
+                        color: goldAccent,
+                        borderRadius: pw.BorderRadius.circular(2),
+                      ),
+                      child: pw.Center(
+                        child: pw.Text(
+                          material['key']!,
+                          style: pw.TextStyle(
+                            fontSize: 6.5,
+                            fontWeight: pw.FontWeight.bold,
+                            color: headerBg,
+                          ),
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 4),
+                    pw.Text(
+                      '= ${material['label']}',
+                      style: pw.TextStyle(
+                        fontSize: 7.5,
+                        color: PdfColor.fromHex('#374151'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
   }
   
   static pw.Widget _buildFooter() {

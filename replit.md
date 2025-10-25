@@ -86,6 +86,12 @@ Preferred communication style: Simple, everyday language.
     1. **Budget list "Cliente não encontrado"**: BudgetProvider now uses `ApiService.extractList()` for robust API response parsing, matching service orders fix.
     2. **Cross-platform damage grid compatibility**: Standardized damage grid keys to `part_{row}_{col}` format in both Flutter screens (AddBudget, BudgetDetails), ensuring data created on Flutter displays correctly on web and vice-versa.
     3. **Flutter budget images not appearing on web**: POST `/api/budgets` endpoint now processes `images` array identically to PATCH endpoint (parses JSON, uploads base64 to Cloudinary, stores URLs), ensuring image persistence across platforms.
+  - **API Method Parity Fixes** (Oct 25, 2025):
+    1. **Backend PATCH support for Service Orders**: Added PATCH handler for `/api/service-orders/:id` (Web client uses PATCH but backend only had PUT, causing 404 errors). Handler mirrors PUT logic with auth, validation, role guards, and image processing.
+    2. **Backend PATCH support for Clients**: Added PATCH handler for `/api/clients/:id` (Web client uses PATCH but backend only had PUT, causing 404 errors). Handler identical to PUT.
+    3. **Unified Budget PUT/PATCH behavior**: PUT endpoint now processes `vehicleImage` and `images` array uploads to Cloudinary identically to PATCH, ensuring Flutter (uses PUT) has same behavior as Web (uses PATCH).
+    4. **Flutter BudgetProvider standardization**: Changed from `ApiService.put` to `ApiService.patch` for consistency with Web client.
+    5. **ApiService.patch implementation**: Added `patch()` method to Flutter ApiService with timeout handling, 401 token refresh, and retry logic matching other HTTP verbs.
 
 ## External Dependencies
 

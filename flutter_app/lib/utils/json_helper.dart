@@ -86,6 +86,19 @@ class JsonHelper {
     }
   }
 
+  static int? parseIntNullable(dynamic value) {
+    try {
+      if (value == null) return null;
+      if (value is int) return value;
+      if (value is String) return int.parse(value);
+      if (value is num) return value.toInt();
+      return null;
+    } catch (e) {
+      debugPrint('Error parsing nullable int: $value - $e');
+      return null;
+    }
+  }
+
   static bool parseBool(dynamic value, {bool defaultValue = false}) {
     try {
       if (value == null) return defaultValue;

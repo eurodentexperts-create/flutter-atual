@@ -91,9 +91,9 @@ class InvoiceProvider with ChangeNotifier {
         String filename = 'invoice_$id.pdf';
         final contentDisposition = response.headers['content-disposition'];
         if (contentDisposition != null) {
-          final filenameMatch = RegExp(r'filename[^;=\n]*=(([\'"]).*?\2|[^;\n]*)').firstMatch(contentDisposition);
-          if (filenameMatch != null) {
-            filename = filenameMatch.group(1)?.replaceAll(RegExp(r'[\'"]'), '') ?? filename;
+          final filenameMatch = RegExp(r'filename="?([^";\n]+)"?').firstMatch(contentDisposition);
+          if (filenameMatch != null && filenameMatch.groupCount >= 1) {
+            filename = filenameMatch.group(1) ?? filename;
           }
         }
         
@@ -133,9 +133,9 @@ class InvoiceProvider with ChangeNotifier {
         String filename = 'SAFT_export.xml';
         final contentDisposition = response.headers['content-disposition'];
         if (contentDisposition != null) {
-          final filenameMatch = RegExp(r'filename[^;=\n]*=(([\'"]).*?\2|[^;\n]*)').firstMatch(contentDisposition);
-          if (filenameMatch != null) {
-            filename = filenameMatch.group(1)?.replaceAll(RegExp(r'[\'"]'), '') ?? filename;
+          final filenameMatch = RegExp(r'filename="?([^";\n]+)"?').firstMatch(contentDisposition);
+          if (filenameMatch != null && filenameMatch.groupCount >= 1) {
+            filename = filenameMatch.group(1) ?? filename;
           }
         }
         

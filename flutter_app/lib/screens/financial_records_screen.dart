@@ -267,7 +267,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     for (var record in _filteredRecords) {
       if (record.type == 'income') {
-        final categoryName = record.category;
+        final categoryName = record.category ?? 'other';
         categoryTotals[categoryName] = (categoryTotals[categoryName] ?? 0) + record.amount;
       }
     }

@@ -1,0 +1,155 @@
+
+Resolving dependencies...
+  async 2.11.0 (2.13.0 available)
+  boolean_selector 2.1.1 (2.1.2 available)
+  characters 1.3.0 (1.4.1 available)
+  clock 1.1.1 (1.1.2 available)
+  collection 1.18.0 (1.19.1 available)
+  cross_file 0.3.3+8 (0.3.4+2 available)
+  crypto 3.0.3 (3.0.6 available)
+  fake_async 1.3.1 (1.3.3 available)
+  ffi 2.1.0 (2.1.4 available)
+  file_selector_linux 0.9.2+1 (0.9.3+2 available)
+  file_selector_macos 0.9.4 (0.9.4+5 available)
+  file_selector_windows 0.9.3+2 (0.9.3+4 available)
+  fl_chart 0.71.0 (1.1.1 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.19 (2.0.32 available)
+  flutter_secure_storage_linux 1.2.3 (2.0.1 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.0.1 available)
+  flutter_secure_storage_web 1.2.1 (2.0.0 available)
+  flutter_secure_storage_windows 3.1.2 (4.0.0 available)
+  fluttertoast 8.2.5 (9.0.0 available)
+  http 1.2.0 (1.5.0 available)
+  http_parser 4.0.2 (4.1.2 available)
+  image_picker 1.0.8 (1.2.0 available)
+  image_picker_android 0.8.9+6 (0.8.13+5 available)
+  image_picker_for_web 3.0.2 (3.1.0 available)
+  image_picker_ios 0.8.9+2 (0.8.13+1 available)
+  image_picker_linux 0.2.1+1 (0.2.2 available)
+  image_picker_macos 0.2.1+1 (0.2.2+1 available)
+  image_picker_platform_interface 2.9.3 (2.11.1 available)
+  image_picker_windows 0.2.1+1 (0.2.2 available)
+  intl 0.18.1 (0.20.2 available)
+  js 0.6.7 (0.7.2 available)
+  lints 3.0.0 (6.0.0 available)
+  matcher 0.12.16 (0.12.17 available)
+  material_color_utilities 0.5.0 (0.13.0 available)
+  meta 1.10.0 (1.17.0 available)
+  mime 1.0.6 (2.0.0 available)
+  path 1.8.3 (1.9.1 available)
+  path_parsing 1.0.1 (1.1.0 available)
+  path_provider 2.1.4 (2.1.5 available)
+  path_provider_android 2.2.4 (2.2.20 available)
+  path_provider_foundation 2.4.0 (2.4.3 available)
+  pdf_widget_wrapper 1.0.1 (1.0.4 available)
+  petitparser 6.0.2 (7.0.1 available)
+  printing 5.12.0 (5.14.2 available)
+  qr 3.0.1 (3.0.2 available)
+  shared_preferences 2.2.3 (2.5.3 available)
+  shared_preferences_android 2.2.2 (2.4.15 available)
+  shared_preferences_foundation 2.5.0 (2.5.5 available)
+  shared_preferences_linux 2.4.0 (2.4.1 available)
+  shared_preferences_web 2.2.2 (2.4.3 available)
+  shared_preferences_windows 2.4.0 (2.4.1 available)
+  source_span 1.10.0 (1.10.1 available)
+  stack_trace 1.11.1 (1.12.1 available)
+  stream_channel 2.1.2 (2.1.4 available)
+  string_scanner 1.2.0 (1.4.1 available)
+  table_calendar 3.0.9 (3.2.0 available)
+  term_glyph 1.2.1 (1.2.2 available)
+  test_api 0.6.1 (0.7.7 available)
+  typed_data 1.3.2 (1.4.0 available)
+  vector_math 2.1.4 (2.2.0 available)
+  web 0.3.0 (1.1.1 available)
+  win32 5.2.0 (5.15.0 available)
+  xdg_directories 1.0.4 (1.1.0 available)
+  xml 6.5.0 (6.6.1 available)
+Got dependencies!
+66 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing flutter_app...                                        
+
+  error • The method 'parseIntNullable' isn't defined for the type 'JsonHelper' • lib/models/invoice.dart:78:29 • undefined_method
+  error • The method 'parseIntNullable' isn't defined for the type 'JsonHelper' • lib/models/service_order.dart:69:29 • undefined_method
+   info • The private field _itemsPerPage could be 'final' • lib/providers/invoice_provider.dart:15:7 • prefer_final_fields
+  error • Expected to find ';' • lib/providers/invoice_provider.dart:94:64 • expected_token
+   info • Unnecessary escape in string literal • lib/providers/invoice_provider.dart:94:70 • unnecessary_string_escapes
+  error • Unterminated string literal • lib/providers/invoice_provider.dart:94:114 • unterminated_string_literal
+  error • Expected to find ')' • lib/providers/invoice_provider.dart:95:11 • expected_token
+warning • The operand can't be null, so the condition is always 'true' • lib/providers/invoice_provider.dart:95:29 • unnecessary_null_comparison
+  error • The method 'group' isn't defined for the type 'RegExp' • lib/providers/invoice_provider.dart:96:38 • undefined_method
+   info • Invalid regular expression syntax • lib/providers/invoice_provider.dart:96:66 • valid_regexps
+  error • Expected to find ';' • lib/providers/invoice_provider.dart:96:71 • expected_token
+  error • Unterminated string literal • lib/providers/invoice_provider.dart:96:92 • unterminated_string_literal
+  error • Expected to find ')' • lib/providers/invoice_provider.dart:97:11 • expected_token
+  error • Expected to find ';' • lib/providers/invoice_provider.dart:136:64 • expected_token
+   info • Unnecessary escape in string literal • lib/providers/invoice_provider.dart:136:70 • unnecessary_string_escapes
+  error • Unterminated string literal • lib/providers/invoice_provider.dart:136:114 • unterminated_string_literal
+  error • Expected to find ')' • lib/providers/invoice_provider.dart:137:11 • expected_token
+warning • The operand can't be null, so the condition is always 'true' • lib/providers/invoice_provider.dart:137:29 • unnecessary_null_comparison
+  error • The method 'group' isn't defined for the type 'RegExp' • lib/providers/invoice_provider.dart:138:38 • undefined_method
+   info • Invalid regular expression syntax • lib/providers/invoice_provider.dart:138:66 • valid_regexps
+  error • Expected to find ';' • lib/providers/invoice_provider.dart:138:71 • expected_token
+  error • Unterminated string literal • lib/providers/invoice_provider.dart:138:92 • unterminated_string_literal
+  error • Expected to find ')' • lib/providers/invoice_provider.dart:139:11 • expected_token
+   info • The private field _vehicleDamageData could be 'final' • lib/screens/add_budget_screen.dart:23:37 • prefer_final_fields
+   info • The private field _budgetImages could be 'final' • lib/screens/add_budget_screen.dart:25:14 • prefer_final_fields
+   info • Unnecessary use of 'toList' in a spread • lib/screens/add_budget_screen.dart:366:14 • unnecessary_to_list_in_spreads
+   info • The private field _selectedImages could be 'final' • lib/screens/add_service_order_screen.dart:30:14 • prefer_final_fields
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/budget_details_screen.dart:239:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/budget_details_screen.dart:239:12 • deprecated_member_use
+   info • Unnecessary use of 'toList' in a spread • lib/screens/budget_details_screen.dart:756:32 • unnecessary_to_list_in_spreads
+   info • The private field _filterPeriod could be 'final' • lib/screens/financial_records_screen.dart:33:10 • prefer_final_fields
+   info • The private field _filterCategory could be 'final' • lib/screens/financial_records_screen.dart:34:10 • prefer_final_fields
+   info • Don't use 'BuildContext's across async gaps • lib/screens/financial_records_screen.dart:89:17 • use_build_context_synchronously
+  error • The argument type 'String?' can't be assigned to the parameter type 'String' • lib/screens/financial_records_screen.dart:271:24 • argument_type_not_assignable
+warning • Unused import: '../models/service_order.dart' • lib/screens/invoices_screen.dart:6:8 • unused_import
+warning • Unused import: '../models/user.dart' • lib/screens/invoices_screen.dart:7:8 • unused_import
+   info • The private field _filterStatus could be 'final' • lib/screens/payment_management_screen.dart:27:10 • prefer_final_fields
+warning • The value of the field '_rejectingRequestId' isn't used • lib/screens/payment_management_screen.dart:46:8 • unused_field
+warning • The operand can't be null, so the condition is always 'true' • lib/screens/payment_management_screen.dart:339:26 • unnecessary_null_comparison
+warning • The '!' will have no effect because the receiver can't be null • lib/screens/payment_management_screen.dart:340:33 • unnecessary_non_null_assertion
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/payment_management_screen.dart:1455:85 • dead_null_aware_expression
+   info • The private field _updatingSchedules could be 'final' • lib/screens/scheduling_screen.dart:25:12 • prefer_final_fields
+   info • Unnecessary use of 'toList' in a spread • lib/screens/scheduling_screen.dart:236:30 • unnecessary_to_list_in_spreads
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:254:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:254:12 • deprecated_member_use
+   info • The private field _newImages could be 'final' • lib/screens/service_order_details_screen.dart:720:14 • prefer_final_fields
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • Use interpolation to compose strings and values • lib/services/api_service.dart:289:90 • prefer_interpolation_to_compose_strings
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:309:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:481:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:810:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:982:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1311:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1483:7 • equal_keys_in_map
+   info • The parameter name 'num' matches a visible type name • lib/utils/budget_calculations.dart:102:49 • avoid_types_as_parameter_names
+   info • Function literals shouldn't be passed to 'forEach' • lib/utils/budget_calculations.dart:131:20 • avoid_function_literals_in_foreach_calls
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:19:10 • prefer_const_declarations
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:24 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:32 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:21 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:29 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:27 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:31 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:26 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:42 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:22 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:38 • prefer_single_quotes
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:348:5 • prefer_const_declarations
+   info • Unnecessary braces in a string interpolation • lib/utils/budget_pdf_generator.dart:398:49 • unnecessary_brace_in_string_interps
+   info • Convert 'key' to a super parameter • lib/widgets/loading_widget.dart:6:9 • use_super_parameters
+
+76 issues found. (ran in 7.2s)
+
+
+Build failed :|
+Step 6 script `Analyze code` exited with status code 1

@@ -1,0 +1,254 @@
+RELATÓRIO DE SEGURANÇA - GSA Automotive Management System
+🔍 Análise Realizada
+Foi realizada uma análise completa de segurança do código, focando em vulnerabilidades comuns e melhores práticas de desenvolvimento seguro.
+
+🚨 VULNERABILIDADES IDENTIFICADAS
+1. CRÍTICA - Falta de Validação de Entrada em Rotas Administrativas
+Severidade: Alta
+Impacto: Injeção de dados maliciosos, bypass de regras de negócio
+
+Problema:
+
+Rotas POST/PUT de usuários aceitavam JSON arbitrário sem validação Zod
+Campos maliciosos podiam ser inseridos diretamente no banco de dados
+Possibilidade de privilege escalation através de manipulação de campos
+Solução Implementada:
+✅ Adicionada validação Zod estrita em todas as rotas de usuários:
+
+POST /api/users - Validação completa com senha mínima de 6 caracteres
+PUT /api/users/:id - Validação parcial com schemas apropriados
+PUT /api/users/profile - Validação de nome e username
+PUT /api/users/change-password - Validação de senha atual e nova
+Código:
+
+const validationSchema = insertUserSchema.extend({
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(['administrator', 'technician', 'manager']),
+});
+const validatedData = validationSchema.parse(req.body);
+2. CRÍTICA - Sem Proteção contra Brute-Force
+Severidade: Alta
+Impacto: Ataques de força bruta em credenciais de login
+
+Problema:
+
+Não havia limite de tentativas de login
+Atacantes podiam tentar milhares de senhas sem bloqueio
+Risco de comprometimento de contas
+Solução Implementada:
+✅ Sistema duplo de proteção:
+
+A) Rate Limiting por IP:
+
+5 tentativas de login por 15 minutos por endereço IP
+Mensagem clara ao usuário sobre tempo de espera
+B) Account Lockout por Username:
+
+5 tentativas falhas bloqueiam a conta por 30 minutos
+Contador é resetado após login bem-sucedido
+Limpeza automática de entradas antigas a cada hora
+Código:
+
+export const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many login attempts from this IP, please try again after 15 minutes.',
+});
+// Account-level lockout
+const lockStatus = checkAccountLockout(username);
+if (lockStatus.isLocked) {
+  return res.status(429).json({ message: lockStatus.message });
+}
+3. ALTA - Falta de Rate Limiting em Endpoints da API
+Severidade: Alta
+Impacto: DoS (Denial of Service), abuso de recursos
+
+Problema:
+
+Nenhuma limitação de requisições por IP
+Possibilidade de sobrecarga do servidor
+Risco de ataques DDoS
+Solução Implementada:
+✅ Rate limiting geral aplicado a toda API:
+
+100 requisições por 15 minutos por IP
+Headers padrão RateLimit incluídos nas respostas
+Aplicado globalmente em /api/*
+Código:
+
+export const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests from this IP, please try again later.',
+});
+app.use("/api", apiLimiter);
+4. ALTA - Sem Rotação de Refresh Tokens
+Severidade: Alta
+Impacto: Tokens roubados podem ser usados indefinidamente
+
+Problema:
+
+Refresh tokens não eram rotacionados após uso
+Token roubado podia ser reutilizado até expirar (30 dias)
+Maior janela de ataque em caso de comprometimento
+Solução Implementada:
+✅ Rotação automática de refresh tokens:
+
+Cada uso do refresh token gera um novo token
+Token antigo é imediatamente invalidado e deletado do banco
+Cookie httpOnly é atualizado com novo token
+Reduz drasticamente a janela de vulnerabilidade
+Código:
+
+// Generate new refresh token
+const newRefreshToken = generateRefreshToken();
+await storageFacade.createRefreshToken({
+  token: newRefreshToken,
+  userId: user.id,
+  expiresAt: refreshExpiresAt,
+});
+// Delete old refresh token (rotation)
+await storageFacade.deleteRefreshToken(oldRefreshToken);
+5. MÉDIA - Limite de Payload Excessivo (50MB)
+Severidade: Média
+Impacto: Ataques de esgotamento de memória, DoS
+
+Problema:
+
+Limite de 50MB permitia uploads massivos
+Risco de Out-of-Memory (OOM) errors
+Consumo desnecessário de banda e recursos
+Solução Implementada:
+✅ Limite reduzido para 10MB:
+
+Aplicado em JSON, URL-encoded e file uploads
+Rejeição automática com código 413 (Payload Too Large)
+Handler específico para mensagens de erro claras
+Código:
+
+app.use(express.json({ limit: '10mb' }));
+app.use(fileUpload({
+  limits: { fileSize: 10 * 1024 * 1024 },
+  abortOnLimit: true,
+  limitHandler: (req, res) => {
+    res.status(413).json({ message: 'File size exceeds the 10MB limit' });
+  }
+}));
+6. MÉDIA - Exposição de Dados Sensíveis em Logs
+Severidade: Média
+Impacto: Vazamento de senhas, tokens e secrets nos logs
+
+Problema:
+
+Logs incluíam respostas completas da API
+Passwords, access tokens e refresh tokens eram logados
+Risco de exposição em sistemas de monitoramento
+Solução Implementada:
+✅ Sanitização automática de logs:
+
+Função recursiva que redacta campos sensíveis
+Lista de campos: password, token, hash, secret, authorization
+Substituição por [REDACTED] antes de logar
+Código:
+
+function sanitizeForLog(obj: any): any {
+  const sensitiveFields = ['password', 'accessToken', 'refreshToken', 'token', 'hash', 'secret', 'authorization'];
+  // ... redacts sensitive fields recursively
+}
+const sanitizedResponse = sanitizeForLog(capturedJsonResponse);
+logLine += ` :: ${JSON.stringify(sanitizedResponse)}`;
+7. MÉDIA - CORS Permite Origens HTTP Mistas
+Severidade: Média
+Impacto: Session hijacking, MITM attacks
+
+Problema:
+
+CORS permitia http://localhost em produção
+Possibilidade de ataques man-in-the-middle
+Credenciais podiam ser enviadas via HTTP inseguro
+Solução Implementada:
+✅ CORS restrito por ambiente:
+
+Desenvolvimento: Apenas localhost HTTP
+Produção: Apenas HTTPS (eurodentexperts.com)
+Credenciais permitidas apenas para origens seguras
+Código:
+
+const isDevelopment = process.env.NODE_ENV === 'development';
+const allowedOrigins = isDevelopment 
+  ? ['http://localhost', 'http://localhost:5000']
+  : ['https://eurodentexperts.com'];
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
+8. BAIXA - Falta de Headers de Segurança
+Severidade: Baixa
+Impacto: Vulnerabilidades de browser, XSS
+
+Problema:
+
+Sem headers de segurança HTTP
+Sem proteção contra clickjacking
+Sem controle de MIME sniffing
+Solução Implementada:
+✅ Helmet.js adicionado:
+
+X-Frame-Options (clickjacking)
+X-Content-Type-Options (MIME sniffing)
+Strict-Transport-Security (HSTS)
+E outros headers de segurança padrão
+Código:
+
+app.use(helmet({
+  contentSecurityPolicy: false, // Disabled for development
+  crossOriginEmbedderPolicy: false,
+}));
+9. INFORMATIVO - Validação de Upload de Arquivos
+Status: Já implementada corretamente
+Nota: O sistema já possuía validação robusta com magic bytes
+
+Implementação Existente:
+✅ Verificação de magic bytes com file-type
+✅ Lista permitida de formatos (jpg, png, webp, heic, heif, avif)
+✅ Limite de tamanho de 10MB
+✅ Rejeição de arquivos maliciosos disfarçados
+
+📊 RESUMO DAS CORREÇÕES
+#	Vulnerabilidade	Severidade	Status
+1	Falta de validação Zod	CRÍTICA	✅ Corrigida
+2	Sem proteção brute-force	CRÍTICA	✅ Corrigida
+3	Sem rate limiting	ALTA	✅ Corrigida
+4	Sem rotação de tokens	ALTA	✅ Corrigida
+5	Payload excessivo (50MB)	MÉDIA	✅ Corrigida
+6	Logs expõem dados sensíveis	MÉDIA	✅ Corrigida
+7	CORS permite HTTP misto	MÉDIA	✅ Corrigida
+8	Sem headers de segurança	BAIXA	✅ Corrigida
+9	Validação de upload	-	✅ Já implementada
+🎯 MELHORIAS FUTURAS RECOMENDADAS
+Persistência de Rate Limiting:
+
+Considerar Redis ou banco de dados para persistir contadores
+Necessário para escalabilidade horizontal
+Validação de MIME Type no Cloudinary:
+
+Usar MIME type detectado por magic bytes em vez do fornecido pelo cliente
+Monitoramento de Métricas:
+
+Acompanhar taxas de bloqueio de rate limiting
+Ajustar thresholds conforme uso real
+✅ RESULTADO FINAL
+Status: Todas as vulnerabilidades críticas e de alta severidade foram corrigidas com sucesso.
+
+Avaliação do Architect: ✅ APROVADO
+"Pass – the recent security hardening changes satisfy the stated objectives without exposing new critical risks."
+
+O sistema agora está significativamente mais seguro contra:
+
+✅ Ataques de injeção de dados
+✅ Brute-force de credenciais
+✅ Ataques DoS/DDoS
+✅ Roubo e reutilização de tokens
+✅ Vazamento de informações sensíveis
+✅ Ataques man-in-the-middle
+✅ Vulnerabilidades comuns de web

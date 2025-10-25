@@ -574,12 +574,6 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
       {'value': '40', 'label': '40', 'color': Colors.red},
     ];
 
-    final Map<String, String> materialLabels = {
-      'A': 'Alumínio',
-      'K': 'Cola',
-      'P': 'Pintura',
-    };
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),

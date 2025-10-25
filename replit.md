@@ -68,8 +68,10 @@ Preferred communication style: Simple, everyday language.
   - Budgets Module (COMPLETE WEB PARITY):
     - List screen with search bar, 6 advanced filters (status/client/date range/value range), multi-field sorting (5 fields: date/client/status/value/vehicle), client-side pagination (20/page)
     - Professional PDF generation with native sharing (logo, client info, vehicle details, images)
-    - Inline creation modal
-    - Details screen with image gallery
+    - Inline creation modal with fixed client loading using ApiService.extractList()
+    - Details screen with vehicle damage grid (3x5), image gallery, financial info, and client details
+    - Vehicle damage grid displays all part damages (20/30/40 values) and special materials (A/K/P) in read-only mode
+    - Optimized grid layout with childAspectRatio 0.58 to prevent component overlap
     - Note: Technician/service type filters intentionally excluded (budgets schema lacks these fields)
   - Scheduling Screen
   - Settings Screen (Profile, Password, Users, Company tabs with role-based access)
@@ -77,6 +79,9 @@ Preferred communication style: Simple, everyday language.
 - **Recent Fixes** (Oct 2025): 
   - Fixed critical parsing bug where dropdowns showed "Cliente não encontrado" by implementing flexible API response unwrapping via centralized `ApiService.extractList()` helper, ensuring client/technician data loads correctly across all screens and providers.
   - Fixed image preservation during status updates: Backend now sanitizes update payloads to remove undefined fields, preventing Drizzle from overwriting existing images/data during partial updates (affects service orders and budgets).
+  - Budgets details screen now displays vehicle damage grid matching web functionality (3x5 grid with damage types and materials).
+  - Budget creation form fixed to load clients correctly using ApiService.extractList().
+  - Vehicle damage grid layout optimized to prevent component overlap (childAspectRatio adjusted from 0.75 to 0.58, reduced padding and font sizes).
 
 ## External Dependencies
 

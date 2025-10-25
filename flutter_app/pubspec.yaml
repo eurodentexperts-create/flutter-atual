@@ -49,8 +49,8 @@ dev_dependencies:
 
 dependency_overrides:
   vector_math: ^2.2.0
-  win32: ^5.5.1
-  pdf_widget_wrapper: ^1.0.4
+  win32: 5.5.0
+  pdf_widget_wrapper: 1.0.4
 
 flutter:
   uses-material-design: true

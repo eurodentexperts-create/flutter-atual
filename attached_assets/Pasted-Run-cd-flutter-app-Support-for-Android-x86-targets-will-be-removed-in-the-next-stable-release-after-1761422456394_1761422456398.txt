@@ -1,0 +1,883 @@
+Run cd flutter_app
+Support for Android x86 targets will be removed in the next stable release after 3.27. See https://github.com/flutter/flutter/issues/157543 for details.
+Run cd flutter_app
+Support for Android x86 targets will be removed in the next stable release after 3.27. See https://github.com/flutter/flutter/issues/157543 for details.
+Running Gradle task 'assembleDebug'...                          
+Checking the license for package NDK (Side by side) 25.1.8937393 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 25.1.8937393 accepted.
+Preparing "Install NDK (Side by side) 25.1.8937393 v.25.1.8937393".
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" ready.
+Installing NDK (Side by side) 25.1.8937393 in /usr/local/lib/android/sdk/ndk/25.1.8937393
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" complete.
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" finished.
+Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 33.0.1 accepted.
+Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" ready.
+Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
+Checking the license for package Android SDK Platform 33 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 33 accepted.
+Preparing "Install Android SDK Platform 33 (revision 3)".
+"Install Android SDK Platform 33 (revision 3)" ready.
+Installing Android SDK Platform 33 in /usr/local/lib/android/sdk/platforms/android-33
+"Install Android SDK Platform 33 (revision 3)" complete.
+"Install Android SDK Platform 33 (revision 3)" finished.
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/win32.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: directives_ordering
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/bstr.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// A wrapper for BSTR string types.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/callbacks.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: camel_case_types, non_constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/constants.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Standard constants exposed by the Win32 API
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/constants_metadata.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Metadata constants exposed by the Win32 API
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/constants_nodoc.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Standard constants exposed by the Win32 API.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/dispatcher.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+import 'dart:ffi';
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/enums.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: camel_case_types, constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/enums.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Dart representations of common enums used in the Win32 API.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/exceptions.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Exceptions that may be caught or thrown by the win32 library.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/functions.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: non_constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/guid.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// guid.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/inline.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: constant_identifier_names, non_constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/macros.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: non_constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/propertykey.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// propertykey.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/structs.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ignore_for_file: camel_case_types, non_constant_identifier_names
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/structs.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Dart representations of common structs used in the Win32 API.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/types.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Simple data types that are commonly used as aliases for C/C++ primitive data
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/utils.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Helpful utilities
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/variant.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Dart representations of COM variant structs used in the Win32 API.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/winmd_constants.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Enums and constants used for Windows Metadata
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/winrt_helpers.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Helper functions to minimize ceremony when calling WinRT APIs.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/dialogs.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Extension methods to help set the dialog templates from memory.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/filetime.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+import 'dart:ffi';
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/int_to_hexstring.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// A convenient extension for converting integers to fixed-length hexadecimal
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/list_to_blob.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Extension methods to make it easier to work with Uint8List in ffi.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/set_ansi.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+import 'dart:ffi';
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/set_string.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Extension to write a string to an existing location of memory.
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/set_string_array.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+import 'dart:ffi';
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/unpack_utf16.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Extension methods to fill some gaps in the default Dart FFI implementation
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/advapi32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/bluetoothapis.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/bthprops.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/comctl32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/comdlg32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/crypt32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/dbghelp.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/dwmapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/dxva2.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/gdi32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/iphlpapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/kernel32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/magnification.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/netapi32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/ntdll.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/ole32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/oleaut32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/powrprof.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/propsys.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/rometadata.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/scarddlg.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/setupapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/shell32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/shlwapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/user32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/uxtheme.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/version.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/wevtapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/winmm.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/winscard.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/winspool.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/wlanapi.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/wtsapi32.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/xinput1_4.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_apiquery_l2_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_comm_l1_1_1.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_comm_l1_1_2.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_handle_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_path_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_sysinfo_l1_2_3.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_winrt_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_winrt_error_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_core_winrt_string_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_ro_typeresolution_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_ro_typeresolution_l1_1_1.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_shcore_scaling_l1_1_1.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/win32/api_ms_win_wsl_api_l1_1_0.g.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Maps FFI prototypes onto the corresponding Win32 API function calls
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/combase.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// Foundational COM classes
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iagileobject.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iagileobject.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iapplicationactivationmanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iapplicationactivationmanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxfactory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxfactory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxfile.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxfile.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxfilesenumerator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxfilesenumerator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestapplication.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestapplication.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestapplicationsenumerator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestapplicationsenumerator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestospackagedependency.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestospackagedependency.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestpackagedependenciesenumerator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestpackagedependenciesenumerator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestpackagedependency.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestpackagedependency.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestpackageid.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestpackageid.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestproperties.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestproperties.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader3.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader3.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader4.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader4.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader5.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader5.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader6.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader6.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxmanifestreader7.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxmanifestreader7.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iappxpackagereader.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iappxpackagereader.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiocaptureclient.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiocaptureclient.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclient.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclient.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclient2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclient2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclient3.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclient3.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclientduckingcontrol.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclientduckingcontrol.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclock.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclock.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclock2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclock2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudioclockadjustment.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudioclockadjustment.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiorenderclient.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiorenderclient.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiosessioncontrol.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiosessioncontrol.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiosessioncontrol2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiosessioncontrol2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiosessionenumerator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiosessionenumerator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiosessionmanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiosessionmanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiosessionmanager2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiosessionmanager2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iaudiostreamvolume.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iaudiostreamvolume.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ibindctx.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ibindctx.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ichannelaudiovolume.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ichannelaudiovolume.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iclassfactory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iclassfactory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iconnectionpoint.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iconnectionpoint.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iconnectionpointcontainer.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iconnectionpointcontainer.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/idesktopwallpaper.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// idesktopwallpaper.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/idispatch.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// idispatch.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumidlist.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumidlist.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienummoniker.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienummoniker.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumnetworkconnections.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumnetworkconnections.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumnetworks.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumnetworks.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumresources.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumresources.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumspellingerror.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumspellingerror.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumstring.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumstring.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumvariant.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumvariant.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ienumwbemclassobject.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ienumwbemclassobject.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ierrorinfo.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ierrorinfo.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifiledialog.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifiledialog.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifiledialog2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifiledialog2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifiledialogcustomize.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifiledialogcustomize.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifileisinuse.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifileisinuse.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifileopendialog.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifileopendialog.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ifilesavedialog.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ifilesavedialog.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iinitializewithwindow.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iinitializewithwindow.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iinspectable.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iinspectable.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iknownfolder.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iknownfolder.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iknownfoldermanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iknownfoldermanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadataassemblyimport.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadataassemblyimport.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadatadispenser.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadatadispenser.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadatadispenserex.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadatadispenserex.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadataimport.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadataimport.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadataimport2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadataimport2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadatatables.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadatatables.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imetadatatables2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imetadatatables2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/immdevice.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// immdevice.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/immdevicecollection.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// immdevicecollection.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/immdeviceenumerator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// immdeviceenumerator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/immendpoint.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// immendpoint.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/immnotificationclient.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// immnotificationclient.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imodalwindow.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imodalwindow.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/imoniker.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// imoniker.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/inetwork.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// inetwork.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/inetworkconnection.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// inetworkconnection.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/inetworklistmanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// inetworklistmanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/inetworklistmanagerevents.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// inetworklistmanagerevents.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ipersist.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ipersist.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ipersistfile.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ipersistfile.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ipersistmemory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ipersistmemory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ipersiststream.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ipersiststream.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ipropertystore.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ipropertystore.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iprovideclassinfo.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iprovideclassinfo.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/irestrictederrorinfo.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// irestrictederrorinfo.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/irunningobjecttable.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// irunningobjecttable.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isensor.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isensor.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isensorcollection.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isensorcollection.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isensordatareport.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isensordatareport.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isensormanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isensormanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isequentialstream.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isequentialstream.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellfolder.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellfolder.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitem.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitem.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitem2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitem2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitemarray.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitemarray.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitemfilter.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitemfilter.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitemimagefactory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitemimagefactory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellitemresources.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellitemresources.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishelllink.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishelllink.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishelllinkdatalist.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishelllinkdatalist.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishelllinkdual.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishelllinkdual.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ishellservice.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ishellservice.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isimpleaudiovolume.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isimpleaudiovolume.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechaudioformat.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechaudioformat.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechbasestream.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechbasestream.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechobjecttoken.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechobjecttoken.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechobjecttokens.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechobjecttokens.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechvoice.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechvoice.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechvoicestatus.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechvoicestatus.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeechwaveformatex.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeechwaveformatex.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispellchecker.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispellchecker.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispellchecker2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispellchecker2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispellcheckerchangedeventhandler.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispellcheckerchangedeventhandler.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispellcheckerfactory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispellcheckerfactory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispellingerror.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispellingerror.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispeventsource.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispeventsource.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispnotifysource.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispnotifysource.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ispvoice.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ispvoice.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/istream.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// istream.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/isupporterrorinfo.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// isupporterrorinfo.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/itypeinfo.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// itypeinfo.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation3.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation3.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation4.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation4.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation5.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation5.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomation6.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomation6.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationandcondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationandcondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationannotationpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationannotationpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationboolcondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationboolcondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationcacherequest.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationcacherequest.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationcondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationcondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationcustomnavigationpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationcustomnavigationpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationdockpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationdockpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationdragpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationdragpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationdroptargetpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationdroptargetpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement3.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement3.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement4.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement4.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement5.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement5.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement6.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement6.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement7.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement7.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement8.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement8.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelement9.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelement9.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationelementarray.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationelementarray.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationexpandcollapsepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationexpandcollapsepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationgriditempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationgriditempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationgridpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationgridpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationinvokepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationinvokepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationitemcontainerpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationitemcontainerpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationlegacyiaccessiblepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationlegacyiaccessiblepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationmultipleviewpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationmultipleviewpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationnotcondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationnotcondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationobjectmodelpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationobjectmodelpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationorcondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationorcondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationpropertycondition.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationpropertycondition.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationproxyfactory.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationproxyfactory.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationproxyfactoryentry.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationproxyfactoryentry.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationproxyfactorymapping.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationproxyfactorymapping.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationrangevaluepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationrangevaluepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationscrollitempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationscrollitempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationscrollpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationscrollpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationselectionitempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationselectionitempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationselectionpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationselectionpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationselectionpattern2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationselectionpattern2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationspreadsheetitempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationspreadsheetitempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationspreadsheetpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationspreadsheetpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationstylespattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationstylespattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationsynchronizedinputpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationsynchronizedinputpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtableitempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtableitempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtablepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtablepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextchildpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextchildpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtexteditpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtexteditpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextpattern2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextpattern2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextrange.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextrange.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextrange2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextrange2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextrange3.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextrange3.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtextrangearray.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtextrangearray.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtogglepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtogglepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtransformpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtransformpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtransformpattern2.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtransformpattern2.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationtreewalker.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationtreewalker.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationvaluepattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationvaluepattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationvirtualizeditempattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationvirtualizeditempattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuiautomationwindowpattern.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuiautomationwindowpattern.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iunknown.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iunknown.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iuri.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iuri.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/ivirtualdesktopmanager.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// ivirtualdesktopmanager.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemclassobject.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemclassobject.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemconfigurerefresher.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemconfigurerefresher.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemcontext.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemcontext.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemhiperfenum.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemhiperfenum.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemlocator.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemlocator.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemobjectaccess.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemobjectaccess.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemrefresher.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemrefresher.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwbemservices.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwbemservices.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwebauthenticationcoremanagerinterop.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwebauthenticationcoremanagerinterop.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/com/iwinhttprequest.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+// iwinhttprequest.dart
+^
+../../../../.pub-cache/hosted/pub.dev/win32-5.15.0/lib/src/extensions/_internal.dart:1:1: Error: The language version 3.8 specified for the package 'win32' is too high. The highest supported language version is 3.7.
+import 'dart:ffi';
+^
+Target kernel_snapshot_program failed: Exception
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command '/opt/hostedtoolcache/flutter/stable-3.29.0-x64/bin/flutter'' finished with non-zero exit value 1
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 3m 19s
+Running Gradle task 'assembleDebug'...                            199.7s
+Gradle task assembleDebug failed with exit code 1
+Error: Process completed with exit code 1.

@@ -326,7 +326,6 @@ class AppLocalizations {
       'payment_processed': 'Pagamento processado',
       'payment_processed_desc': 'O pagamento foi processado e os registros financeiros foram criados',
       'invoice_issued_success': 'Fatura emitida com sucesso',
-      'invoice_cancelled_success': 'Fatura cancelada com sucesso',
       
       // Financial Module - Errors
       'error_create_record': 'Erro ao criar registro',
@@ -827,7 +826,6 @@ class AppLocalizations {
       'payment_processed': 'Zahlung verarbeitet',
       'payment_processed_desc': 'Die Zahlung wurde verarbeitet und die Finanzdatensätze wurden erstellt',
       'invoice_issued_success': 'Rechnung erfolgreich ausgestellt',
-      'invoice_cancelled_success': 'Rechnung erfolgreich storniert',
       
       // Financial Module - Errors
       'error_create_record': 'Fehler beim Erstellen des Datensatzes',
@@ -1328,7 +1326,6 @@ class AppLocalizations {
       'payment_processed': 'Pago procesado',
       'payment_processed_desc': 'El pago fue procesado y los registros financieros fueron creados',
       'invoice_issued_success': 'Factura emitida con éxito',
-      'invoice_cancelled_success': 'Factura cancelada con éxito',
       
       // Financial Module - Errors
       'error_create_record': 'Error al crear registro',

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/schedule.dart';
+import '../utils/app_localizations.dart';
 
 class SchedulingScreen extends StatefulWidget {
   const SchedulingScreen({super.key});
@@ -21,6 +22,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
   List<Map<String, dynamic>> _technicians = [];
   List<Map<String, dynamic>> _clients = [];
   bool _isLoading = true;
+  Set<int> _updatingSchedules = {};
   
   CalendarFormat _calendarFormat = CalendarFormat.month;
 
@@ -65,8 +67,9 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
+        final loc = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar dados: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${loc.translate('scheduling_load_error')}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -103,6 +106,37 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
         return Colors.red;
       default:
         return Colors.grey;
+    }
+  }
+
+  Future<void> _updateScheduleStatus(int scheduleId, String newStatus) async {
+    setState(() => _updatingSchedules.add(scheduleId));
+
+    try {
+      final loc = AppLocalizations.of(context)!;
+      final response = await ApiService.put('/api/schedules/$scheduleId', {'status': newStatus});
+      
+      if (response.statusCode != 200) {
+        throw Exception(loc.translate('scheduling_update_error'));
+      }
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(loc.translate('scheduling_status_updated_success'))),
+        );
+        await _loadData();
+      }
+    } catch (e) {
+      if (mounted) {
+        final loc = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${loc.translate('scheduling_update_error')}: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _updatingSchedules.remove(scheduleId));
+      }
     }
   }
 
@@ -168,19 +202,56 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                     if (schedules.isEmpty) return const SizedBox.shrink();
                     
                     final typedSchedules = schedules.cast<Schedule>();
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: typedSchedules.take(3).map((schedule) {
-                        return Container(
-                          width: 6,
-                          height: 6,
-                          margin: const EdgeInsets.symmetric(horizontal: 1),
-                          decoration: BoxDecoration(
-                            color: _getPeriodColor(schedule.period),
-                            shape: BoxShape.circle,
-                          ),
-                        );
-                      }).toList(),
+                    final visibleSchedules = typedSchedules.take(3).toList();
+                    final remainingCount = typedSchedules.length - visibleSchedules.length;
+                    
+                    return Positioned(
+                      bottom: 2,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ...visibleSchedules.map((schedule) {
+                            final techName = schedule.technicianName ?? 'N/A';
+                            final truncatedName = techName.length > 8 
+                                ? techName.substring(0, 8)
+                                : techName;
+                            
+                            return Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: _getPeriodColor(schedule.period),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Text(
+                                truncatedName,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                          if (remainingCount > 0)
+                            Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[600],
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Text(
+                                '+$remainingCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -229,6 +300,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
         : [];
 
     if (daySchedules.isEmpty) {
+      final loc = AppLocalizations.of(context)!;
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -236,7 +308,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
             Icon(Icons.calendar_today, size: 80, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              'Nenhum agendamento',
+              loc.translate('scheduling_no_schedules'),
               style: TextStyle(fontSize: 18, color: Colors.grey[600]),
             ),
             if (_selectedDay != null)
@@ -256,6 +328,9 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
         itemCount: daySchedules.length,
         itemBuilder: (context, index) {
           final schedule = daySchedules[index];
+          final isUpdating = _updatingSchedules.contains(schedule.id);
+          final loc = AppLocalizations.of(context)!;
+          
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
@@ -275,31 +350,72 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                 schedule.periodDisplayName,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Técnico: ${schedule.technicianName ?? "N/A"}'),
-                  Text('Cliente: ${schedule.clientName ?? "N/A"}'),
-                  Text('Serviço: ${schedule.serviceTypeDisplayName}'),
-                  if (schedule.vehicle.isNotEmpty)
-                    Text('Veículo: ${schedule.vehicle}'),
-                ],
+              subtitle: Builder(
+                builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${loc.translate('form_technician')}: ${schedule.technicianName ?? "N/A"}'),
+                      Text('${loc.translate('form_client')}: ${schedule.clientName ?? "N/A"}'),
+                      Text('${loc.translate('form_service_type')}: ${schedule.serviceTypeDisplayName}'),
+                      if (schedule.vehicle.isNotEmpty)
+                        Text('${loc.translate('form_vehicle')}: ${schedule.vehicle}'),
+                      if (schedule.status == 'scheduled' && !isUpdating)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              ElevatedButton.icon(
+                                onPressed: () => _updateScheduleStatus(schedule.id, 'confirmed'),
+                                icon: const Icon(Icons.check, size: 16),
+                                label: Text(loc.translate('scheduling_confirm_schedule')),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  minimumSize: const Size(0, 32),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              ElevatedButton.icon(
+                                onPressed: () => _updateScheduleStatus(schedule.id, 'cancelled'),
+                                icon: const Icon(Icons.close, size: 16),
+                                label: Text(loc.translate('scheduling_cancel_schedule')),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  minimumSize: const Size(0, 32),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(schedule.status).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  schedule.statusDisplayName,
-                  style: TextStyle(
-                    color: _getStatusColor(schedule.status),
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              trailing: isUpdating
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(schedule.status).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        schedule.statusDisplayName,
+                        style: TextStyle(
+                          color: _getStatusColor(schedule.status),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
               onTap: () => _showScheduleDetails(schedule),
             ),
           );
@@ -364,16 +480,18 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
   Future<void> _saveSchedule() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final loc = AppLocalizations.of(context)!;
+
     if (_technicianId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um técnico'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(loc.translate('scheduling_select_technician')), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_clientId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um cliente'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(loc.translate('scheduling_select_client')), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -400,12 +518,12 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
       final response = await ApiService.post('/api/schedules', scheduleData);
       
       if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception('Falha ao criar agendamento');
+        throw Exception(loc.translate('scheduling_create_error'));
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Agendamento criado com sucesso')),
+          SnackBar(content: Text(loc.translate('scheduling_created_success'))),
         );
         Navigator.pop(context);
         widget.onScheduleCreated();
@@ -413,7 +531,7 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao criar agendamento: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${loc.translate('scheduling_create_error')}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -427,13 +545,14 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final isTechnician = authProvider.user?.role == 'technician';
+    final loc = AppLocalizations.of(context)!;
 
     return Dialog(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 700),
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Novo Agendamento'),
+            title: Text(loc.translate('scheduling_new_schedule')),
             leading: IconButton(
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.pop(context),
@@ -449,7 +568,7 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Date
                       ListTile(
                         leading: const Icon(Icons.calendar_today),
-                        title: const Text('Data'),
+                        title: Text(loc.translate('form_date')),
                         subtitle: Text(DateFormat('dd/MM/yyyy').format(_selectedDate)),
                         onTap: () async {
                           final date = await showDatePicker(
@@ -468,14 +587,14 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Period
                       DropdownButtonFormField<String>(
                         value: _period,
-                        decoration: const InputDecoration(
-                          labelText: 'Período *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: '${loc.translate('form_period')} *',
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'morning', child: Text('Manhã')),
-                          DropdownMenuItem(value: 'afternoon', child: Text('Tarde')),
-                          DropdownMenuItem(value: 'full_day', child: Text('Dia Inteiro')),
+                        items: [
+                          DropdownMenuItem(value: 'morning', child: Text(loc.translate('period_morning'))),
+                          DropdownMenuItem(value: 'afternoon', child: Text(loc.translate('period_afternoon'))),
+                          DropdownMenuItem(value: 'full_day', child: Text(loc.translate('period_full_day'))),
                         ],
                         onChanged: (value) {
                           if (value != null) setState(() => _period = value);
@@ -487,18 +606,18 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       if (isTechnician)
                         TextFormField(
                           initialValue: authProvider.user!.name,
-                          decoration: const InputDecoration(
-                            labelText: 'Técnico *',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: '${loc.translate('form_technician')} *',
+                            border: const OutlineInputBorder(),
                           ),
                           enabled: false,
                         )
                       else
                         DropdownButtonFormField<int>(
                           value: _technicianId,
-                          decoration: const InputDecoration(
-                            labelText: 'Técnico *',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: '${loc.translate('form_technician')} *',
+                            border: const OutlineInputBorder(),
                           ),
                           items: widget.technicians.map((tech) {
                             return DropdownMenuItem<int>(
@@ -515,9 +634,9 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Client
                       DropdownButtonFormField<int>(
                         value: _clientId,
-                        decoration: const InputDecoration(
-                          labelText: 'Cliente *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: '${loc.translate('form_client')} *',
+                          border: const OutlineInputBorder(),
                         ),
                         items: widget.clients.map((client) {
                           return DropdownMenuItem<int>(
@@ -534,14 +653,14 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Service Type
                       DropdownButtonFormField<String>(
                         value: _serviceType,
-                        decoration: const InputDecoration(
-                          labelText: 'Tipo de Serviço *',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: '${loc.translate('form_service_type')} *',
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'amassado', child: Text('Amassado')),
-                          DropdownMenuItem(value: 'granizo', child: Text('Granizo')),
-                          DropdownMenuItem(value: 'outros', child: Text('Outros')),
+                        items: [
+                          DropdownMenuItem(value: 'amassado', child: Text(loc.translate('service_type_amassado'))),
+                          DropdownMenuItem(value: 'granizo', child: Text(loc.translate('service_type_granizo'))),
+                          DropdownMenuItem(value: 'outros', child: Text(loc.translate('service_type_outros'))),
                         ],
                         onChanged: (value) {
                           if (value != null) setState(() => _serviceType = value);
@@ -552,9 +671,10 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Vehicle
                       TextFormField(
                         controller: _vehicleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Veículo',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.translate('form_vehicle'),
+                          hintText: loc.translate('form_vehicle_placeholder'),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -562,9 +682,10 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Plate
                       TextFormField(
                         controller: _plateController,
-                        decoration: const InputDecoration(
-                          labelText: 'Placa',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.translate('form_plate'),
+                          hintText: loc.translate('form_plate_placeholder'),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -572,9 +693,10 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Location
                       TextFormField(
                         controller: _locationController,
-                        decoration: const InputDecoration(
-                          labelText: 'Local do Atendimento',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.translate('form_location'),
+                          hintText: loc.translate('form_location_placeholder'),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -582,9 +704,10 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       // Notes
                       TextFormField(
                         controller: _notesController,
-                        decoration: const InputDecoration(
-                          labelText: 'Observações',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.translate('form_notes'),
+                          hintText: loc.translate('form_notes_placeholder'),
+                          border: const OutlineInputBorder(),
                         ),
                         maxLines: 3,
                       ),
@@ -593,7 +716,7 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                       ElevatedButton.icon(
                         onPressed: _saveSchedule,
                         icon: const Icon(Icons.check),
-                        label: const Text('Criar Agendamento'),
+                        label: Text(loc.translate('scheduling_create_schedule')),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.all(16),
                         ),
@@ -619,23 +742,25 @@ class _ScheduleDetailsDialog extends StatelessWidget {
 
   Future<void> _updateStatus(BuildContext context, String newStatus) async {
     try {
+      final loc = AppLocalizations.of(context)!;
       final response = await ApiService.put('/api/schedules/${schedule.id}', {'status': newStatus});
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar status');
+        throw Exception(loc.translate('scheduling_update_error'));
       }
       
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Status atualizado com sucesso')),
+          SnackBar(content: Text(loc.translate('scheduling_status_updated_success'))),
         );
         Navigator.pop(context);
         onStatusChanged();
       }
     } catch (e) {
       if (context.mounted) {
+        final loc = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${loc.translate('scheduling_update_error')}: $e'), backgroundColor: Colors.red),
         );
       }
     }

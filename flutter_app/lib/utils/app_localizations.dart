@@ -106,6 +106,64 @@ class AppLocalizations {
       // Form validation
       'required_field': 'Campo obrigatório',
       'invalid_value': 'Valor inválido',
+      
+      // Scheduling
+      'scheduling_title': 'Sistema de Agendamento',
+      'scheduling_subtitle': 'Gerencie os agendamentos dos técnicos',
+      'scheduling_new_schedule': 'Novo Agendamento',
+      'scheduling_create_schedule': 'Criar Agendamento',
+      'scheduling_no_schedules': 'Nenhum agendamento',
+      'scheduling_schedules_for_date': 'Agendamentos para',
+      'scheduling_loading': 'Carregando...',
+      'scheduling_creating': 'Criando...',
+      'scheduling_created_success': 'Agendamento criado com sucesso!',
+      'scheduling_cancelled_success': 'Agendamento cancelado com sucesso!',
+      'scheduling_status_updated_success': 'Status atualizado com sucesso!',
+      'scheduling_create_error': 'Erro ao criar agendamento',
+      'scheduling_update_error': 'Erro ao atualizar status',
+      'scheduling_load_error': 'Erro ao carregar dados',
+      'scheduling_select_technician': 'Selecione o técnico',
+      'scheduling_select_client': 'Selecione o cliente',
+      'scheduling_select_period': 'Selecione o período',
+      'scheduling_select_service_type': 'Selecione o tipo',
+      
+      // Scheduling - Periods
+      'period_morning': 'Manhã',
+      'period_afternoon': 'Tarde',
+      'period_full_day': 'Dia Inteiro',
+      
+      // Scheduling - Status
+      'status_scheduled': 'Agendado',
+      'status_confirmed': 'Confirmado',
+      
+      // Scheduling - Form
+      'form_date': 'Data',
+      'form_period': 'Período',
+      'form_technician': 'Técnico',
+      'form_client': 'Cliente',
+      'form_service_type': 'Tipo de Serviço',
+      'form_vehicle': 'Veículo',
+      'form_vehicle_placeholder': 'Ex: VW Golf',
+      'form_plate': 'Placa',
+      'form_plate_placeholder': 'Ex: ABC-1234',
+      'form_location': 'Local do Atendimento',
+      'form_location_placeholder': 'Local do atendimento',
+      'form_notes': 'Observações',
+      'form_notes_placeholder': 'Observações adicionais',
+      
+      // Scheduling - Actions
+      'action_confirm': 'Confirmar',
+      'action_complete': 'Concluir',
+      'action_cancel_schedule': 'Cancelar',
+      
+      // Day names (short)
+      'day_sunday': 'Dom',
+      'day_monday': 'Seg',
+      'day_tuesday': 'Ter',
+      'day_wednesday': 'Qua',
+      'day_thursday': 'Qui',
+      'day_friday': 'Sex',
+      'day_saturday': 'Sáb',
     },
     'de_DE': {
       // Navigation
@@ -199,6 +257,64 @@ class AppLocalizations {
       // Form validation
       'required_field': 'Pflichtfeld',
       'invalid_value': 'Ungültiger Wert',
+      
+      // Scheduling
+      'scheduling_title': 'Terminsystem',
+      'scheduling_subtitle': 'Techniker-Termine verwalten',
+      'scheduling_new_schedule': 'Neuer Termin',
+      'scheduling_create_schedule': 'Termin erstellen',
+      'scheduling_no_schedules': 'Keine Termine',
+      'scheduling_schedules_for_date': 'Termine für',
+      'scheduling_loading': 'Lädt...',
+      'scheduling_creating': 'Erstellt...',
+      'scheduling_created_success': 'Termin erfolgreich erstellt!',
+      'scheduling_cancelled_success': 'Termin erfolgreich storniert!',
+      'scheduling_status_updated_success': 'Status erfolgreich aktualisiert!',
+      'scheduling_create_error': 'Fehler beim Erstellen des Termins',
+      'scheduling_update_error': 'Fehler beim Aktualisieren des Status',
+      'scheduling_load_error': 'Fehler beim Laden der Daten',
+      'scheduling_select_technician': 'Techniker auswählen',
+      'scheduling_select_client': 'Kunde auswählen',
+      'scheduling_select_period': 'Zeitraum auswählen',
+      'scheduling_select_service_type': 'Typ auswählen',
+      
+      // Scheduling - Periods
+      'period_morning': 'Vormittag',
+      'period_afternoon': 'Nachmittag',
+      'period_full_day': 'Ganztägig',
+      
+      // Scheduling - Status
+      'status_scheduled': 'Geplant',
+      'status_confirmed': 'Bestätigt',
+      
+      // Scheduling - Form
+      'form_date': 'Datum',
+      'form_period': 'Zeitraum',
+      'form_technician': 'Techniker',
+      'form_client': 'Kunde',
+      'form_service_type': 'Servicetyp',
+      'form_vehicle': 'Fahrzeug',
+      'form_vehicle_placeholder': 'z.B.: VW Golf',
+      'form_plate': 'Kennzeichen',
+      'form_plate_placeholder': 'z.B.: ABC-1234',
+      'form_location': 'Servicestandort',
+      'form_location_placeholder': 'Servicestandort',
+      'form_notes': 'Anmerkungen',
+      'form_notes_placeholder': 'Zusätzliche Anmerkungen',
+      
+      // Scheduling - Actions
+      'action_confirm': 'Bestätigen',
+      'action_complete': 'Abschließen',
+      'action_cancel_schedule': 'Stornieren',
+      
+      // Day names (short)
+      'day_sunday': 'So',
+      'day_monday': 'Mo',
+      'day_tuesday': 'Di',
+      'day_wednesday': 'Mi',
+      'day_thursday': 'Do',
+      'day_friday': 'Fr',
+      'day_saturday': 'Sa',
     },
     'es_ES': {
       // Navigation
@@ -292,6 +408,64 @@ class AppLocalizations {
       // Form validation
       'required_field': 'Campo obligatorio',
       'invalid_value': 'Valor inválido',
+      
+      // Scheduling
+      'scheduling_title': 'Agenda',
+      'scheduling_subtitle': 'Programación de citas',
+      'scheduling_new_schedule': 'Nueva Cita',
+      'scheduling_create_schedule': 'Crear Cita',
+      'scheduling_no_schedules': 'Sin citas',
+      'scheduling_schedules_for_date': 'Citas para',
+      'scheduling_loading': 'Cargando...',
+      'scheduling_creating': 'Creando...',
+      'scheduling_created_success': '¡Cita creada con éxito!',
+      'scheduling_cancelled_success': '¡Cita cancelada con éxito!',
+      'scheduling_status_updated_success': '¡Estado actualizado con éxito!',
+      'scheduling_create_error': 'Error al crear cita',
+      'scheduling_update_error': 'Error al actualizar estado',
+      'scheduling_load_error': 'Error al cargar datos',
+      'scheduling_select_technician': 'Seleccione el técnico',
+      'scheduling_select_client': 'Seleccione el cliente',
+      'scheduling_select_period': 'Seleccione el período',
+      'scheduling_select_service_type': 'Seleccione el tipo',
+      
+      // Scheduling - Periods
+      'period_morning': 'Mañana',
+      'period_afternoon': 'Tarde',
+      'period_full_day': 'Todo el Día',
+      
+      // Scheduling - Status
+      'status_scheduled': 'Programado',
+      'status_confirmed': 'Confirmado',
+      
+      // Scheduling - Form
+      'form_date': 'Fecha',
+      'form_period': 'Período',
+      'form_technician': 'Técnico',
+      'form_client': 'Cliente',
+      'form_service_type': 'Tipo de Servicio',
+      'form_vehicle': 'Vehículo',
+      'form_vehicle_placeholder': 'Ej: VW Golf',
+      'form_plate': 'Placa',
+      'form_plate_placeholder': 'Ej: ABC-1234',
+      'form_location': 'Ubicación del servicio',
+      'form_location_placeholder': 'Ubicación del servicio',
+      'form_notes': 'Notas',
+      'form_notes_placeholder': 'Notas adicionales',
+      
+      // Scheduling - Actions
+      'action_confirm': 'Confirmar',
+      'action_complete': 'Completar',
+      'action_cancel_schedule': 'Cancelar',
+      
+      // Day names (short)
+      'day_sunday': 'Dom',
+      'day_monday': 'Lun',
+      'day_tuesday': 'Mar',
+      'day_wednesday': 'Mié',
+      'day_thursday': 'Jue',
+      'day_friday': 'Vie',
+      'day_saturday': 'Sáb',
     },
   };
 

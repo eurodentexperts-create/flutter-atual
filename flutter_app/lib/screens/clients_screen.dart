@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../providers/client_provider.dart';
 import '../models/client.dart';
+import '../theme/app_colors.dart';
+import '../utils/app_localizations.dart';
 import 'client_details_screen.dart';
 
 class ClientsScreen extends StatefulWidget {
@@ -12,6 +15,14 @@ class ClientsScreen extends StatefulWidget {
 }
 
 class _ClientsScreenState extends State<ClientsScreen> {
+  // Filter states
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  
+  // Pagination
+  final int _itemsPerPage = 20;
+  int _currentPage = 1;
+
   @override
   void initState() {
     super.initState();
@@ -20,7 +31,33 @@ class _ClientsScreenState extends State<ClientsScreen> {
     });
   }
 
+  void _clearSearch() {
+    setState(() {
+      _searchQuery = '';
+      _searchController.clear();
+      _currentPage = 1;
+    });
+  }
+
+  List<Client> _getFilteredClients(List<Client> clients) {
+    // Apply search filter
+    if (_searchQuery.isEmpty) {
+      return clients;
+    }
+
+    final searchLower = _searchQuery.toLowerCase();
+    return clients.where((client) {
+      final searchableText = [
+        client.name,
+        client.location,
+      ].join(' ').toLowerCase();
+      
+      return searchableText.contains(searchLower);
+    }).toList();
+  }
+
   void _showClientDialog({Client? client}) {
+    final localizations = AppLocalizations.of(context)!;
     final nameController = TextEditingController(text: client?.name ?? '');
     final locationController = TextEditingController(text: client?.location ?? '');
     final formKey = GlobalKey<FormState>();
@@ -28,7 +65,11 @@ class _ClientsScreenState extends State<ClientsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(client == null ? 'Novo Cliente' : 'Editar Cliente'),
+        title: Text(
+          client == null 
+            ? localizations.translate('clients_new_client')
+            : localizations.translate('clients_edit_client')
+        ),
         content: Form(
           key: formKey,
           child: Column(
@@ -36,13 +77,13 @@ class _ClientsScreenState extends State<ClientsScreen> {
             children: [
               TextFormField(
                 controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nome',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: localizations.translate('clients_name'),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Por favor, insira o nome';
+                    return localizations.translate('clients_please_enter_name');
                   }
                   return null;
                 },
@@ -50,13 +91,13 @@ class _ClientsScreenState extends State<ClientsScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Localização',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: localizations.translate('clients_location'),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Por favor, insira a localização';
+                    return localizations.translate('clients_please_enter_location');
                   }
                   return null;
                 },
@@ -67,7 +108,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            child: Text(localizations.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -94,8 +135,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
                       SnackBar(
                         content: Text(
                           client == null
-                              ? 'Cliente criado com sucesso'
-                              : 'Cliente atualizado com sucesso',
+                              ? localizations.translate('clients_created_success')
+                              : localizations.translate('clients_updated_success'),
                         ),
                       ),
                     );
@@ -104,7 +145,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Erro: $e'),
+                        content: Text('${localizations.translate('error')}: $e'),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -112,7 +153,11 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 }
               }
             },
-            child: Text(client == null ? 'Criar' : 'Salvar'),
+            child: Text(
+              client == null 
+                ? localizations.translate('save')
+                : localizations.translate('save')
+            ),
           ),
         ],
       ),
@@ -120,15 +165,19 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   void _deleteClient(Client client) {
+    final localizations = AppLocalizations.of(context)!;
+    
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Excluir Cliente'),
-        content: Text('Tem certeza que deseja excluir ${client.name}?'),
+        title: Text(localizations.translate('clients_delete_client')),
+        content: Text(
+          '${localizations.translate('clients_confirm_delete')} ${client.name}?'
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            child: Text(localizations.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -138,7 +187,11 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Cliente excluído')),
+                    SnackBar(
+                      content: Text(
+                        localizations.translate('clients_deleted_success')
+                      ),
+                    ),
                   );
                 }
               } catch (e) {
@@ -146,7 +199,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Erro: $e'),
+                      content: Text('${localizations.translate('error')}: $e'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -154,7 +207,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(localizations.translate('delete')),
           ),
         ],
       ),
@@ -162,93 +215,303 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Consumer<ClientProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
-          if (provider.clients.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    
+    return Consumer<ClientProvider>(
+      builder: (context, clientProvider, child) {
+        final allClients = clientProvider.clients;
+        
+        // Apply filters
+        final filteredClients = _getFilteredClients(allClients);
+        
+        // Apply pagination with page clamping
+        final totalPages = filteredClients.isEmpty ? 1 : (filteredClients.length / _itemsPerPage).ceil();
+        
+        // Clamp current page to valid range to prevent RangeError
+        if (_currentPage > totalPages && totalPages > 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _currentPage > totalPages) {
+              setState(() {
+                _currentPage = totalPages;
+              });
+            }
+          });
+        }
+        
+        final startIndex = (_currentPage - 1) * _itemsPerPage;
+        final endIndex = (startIndex + _itemsPerPage).clamp(0, filteredClients.length);
+        final paginatedClients = filteredClients.isEmpty ? <Client>[] : filteredClients.sublist(
+          startIndex.clamp(0, filteredClients.length),
+          endIndex,
+        );
+
+        return Stack(
+          children: [
+            Column(
+              children: [
+                // Search bar
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                      hintText: localizations.translate('clients_search_placeholder'),
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: _clearSearch,
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                        _currentPage = 1;
+                      });
+                    },
+                  ),
+                ),
+
+                // Client list
+                Expanded(
+                  child: clientProvider.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : filteredClients.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.people_outline,
+                                    size: 80,
+                                    color: Colors.grey[400],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    _searchQuery.isNotEmpty
+                                        ? localizations.translate('clients_no_clients_found')
+                                        : localizations.translate('clients_no_clients_registered'),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  if (allClients.isEmpty) ...[
+                                    const SizedBox(height: 24),
+                                    ElevatedButton.icon(
+                                      onPressed: () => _showClientDialog(),
+                                      icon: const Icon(Icons.add),
+                                      label: Text(
+                                        localizations.translate('clients_add_first_client')
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            )
+                          : Column(
+                              children: [
+                                Expanded(
+                                  child: RefreshIndicator(
+                                    onRefresh: () => clientProvider.fetchClients(),
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      itemCount: paginatedClients.length,
+                                      itemBuilder: (context, index) {
+                                        final client = paginatedClients[index];
+                                        return _buildClientCard(client, localizations);
+                                      },
+                                    ),
+                                  ),
+                                ),
+
+                                // Pagination controls
+                                if (totalPages > 1)
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          localizations.translate('page_of')
+                                            .replaceFirst('%s', _currentPage.toString())
+                                            .replaceFirst('%s', totalPages.toString())
+                                            .replaceFirst('%s', filteredClients.length.toString()),
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                        Row(
+                                          children: [
+                                            IconButton(
+                                              onPressed: _currentPage > 1
+                                                  ? () => setState(() => _currentPage--)
+                                                  : null,
+                                              icon: const Icon(Icons.chevron_left),
+                                            ),
+                                            Text('$_currentPage'),
+                                            IconButton(
+                                              onPressed: _currentPage < totalPages
+                                                  ? () => setState(() => _currentPage++)
+                                                  : null,
+                                              icon: const Icon(Icons.chevron_right),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                ),
+              ],
+            ),
+
+            // FAB
+            Positioned(
+              right: 16,
+              bottom: 80,
+              child: FloatingActionButton(
+                onPressed: () => _showClientDialog(),
+                child: const Icon(Icons.add),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildClientCard(Client client, AppLocalizations localizations) {
+    // Format the creation date
+    final dateFormat = DateFormat('dd/MM/yyyy');
+    final createdDate = dateFormat.format(client.createdAt);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 1,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ClientDetailsScreen(clientId: client.id),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header row
+              Row(
+                children: [
+                  // Client avatar
+                  CircleAvatar(
+                    backgroundColor: AppColors.primary,
+                    child: Text(
+                      client.name[0].toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  
+                  // Client name and location
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          client.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              size: 14,
+                              color: Colors.grey[600],
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                client.location,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey[600],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Action buttons
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, size: 20),
+                        onPressed: () => _showClientDialog(client: client),
+                        tooltip: localizations.translate('edit'),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, size: 20, color: Colors.red),
+                        onPressed: () => _deleteClient(client),
+                        tooltip: localizations.translate('delete'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              
+              // Client since date
+              const SizedBox(height: 8),
+              Divider(color: Colors.grey[300], height: 1),
+              const SizedBox(height: 8),
+              Row(
                 children: [
                   Icon(
-                    Icons.people_outline,
-                    size: 80,
-                    color: Colors.grey[400],
+                    Icons.calendar_today,
+                    size: 14,
+                    color: Colors.grey[600],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(width: 6),
                   Text(
-                    'Nenhum cliente cadastrado',
+                    '${localizations.translate('clients_client_since')}: $createdDate',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 12,
                       color: Colors.grey[600],
                     ),
                   ),
                 ],
               ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () => provider.fetchClients(),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: provider.clients.length,
-              itemBuilder: (context, index) {
-                final client = provider.clients[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      child: Text(client.name[0].toUpperCase()),
-                    ),
-                    title: Text(
-                      client.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(client.location),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ClientDetailsScreen(clientId: client.id),
-                        ),
-                      );
-                    },
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          onPressed: () => _showClientDialog(client: client),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => _deleteClient(client),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
-        },
-        ),
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: FloatingActionButton(
-            onPressed: () => _showClientDialog(),
-            child: const Icon(Icons.add),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

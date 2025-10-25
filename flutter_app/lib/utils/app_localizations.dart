@@ -496,6 +496,24 @@ class AppLocalizations {
       'exporting_saft': 'Exportando SAF-T...',
       'total_invoices': 'Total de Faturas',
       'invoice_created_at': 'Criada em',
+      
+      // Clients Module
+      'clients_search_placeholder': 'Buscar clientes (nome, localização)...',
+      'clients_no_clients_found': 'Nenhum cliente encontrado',
+      'clients_no_clients_registered': 'Nenhum cliente cadastrado',
+      'clients_add_first_client': 'Adicionar Primeiro Cliente',
+      'clients_client_since': 'Cliente desde',
+      'clients_new_client': 'Novo Cliente',
+      'clients_edit_client': 'Editar Cliente',
+      'clients_delete_client': 'Excluir Cliente',
+      'clients_confirm_delete': 'Tem certeza que deseja excluir',
+      'clients_name': 'Nome',
+      'clients_location': 'Localização',
+      'clients_created_success': 'Cliente criado com sucesso',
+      'clients_updated_success': 'Cliente atualizado com sucesso',
+      'clients_deleted_success': 'Cliente excluído com sucesso',
+      'clients_please_enter_name': 'Por favor, insira o nome',
+      'clients_please_enter_location': 'Por favor, insira a localização',
     },
     'de_DE': {
       // Navigation
@@ -979,6 +997,24 @@ class AppLocalizations {
       'exporting_saft': 'SAF-T wird exportiert...',
       'total_invoices': 'Gesamtrechnungen',
       'invoice_created_at': 'Erstellt am',
+      
+      // Clients Module
+      'clients_search_placeholder': 'Kunden suchen (Name, Standort)...',
+      'clients_no_clients_found': 'Keine Kunden gefunden',
+      'clients_no_clients_registered': 'Keine Kunden registriert',
+      'clients_add_first_client': 'Ersten Kunden hinzufügen',
+      'clients_client_since': 'Kunde seit',
+      'clients_new_client': 'Neuer Kunde',
+      'clients_edit_client': 'Kunde bearbeiten',
+      'clients_delete_client': 'Kunde löschen',
+      'clients_confirm_delete': 'Sind Sie sicher, dass Sie löschen möchten',
+      'clients_name': 'Name',
+      'clients_location': 'Standort',
+      'clients_created_success': 'Kunde erfolgreich erstellt',
+      'clients_updated_success': 'Kunde erfolgreich aktualisiert',
+      'clients_deleted_success': 'Kunde erfolgreich gelöscht',
+      'clients_please_enter_name': 'Bitte geben Sie den Namen ein',
+      'clients_please_enter_location': 'Bitte geben Sie den Standort ein',
     },
     'es_ES': {
       // Navigation
@@ -1462,6 +1498,24 @@ class AppLocalizations {
       'exporting_saft': 'Exportando SAF-T...',
       'total_invoices': 'Total de Facturas',
       'invoice_created_at': 'Creada el',
+      
+      // Clients Module
+      'clients_search_placeholder': 'Buscar clientes (nombre, ubicación)...',
+      'clients_no_clients_found': 'No se encontraron clientes',
+      'clients_no_clients_registered': 'No hay clientes registrados',
+      'clients_add_first_client': 'Agregar Primer Cliente',
+      'clients_client_since': 'Cliente desde',
+      'clients_new_client': 'Nuevo Cliente',
+      'clients_edit_client': 'Editar Cliente',
+      'clients_delete_client': 'Eliminar Cliente',
+      'clients_confirm_delete': '¿Está seguro de que desea eliminar',
+      'clients_name': 'Nombre',
+      'clients_location': 'Ubicación',
+      'clients_created_success': 'Cliente creado con éxito',
+      'clients_updated_success': 'Cliente actualizado con éxito',
+      'clients_deleted_success': 'Cliente eliminado con éxito',
+      'clients_please_enter_name': 'Por favor, ingrese el nombre',
+      'clients_please_enter_location': 'Por favor, ingrese la ubicación',
     },
   };
 

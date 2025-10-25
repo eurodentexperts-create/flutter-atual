@@ -39,6 +39,7 @@ dependencies:
   pdf: ^3.10.0
   printing: ^5.11.0
   path_provider: ^2.1.0
+  fl_chart: ^0.71.0
   
 dev_dependencies:
   flutter_test:

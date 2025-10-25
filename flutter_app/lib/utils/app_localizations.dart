@@ -42,6 +42,7 @@ class AppLocalizations {
       'filter_service_type': 'Tipo de Serviço',
       'filter_date_from': 'Data De',
       'filter_date_to': 'Data Até',
+      'select_date': 'Selecionar data',
       'filter_value_min': 'Valor Mínimo (€)',
       'filter_value_max': 'Valor Máximo (€)',
       
@@ -365,6 +366,16 @@ class AppLocalizations {
       'amount': 'Valor',
       'description': 'Descrição',
       'category': 'Categoria',
+      
+      // Financial Module - Additional Keys
+      'last_6_months': 'últimos 6 meses',
+      'filter_value': 'Faixa de Valor',
+      'min_value': 'Valor Mínimo',
+      'max_value': 'Valor Máximo',
+      'revenue_vs_expenses': 'Receitas vs Despesas',
+      'general_balance': 'Balanço Geral',
+      'no_records_found': 'Nenhum registro encontrado',
+      'no_data_available': 'Sem dados disponíveis',
     },
     'de_DE': {
       // Navigation
@@ -394,6 +405,7 @@ class AppLocalizations {
       'filter_service_type': 'Servicetyp',
       'filter_date_from': 'Datum Von',
       'filter_date_to': 'Datum Bis',
+      'select_date': 'Datum wählen',
       'filter_value_min': 'Mindestwert (€)',
       'filter_value_max': 'Höchstwert (€)',
       
@@ -717,6 +729,16 @@ class AppLocalizations {
       'amount': 'Betrag',
       'description': 'Beschreibung',
       'category': 'Kategorie',
+      
+      // Financial Module - Additional Keys
+      'last_6_months': 'letzten 6 Monate',
+      'filter_value': 'Wertbereich',
+      'min_value': 'Mindestwert',
+      'max_value': 'Höchstwert',
+      'revenue_vs_expenses': 'Einnahmen vs Ausgaben',
+      'general_balance': 'Gesamtbilanz',
+      'no_records_found': 'Keine Datensätze gefunden',
+      'no_data_available': 'Keine Daten verfügbar',
     },
     'es_ES': {
       // Navigation
@@ -746,6 +768,7 @@ class AppLocalizations {
       'filter_service_type': 'Tipo de Servicio',
       'filter_date_from': 'Fecha Desde',
       'filter_date_to': 'Fecha Hasta',
+      'select_date': 'Seleccionar fecha',
       'filter_value_min': 'Valor Mínimo (€)',
       'filter_value_max': 'Valor Máximo (€)',
       
@@ -1069,6 +1092,16 @@ class AppLocalizations {
       'amount': 'Valor',
       'description': 'Descripción',
       'category': 'Categoría',
+      
+      // Financial Module - Additional Keys
+      'last_6_months': 'últimos 6 meses',
+      'filter_value': 'Rango de Valor',
+      'min_value': 'Valor Mínimo',
+      'max_value': 'Valor Máximo',
+      'revenue_vs_expenses': 'Ingresos vs Gastos',
+      'general_balance': 'Balance General',
+      'no_records_found': 'No se encontraron registros',
+      'no_data_available': 'No hay datos disponibles',
     },
   };
 

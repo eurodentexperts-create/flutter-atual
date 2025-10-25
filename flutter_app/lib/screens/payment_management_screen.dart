@@ -829,8 +829,14 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final canInvoice = _currentUser?.role == 'administrator' && request.status == 'approved';
     final canPay = _currentUser?.role == 'administrator' && request.status == 'invoiced';
     
+    // Get first client name from orders for display
+    final firstClientName = orders.isNotEmpty 
+        ? (orders.first.clientName ?? loc.translate('unknown'))
+        : loc.translate('unknown');
+    
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 2,
+      margin: const EdgeInsets.only(bottom: 16),
       child: InkWell(
         onTap: () {
           setState(() {
@@ -839,42 +845,58 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           });
         },
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        _getStatusIcon(request.status),
-                        color: _getStatusColor(request.status),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${loc.translate('payment_request')} #${request.id}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${loc.translate('payment_request')} #${request.id}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
                           ),
-                          Text(
-                            request.technicianName ?? loc.translate('unknown'),
-                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.person,
+                              size: 14,
+                              color: Colors.grey[600],
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                firstClientName,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey[700],
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(request.status).withOpacity(0.1),
+                      color: _getStatusColor(request.status).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _getStatusColor(request.status)),
+                      border: Border.all(
+                        color: _getStatusColor(request.status),
+                        width: 1.5,
+                      ),
                     ),
                     child: Text(
                       _getStatusLabel(request.status),
@@ -891,44 +913,92 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${loc.translate('selected_orders')}:',
-                    style: TextStyle(color: Colors.grey[600]),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.list_alt,
+                        size: 16,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${loc.translate('selected_orders')}:',
+                        style: TextStyle(
+                          color: Colors.grey[700],
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
                   Text(
                     '${orders.length}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${loc.translate('total_amount')}:',
-                    style: TextStyle(color: Colors.grey[600]),
-                  ),
-                  Text(
-                    '€${request.totalAmount.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                      fontSize: 16,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${loc.translate('date')}:',
-                    style: TextStyle(color: Colors.grey[600]),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.euro,
+                        size: 16,
+                        color: Colors.green[700],
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${loc.translate('total_amount')}:',
+                        style: TextStyle(
+                          color: Colors.grey[700],
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
                   Text(
-                    DateFormat('dd/MM/yyyy').format(request.createdAt),
+                    '€${request.totalAmount.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: Colors.green[700],
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today,
+                        size: 14,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        DateFormat('dd/MM/yyyy').format(request.createdAt),
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_currentUser?.role == 'technician')
+                    Text(
+                      request.technicianName ?? loc.translate('unknown'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[600],
+                      ),
+                    ),
                 ],
               ),
               if (_currentUser?.role == 'administrator' && 

@@ -47,6 +47,23 @@ class ServiceOrder {
   });
 
   factory ServiceOrder.fromJson(Map<String, dynamic> json) {
+    // Helper to extract relation field (handles both nested objects and direct strings)
+    String? extractRelationField(dynamic field, String propertyName, String? fallbackKey) {
+      if (field == null) {
+        return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+      }
+      
+      if (field is String) {
+        return field;
+      }
+      
+      if (field is Map<String, dynamic>) {
+        return JsonHelper.parseStringNullable(field[propertyName]);
+      }
+      
+      return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+    }
+    
     return ServiceOrder(
       id: JsonHelper.parseInt(json['id']),
       clientId: JsonHelper.parseInt(json['clientId']),
@@ -64,10 +81,10 @@ class ServiceOrder {
       images: JsonHelper.parseStringNullable(json['images']),
       notes: JsonHelper.parseStringNullable(json['notes']),
       createdAt: JsonHelper.parseDateTime(json['createdAt']),
-      clientName: JsonHelper.parseStringNullable(json['clientName']),
-      technicianName: JsonHelper.parseStringNullable(json['technicianName']),
+      clientName: extractRelationField(json['client'], 'name', 'clientName'),
+      technicianName: extractRelationField(json['technician'], 'name', 'technicianName'),
       managerId: JsonHelper.parseIntNullable(json['managerId']),
-      managerName: JsonHelper.parseStringNullable(json['managerName']),
+      managerName: extractRelationField(json['manager'], 'name', 'managerName'),
     );
   }
 

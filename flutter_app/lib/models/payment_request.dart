@@ -24,12 +24,27 @@ class PaymentRequest {
   });
 
   factory PaymentRequest.fromJson(Map<String, dynamic> json) {
+    // Helper to extract relation field (handles both nested objects and direct strings)
+    String? extractRelationField(dynamic field, String propertyName, String? fallbackKey) {
+      if (field == null) {
+        return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+      }
+      
+      if (field is String) {
+        return field;
+      }
+      
+      if (field is Map<String, dynamic>) {
+        return JsonHelper.parseStringNullable(field[propertyName]);
+      }
+      
+      return fallbackKey != null ? JsonHelper.parseStringNullable(json[fallbackKey]) : null;
+    }
+    
     return PaymentRequest(
       id: JsonHelper.parseInt(json['id']),
       technicianId: JsonHelper.parseInt(json['technicianId']),
-      technicianName: json['technician'] != null 
-          ? JsonHelper.parseStringNullable(json['technician']['name'])
-          : null,
+      technicianName: extractRelationField(json['technician'], 'name', 'technicianName'),
       serviceOrderIds: JsonHelper.parseString(json['serviceOrderIds']),
       totalAmount: JsonHelper.parseDouble(json['totalAmount']),
       status: JsonHelper.parseString(json['status']),

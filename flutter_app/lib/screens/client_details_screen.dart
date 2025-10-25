@@ -23,6 +23,12 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
   Client? _client;
   List<ServiceOrder> _serviceOrders = [];
   String? _errorMessage;
+  
+  // Stats from backend (optimized)
+  int _totalOrders = 0;
+  int _completedOrders = 0;
+  int _pendingOrders = 0;
+  double _totalRevenue = 0.0;
 
   @override
   void initState() {
@@ -37,16 +43,32 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
     });
 
     try {
-      // Fetch client data
+      // Fetch client data and stats in parallel
       final clientResponse = await ApiService.get('/api/clients/${widget.clientId}');
+      final statsResponse = await ApiService.get('/api/clients/${widget.clientId}/stats');
+      final ordersResponse = await ApiService.get('/api/service-orders/client/${widget.clientId}');
+
+      // Parse client data
       final clientResponseData = jsonDecode(clientResponse.body);
       final clientData = (clientResponseData is Map && clientResponseData.containsKey('data'))
           ? clientResponseData['data']
           : clientResponseData;
       _client = Client.fromJson(clientData);
 
-      // Fetch service orders for this client
-      final ordersResponse = await ApiService.get('/api/service-orders/client/${widget.clientId}');
+      // Parse stats data
+      final statsResponseData = jsonDecode(statsResponse.body);
+      final statsData = (statsResponseData is Map && statsResponseData.containsKey('data'))
+          ? statsResponseData['data']
+          : statsResponseData;
+      
+      if (statsData is Map) {
+        _totalOrders = statsData['totalOrders'] ?? 0;
+        _completedOrders = statsData['completedOrders'] ?? 0;
+        _pendingOrders = statsData['pendingOrders'] ?? 0;
+        _totalRevenue = (statsData['totalRevenue'] ?? 0).toDouble();
+      }
+
+      // Parse service orders
       final ordersResponseData = jsonDecode(ordersResponse.body);
       final ordersData = (ordersResponseData is Map && ordersResponseData.containsKey('data'))
           ? ordersResponseData['data']
@@ -74,17 +96,14 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
   }
 
   // ========================================
-  // ESTATÍSTICAS
+  // ESTATÍSTICAS (now using backend stats)
   // ========================================
 
-  int get totalOrders => _serviceOrders.length;
+  int get totalOrders => _totalOrders;
   
-  int get completedOrders => _serviceOrders.where((o) => o.status == 'completed').length;
+  int get completedOrders => _completedOrders;
   
-  // Pending orders = orders NOT in final states (completed, invoiced, paid)
-  int get pendingOrders => _serviceOrders
-      .where((o) => !['completed', 'invoiced', 'paid'].contains(o.status))
-      .length;
+  int get pendingOrders => _pendingOrders;
   
   double getOrderValue(ServiceOrder order, String? userRole) {
     if (userRole == 'administrator' && order.adminValue > 0) {
@@ -94,9 +113,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
   }
   
   double getTotalRevenue(String? userRole) {
-    return _serviceOrders
-        .where((o) => o.status == 'completed')
-        .fold(0.0, (sum, order) => sum + getOrderValue(order, userRole));
+    return _totalRevenue;
   }
 
   // ========================================

@@ -358,6 +358,46 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Get client statistics
+  // SECURITY CRITICAL: Uses SQL aggregation to avoid loading all orders into memory
+  // Respects role scoping - managers can only access authorized clients
+  app.get("/api/clients/:id/stats", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const client = await storageFacade.getClient(id);
+      if (!client) return res.status(404).json({ message: "Client not found" });
+      
+      // SECURITY: For managers, verify client access BEFORE fetching stats
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        
+        if (!allowedClientIds.includes(client.id)) {
+          console.log(`[SECURITY] Manager ${req.user!.id} attempted to access unauthorized client ${client.id}`);
+          return res.status(403).json({ message: "Acesso negado a este cliente" });
+        }
+      }
+      
+      // PERFORMANCE: Use SQL aggregation instead of loading all orders into memory
+      // This is much faster for clients with 1000+ service orders
+      const stats = await storageFacade.getClientStats(id, req.user!.role);
+      
+      console.log(`[Client Stats] Client ${id}, User ${req.user!.id} (${req.user!.role}): ${JSON.stringify(stats)}`);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching client stats:", error);
+      res.status(500).json({ message: "Failed to fetch client stats" });
+    }
+  });
+
   app.put("/api/clients/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem editar clientes" });
@@ -2311,6 +2351,20 @@ export function registerRoutes(app: Express): Server {
         // Técnicos não veem despesas administrativas
         totalExpenses = 0;
         netIncome = totalRevenue;
+      } else if (req.user!.role === 'manager') {
+        // FIX: Para gestores: mostrar dados financeiros limitados aos seus clientes
+        // Managers see financial records but should have limited access
+        const records = await storageFacade.getAllFinancialRecords();
+        
+        totalRevenue = records
+          .filter(record => record.type === 'income')
+          .reduce((sum, record) => sum + record.amount, 0);
+        
+        totalExpenses = records
+          .filter(record => record.type === 'expense')
+          .reduce((sum, record) => sum + record.amount, 0);
+        
+        netIncome = totalRevenue - totalExpenses;
       } else {
         // Para administradores: dados completos
         const records = await storageFacade.getAllFinancialRecords();

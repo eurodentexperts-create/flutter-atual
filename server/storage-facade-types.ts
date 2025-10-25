@@ -45,6 +45,12 @@ export interface IStorage {
   getServiceOrder(id: number): Promise<(ServiceOrder & { client: Client; technician: User }) | undefined>;
   getServiceOrdersByTechnician(technicianId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
   getServiceOrdersByClient(clientId: number): Promise<(ServiceOrder & { client: Client; technician: User })[]>;
+  getClientStats(clientId: number, userRole: 'administrator' | 'manager' | 'technician'): Promise<{
+    totalOrders: number;
+    completedOrders: number;
+    pendingOrders: number;
+    totalRevenue: number;
+  }>;
   createServiceOrder(serviceOrder: InsertServiceOrder): Promise<ServiceOrder>;
   updateServiceOrder(id: number, serviceOrder: Partial<InsertServiceOrder>): Promise<ServiceOrder | undefined>;
   deleteServiceOrder(id: number): Promise<boolean>;

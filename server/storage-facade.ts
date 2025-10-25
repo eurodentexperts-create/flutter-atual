@@ -140,6 +140,18 @@ export class StorageFacade implements IStorage {
     })) as any;
   }
 
+  async getClientStats(
+    clientId: number, 
+    userRole: 'administrator' | 'manager' | 'technician'
+  ): Promise<{
+    totalOrders: number;
+    completedOrders: number;
+    pendingOrders: number;
+    totalRevenue: number;
+  }> {
+    return await serviceOrderService.getClientStats(clientId, userRole);
+  }
+
   async createServiceOrder(serviceOrder: InsertServiceOrder): Promise<ServiceOrder> {
     return await serviceOrderService.create(serviceOrder);
   }

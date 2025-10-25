@@ -300,6 +300,93 @@ export class ServiceOrderService extends BaseService {
     }
   }
 
+  /**
+   * SECURITY CRITICAL: Get client statistics using SQL aggregation
+   * This method uses COUNT() and SUM() directly in SQL to avoid loading all orders into memory
+   * and to improve performance for clients with many service orders.
+   * 
+   * @param clientId - Client ID to get stats for
+   * @param userRole - User role ('administrator' or 'manager') for revenue calculation
+   * @returns Aggregated statistics: totalOrders, completedOrders, pendingOrders, totalRevenue
+   */
+  async getClientStats(
+    clientId: number, 
+    userRole: 'administrator' | 'manager' | 'technician'
+  ): Promise<{
+    totalOrders: number;
+    completedOrders: number;
+    pendingOrders: number;
+    totalRevenue: number;
+  }> {
+    try {
+      // SQL aggregation queries - no orders loaded into memory
+      const [totalResult] = await this.db
+        .select({ count: sql<number>`count(*)` })
+        .from(serviceOrders)
+        .where(eq(serviceOrders.clientId, clientId));
+
+      const [completedResult] = await this.db
+        .select({ count: sql<number>`count(*)` })
+        .from(serviceOrders)
+        .where(
+          and(
+            eq(serviceOrders.clientId, clientId),
+            eq(serviceOrders.status, 'completed')
+          )
+        );
+
+      const [pendingResult] = await this.db
+        .select({ count: sql<number>`count(*)` })
+        .from(serviceOrders)
+        .where(
+          and(
+            eq(serviceOrders.clientId, clientId),
+            or(
+              eq(serviceOrders.status, 'pending'),
+              eq(serviceOrders.status, 'approved'),
+              eq(serviceOrders.status, 'in_progress')
+            )
+          )
+        );
+
+      // Calculate revenue based on user role
+      // SECURITY: Administrators see adminValue, managers see serviceValue
+      const revenueField = userRole === 'administrator' 
+        ? sql<number>`COALESCE(${serviceOrders.adminValue}, ${serviceOrders.serviceValue}, 0)`
+        : sql<number>`COALESCE(${serviceOrders.serviceValue}, 0)`;
+
+      const [revenueResult] = await this.db
+        .select({ 
+          total: sql<number>`COALESCE(SUM(${revenueField}), 0)` 
+        })
+        .from(serviceOrders)
+        .where(
+          and(
+            eq(serviceOrders.clientId, clientId),
+            eq(serviceOrders.status, 'completed')
+          )
+        );
+
+      const stats = {
+        totalOrders: Number(totalResult.count),
+        completedOrders: Number(completedResult.count),
+        pendingOrders: Number(pendingResult.count),
+        totalRevenue: Number(revenueResult.total),
+      };
+
+      this.log('Client stats calculated with SQL aggregation', { 
+        clientId, 
+        userRole,
+        ...stats 
+      });
+
+      return stats;
+    } catch (error) {
+      this.logError('Error getting client stats', error);
+      throw error;
+    }
+  }
+
   async getApprovedForInvoicing(managerId?: number): Promise<ServiceOrderWithRelations[]> {
     try {
       // Exclude images field to avoid memory issues

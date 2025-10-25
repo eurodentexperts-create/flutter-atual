@@ -73,9 +73,11 @@ class BudgetPdfGenerator {
   static Future<File> generatePdf(Budget budget, Client client) async {
     // Pre-load data before creating PDF page (pw.Page builder must be synchronous)
     final vehicleDamageData = _parseVehicleDamage(budget.vehicleDamage);
+    print('[PDF] Budget ${budget.id}: vehicleDamage ${budget.vehicleDamage != null ? 'exists' : 'is null'} - ${vehicleDamageData.keys.length} parts with damage');
     
     // Pre-load vehicle image if available
     Uint8List? vehicleImageBytes;
+    print('[PDF] Budget ${budget.id}: vehicleImage ${budget.vehicleImage != null ? 'exists' : 'is null'}');
     if (budget.vehicleImage != null && budget.vehicleImage!.isNotEmpty) {
       if (budget.vehicleImage!.startsWith('http://') || budget.vehicleImage!.startsWith('https://')) {
         vehicleImageBytes = await _loadImageFromUrl(budget.vehicleImage!);

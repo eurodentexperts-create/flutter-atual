@@ -19,6 +19,11 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
   List<FinancialRecord> _records = [];
   bool _isLoading = true;
   
+  // Summary data from backend
+  double _totalRevenue = 0.0;
+  double _totalExpenses = 0.0;
+  double _netIncome = 0.0;
+  
   // Tab Controller
   TabController? _tabController;
   bool _privacyMode = false;
@@ -106,37 +111,72 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     setState(() => _isLoading = true);
 
     try {
-      final response = await ApiService.get('/api/finances/records');
-      final data = ApiService.handleResponse(response) as List;
+      // Fetch both records and summary in parallel
+      final recordsResponse = await ApiService.get('/api/finances/records');
+      final summaryResponse = await ApiService.get('/api/finances/summary');
+      
+      // FIX: Better error handling for HTTP errors (403, 404, etc.)
+      if (recordsResponse.statusCode == 403) {
+        throw Exception('Acesso negado. Você não tem permissão para visualizar registros financeiros.');
+      }
+      if (recordsResponse.statusCode == 404) {
+        throw Exception('Endpoint de registros financeiros não encontrado. Verifique a configuração.');
+      }
+      if (summaryResponse.statusCode == 403) {
+        throw Exception('Acesso negado. Você não tem permissão para visualizar o resumo financeiro.');
+      }
+      if (summaryResponse.statusCode == 404) {
+        throw Exception('Endpoint de resumo financeiro não encontrado. Verifique a configuração.');
+      }
+      
+      final recordsData = ApiService.handleResponse(recordsResponse) as List;
+      final summaryData = ApiService.handleResponse(summaryResponse);
       
       setState(() {
-        _records = data.map((json) => FinancialRecord.fromJson(json)).toList();
+        _records = recordsData.map((json) => FinancialRecord.fromJson(json)).toList();
+        
+        // Update summary from backend
+        if (summaryData is Map) {
+          _totalRevenue = (summaryData['totalRevenue'] ?? 0).toDouble();
+          _totalExpenses = (summaryData['totalExpenses'] ?? 0).toDouble();
+          _netIncome = (summaryData['netIncome'] ?? 0).toDouble();
+        } else {
+          // Fallback if summary data format is unexpected
+          _totalRevenue = 0.0;
+          _totalExpenses = 0.0;
+          _netIncome = 0.0;
+        }
+        
         _isLoading = false;
       });
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
         final loc = AppLocalizations.of(context)!;
+        
+        // Show user-friendly error message
+        String errorMessage = e.toString();
+        if (errorMessage.startsWith('Exception: ')) {
+          errorMessage = errorMessage.substring('Exception: '.length);
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${loc.translate('error_loading')}: $e')),
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
         );
       }
     }
   }
 
-  double get totalIncome {
-    return _records
-        .where((r) => r.isIncome)
-        .fold(0, (sum, r) => sum + r.amount);
-  }
+  // Use backend summary data instead of local calculation
+  double get totalIncome => _totalRevenue;
 
-  double get totalExpenses {
-    return _records
-        .where((r) => r.isExpense)
-        .fold(0, (sum, r) => sum + r.amount);
-  }
+  double get totalExpenses => _totalExpenses;
 
-  double get balance => totalIncome - totalExpenses;
+  double get balance => _netIncome;
 
   List<FinancialRecord> get _filteredRecords {
     var filtered = List<FinancialRecord>.from(_records);

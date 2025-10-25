@@ -119,15 +119,18 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     
     try {
       final requestsResponse = await ApiService.get('/api/payment-requests');
-      final requestsList = ApiService.extractList(requestsResponse);
+      final requestsData = ApiService.handleResponse(requestsResponse);
+      final requestsList = ApiService.extractList(requestsData);
       
       final ordersResponse = await ApiService.get('/api/finances/service-orders');
-      final ordersList = ApiService.extractList(ordersResponse);
+      final ordersData = ApiService.handleResponse(ordersResponse);
+      final ordersList = ApiService.extractList(ordersData);
       
       List<User> technicians = [];
       if (_currentUser?.role == 'administrator') {
         final techResponse = await ApiService.get('/api/users');
-        final techList = ApiService.extractList(techResponse);
+        final techData = ApiService.handleResponse(techResponse);
+        final techList = ApiService.extractList(techData);
         technicians = techList
             .map((json) => User.fromJson(json))
             .where((user) => user.role == 'technician')

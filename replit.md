@@ -104,6 +104,7 @@ Preferred communication style: Simple, everyday language.
       - PDF structure: Header → ClientInfo → VehicleDamageGrid → MaterialsLegend → BudgetDetails → Footer
       - Removed standalone vehicle image display (now integrated in grid)
       - File expanded from 381 to 716 lines with complete feature parity
+      - **Bug fix**: Fixed NoSuchMethodError by safely converting damage values from JSON (handles both int and String types) before numeric comparisons
 
 ## External Dependencies
 

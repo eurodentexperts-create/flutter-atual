@@ -463,7 +463,12 @@ class BudgetPdfGenerator {
               padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: pw.Column(
                 children: damageTypes.map((damage) {
-                  final value = partData[damage['value'].toString()] ?? 0;
+                  // Convert to int safely (handles both int and String from JSON)
+                  final rawValue = partData[damage['value'].toString()];
+                  final value = (rawValue is int) 
+                      ? rawValue 
+                      : (rawValue is String ? (int.tryParse(rawValue) ?? 0) : 0);
+                  
                   final PdfColor damageColor = damage['color'] == 'blue' 
                       ? damageBlue 
                       : damage['color'] == 'orange' 

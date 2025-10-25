@@ -1,0 +1,51 @@
+Run cd flutter_app
+Support for Android x86 targets will be removed in the next stable release after 3.27. See https://github.com/flutter/flutter/issues/157543 for details.
+Running Gradle task 'assembleDebug'...                          
+Checking the license for package NDK (Side by side) 25.1.8937393 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 25.1.8937393 accepted.
+Preparing "Install NDK (Side by side) 25.1.8937393 v.25.1.8937393".
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" ready.
+Installing NDK (Side by side) 25.1.8937393 in /usr/local/lib/android/sdk/ndk/25.1.8937393
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" complete.
+"Install NDK (Side by side) 25.1.8937393 v.25.1.8937393" finished.
+Checking the license for package Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Build-Tools 33.0.1 accepted.
+Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" ready.
+Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
+"Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
+Checking the license for package Android SDK Platform 33 in /usr/local/lib/android/sdk/licenses
+License for package Android SDK Platform 33 accepted.
+Preparing "Install Android SDK Platform 33 (revision 3)".
+"Install Android SDK Platform 33 (revision 3)" ready.
+Installing Android SDK Platform 33 in /usr/local/lib/android/sdk/platforms/android-33
+"Install Android SDK Platform 33 (revision 3)" complete.
+"Install Android SDK Platform 33 (revision 3)" finished.
+/home/runner/.pub-cache/hosted/pub.dev/flutter_plugin_android_lifecycle-2.0.19/android/src/main/java/io/flutter/plugins/flutter_plugin_android_lifecycle/FlutterAndroidLifecyclePlugin.java:19: error: cannot find symbol
+      @NonNull io.flutter.plugin.common.PluginRegistry.Registrar registrar) {
+                                                      ^
+  symbol:   class Registrar
+  location: interface PluginRegistry
+1 error
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':flutter_plugin_android_lifecycle:compileDebugJavaWithJavac'.
+> Compilation failed; see the compiler error output for details.
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+BUILD FAILED in 7m 23s
+Running Gradle task 'assembleDebug'...                            444.0s
+┌─ Flutter Fix ───────────────────────────────────────────────────────────────────────────────────┐
+│ [!] Consult the error logs above to identify any broken plugins, specifically those containing  │
+│ "error: cannot find symbol..."                                                                  │
+│ This issue is likely caused by v1 embedding removal and the plugin's continued usage of removed │
+│ references to the v1 embedding.                                                                 │
+│ To fix this error, please upgrade your current package's dependencies to latest versions by     │
+│ running `flutter pub upgrade`.                                                                  │
+│ If that does not work, please file an issue for the problematic plugin(s) here:                 │
+│ https://github.com/flutter/flutter/issues                                                       │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+Gradle task assembleDebug failed with exit code 1
+Error: Process completed with exit code 1.

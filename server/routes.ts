@@ -19,17 +19,6 @@ export function registerRoutes(app: Express): Server {
     res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
   });
   
-  // Root health check for Autoscale Deployments
-  app.get("/", (_req, res, next) => {
-    // In production, respond with simple health check
-    // In development, this will be handled by Vite middleware
-    if (app.get("env") === "production") {
-      res.status(200).json({ status: "ok", service: "GSA Automotive Management System" });
-    } else {
-      next();
-    }
-  });
-  
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
   

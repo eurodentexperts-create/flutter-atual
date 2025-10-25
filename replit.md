@@ -105,6 +105,12 @@ Preferred communication style: Simple, everyday language.
       - Removed standalone vehicle image display (now integrated in grid)
       - File expanded from 381 to 716 lines with complete feature parity
       - **Bug fix**: Fixed NoSuchMethodError by safely converting damage values from JSON (handles both int and String types) before numeric comparisons
+  - **Image Preservation Bug Fix** (Oct 25, 2025):
+    - **Critical fix**: PATCH `/api/budgets/:id` endpoint was overwriting existing images with undefined during partial updates (status changes, field edits)
+    - Root cause: Drizzle ORM was receiving undefined fields which it converted to null, erasing existing image URLs
+    - **Solution**: Added sanitization filter to remove undefined fields before database update (matching PUT endpoint behavior)
+    - Impact: Prevents accidental image deletion when updating budget status or any other field
+    - **Status**: Service Orders endpoints already had this protection; Budgets PATCH now matches this behavior
 
 ## External Dependencies
 

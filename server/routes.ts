@@ -1685,7 +1685,14 @@ export function registerRoutes(app: Express): Server {
       });
       
       const validatedData = updateBudgetSchema.parse(req.body);
-      const updatedBudget = await storageFacade.updateBudget(id, validatedData);
+      
+      // CRITICAL: Remove undefined fields to preserve existing data (e.g., images during partial updates)
+      // This prevents Drizzle ORM from overwriting existing image URLs with null/undefined
+      const sanitizedData = Object.fromEntries(
+        Object.entries(validatedData).filter(([_, value]) => value !== undefined)
+      );
+      
+      const updatedBudget = await storageFacade.updateBudget(id, sanitizedData);
 
       if (!updatedBudget) return res.status(404).json({ message: "Budget not found" });
 
@@ -1696,7 +1703,7 @@ export function registerRoutes(app: Express): Server {
           entityId: updatedBudget.id,
           action: 'updated',
           userId: req.user.id,
-          changes: JSON.stringify(validatedData),
+          changes: JSON.stringify(sanitizedData),
           description: `Orçamento #${updatedBudget.id} foi atualizado`
         });
       }

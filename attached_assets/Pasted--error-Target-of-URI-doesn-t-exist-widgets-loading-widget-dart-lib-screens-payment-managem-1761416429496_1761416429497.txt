@@ -1,0 +1,51 @@
+ error • Target of URI doesn't exist: '../widgets/loading_widget.dart' • lib/screens/payment_management_screen.dart:9:8 • uri_does_not_exist
+   info • The private field _filterStatus could be 'final' • lib/screens/payment_management_screen.dart:27:10 • prefer_final_fields
+warning • The value of the field '_rejectingRequestId' isn't used • lib/screens/payment_management_screen.dart:46:8 • unused_field
+  error • The method 'extractData' isn't defined for the type 'ApiService' • lib/screens/payment_management_screen.dart:80:37 • undefined_method
+  error • The method 'parseJson' isn't defined for the type 'ApiService' • lib/screens/payment_management_screen.dart:301:35 • undefined_method
+warning • The operand can't be null, so the condition is always 'true' • lib/screens/payment_management_screen.dart:339:26 • unnecessary_null_comparison
+warning • The '!' will have no effect because the receiver can't be null • lib/screens/payment_management_screen.dart:340:33 • unnecessary_non_null_assertion
+  error • The name 'LoadingWidget' isn't a class • lib/screens/payment_management_screen.dart:528:21 • creation_with_non_type
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/payment_management_screen.dart:1455:85 • dead_null_aware_expression
+   info • The private field _updatingSchedules could be 'final' • lib/screens/scheduling_screen.dart:25:12 • prefer_final_fields
+   info • Unnecessary use of 'toList' in a spread • lib/screens/scheduling_screen.dart:236:30 • unnecessary_to_list_in_spreads
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:254:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:254:12 • deprecated_member_use
+   info • The private field _newImages could be 'final' • lib/screens/service_order_details_screen.dart:720:14 • prefer_final_fields
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • Use interpolation to compose strings and values • lib/services/api_service.dart:289:90 • prefer_interpolation_to_compose_strings
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:309:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:481:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:810:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:982:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1311:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1483:7 • equal_keys_in_map
+   info • The parameter name 'num' matches a visible type name • lib/utils/budget_calculations.dart:102:49 • avoid_types_as_parameter_names
+   info • Function literals shouldn't be passed to 'forEach' • lib/utils/budget_calculations.dart:131:20 • avoid_function_literals_in_foreach_calls
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:19:10 • prefer_const_declarations
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:24 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:32 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:21 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:29 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:27 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:31 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:26 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:42 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:22 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:38 • prefer_single_quotes
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:348:5 • prefer_const_declarations
+   info • Unnecessary braces in a string interpolation • lib/utils/budget_pdf_generator.dart:398:49 • unnecessary_brace_in_string_interps
+
+79 issues found. (ran in 7.6s)
+
+
+Build failed :|
+Step 6 script `Analyze code` exited with status code 1
+
+Build APK

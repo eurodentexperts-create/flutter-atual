@@ -325,4 +325,28 @@ class ApiService {
     }
     return [];
   }
+
+  /// Extracts data from HTTP response
+  static dynamic extractData(http.Response response) {
+    if (response.statusCode == 200) {
+      final body = response.body;
+      if (body.isEmpty) return null;
+      
+      try {
+        return jsonDecode(body);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  /// Parses JSON string safely
+  static dynamic parseJson(String jsonString) {
+    try {
+      return jsonDecode(jsonString);
+    } catch (e) {
+      return null;
+    }
+  }
 }

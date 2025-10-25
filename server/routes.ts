@@ -1327,6 +1327,12 @@ export function registerRoutes(app: Express): Server {
         // Technicians have full access to all budgets
         console.log('API: Fetching all budgets for technician');
         budgets = await storageFacade.getAllBudgets();
+        
+        // Add clientName for technicians
+        budgets = budgets.map(budget => ({
+          ...budget,
+          clientName: budget.client?.name,
+        }));
       } else if (req.user!.role === 'manager') {
         console.log('API: Fetching budgets for manager with client access');
         let allowedClientIds: number[] = [];
@@ -1341,15 +1347,22 @@ export function registerRoutes(app: Express): Server {
         const allBudgets = await storageFacade.getAllBudgets();
         budgets = allBudgets.filter(budget => allowedClientIds.includes(budget.clientId));
         
-        // Remover informações financeiras para gestores
+        // Remover informações financeiras e adicionar clientName para gestores
         budgets = budgets.map(budget => ({
           ...budget,
           totalValue: undefined,
-          totalAW: undefined
+          totalAW: undefined,
+          clientName: budget.client?.name,
         }));
       } else {
         console.log("Fetching all budgets...");
         budgets = await storageFacade.getAllBudgets();
+        
+        // Add clientName for administrators
+        budgets = budgets.map(budget => ({
+          ...budget,
+          clientName: budget.client?.name,
+        }));
       }
       
       console.log("Budgets fetched successfully:", budgets.length);

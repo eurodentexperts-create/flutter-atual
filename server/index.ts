@@ -155,9 +155,6 @@ function verifyEnvironmentVariables() {
     // Verify environment variables
     verifyEnvironmentVariables();
     
-    // Run migrations before starting server (with error handling)
-    await runATCUDMigration();
-    
     log('Registering routes...');
     const server = await registerRoutes(app);
 
@@ -195,6 +192,11 @@ function verifyEnvironmentVariables() {
     }, () => {
       log(`✓ Server successfully started on ${host}:${port}`);
       log(`✓ Environment: ${app.get("env")}`);
+      
+      // Run migrations AFTER server starts (non-blocking for health checks)
+      runATCUDMigration().catch(error => {
+        console.error('ATCUD migration failed (non-fatal):', error);
+      });
       
       try {
         initializeBackupScheduler();

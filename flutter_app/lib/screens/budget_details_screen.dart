@@ -541,6 +541,75 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     );
   }
 
+  Widget _buildVehicleImage(String imageData) {
+    // Check if it's a URL (HTTP/HTTPS)
+    if (imageData.startsWith('http://') || imageData.startsWith('https://')) {
+      return Image.network(
+        imageData,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.directions_car, size: 40, color: Colors.grey),
+            ],
+          );
+        },
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Center(
+            child: CircularProgressIndicator(
+              value: loadingProgress.expectedTotalBytes != null
+                  ? loadingProgress.cumulativeBytesLoaded /
+                      loadingProgress.expectedTotalBytes!
+                  : null,
+            ),
+          );
+        },
+      );
+    } else {
+      // Assume it's base64 (with or without data URI prefix)
+      try {
+        String base64String = imageData;
+        
+        // If it's a data URI, extract the base64 part
+        if (imageData.contains(',')) {
+          final parts = imageData.split(',');
+          if (parts.length > 1) {
+            base64String = parts[1];
+          }
+        }
+        
+        final bytes = base64Decode(base64String);
+        
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (context, error, stackTrace) {
+            return const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.directions_car, size: 40, color: Colors.grey),
+              ],
+            );
+          },
+        );
+      } catch (e) {
+        print('Error decoding base64 image: $e');
+        return const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.directions_car, size: 40, color: Colors.grey),
+          ],
+        );
+      }
+    }
+  }
+
   Widget _buildVehicleDamageCard() {
     // Grid de peças do veículo (3x5) - compatível com web
     final List<List<String>> vehiclePartsGrid = [
@@ -595,7 +664,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                 final partLabel = vehiclePartsGrid[rowIndex][colIndex];
                 final partKey = getPartKey(rowIndex, colIndex);
 
-                // Center cell (vehicle icon placeholder)
+                // Center cell (vehicle image or placeholder)
                 if (partLabel.isEmpty) {
                   return Container(
                     decoration: BoxDecoration(
@@ -603,12 +672,17 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                       borderRadius: BorderRadius.circular(8),
                       color: Colors.grey[100],
                     ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.directions_car, size: 40, color: Colors.grey),
-                      ],
-                    ),
+                    child: _budget?.vehicleImage != null && _budget!.vehicleImage!.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: _buildVehicleImage(_budget!.vehicleImage!),
+                          )
+                        : const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.directions_car, size: 40, color: Colors.grey),
+                            ],
+                          ),
                   );
                 }
 

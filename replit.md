@@ -60,7 +60,7 @@ Preferred communication style: Simple, everyday language.
     - **Navigation**: Modular bottom navigation with 5 tabs mirroring web structure.
     - **Calendar**: Uses `table_calendar` package for scheduling.
     - **Notifications**: Uses `fluttertoast` for consistent toast notifications.
-    - **Key Modules**: Complete parity for Service Orders, Budgets, and Scheduling modules (list, create, detail, edit, PDF generation with vehicle damage grid and images), Client Details, and Settings with role-based access.
+    - **Key Modules**: Complete parity for Service Orders, Budgets, Clients, and Scheduling modules (list, create, detail, edit, PDF generation with vehicle damage grid and images), Client Details, and Settings with role-based access.
     - **Scheduling Parity** (Oct 25, 2025): Achieved 100% feature and UX parity between Web and Flutter:
         - Full i18n support (PT/DE/ES) with 50+ translated strings
         - Calendar displays technician names with period-based color coding (green=morning, orange=afternoon, blue=full_day)
@@ -68,6 +68,14 @@ Preferred communication style: Simple, everyday language.
         - Inline confirm/cancel actions on schedule cards
         - Dynamic locale support for calendar month/day names
         - Identical form fields, validation, and error handling
+    - **Clients Screen Parity** (Oct 25, 2025): Achieved 100% feature parity between Web and Flutter:
+        - Search functionality with real-time filtering by name and location
+        - Client-side pagination (20 items/page) with proper boundary handling
+        - Full i18n support (PT/DE/ES) with 17 client-specific translation keys
+        - Modern card-based UI replacing basic ListTiles
+        - TextEditingController for search synchronization (prevents UI/state desync)
+        - Pull-to-refresh, loading states, and contextual empty states
+        - Complete CRUD operations with inline edit/delete actions
     - **Financial Module Parity** (Oct 25, 2025): Completed Flutter financial management with full feature parity:
         - **Payment Management**: Tab-based view (Pending/Confirmed/Overdue), advanced search/filter, pagination with boundary validation
         - **Invoice Management**: Complete CRUD operations with draft/issued/paid/cancelled status workflow

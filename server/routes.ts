@@ -204,7 +204,8 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.put("/api/users/:id", async (req, res) => {
+  // FIX: Use regex constraint (\d+) to match only numeric IDs and prevent collision with /profile
+  app.put("/api/users/:id(\\d+)", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role !== 'administrator') return res.sendStatus(403);
     
@@ -239,7 +240,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.delete("/api/users/:id", async (req, res) => {
+  app.delete("/api/users/:id(\\d+)", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role !== 'administrator') return res.sendStatus(403);
     

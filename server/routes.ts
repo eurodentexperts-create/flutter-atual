@@ -166,6 +166,44 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // IMPORTANT: Specific routes must come BEFORE parameterized routes to avoid conflicts
+  app.put("/api/users/profile", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      // SECURITY: Validate profile update data
+      const profileSchema = z.object({
+        name: z.string().min(1, "Name is required"),
+        username: z.string().min(3, "Username must be at least 3 characters"),
+      });
+      
+      const validatedData = profileSchema.parse(req.body);
+      
+      // FIX: Ensure userId is a valid number
+      const userId = Number(req.user!.id);
+      if (!userId || isNaN(userId)) {
+        console.error('[PROFILE_UPDATE] Invalid user ID:', req.user);
+        return res.status(400).json({ message: "Invalid user session" });
+      }
+      
+      console.log('[PROFILE_UPDATE] Updating user:', userId, 'with data:', validatedData);
+      const updatedUser = await storageFacade.updateUser(userId, validatedData);
+      if (updatedUser) {
+        res.json(updatedUser);
+      } else {
+        res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   app.put("/api/users/:id", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role !== 'administrator') return res.sendStatus(403);
@@ -215,43 +253,6 @@ export function registerRoutes(app: Express): Server {
       }
     } catch (error) {
       res.status(500).json({ message: "Failed to delete user" });
-    }
-  });
-
-  app.put("/api/users/profile", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
-    try {
-      // SECURITY: Validate profile update data
-      const profileSchema = z.object({
-        name: z.string().min(1, "Name is required"),
-        username: z.string().min(3, "Username must be at least 3 characters"),
-      });
-      
-      const validatedData = profileSchema.parse(req.body);
-      
-      // FIX: Ensure userId is a valid number
-      const userId = Number(req.user!.id);
-      if (!userId || isNaN(userId)) {
-        console.error('[PROFILE_UPDATE] Invalid user ID:', req.user);
-        return res.status(400).json({ message: "Invalid user session" });
-      }
-      
-      console.log('[PROFILE_UPDATE] Updating user:', userId, 'with data:', validatedData);
-      const updatedUser = await storageFacade.updateUser(userId, validatedData);
-      if (updatedUser) {
-        res.json(updatedUser);
-      } else {
-        res.status(404).json({ message: "User not found" });
-      }
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Validation failed", 
-          errors: error.errors 
-        });
-      }
-      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 

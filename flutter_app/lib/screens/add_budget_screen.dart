@@ -92,7 +92,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     try {
       final response = await ApiService.get('/api/clients');
       final responseData = jsonDecode(response.body);
-      final clientsList = (responseData['data'] ?? responseData) as List;
+      final clientsList = ApiService.extractList(responseData);
       
       setState(() {
         _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
@@ -336,44 +336,47 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         border: Border.all(color: Colors.grey[300]!),
         borderRadius: BorderRadius.circular(8),
       ),
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Part name
           Text(
             _partLabels[partKey] ?? partKey,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           
           // Damage inputs (20, 30, 40)
           ..._damageTypes.map((type) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: 3),
               child: Row(
                 children: [
                   Text(
                     type['label'],
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: type['color'],
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 3),
                   Expanded(
                     child: TextField(
                       decoration: const InputDecoration(
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 5),
                         border: OutlineInputBorder(),
                         hintText: '0',
                       ),
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: 11),
                       onChanged: (value) => _updateDamage(partKey, type['value'], value),
                     ),
                   ),
@@ -382,35 +385,34 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             );
           }).toList(),
           
-          const Divider(height: 8),
+          const Divider(height: 6),
           
           // Materials checkboxes (A, K, P)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: _specialMaterials.map((material) {
               final materials = partData['materials'] as Map<String, bool>? ?? {};
               final isChecked = materials[material['key']] ?? false;
               
-              return Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: Checkbox(
-                        value: isChecked,
-                        onChanged: (value) => _updateMaterial(partKey, material['key'], value ?? false),
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: Checkbox(
+                      value: isChecked,
+                      onChanged: (value) => _updateMaterial(partKey, material['key'], value ?? false),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
                     ),
-                    const SizedBox(width: 2),
-                    Text(
-                      material['key'], 
-                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    material['key'], 
+                    style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold),
+                  ),
+                ],
               );
             }).toList(),
           ),
@@ -564,9 +566,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                        childAspectRatio: 0.75,
+                        crossAxisSpacing: 6,
+                        mainAxisSpacing: 6,
+                        childAspectRatio: 0.58,
                       ),
                       itemCount: 15,
                       itemBuilder: (context, index) {

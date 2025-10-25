@@ -21,6 +21,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
   String? _errorMessage;
   List<String> _images = [];
   bool _hasChanges = false;
+  Map<String, dynamic> _vehicleDamageData = {};
 
   @override
   void initState() {
@@ -49,6 +50,16 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
         } catch (e) {
           print('Error parsing images: $e');
           _images = [];
+        }
+      }
+      
+      // Parse vehicle damage JSON
+      if (_budget!.vehicleDamage != null && _budget!.vehicleDamage!.isNotEmpty) {
+        try {
+          _vehicleDamageData = json.decode(_budget!.vehicleDamage!) as Map<String, dynamic>;
+        } catch (e) {
+          print('Error parsing vehicle damage: $e');
+          _vehicleDamageData = {};
         }
       }
       
@@ -359,6 +370,12 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                               ),
                               const SizedBox(height: 16),
 
+                              // Vehicle Damage Grid
+                              if (_vehicleDamageData.isNotEmpty)
+                                _buildVehicleDamageCard(),
+                              if (_vehicleDamageData.isNotEmpty)
+                                const SizedBox(height: 16),
+
                               // Financial Info
                               if (_budget!.totalValue != null || _budget!.totalAW != null)
                                 Card(
@@ -520,6 +537,232 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVehicleDamageCard() {
+    // Grid de peças do veículo (3x5)
+    final List<List<String>> vehiclePartsKeys = [
+      ['pLamaE', 'capo', 'pLamaD'],
+      ['colunaE', 'teto', 'colunaD'],
+      ['pDiantE', '', 'pDiantD'],
+      ['pTrasE', 'pMalasS', 'pTrasD'],
+      ['lateralE', 'pMalasI', 'lateralD']
+    ];
+
+    final Map<String, String> partLabels = {
+      'pLamaE': 'Para-lama Esq.',
+      'capo': 'Capô',
+      'pLamaD': 'Para-lama Dir.',
+      'colunaE': 'Coluna Esq.',
+      'teto': 'Teto',
+      'colunaD': 'Coluna Dir.',
+      'pDiantE': 'Porta Diant. Esq.',
+      'pDiantD': 'Porta Diant. Dir.',
+      'pTrasE': 'Porta Tras. Esq.',
+      'pMalasS': 'P. Malas Sup.',
+      'pTrasD': 'Porta Tras. Dir.',
+      'lateralE': 'Lateral Esq.',
+      'pMalasI': 'P. Malas Inf.',
+      'lateralD': 'Lateral Dir.',
+    };
+
+    final List<Map<String, dynamic>> damageTypes = [
+      {'value': '20', 'label': '20', 'color': Colors.blue},
+      {'value': '30', 'label': '30', 'color': Colors.orange},
+      {'value': '40', 'label': '40', 'color': Colors.red},
+    ];
+
+    final Map<String, String> materialLabels = {
+      'A': 'Alumínio',
+      'K': 'Cola',
+      'P': 'Pintura',
+    };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.directions_car, size: 20),
+                const SizedBox(width: 8),
+                const Text(
+                  'Danos do Veículo',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.7,
+              ),
+              itemCount: 15,
+              itemBuilder: (context, index) {
+                final rowIndex = index ~/ 3;
+                final colIndex = index % 3;
+                final partKey = vehiclePartsKeys[rowIndex][colIndex];
+
+                // Center cell (vehicle icon placeholder)
+                if (partKey.isEmpty) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey[300]!),
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.grey[100],
+                    ),
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.directions_car, size: 40, color: Colors.grey),
+                      ],
+                    ),
+                  );
+                }
+
+                final partData = _vehicleDamageData[partKey] as Map<String, dynamic>?;
+                if (partData == null || partData.isEmpty) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey[200]!),
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.grey[50],
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          partLabels[partKey] ?? partKey,
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey[400]),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // Show part with damage data
+                return Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey[300]!),
+                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white,
+                  ),
+                  padding: const EdgeInsets.all(6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        partLabels[partKey] ?? partKey,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ...damageTypes.map((type) {
+                              final value = partData[type['value']] ?? '0';
+                              if (value == '0' || value.toString().isEmpty) return const SizedBox.shrink();
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    type['label'],
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: type['color'] as Color,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    value.toString(),
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                            if (partData['materials'] != null) ...[
+                              const Divider(height: 4),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: (partData['materials'] as Map<String, dynamic>).entries
+                                    .where((e) => e.value == true)
+                                    .map((e) => Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(2),
+                                            decoration: BoxDecoration(
+                                              color: Colors.blue[50],
+                                              borderRadius: BorderRadius.circular(4),
+                                              border: Border.all(color: Colors.blue),
+                                            ),
+                                            child: Text(
+                                              e.key,
+                                              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+                                            ),
+                                          ),
+                                        ))
+                                    .toList(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Legenda:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Container(width: 12, height: 12, color: Colors.blue),
+                      const SizedBox(width: 4),
+                      const Text('20', style: TextStyle(fontSize: 11)),
+                      const SizedBox(width: 12),
+                      Container(width: 12, height: 12, color: Colors.orange),
+                      const SizedBox(width: 4),
+                      const Text('30', style: TextStyle(fontSize: 11)),
+                      const SizedBox(width: 12),
+                      Container(width: 12, height: 12, color: Colors.red),
+                      const SizedBox(width: 4),
+                      const Text('40', style: TextStyle(fontSize: 11)),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Materiais: (A) Alumínio (+25%), (K) Cola (+30%), (P) Pintura', style: TextStyle(fontSize: 11)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

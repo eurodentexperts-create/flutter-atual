@@ -48,9 +48,19 @@ export class PaymentRequestService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertPaymentRequest>): Promise<PaymentRequest | undefined> {
     try {
+      // CRITICAL: Remove undefined fields to preserve existing data (description, amount, status, etc.)
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { id });
+        const [existing] = await this.db.select().from(paymentRequests)
+          .where(eq(paymentRequests.id, id));
+        return existing || undefined;
+      }
+      
       const [updated] = await this.db
         .update(paymentRequests)
-        .set(updateData)
+        .set(sanitizedData)
         .where(eq(paymentRequests.id, id))
         .returning();
       

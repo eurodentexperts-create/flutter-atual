@@ -65,7 +65,16 @@ export class ClientService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertClient>): Promise<Client | undefined> {
     try {
-      await this.db.update(clients).set(updateData).where(eq(clients.id, id));
+      // CRITICAL: Remove undefined fields to preserve existing data
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { clientId: id });
+        const [existing] = await this.db.select().from(clients).where(eq(clients.id, id));
+        return existing || undefined;
+      }
+      
+      await this.db.update(clients).set(sanitizedData).where(eq(clients.id, id));
       const [client] = await this.db.select().from(clients).where(eq(clients.id, id));
       
       if (client) {

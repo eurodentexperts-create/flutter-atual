@@ -94,7 +94,16 @@ export class InvoiceService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertInvoice>): Promise<Invoice | undefined> {
     try {
-      const [updated] = await this.db.update(invoices).set(updateData)
+      // CRITICAL: Remove undefined fields to preserve existing data (serviceOrderIds, metadata, etc.)
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { id });
+        const existing = await this.getById(id);
+        return existing ? existing as Invoice : undefined;
+      }
+      
+      const [updated] = await this.db.update(invoices).set(sanitizedData)
         .where(eq(invoices.id, id)).returning();
 
       if (updated) {

@@ -198,7 +198,16 @@ export class BudgetService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertBudget>): Promise<Budget | undefined> {
     try {
-      await this.db.update(budgets).set(updateData).where(eq(budgets.id, id));
+      // CRITICAL: Remove undefined fields to preserve existing data (images, vehicleImage, etc.)
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { budgetId: id });
+        const [existing] = await this.db.select().from(budgets).where(eq(budgets.id, id));
+        return existing || undefined;
+      }
+      
+      await this.db.update(budgets).set(sanitizedData).where(eq(budgets.id, id));
       const [updatedBudget] = await this.db.select().from(budgets).where(eq(budgets.id, id));
       
       if (updatedBudget) {

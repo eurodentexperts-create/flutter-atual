@@ -111,6 +111,25 @@ Preferred communication style: Simple, everyday language.
     - **Solution**: Added sanitization filter to remove undefined fields before database update (matching PUT endpoint behavior)
     - Impact: Prevents accidental image deletion when updating budget status or any other field
     - **Status**: Service Orders endpoints already had this protection; Budgets PATCH now matches this behavior
+  - **System-Wide Data Preservation Fixes** (Oct 25, 2025):
+    - **Critical discovery**: Undefined field bug pattern found affecting 8 services across the entire system
+    - **Solution implemented**: Created centralized `sanitizeUpdate()` helper in BaseService that removes undefined fields before all database updates
+    - **Services fixed (100% coverage)**:
+      1. **BudgetService** (CRITICAL): Protected images and vehicleImage fields
+      2. **ServiceOrderService** (CRITICAL): Protected images field  
+      3. **UserService** (CRITICAL): Protected fiscalData and clientAccess JSON fields
+      4. **PaymentRequestService** (HIGH): Protected description, amount, status fields
+      5. **InvoiceService** (HIGH): Protected serviceOrderIds array and metadata object
+      6. **CompanySettingsService** (HIGH): Protected logo, branding, and invoicing configuration
+      7. **ClientService** (MEDIUM): Protected all client data fields
+      8. **ScheduleService** (MEDIUM): Protected all schedule data fields
+    - **Implementation details**:
+      - Added `sanitizeUpdate()` method to BaseService with logging of removed undefined fields
+      - Guard against empty updates (returns existing record if no valid fields to update)
+      - All 8 services now use consistent sanitization pattern before db.update()
+      - Routes (PATCH /api/budgets/:id) also apply sanitization before calling service layer
+    - **Schema fix**: Removed clientAccess from insertUserSchema.omit() to properly support manager client access control
+    - **Impact**: Complete system protection against data loss during partial updates, ensuring data integrity across all 8 entity types
 
 ## External Dependencies
 

@@ -292,7 +292,6 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
-  clientAccess: true,
 });
 
 export const insertClientSchema = createInsertSchema(clients).omit({

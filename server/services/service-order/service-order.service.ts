@@ -214,7 +214,17 @@ export class ServiceOrderService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertServiceOrder>): Promise<ServiceOrder | undefined> {
     try {
-      const [updated] = await this.db.update(serviceOrders).set(updateData)
+      // CRITICAL: Remove undefined fields to preserve existing data (images, etc.)
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { id });
+        const [existing] = await this.db.select().from(serviceOrders)
+          .where(eq(serviceOrders.id, id));
+        return existing || undefined;
+      }
+      
+      const [updated] = await this.db.update(serviceOrders).set(sanitizedData)
         .where(eq(serviceOrders.id, id)).returning();
 
       if (updated) {

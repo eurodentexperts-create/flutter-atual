@@ -173,10 +173,20 @@ export class ScheduleService extends BaseService {
 
   async update(id: number, updateData: Partial<InsertSchedule>): Promise<Schedule | undefined> {
     try {
-      if (updateData.technicianId && updateData.date) {
+      // CRITICAL: Remove undefined fields to preserve existing data
+      const sanitizedData = this.sanitizeUpdate(updateData);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { id });
+        const [existing] = await this.db.select().from(schedules)
+          .where(eq(schedules.id, id));
+        return existing || undefined;
+      }
+      
+      if (sanitizedData.technicianId && sanitizedData.date) {
         const isAvailable = await this.checkAvailability(
-          updateData.technicianId,
-          updateData.date,
+          sanitizedData.technicianId,
+          sanitizedData.date,
           id
         );
 
@@ -185,7 +195,7 @@ export class ScheduleService extends BaseService {
         }
       }
 
-      const [updated] = await this.db.update(schedules).set(updateData)
+      const [updated] = await this.db.update(schedules).set(sanitizedData)
         .where(eq(schedules.id, id)).returning();
 
       if (updated) {

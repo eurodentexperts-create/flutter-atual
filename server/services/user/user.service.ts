@@ -61,8 +61,17 @@ export class UserService extends BaseService {
         dataToUpdate.password = await bcrypt.hash(dataToUpdate.password, 10);
       }
       
+      // CRITICAL: Remove undefined fields to preserve existing data (fiscalData, clientAccess, etc.)
+      const sanitizedData = this.sanitizeUpdate(dataToUpdate);
+      
+      if (!sanitizedData) {
+        this.log('No valid fields to update', { userId: id });
+        const existingUser = await this.getById(id);
+        return existingUser;
+      }
+      
       const [updatedUser] = await this.db.update(users)
-        .set(dataToUpdate)
+        .set(sanitizedData)
         .where(eq(users.id, id))
         .returning();
       

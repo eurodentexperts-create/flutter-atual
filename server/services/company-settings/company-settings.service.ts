@@ -18,12 +18,20 @@ export class CompanySettingsService extends BaseService {
       const existingSettings = await this.get();
       
       if (existingSettings) {
+        // CRITICAL: Remove undefined fields to preserve existing data (logo, branding, invoicing config, etc.)
+        const sanitizedData = this.sanitizeUpdate({
+          ...settingsData,
+          updatedAt: new Date()
+        });
+        
+        if (!sanitizedData) {
+          this.log('No valid fields to update, returning existing settings');
+          return existingSettings;
+        }
+        
         const [updated] = await this.db
           .update(companySettings)
-          .set({
-            ...settingsData,
-            updatedAt: new Date()
-          })
+          .set(sanitizedData)
           .where(eq(companySettings.id, existingSettings.id))
           .returning();
         

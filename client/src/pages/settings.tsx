@@ -136,12 +136,14 @@ export default function Settings() {
       const response = await apiRequest('/api/users/profile', 'PUT', data);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      // Atualiza o cache diretamente com os dados retornados
+      queryClient.setQueryData(['/api/user'], updatedUser);
+      
       toast({
         title: "Perfil atualizado",
         description: "Suas informações foram atualizadas com sucesso",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
     },
     onError: (error: Error) => {
       toast({

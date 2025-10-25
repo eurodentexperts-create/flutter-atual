@@ -2,35 +2,60 @@ import express, { type Request, Response, NextFunction } from "express";
 import fileUpload from "express-fileupload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeBackupScheduler } from "./backup-scheduler";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
+import { apiLimiter } from "./middleware/rate-limit";
+import { sanitizeForLog } from "./utils/log-sanitizer";
 
 const app = express();
 
-// Configure CORS
+// SECURITY: Add helmet for security headers (protects against common vulnerabilities)
+app.use(helmet({
+  contentSecurityPolicy: false, // Disabled to allow Vite HMR in development
+  crossOriginEmbedderPolicy: false, // Disabled for compatibility
+}));
+
+// SECURITY: Configure CORS based on environment
+const isDevelopment = process.env.NODE_ENV === 'development';
+const allowedOrigins = isDevelopment 
+  ? [
+      'http://localhost',
+      'https://localhost',
+      'http://localhost:5000',
+      'http://localhost:5173', // Vite dev server
+    ]
+  : [
+      'https://eurodentexperts.com', // Production - HTTPS only
+    ];
+
 app.use(cors({
-  origin: [
-    'http://localhost',
-    'https://localhost',
-    'http://localhost:5000',
-    'https://eurodentexperts.com'
-  ],
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(cookieParser());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: false, limit: '50mb' }));
+
+// SECURITY: Reduce payload limits from 50MB to 10MB to prevent DoS attacks
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 app.use(fileUpload({
-  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max file size
   useTempFiles: true,
-  tempFileDir: '/tmp/'
+  tempFileDir: '/tmp/',
+  abortOnLimit: true,
+  limitHandler: (req, res) => {
+    res.status(413).json({ message: 'File size exceeds the 10MB limit' });
+  }
 }));
+
+// SECURITY: Apply rate limiting to all API routes (prevents DoS attacks)
+app.use("/api", apiLimiter);
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -47,8 +72,11 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+      
+      // SECURITY: Sanitize response data to prevent logging sensitive information
       if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+        const sanitizedResponse = sanitizeForLog(capturedJsonResponse);
+        logLine += ` :: ${JSON.stringify(sanitizedResponse)}`;
       }
 
       if (logLine.length > 80) {

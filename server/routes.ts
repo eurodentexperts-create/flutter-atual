@@ -137,20 +137,26 @@ export function registerRoutes(app: Express): Server {
     if (req.user!.role !== 'administrator') return res.sendStatus(403);
     
     try {
-      console.log("Request body:", req.body);
+      // SECURITY: Validate input data with Zod to prevent malicious data injection
+      const validationSchema = insertUserSchema.extend({
+        password: z.string().min(6, "Password must be at least 6 characters"),
+        role: z.enum(['administrator', 'technician', 'manager']),
+      });
       
-      // Usar o método storage para criar o usuário
-      const userData = {
-        username: req.body.username,
-        password: req.body.password,
-        name: req.body.name,
-        role: req.body.role
-      };
+      const validatedData = validationSchema.parse(req.body);
       
-      const user = await storageFacade.createUser(userData);
+      console.log("Creating user with validated data:", { ...validatedData, password: '[REDACTED]' });
+      
+      const user = await storageFacade.createUser(validatedData);
       res.status(201).json(user);
     } catch (error) {
-      console.error("Erro ao criar usuário:", error);
+      console.error("Error creating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
       res.status(400).json({ message: "Invalid user data", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -161,11 +167,18 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const userId = parseInt(req.params.id);
-      const updateData = req.body;
       
-      console.log("Updating user:", userId, "with data:", updateData);
+      // SECURITY: Validate partial update data with Zod
+      const updateSchema = insertUserSchema.partial().extend({
+        password: z.string().min(6, "Password must be at least 6 characters").optional(),
+        role: z.enum(['administrator', 'technician', 'manager']).optional(),
+      });
       
-      const updatedUser = await storageFacade.updateUser(userId, updateData);
+      const validatedData = updateSchema.parse(req.body);
+      
+      console.log("Updating user:", userId, "with validated data");
+      
+      const updatedUser = await storageFacade.updateUser(userId, validatedData);
       if (updatedUser) {
         res.json(updatedUser);
       } else {
@@ -173,6 +186,12 @@ export function registerRoutes(app: Express): Server {
       }
     } catch (error) {
       console.error("Error updating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
       res.status(500).json({ message: "Failed to update user", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -198,14 +217,27 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      const { name, username } = req.body;
-      const updatedUser = await storageFacade.updateUser(req.user!.id, { name, username });
+      // SECURITY: Validate profile update data
+      const profileSchema = z.object({
+        name: z.string().min(1, "Name is required"),
+        username: z.string().min(3, "Username must be at least 3 characters"),
+      });
+      
+      const validatedData = profileSchema.parse(req.body);
+      
+      const updatedUser = await storageFacade.updateUser(req.user!.id, validatedData);
       if (updatedUser) {
         res.json(updatedUser);
       } else {
         res.status(404).json({ message: "User not found" });
       }
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
       res.status(500).json({ message: "Failed to update profile" });
     }
   });
@@ -214,14 +246,31 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      const { currentPassword, newPassword } = req.body;
-      const success = await storageFacade.changePassword(req.user!.id, currentPassword, newPassword);
+      // SECURITY: Validate password change data
+      const passwordSchema = z.object({
+        currentPassword: z.string().min(1, "Current password is required"),
+        newPassword: z.string().min(6, "New password must be at least 6 characters"),
+      });
+      
+      const validatedData = passwordSchema.parse(req.body);
+      
+      const success = await storageFacade.changePassword(
+        req.user!.id, 
+        validatedData.currentPassword, 
+        validatedData.newPassword
+      );
       if (success) {
         res.json({ message: "Password changed successfully" });
       } else {
         res.status(400).json({ message: "Current password is incorrect" });
       }
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
       res.status(500).json({ message: "Failed to change password" });
     }
   });

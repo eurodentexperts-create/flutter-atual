@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { Express, Request, Response } from "express";
 import { storageFacade } from "./storage-facade";
 import crypto from "crypto";
+import { authLimiter, checkAccountLockout, recordFailedLogin, resetFailedLogins } from "./middleware/rate-limit";
 
 // JWT Configuration
 if (!process.env.JWT_SECRET) {
@@ -102,7 +103,8 @@ export function setupAuth(app: Express) {
   app.use(authMiddleware);
 
   // Login endpoint - generates both access and refresh tokens
-  app.post("/api/login", async (req: Request, res: Response) => {
+  // SECURITY: Apply rate limiting to prevent brute-force attacks
+  app.post("/api/login", authLimiter, async (req: Request, res: Response) => {
     try {
       const { username, password } = req.body;
 
@@ -110,11 +112,22 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Username and password are required" });
       }
 
+      // SECURITY: Check account lockout before attempting authentication
+      const lockStatus = checkAccountLockout(username);
+      if (lockStatus.isLocked) {
+        return res.status(429).json({ message: lockStatus.message });
+      }
+
       const user = await storageFacade.getUserByUsername(username);
 
       if (!user || !(await comparePasswords(password, user.password))) {
+        // SECURITY: Record failed login attempt for account lockout
+        recordFailedLogin(username);
         return res.status(401).json({ message: "Invalid credentials" });
       }
+
+      // SECURITY: Reset failed login attempts on successful login
+      resetFailedLogins(username);
 
       // Generate tokens
       const userData = {
@@ -163,17 +176,18 @@ export function setupAuth(app: Express) {
   });
 
   // Refresh token endpoint - generates new access token
+  // SECURITY: Now implements refresh token rotation
   app.post("/api/auth/refresh", async (req: Request, res: Response) => {
     try {
       // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
-      const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
+      const oldRefreshToken = req.cookies?.refreshToken || req.body.refreshToken;
 
-      if (!refreshToken) {
+      if (!oldRefreshToken) {
         return res.status(400).json({ message: "Refresh token is required" });
       }
 
       // Find refresh token in database
-      const storedToken = await storageFacade.findRefreshToken(refreshToken);
+      const storedToken = await storageFacade.findRefreshToken(oldRefreshToken);
 
       if (!storedToken) {
         return res.status(401).json({ message: "Invalid refresh token" });
@@ -182,7 +196,7 @@ export function setupAuth(app: Express) {
       // Check if token is expired
       if (new Date() > new Date(storedToken.expiresAt)) {
         // Delete expired token and clear cookie
-        await storageFacade.deleteRefreshToken(refreshToken);
+        await storageFacade.deleteRefreshToken(oldRefreshToken);
         res.clearCookie('refreshToken', { path: '/' });
         return res.status(401).json({ message: "Refresh token expired" });
       }
@@ -205,10 +219,36 @@ export function setupAuth(app: Express) {
 
       const accessToken = generateAccessToken(userData);
 
-      console.log('[AUTH] Token refreshed for user:', user.username);
+      // SECURITY: Implement refresh token rotation
+      // Generate new refresh token and invalidate old one
+      const newRefreshToken = generateRefreshToken();
+      const refreshExpiresAt = new Date();
+      refreshExpiresAt.setDate(refreshExpiresAt.getDate() + JWT_REFRESH_EXPIRY_DAYS);
+
+      // Store new refresh token
+      await storageFacade.createRefreshToken({
+        token: newRefreshToken,
+        userId: user.id,
+        expiresAt: refreshExpiresAt,
+      });
+
+      // Delete old refresh token (rotation - prevents reuse)
+      await storageFacade.deleteRefreshToken(oldRefreshToken);
+
+      // Update httpOnly cookie with new refresh token
+      res.cookie('refreshToken', newRefreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: JWT_REFRESH_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+        path: '/',
+      });
+
+      console.log('[AUTH] Token refreshed and rotated for user:', user.username);
 
       return res.status(200).json({
         accessToken,
+        refreshToken: newRefreshToken, // Return new token for mobile apps
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {

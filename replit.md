@@ -68,6 +68,13 @@ Preferred communication style: Simple, everyday language.
         - Inline confirm/cancel actions on schedule cards
         - Dynamic locale support for calendar month/day names
         - Identical form fields, validation, and error handling
+    - **Financial Module Parity** (Oct 25, 2025): Completed Flutter financial management with full feature parity:
+        - **Payment Management**: Tab-based view (Pending/Confirmed/Overdue), advanced search/filter, pagination with boundary validation
+        - **Invoice Management**: Complete CRUD operations with draft/issued/paid/cancelled status workflow
+        - Full i18n support (PT/DE/ES) with 50+ invoice-specific translation keys
+        - Binary file handling: PDF downloads and SAF-T XML exports with proper persistence to device documents directory
+        - Critical bug fixes: Corrected API endpoints (POST /api/invoices/{id}/update), implemented real binary download handlers
+        - Financial module now has complete parity with web version across Payment Requests and Invoices screens
 
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.

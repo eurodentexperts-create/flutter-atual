@@ -94,6 +94,16 @@ Preferred communication style: Simple, everyday language.
     5. **ApiService.patch implementation**: Added `patch()` method to Flutter ApiService with timeout handling, 401 token refresh, and retry logic matching other HTTP verbs.
     6. **Budget list clientName enrichment**: Fixed GET `/api/budgets` endpoint to include `clientName` in response for all roles (technician/manager/administrator), mirroring service orders behavior. Leverages existing INNER JOIN in budgetService.getAll() to populate client data.
     7. **Flutter budget vehicle image display**: Fixed vehicle damage grid center cell to display actual vehicle image (supports both Cloudinary URLs and base64 data). Implemented robust format detection: HTTP/HTTPS URLs use Image.network(), everything else treated as base64 (with or without data URI prefix) using Image.memory(). Ensures parity with web display.
+  - **Flutter PDF Generation Parity** (Oct 25, 2025):
+    - **Complete rewrite of Flutter budget PDF generator** to achieve 100% visual parity with Web PDF:
+      - Added vehicle damage grid (3x5 cells) with damage fields (20/30/40mm) and material badges (A/K/P)
+      - Integrated vehicle image in grid center cell (supports Cloudinary URLs and base64)
+      - Added materials legend with premium gold-accented design
+      - Implemented color constants matching Web (#192337 header, #FFC107 gold accent, damage type colors)
+      - Pre-loads data asynchronously before PDF generation to maintain synchronous page builder
+      - PDF structure: Header → ClientInfo → VehicleDamageGrid → MaterialsLegend → BudgetDetails → Footer
+      - Removed standalone vehicle image display (now integrated in grid)
+      - File expanded from 381 to 716 lines with complete feature parity
 
 ## External Dependencies
 

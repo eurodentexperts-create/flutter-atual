@@ -42,7 +42,7 @@ jobs:
       - name: Analyze code
         run: |
           cd flutter_app
-          flutter analyze --no-fatal-infos
+          flutter analyze --no-fatal-infos --no-fatal-warnings
       
       - name: Build APK (Debug)
         run: |

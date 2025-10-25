@@ -152,8 +152,6 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        final loc = AppLocalizations.of(context)!;
-        
         // Show user-friendly error message
         String errorMessage = e.toString();
         if (errorMessage.startsWith('Exception: ')) {

@@ -91,6 +91,7 @@ export default function Settings() {
     iban: '',
   });
 
+
   // Queries
   const { data: users = [], isLoading: usersLoading, error: usersError } = useQuery<UserWithClientAccess[]>({
     queryKey: ['/api/users'],
@@ -139,6 +140,12 @@ export default function Settings() {
     onSuccess: (updatedUser) => {
       // Atualiza o cache diretamente com os dados retornados
       queryClient.setQueryData(['/api/user'], updatedUser);
+      
+      // Atualiza o formulário com os dados retornados
+      setProfileForm({
+        name: updatedUser.name || '',
+        username: updatedUser.username || '',
+      });
       
       toast({
         title: "Perfil atualizado",

@@ -31,6 +31,7 @@ Preferred communication style: Simple, everyday language.
 - **Camera Access**: Uses HTML5 file input for mobile camera access.
 - **Geolocation**: Uses standard browser `navigator.geolocation` API.
 - **In-App Debug Logging**: Comprehensive logging system with in-memory storage, terminal-style UI, search, filtering, and export capabilities.
+- **Regression Testing**: Comprehensive test suite using Vitest to prevent critical bugs from reoccurring, specifically data preservation during partial updates. Includes 23+ tests covering BaseService.sanitizeUpdate() and all 8 services with update methods. Tests verify that undefined fields are removed before database operations, preventing data loss.
 
 ### Feature Specifications
 - **Database Schema**: Includes Users, Clients, Service Orders, Budgets (with image uploads), Financial Records, Payment Requests, Audit Logs, and Refresh Tokens.
@@ -130,6 +131,18 @@ Preferred communication style: Simple, everyday language.
       - Routes (PATCH /api/budgets/:id) also apply sanitization before calling service layer
     - **Schema fix**: Removed clientAccess from insertUserSchema.omit() to properly support manager client access control
     - **Impact**: Complete system protection against data loss during partial updates, ensuring data integrity across all 8 entity types
+  - **Regression Test Suite Implementation** (Oct 25, 2025):
+    - **Created comprehensive test suite** to prevent data preservation bugs from reoccurring
+    - **Test files created**:
+      1. `server/__tests__/setup.ts` - Test environment configuration
+      2. `server/__tests__/services/base.service.test.ts` - 8 unit tests for sanitizeUpdate() method
+      3. `server/__tests__/services/data-preservation.test.ts` - 15+ regression tests covering all 8 services
+    - **Test coverage includes**:
+      - BaseService.sanitizeUpdate() edge cases (null, empty strings, zeros, booleans, arrays)
+      - Critical scenarios for all 8 services (Budget, ServiceOrder, User, PaymentRequest, Invoice, CompanySettings, Client, Schedule)
+      - Real-world scenarios (web client updates, Flutter app updates, sequential partial updates)
+    - **Running tests**: Use `./run-tests.sh` or `bun run vitest run server/__tests__`
+    - **Documentation**: See `TESTING_GUIDE.md` for detailed testing instructions and test philosophy
 
 ## External Dependencies
 

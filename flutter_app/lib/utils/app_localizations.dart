@@ -410,6 +410,8 @@ class AppLocalizations {
       'select_all': 'Selecionar Tudo',
       'completed_orders': 'Ordens Concluídas',
       'no_payment_requests': 'Nenhuma solicitação de pagamento encontrada',
+      'all_clients': 'Todos os Clientes',
+      'selected': 'selecionadas',
     },
     'de_DE': {
       // Navigation
@@ -807,6 +809,8 @@ class AppLocalizations {
       'select_all': 'Alles auswählen',
       'completed_orders': 'Abgeschlossene Aufträge',
       'no_payment_requests': 'Keine Zahlungsanfragen gefunden',
+      'all_clients': 'Alle Kunden',
+      'selected': 'ausgewählt',
     },
     'es_ES': {
       // Navigation
@@ -1204,6 +1208,8 @@ class AppLocalizations {
       'select_all': 'Seleccionar Todo',
       'completed_orders': 'Órdenes Completadas',
       'no_payment_requests': 'No se encontraron solicitudes de pago',
+      'all_clients': 'Todos los Clientes',
+      'selected': 'seleccionadas',
     },
   };
 

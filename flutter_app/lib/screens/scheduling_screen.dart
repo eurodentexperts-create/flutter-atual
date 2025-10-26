@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -37,28 +36,28 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Load schedules
+      // Load schedules - using ApiService pattern
       final schedulesResponse = await ApiService.get('/api/schedules');
-      final schedulesData = jsonDecode(schedulesResponse.body);
-      final schedulesList = (schedulesData['data'] ?? schedulesData) as List;
+      final schedulesData = ApiService.handleResponse(schedulesResponse);
+      final schedulesList = ApiService.extractList(schedulesData);
       _schedules = schedulesList
           .map((json) => Schedule.fromJson(json))
           .where((s) => s.status != 'cancelled')
           .toList();
       
-      // Load technicians
+      // Load technicians - using ApiService pattern
       final usersResponse = await ApiService.get('/api/users');
-      final usersData = jsonDecode(usersResponse.body);
-      final usersList = (usersData['data'] ?? usersData) as List;
+      final usersData = ApiService.handleResponse(usersResponse);
+      final usersList = ApiService.extractList(usersData);
       _technicians = usersList
           .where((u) => u['role'] == 'technician')
           .map((u) => {'id': u['id'], 'name': u['name']})
           .toList();
       
-      // Load clients
+      // Load clients - using ApiService pattern
       final clientsResponse = await ApiService.get('/api/clients');
-      final clientsData = jsonDecode(clientsResponse.body);
-      final clientsList = (clientsData['data'] ?? clientsData) as List;
+      final clientsData = ApiService.handleResponse(clientsResponse);
+      final clientsList = ApiService.extractList(clientsData);
       _clients = clientsList
           .map((c) => {'id': c['id'], 'name': c['name'], 'location': c['location']})
           .toList();

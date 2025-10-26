@@ -50,7 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
         Consumer<ThemeProvider>(
           builder: (context, themeProvider, _) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            color: Theme.of(context).colorScheme.surfaceVariant,
             child: Row(
               children: [
                 const Icon(Icons.brightness_6),
@@ -1259,7 +1259,7 @@ class _BackupTabState extends State<BackupTab> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await ApiService.get('/api/backup');
+      final response = await ApiService.get('/api/backups');
       final responseData = jsonDecode(response.body);
       
       if (responseData is List) {
@@ -1282,7 +1282,7 @@ class _BackupTabState extends State<BackupTab> {
     setState(() => _isCreating = true);
 
     try {
-      final response = await ApiService.post('/api/backup', {});
+      final response = await ApiService.post('/api/backups', {});
       
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception('Falha ao criar backup');

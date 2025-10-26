@@ -17,7 +17,9 @@ import 'service_order_details_screen.dart';
 import 'add_service_order_screen.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
-  const ServiceOrdersScreen({super.key});
+  final String? initialStatus;
+  
+  const ServiceOrdersScreen({super.key, this.initialStatus});
 
   @override
   State<ServiceOrdersScreen> createState() => _ServiceOrdersScreenState();
@@ -48,6 +50,12 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   @override
   void initState() {
     super.initState();
+    
+    // Apply initial filter if provided
+    if (widget.initialStatus != null && widget.initialStatus!.isNotEmpty) {
+      _statusFilter = widget.initialStatus!;
+    }
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ServiceOrderProvider>().fetchServiceOrders();
       context.read<ClientProvider>().fetchClients();

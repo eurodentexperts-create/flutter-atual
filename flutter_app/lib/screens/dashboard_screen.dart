@@ -258,7 +258,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: '${_calculateCompletionRate()}% taxa',
+                  subtitle: '${_calculateCompletionRate()}% de conclusão',
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(
@@ -429,7 +429,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: '${_calculateCompletionRate()}% taxa',
+                  subtitle: '${_calculateCompletionRate()}% de conclusão',
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(
@@ -618,7 +618,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 displayValue,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: color,
+                  color: color.withOpacity(0.9),
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -629,20 +629,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               if (subtitle != null) ...[
-                AppSpacing.vGapXs,
+                const SizedBox(height: 4),
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 10,
-                    color: AppColors.mutedForeground,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
                   ),
                 ),
               ],

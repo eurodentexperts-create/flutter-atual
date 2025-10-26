@@ -815,8 +815,20 @@ class _ManagersTabState extends State<ManagersTab> {
     final phoneController = TextEditingController(text: manager?['phone'] ?? '');
     final invoiceEmailController = TextEditingController(text: manager?['invoiceEmail'] ?? '');
     
-    // Client access selection
-    final List<int> selectedClientIds = List<int>.from(manager?['clientAccess'] ?? []);
+    // Client access selection - parse if string
+    List<int> selectedClientIds = [];
+    if (manager?['clientAccess'] != null) {
+      if (manager!['clientAccess'] is String) {
+        try {
+          final parsed = jsonDecode(manager['clientAccess']);
+          selectedClientIds = List<int>.from(parsed);
+        } catch (e) {
+          selectedClientIds = [];
+        }
+      } else if (manager['clientAccess'] is List) {
+        selectedClientIds = List<int>.from(manager['clientAccess']);
+      }
+    }
 
     showDialog(
       context: context,

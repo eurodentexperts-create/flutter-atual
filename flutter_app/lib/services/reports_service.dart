@@ -116,7 +116,7 @@ class ReportsService {
 
       // Build endpoint
       final queryString = params.isNotEmpty ? '?${params.join('&')}' : '';
-      final endpoint = '/api/reports/audit$queryString';
+      final endpoint = '/api/audit-logs$queryString';
 
       // Make API call
       final response = await ApiService.get(endpoint);
@@ -135,7 +135,7 @@ class ReportsService {
   Future<AuditSummary> fetchAuditSummary() async {
     try {
       // Build endpoint
-      const endpoint = '/api/reports/audit/summary';
+      const endpoint = '/api/audit-logs/summary';
 
       // Make API call
       final response = await ApiService.get(endpoint);

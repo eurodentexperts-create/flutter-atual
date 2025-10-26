@@ -858,4 +858,190 @@ export function registerReportRoutes(app: Express) {
       res.status(500).json({ message: 'Erro ao gerar performance de técnicos' });
     }
   });
+
+  // Rota para resumo de relatórios (compatível com Flutter)
+  app.get("/api/reports/summary", async (req: Request, res: Response) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    // Desabilitar cache HTTP para evitar 304 Not Modified
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    
+    try {
+      const { period, startDate, endDate } = req.query;
+      
+      // Calcular datas com base no período
+      let fromDate: Date;
+      let toDate = new Date();
+      toDate.setHours(23, 59, 59, 999);
+      
+      if (startDate && endDate) {
+        // Usar datas customizadas se fornecidas
+        fromDate = parseISO(startDate as string);
+        fromDate.setHours(0, 0, 0, 0);
+        toDate = parseISO(endDate as string);
+        toDate.setHours(23, 59, 59, 999);
+      } else {
+        // Calcular com base no período
+        fromDate = new Date();
+        fromDate.setHours(0, 0, 0, 0);
+        
+        switch (period) {
+          case 'week':
+            fromDate.setDate(fromDate.getDate() - 7);
+            break;
+          case 'month':
+            fromDate.setMonth(fromDate.getMonth() - 1);
+            break;
+          case 'quarter':
+            fromDate.setMonth(fromDate.getMonth() - 3);
+            break;
+          case 'year':
+            fromDate.setFullYear(fromDate.getFullYear() - 1);
+            break;
+          case 'day':
+          default:
+            // Último dia (hoje)
+            break;
+        }
+      }
+      
+      // Obter todas as ordens de serviço
+      let serviceOrders = await storageFacade.getAllServiceOrders();
+      
+      // Aplicar filtros baseados em role
+      if (req.user!.role === 'technician') {
+        serviceOrders = serviceOrders.filter(order => order.technicianId === req.user!.id);
+      } else if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          console.warn('Error parsing clientAccess for manager:', error);
+        }
+        serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
+      }
+      
+      // Filtrar ordens do período
+      const periodOrders = serviceOrders.filter(order => {
+        const orderDate = new Date(order.date);
+        return orderDate >= fromDate && orderDate <= toDate;
+      });
+      
+      const completedOrders = periodOrders.filter(order => 
+        order.status === 'completed' || order.status === 'paid'
+      );
+      
+      // Calcular receita (usar adminValue para admins, serviceValue para técnicos, zero para gestores)
+      const useAdminValue = req.user!.role === 'administrator';
+      const isManager = req.user!.role === 'manager';
+      
+      const totalRevenue = isManager ? 0 : completedOrders.reduce((sum, order) => {
+        const value = useAdminValue ? (order.adminValue ?? order.serviceValue ?? 0) : (order.serviceValue ?? 0);
+        return sum + value;
+      }, 0);
+      
+      // Calcular valor médio por ordem
+      const avgOrderValue = isManager ? 0 : (completedOrders.length > 0 ? totalRevenue / completedOrders.length : 0);
+      
+      // Calcular taxa de conclusão
+      const completionRate = periodOrders.length > 0 
+        ? parseFloat(((completedOrders.length / periodOrders.length) * 100).toFixed(2))
+        : 0;
+      
+      // Calcular tempo médio de conclusão (em dias)
+      let avgCompletionTime = 0;
+      if (completedOrders.length > 0) {
+        const completionTimes = completedOrders.map(order => {
+          const orderDate = new Date(order.date);
+          const createdDate = new Date(order.createdAt);
+          return differenceInDays(orderDate, createdDate);
+        });
+        avgCompletionTime = Math.round(completionTimes.reduce((sum, time) => sum + time, 0) / completionTimes.length);
+      }
+      
+      // Encontrar tipo de serviço mais popular
+      const serviceTypeCounts = new Map<string, number>();
+      periodOrders.forEach(order => {
+        const type = order.serviceType || 'outros';
+        serviceTypeCounts.set(type, (serviceTypeCounts.get(type) || 0) + 1);
+      });
+      
+      let topServiceType: string | null = null;
+      let maxServiceCount = 0;
+      serviceTypeCounts.forEach((count, type) => {
+        if (count > maxServiceCount) {
+          maxServiceCount = count;
+          topServiceType = type;
+        }
+      });
+      
+      // Encontrar técnico com mais ordens concluídas (se não for técnico)
+      let topTechnician: string | null = null;
+      if (req.user!.role !== 'technician' && completedOrders.length > 0) {
+        const technicianCounts = new Map<number, { name: string, count: number }>();
+        
+        for (const order of completedOrders) {
+          if (order.technician?.name) {
+            const existing = technicianCounts.get(order.technicianId);
+            if (existing) {
+              existing.count += 1;
+            } else {
+              technicianCounts.set(order.technicianId, { name: order.technician.name, count: 1 });
+            }
+          }
+        }
+        
+        let maxTechCount = 0;
+        technicianCounts.forEach((data) => {
+          if (data.count > maxTechCount) {
+            maxTechCount = data.count;
+            topTechnician = data.name;
+          }
+        });
+      }
+      
+      // Encontrar cliente com mais ordens
+      let topClient: string | null = null;
+      if (periodOrders.length > 0) {
+        const clientCounts = new Map<number, { name: string, count: number }>();
+        
+        for (const order of periodOrders) {
+          if (order.client?.name) {
+            const existing = clientCounts.get(order.clientId);
+            if (existing) {
+              existing.count += 1;
+            } else {
+              clientCounts.set(order.clientId, { name: order.client.name, count: 1 });
+            }
+          }
+        }
+        
+        let maxClientCount = 0;
+        clientCounts.forEach((data) => {
+          if (data.count > maxClientCount) {
+            maxClientCount = data.count;
+            topClient = data.name;
+          }
+        });
+      }
+      
+      res.json({
+        totalOrders: periodOrders.length,
+        totalRevenue: parseFloat(totalRevenue.toFixed(2)),
+        avgOrderValue: parseFloat(avgOrderValue.toFixed(2)),
+        completionRate,
+        avgCompletionTime,
+        topServiceType,
+        topTechnician,
+        topClient
+      });
+    } catch (error) {
+      console.error('Erro ao gerar resumo de relatórios:', error);
+      res.status(500).json({ message: 'Erro ao gerar resumo de relatórios' });
+    }
+  });
 }

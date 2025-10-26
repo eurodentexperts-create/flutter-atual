@@ -98,8 +98,9 @@ async function runATCUDMigration() {
   try {
     log('Starting ATCUD migration...');
     
-    // Add new ATCUD fields if they don't exist
+    // Add new fields if they don't exist
     const migrations = [
+      `ALTER TABLE company_settings ADD COLUMN cae TEXT`,
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_ft TEXT`,
       `ALTER TABLE company_settings ADD COLUMN atcud_series_ft TEXT DEFAULT 'GSA-FT2025'`,
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_fr TEXT`,

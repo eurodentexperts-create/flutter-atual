@@ -202,7 +202,11 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.translate('reports_analytics')),
+        title: Text(
+          loc.translate('reports_analytics'),
+          style: const TextStyle(fontSize: 18),
+        ),
+        toolbarHeight: 56,
         actions: [
           if (_reportSummary != null)
             IconButton(
@@ -212,7 +216,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Icon(Icons.picture_as_pdf),
+                  : const Icon(Icons.picture_as_pdf, size: 22),
               onPressed: _isExporting ? null : _exportToPdf,
               tooltip: loc.translate('export_pdf'),
             ),
@@ -252,26 +256,27 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                   )
                 : SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Period Selector
                         _buildPeriodSelector(loc),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         
                         // KPI Cards Grid
                         _buildKpiGrid(loc),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
                         
                         // Charts Section
                         Text(
                           loc.translate('chart_trends'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
+                            fontSize: 18,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         
                         // Revenue Evolution Chart
                         _buildRevenueChart(loc),
@@ -292,30 +297,43 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
   Widget _buildPeriodSelector(AppLocalizations loc) {
     return Card(
-      elevation: 2,
+      elevation: 3,
+      shadowColor: Colors.black.withOpacity(0.1),
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(6),
         child: SegmentedButton<String>(
           segments: [
             ButtonSegment(
               value: 'week',
-              label: Text(loc.translate('report_period_week')),
-              icon: const Icon(Icons.calendar_view_week, size: 18),
+              label: Text(
+                loc.translate('report_period_week'),
+                style: const TextStyle(fontSize: 12),
+              ),
+              icon: const Icon(Icons.calendar_view_week, size: 16),
             ),
             ButtonSegment(
               value: 'month',
-              label: Text(loc.translate('report_period_month')),
-              icon: const Icon(Icons.calendar_month, size: 18),
+              label: Text(
+                loc.translate('report_period_month'),
+                style: const TextStyle(fontSize: 12),
+              ),
+              icon: const Icon(Icons.calendar_month, size: 16),
             ),
             ButtonSegment(
               value: 'quarter',
-              label: Text(loc.translate('report_period_quarter')),
-              icon: const Icon(Icons.date_range, size: 18),
+              label: Text(
+                loc.translate('report_period_quarter'),
+                style: const TextStyle(fontSize: 12),
+              ),
+              icon: const Icon(Icons.date_range, size: 16),
             ),
             ButtonSegment(
               value: 'year',
-              label: Text(loc.translate('report_period_year')),
-              icon: const Icon(Icons.calendar_today, size: 18),
+              label: Text(
+                loc.translate('report_period_year'),
+                style: const TextStyle(fontSize: 12),
+              ),
+              icon: const Icon(Icons.calendar_today, size: 16),
             ),
           ],
           selected: {_selectedPeriod},
@@ -397,21 +415,45 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
   Widget _buildKpiCard(String title, String value, IconData icon, Color color) {
     return Card(
-      elevation: 3,
-      color: color.withOpacity(0.1),
-      child: Padding(
+      elevation: 4,
+      shadowColor: color.withOpacity(0.3),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: color.withOpacity(0.2), width: 1),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withOpacity(0.08),
+              Colors.white,
+            ],
+          ),
+        ),
         padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 32, color: color),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 28, color: color),
+            ),
+            const SizedBox(height: 10),
             Text(
               value,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: color,
+                letterSpacing: -0.5,
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -421,7 +463,11 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.w500,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

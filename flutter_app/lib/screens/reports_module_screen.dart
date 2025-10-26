@@ -48,28 +48,49 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> with SingleTi
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.translate('reports')),
+        title: Text(
+          loc.translate('reports'),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        toolbarHeight: 60,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.primaryForeground,
-        elevation: 0,
+        elevation: 2,
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppColors.primaryForeground,
+          indicatorWeight: 4,
+          indicatorSize: TabBarIndicatorSize.tab,
           labelColor: AppColors.primaryForeground,
-          unselectedLabelColor: AppColors.primaryForeground.withOpacity(0.7),
+          labelStyle: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+          unselectedLabelColor: AppColors.primaryForeground.withOpacity(0.65),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.normal,
+            fontSize: 13,
+          ),
+          labelPadding: const EdgeInsets.symmetric(horizontal: 8),
           tabs: [
             Tab(
-              icon: const Icon(Icons.analytics),
+              icon: const Icon(Icons.analytics_outlined, size: 24),
+              iconMargin: const EdgeInsets.only(bottom: 4),
               text: loc.translate('reports_analytics'),
+              height: 72,
             ),
             Tab(
-              icon: const Icon(Icons.summarize),
+              icon: const Icon(Icons.summarize_outlined, size: 24),
+              iconMargin: const EdgeInsets.only(bottom: 4),
               text: loc.translate('reports_detailed'),
+              height: 72,
             ),
             if (_isAdmin)
               Tab(
-                icon: const Icon(Icons.history),
+                icon: const Icon(Icons.history_outlined, size: 24),
+                iconMargin: const EdgeInsets.only(bottom: 4),
                 text: loc.translate('reports_audit'),
+                height: 72,
               ),
           ],
         ),

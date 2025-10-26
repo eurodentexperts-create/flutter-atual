@@ -163,19 +163,41 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
       case 'created':
         return AppColors.success;
       case 'updated':
-        return AppColors.primary;
+        return Colors.blue;
       case 'deleted':
         return AppColors.destructive;
       case 'login':
-        return AppColors.mutedForeground;
+      case 'logout':
+        return Colors.deepPurple;
       case 'approved':
         return AppColors.statusApproved;
       case 'rejected':
-        return AppColors.chart3;
+        return Colors.orange;
       case 'status changed':
-        return AppColors.chart4;
+        return Colors.teal;
       default:
         return AppColors.mutedForeground;
+    }
+  }
+
+  IconData _getEntityIcon(String entityType) {
+    switch (entityType.toLowerCase().replaceAll(' ', '_')) {
+      case 'service_order':
+        return Icons.build_circle;
+      case 'budget':
+        return Icons.receipt_long;
+      case 'client':
+        return Icons.business;
+      case 'user':
+        return Icons.person;
+      case 'payment_request':
+        return Icons.payment;
+      case 'financial_record':
+        return Icons.account_balance_wallet;
+      case 'system':
+        return Icons.settings;
+      default:
+        return Icons.description;
     }
   }
 
@@ -267,7 +289,11 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.translate('reports_audit') ?? 'Trilha de Auditoria'),
+        title: Text(
+          loc.translate('reports_audit') ?? 'Trilha de Auditoria',
+          style: const TextStyle(fontSize: 18),
+        ),
+        toolbarHeight: 56,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.primaryForeground,
       ),
@@ -378,9 +404,25 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
     Color color,
   ) {
     return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      elevation: 3,
+      shadowColor: color.withOpacity(0.2),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: color.withOpacity(0.2), width: 1),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withOpacity(0.08),
+              Colors.white,
+            ],
+          ),
+        ),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -391,21 +433,33 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    style: TextStyle(
+                      fontSize: 11,
                       color: AppColors.mutedForeground,
+                      fontWeight: FontWeight.w500,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(icon, color: color, size: 24),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
               ],
             ),
+            const SizedBox(height: 8),
             Text(
               value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              style: TextStyle(
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: color,
+                letterSpacing: -0.5,
               ),
             ),
           ],
@@ -695,6 +749,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
     final isExpanded = _expandedCards.contains(log.id);
     final actionColor = _getActionColor(log.action);
     final actionIcon = _getActionIcon(log.action);
+    final entityIcon = _getEntityIcon(log.entityType);
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
     
     // Determine if this is a critical action
@@ -709,35 +764,60 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: actionColor,
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: actionColor.withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Icon(
                   actionIcon,
                   color: Colors.white,
-                  size: 20,
+                  size: 22,
                 ),
               ),
               if (index < _auditLogs.length - 1)
                 Expanded(
                   child: Container(
-                    width: 2,
-                    color: AppColors.border,
+                    width: 3,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          actionColor.withOpacity(0.5),
+                          AppColors.border,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           
           // Timeline content
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Card(
-                elevation: 2,
+                elevation: 3,
+                shadowColor: actionColor.withOpacity(0.1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(
+                    color: actionColor.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
                 child: InkWell(
                   onTap: () {
                     setState(() {
@@ -748,43 +828,66 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                       }
                     });
                   },
+                  borderRadius: BorderRadius.circular(12),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Header
                         Row(
                           children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: actionColor.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                entityIcon,
+                                color: actionColor,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      Text(
-                                        _getEntityTypeTranslation(context, log.entityType),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
+                                      Flexible(
+                                        child: Text(
+                                          _getEntityTypeTranslation(context, log.entityType),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
                                         ),
                                       ),
                                       if (isCritical) ...[
-                                        const SizedBox(width: 8),
+                                        const SizedBox(width: 6),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
+                                            horizontal: 6,
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
                                             color: AppColors.destructive,
                                             borderRadius: BorderRadius.circular(4),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: AppColors.destructive.withOpacity(0.3),
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
                                           ),
                                           child: Text(
                                             loc.translate('critical') ?? 'CRÍTICO',
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 10,
+                                              fontSize: 9,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -793,11 +896,22 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    _getActionTypeTranslation(context, log.action),
-                                    style: TextStyle(
-                                      color: actionColor,
-                                      fontWeight: FontWeight.w600,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: actionColor.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      _getActionTypeTranslation(context, log.action),
+                                      style: TextStyle(
+                                        color: actionColor,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -808,6 +922,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
                               color: AppColors.mutedForeground,
+                              size: 22,
                             ),
                           ],
                         ),
@@ -831,12 +946,19 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                         
                         // Description
                         if (log.description.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            log.description,
-                            style: TextStyle(
-                              color: AppColors.mutedForeground,
-                              fontSize: 13,
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.muted.withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              log.description,
+                              style: TextStyle(
+                                color: AppColors.mutedForeground,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         ],

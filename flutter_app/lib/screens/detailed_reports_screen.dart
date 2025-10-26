@@ -885,35 +885,71 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
+      elevation: 3,
+      shadowColor: Colors.black.withOpacity(0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.border, width: 1),
+      ),
       child: ExpansionTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.serviceAmassado.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.build_circle,
+            color: AppColors.serviceAmassado,
+            size: 24,
+          ),
+        ),
         title: Text(
           '${order.clientName ?? "Cliente"} - ${order.vehicle}',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
         subtitle: Text(
           '${order.plate ?? "N/D"} • ${DateFormat('dd/MM/yyyy').format(order.date)}',
+          style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
         ),
         trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: _getStatusColor(order.status),
             borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: _getStatusColor(order.status).withOpacity(0.3),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Text(
             order.statusDisplayName,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         children: [
-          Padding(
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.muted.withOpacity(0.3),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.circular(12),
+              ),
+            ),
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildDetailRow('ID', '#${order.id}'),
                 _buildDetailRow('Tipo de Serviço', order.serviceType),
-                _buildDetailRow('Valor Total', '€${totalValue.toStringAsFixed(2)}'),
+                _buildDetailRowHighlight('Valor Total', '€${totalValue.toStringAsFixed(2)}'),
                 _buildDetailRow('Técnico', order.technicianName ?? 'N/D'),
                 if (order.notes != null && order.notes!.isNotEmpty)
                   _buildDetailRow('Observações', order.notes!),
@@ -948,27 +984,75 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
   }
 
   Widget _buildFinancialRecordCard(FinancialRecord record) {
+    final iconData = record.isIncome ? Icons.arrow_circle_up : Icons.arrow_circle_down;
+    final iconColor = record.isIncome ? AppColors.success : AppColors.destructive;
+    
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
+      elevation: 3,
+      shadowColor: Colors.black.withOpacity(0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.border, width: 1),
+      ),
       child: ExpansionTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            iconData,
+            color: iconColor,
+            size: 24,
+          ),
+        ),
         title: Text(
           record.description,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
-        subtitle: Text(
-          '${record.isIncome ? "Receita" : "Despesa"} • ${DateFormat('dd/MM/yyyy').format(record.date)}',
+        subtitle: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                record.isIncome ? "Receita" : "Despesa",
+                style: TextStyle(
+                  fontSize: 11,
+                  color: iconColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              DateFormat('dd/MM/yyyy').format(record.date),
+              style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+            ),
+          ],
         ),
         trailing: Text(
           '€${record.amount.toStringAsFixed(2)}',
           style: TextStyle(
-            color: record.isIncome ? AppColors.success : AppColors.destructive,
+            color: iconColor,
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 17,
           ),
         ),
         children: [
-          Padding(
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.muted.withOpacity(0.3),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.circular(12),
+              ),
+            ),
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1015,37 +1099,78 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
+      elevation: 3,
+      shadowColor: Colors.black.withOpacity(0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.border, width: 1),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              client.name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              client.location,
-              style: TextStyle(color: AppColors.mutedForeground),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.business,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        client.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.location_on, size: 14, color: AppColors.mutedForeground),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              client.location,
+                              style: TextStyle(
+                                color: AppColors.mutedForeground,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildClientStat('Total de Ordens', orderCount.toString()),
-                _buildClientStat('Valor Total', '€${totalValue.toStringAsFixed(2)}'),
+                _buildClientStat('Total de Ordens', orderCount.toString(), Icons.receipt_long),
+                _buildClientStat('Valor Total', '€${totalValue.toStringAsFixed(2)}', Icons.euro, isHighlight: true),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildClientStat('Ticket Médio', '€${avgTicket.toStringAsFixed(2)}'),
+                _buildClientStat('Ticket Médio', '€${avgTicket.toStringAsFixed(2)}', Icons.calculate),
                 _buildClientStat(
                   'Última Ordem',
                   lastOrder != null ? DateFormat('dd/MM/yyyy').format(lastOrder) : 'N/D',
+                  Icons.calendar_today,
                 ),
               ],
             ),
@@ -1055,26 +1180,65 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     );
   }
 
-  Widget _buildClientStat(String label, String value) {
+  Widget _buildClientStat(String label, String value, IconData icon, {bool isHighlight = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppColors.mutedForeground,
-          ),
+        Row(
+          children: [
+            Icon(icon, size: 14, color: AppColors.mutedForeground),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
+            color: isHighlight ? AppColors.primary : null,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDetailRowHighlight(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1206,7 +1370,11 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(loc?.translate('reports_detailed') ?? 'Relatórios Detalhados'),
+        title: Text(
+          loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
+          style: const TextStyle(fontSize: 18),
+        ),
+        toolbarHeight: 56,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
@@ -1214,8 +1382,8 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
             const Padding(
               padding: EdgeInsets.all(16),
               child: SizedBox(
-                width: 24,
-                height: 24,
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
@@ -1225,19 +1393,31 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
           else
             IconButton(
               onPressed: _exportToExcel,
-              icon: const Icon(Icons.file_download),
+              icon: const Icon(Icons.file_download, size: 22),
               tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
             ),
         ],
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: Colors.white,
+          indicatorWeight: 3,
           labelColor: Colors.white,
+          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           unselectedLabelColor: Colors.white70,
+          unselectedLabelStyle: const TextStyle(fontSize: 13),
           tabs: [
-            Tab(text: loc?.translate('tab_services') ?? 'Serviços'),
-            Tab(text: loc?.translate('tab_financials') ?? 'Financeiro'),
-            Tab(text: loc?.translate('tab_clients_report') ?? 'Clientes'),
+            Tab(
+              icon: const Icon(Icons.build, size: 20),
+              text: loc?.translate('tab_services') ?? 'Serviços',
+            ),
+            Tab(
+              icon: const Icon(Icons.euro, size: 20),
+              text: loc?.translate('tab_financials') ?? 'Financeiro',
+            ),
+            Tab(
+              icon: const Icon(Icons.people, size: 20),
+              text: loc?.translate('tab_clients_report') ?? 'Clientes',
+            ),
           ],
         ),
       ),

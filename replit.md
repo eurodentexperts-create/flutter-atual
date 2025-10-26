@@ -86,14 +86,17 @@ Preferred communication style: Simple, everyday language.
     - **Reports Module** (Oct 26, 2025): Complete reporting and analytics system with full web parity:
         - **Architecture**: 3 specialized screens (Analytics Dashboard, Detailed Reports, Audit Trail) with role-based access control
         - **Data Models**: ReportSummary, TechnicianPerformance, AuditLog, AuditLogPage with type-safe JSON parsing
-        - **Analytics Dashboard**: Period selector (Week/Month/Quarter/Year), 8 KPI cards, 3 interactive charts (fl_chart: Line/Pie/Bar), PDF export
-        - **Detailed Reports**: Collapsible filters, 3 tabs (Services/Financials/Clients), client-side pagination (20 items/page), Excel export
-        - **Audit Trail** (Admin only): Timeline visualization, 4 stats cards, advanced filters, server-side pagination with filtered totals, JSON prettification
-        - **ReportsService**: Dedicated API service for reports/summary, reports/technicians, reports/audit endpoints
-        - **Navigation Integration**: Dynamic TabBar (Admin: 3 tabs, Manager/Technician: 2 tabs) with role-based visibility
+        - **Analytics Dashboard**: Period selector (Week/Month/Quarter/Year), 8 KPI cards with icons and gradients, 3 interactive charts (fl_chart: Line/Pie/Bar), PDF export, compact header design
+        - **Detailed Reports**: Collapsible filters, 3 tabs with icons (Services/Financials/Clients), color-coded status badges, client-side pagination (20 items/page), Excel export, enhanced card elevation and borders
+        - **Audit Trail** (Admin only): Timeline visualization with gradient connectors, 4 stats cards with gradients, advanced filters, server-side pagination with filtered totals, JSON prettification, color-coded action badges (CREATE/UPDATE/DELETE/LOGIN)
+        - **ReportsService**: Dedicated API service for /api/reports/summary, /api/reports/technicians, /api/audit-logs endpoints with proper error handling
+        - **Navigation Integration**: Dynamic TabBar (Admin: 3 tabs, Manager/Technician: 2 tabs) with role-based visibility, enhanced active tab styling with icons and bold indicators
         - **Export Capabilities**: PDF generation (Analytics), Excel export (Detailed Reports) with proper formatting and device storage
+        - **Token Rotation**: ApiService correctly saves both accessToken and refreshToken on refresh to support backend token rotation security
+        - **Backend Integration**: New /api/reports/summary endpoint with period-based aggregation and role-based financial visibility
         - Full i18n support (PT/DE/ES) with 90+ translation keys covering all report elements
-        - Critical fixes: Pagination with filtered API totals (AuditLogPage model), Excel export compatibility (excel 2.1.0), async context handling
+        - **UI/UX Enhancements**: Compact headers, circular icon backgrounds, semantic color coding (green=success, blue=info, red=error, orange=warning, purple=auth), improved shadows and contrast
+        - Critical fixes: Token rotation support, endpoint alignment (/api/audit-logs), pagination with filtered API totals, Excel export compatibility (excel 2.1.0)
 
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.

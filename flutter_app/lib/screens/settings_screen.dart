@@ -698,6 +698,25 @@ class _ManagersTabState extends State<ManagersTab> {
   List<Map<String, dynamic>> _clients = [];
   bool _isLoading = true;
 
+  List<int> _parseClientAccess(dynamic clientAccess) {
+    if (clientAccess == null) return [];
+    
+    try {
+      if (clientAccess is String) {
+        final decoded = jsonDecode(clientAccess);
+        if (decoded is List) {
+          return decoded.map((e) => e is int ? e : int.parse(e.toString())).toList();
+        }
+      } else if (clientAccess is List) {
+        return clientAccess.map((e) => e is int ? e : int.parse(e.toString())).toList();
+      }
+    } catch (e) {
+      debugPrint('Error parsing clientAccess: $e');
+    }
+    
+    return [];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1082,7 +1101,7 @@ class _ManagersTabState extends State<ManagersTab> {
                       itemCount: _managers.length,
                       itemBuilder: (context, index) {
                         final manager = _managers[index];
-                        final clientAccess = manager['clientAccess'] as List? ?? [];
+                        final clientAccess = _parseClientAccess(manager['clientAccess']);
                         
                         return Card(
                           margin: const EdgeInsets.only(bottom: 8),

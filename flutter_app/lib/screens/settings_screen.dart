@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:path_provider/path_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/api_service.dart';
@@ -693,12 +695,14 @@ class ManagersTab extends StatefulWidget {
 
 class _ManagersTabState extends State<ManagersTab> {
   List<Map<String, dynamic>> _managers = [];
+  List<Map<String, dynamic>> _clients = [];
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _loadManagers();
+    _loadClients();
   }
 
   Future<void> _loadManagers() async {
@@ -713,6 +717,19 @@ class _ManagersTabState extends State<ManagersTab> {
         _managers = usersList
             .map((u) => u as Map<String, dynamic>)
             .where((user) => user['role'] == 'manager')
+            .map((manager) {
+              // Parse clientAccess if it's a string
+              if (manager['clientAccess'] != null && manager['clientAccess'] is String) {
+                try {
+                  manager['clientAccess'] = jsonDecode(manager['clientAccess']);
+                } catch (e) {
+                  manager['clientAccess'] = [];
+                }
+              } else if (manager['clientAccess'] == null) {
+                manager['clientAccess'] = [];
+              }
+              return manager;
+            })
             .toList();
         _isLoading = false;
       });
@@ -723,6 +740,20 @@ class _ManagersTabState extends State<ManagersTab> {
           SnackBar(content: Text('Erro ao carregar gestores: $e'), backgroundColor: Colors.red),
         );
       }
+    }
+  }
+
+  Future<void> _loadClients() async {
+    try {
+      final response = await ApiService.get('/api/clients');
+      final responseData = jsonDecode(response.body);
+      final clientsList = (responseData['data'] ?? responseData) as List;
+      
+      setState(() {
+        _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
+      });
+    } catch (e) {
+      // Silently fail - clients list is optional for display
     }
   }
 
@@ -782,175 +813,225 @@ class _ManagersTabState extends State<ManagersTab> {
     final cityController = TextEditingController(text: manager?['city'] ?? '');
     final countryController = TextEditingController(text: manager?['country'] ?? 'PT');
     final phoneController = TextEditingController(text: manager?['phone'] ?? '');
-    final emailController = TextEditingController(text: manager?['email'] ?? '');
+    final invoiceEmailController = TextEditingController(text: manager?['invoiceEmail'] ?? '');
+    
+    // Client access selection
+    final List<int> selectedClientIds = List<int>.from(manager?['clientAccess'] ?? []);
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isEdit ? 'Editar Gestor' : 'Novo Gestor'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Credenciais', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nome *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: usernameController,
-                decoration: const InputDecoration(
-                  labelText: 'Usuário *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: isEdit ? 'Senha (deixe em branco para manter)' : 'Senha *',
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Divider(),
-              const SizedBox(height: 12),
-              const Text('Dados Fiscais', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: fiscalNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Razão Social / Nome Fiscal *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: nifController,
-                decoration: const InputDecoration(
-                  labelText: 'NIF / VAT *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: fiscalAddressController,
-                decoration: const InputDecoration(
-                  labelText: 'Morada Fiscal *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(isEdit ? 'Editar Gestor' : 'Novo Gestor'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: postalCodeController,
-                      decoration: const InputDecoration(
-                        labelText: 'Código Postal *',
-                        border: OutlineInputBorder(),
-                      ),
+                  const Text('Credenciais', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nome *',
+                      border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: cityController,
-                      decoration: const InputDecoration(
-                        labelText: 'Cidade *',
-                        border: OutlineInputBorder(),
-                      ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: usernameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Usuário *',
+                      border: OutlineInputBorder(),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: passwordController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: isEdit ? 'Senha (deixe em branco para manter)' : 'Senha *',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  const Text('Dados Fiscais', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: fiscalNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Razão Social / Nome Fiscal *',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: nifController,
+                    decoration: const InputDecoration(
+                      labelText: 'NIF / VAT *',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: fiscalAddressController,
+                    decoration: const InputDecoration(
+                      labelText: 'Morada Fiscal *',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: postalCodeController,
+                          decoration: const InputDecoration(
+                            labelText: 'Código Postal *',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: cityController,
+                          decoration: const InputDecoration(
+                            labelText: 'Cidade *',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: countryController,
+                    decoration: const InputDecoration(
+                      labelText: 'País *',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: phoneController,
+                    decoration: const InputDecoration(
+                      labelText: 'Telefone *',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: invoiceEmailController,
+                    decoration: const InputDecoration(
+                      labelText: 'Email para Faturas *',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  const Text('Acesso aos Clientes', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: _clients.isEmpty
+                        ? const Center(child: Text('Nenhum cliente disponível'))
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: _clients.length,
+                            itemBuilder: (context, index) {
+                              final client = _clients[index];
+                              final clientId = client['id'] as int;
+                              final isSelected = selectedClientIds.contains(clientId);
+                              
+                              return CheckboxListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                value: isSelected,
+                                title: Text('${client['name']} - ${client['location'] ?? 'N/A'}', 
+                                  style: const TextStyle(fontSize: 14)),
+                                onChanged: (checked) {
+                                  setDialogState(() {
+                                    if (checked == true) {
+                                      selectedClientIds.add(clientId);
+                                    } else {
+                                      selectedClientIds.remove(clientId);
+                                    }
+                                  });
+                                },
+                              );
+                            },
+                          ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: countryController,
-                decoration: const InputDecoration(
-                  labelText: 'País *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: phoneController,
-                decoration: const InputDecoration(
-                  labelText: 'Telefone *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email *',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-            ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final data = {
+                  'name': nameController.text.trim(),
+                  'username': usernameController.text.trim(),
+                  'role': 'manager',
+                  'fiscalName': fiscalNameController.text.trim(),
+                  'nif': nifController.text.trim(),
+                  'fiscalAddress': fiscalAddressController.text.trim(),
+                  'postalCode': postalCodeController.text.trim(),
+                  'city': cityController.text.trim(),
+                  'country': countryController.text.trim(),
+                  'phone': phoneController.text.trim(),
+                  'invoiceEmail': invoiceEmailController.text.trim(),
+                  'clientAccess': jsonEncode(selectedClientIds),
+                };
+
+                if (!isEdit || passwordController.text.isNotEmpty) {
+                  data['password'] = passwordController.text;
+                }
+
+                try {
+                  final response = isEdit
+                      ? await ApiService.put('/api/users/${manager['id']}', data)
+                      : await ApiService.post('/api/users', data);
+                  
+                  if (response.statusCode != 200 && response.statusCode != 201) {
+                    throw Exception('Falha ao salvar gestor');
+                  }
+
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(isEdit ? 'Gestor atualizado com sucesso' : 'Gestor criado com sucesso')),
+                    );
+                    _loadManagers();
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+                    );
+                  }
+                }
+              },
+              child: Text(isEdit ? 'Atualizar' : 'Criar'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final data = {
-                'name': nameController.text.trim(),
-                'username': usernameController.text.trim(),
-                'role': 'manager',
-                'fiscalName': fiscalNameController.text.trim(),
-                'nif': nifController.text.trim(),
-                'fiscalAddress': fiscalAddressController.text.trim(),
-                'postalCode': postalCodeController.text.trim(),
-                'city': cityController.text.trim(),
-                'country': countryController.text.trim(),
-                'phone': phoneController.text.trim(),
-                'email': emailController.text.trim(),
-              };
-
-              if (!isEdit || passwordController.text.isNotEmpty) {
-                data['password'] = passwordController.text;
-              }
-
-              try {
-                final response = isEdit
-                    ? await ApiService.put('/api/users/${manager['id']}', data)
-                    : await ApiService.post('/api/users', data);
-                
-                if (response.statusCode != 200 && response.statusCode != 201) {
-                  throw Exception('Falha ao salvar gestor');
-                }
-
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(isEdit ? 'Gestor atualizado com sucesso' : 'Gestor criado com sucesso')),
-                  );
-                  _loadManagers();
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
-                  );
-                }
-              }
-            },
-            child: Text(isEdit ? 'Atualizar' : 'Criar'),
-          ),
-        ],
       ),
     );
   }
@@ -989,6 +1070,8 @@ class _ManagersTabState extends State<ManagersTab> {
                       itemCount: _managers.length,
                       itemBuilder: (context, index) {
                         final manager = _managers[index];
+                        final clientAccess = manager['clientAccess'] as List? ?? [];
+                        
                         return Card(
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ExpansionTile(
@@ -1007,8 +1090,32 @@ class _ManagersTabState extends State<ManagersTab> {
                                     Text('Razão Social: ${manager['fiscalName'] ?? 'N/A'}'),
                                     Text('Morada: ${manager['fiscalAddress'] ?? 'N/A'}'),
                                     Text('Cidade: ${manager['city'] ?? 'N/A'}'),
-                                    Text('Email: ${manager['email'] ?? 'N/A'}'),
+                                    Text('Email Faturas: ${manager['invoiceEmail'] ?? 'N/A'}'),
                                     Text('Telefone: ${manager['phone'] ?? 'N/A'}'),
+                                    
+                                    if (clientAccess.isNotEmpty) ...[
+                                      const SizedBox(height: 12),
+                                      const Text('Acesso aos clientes:', 
+                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                      const SizedBox(height: 4),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: clientAccess.map((clientId) {
+                                          final client = _clients.firstWhere(
+                                            (c) => c['id'] == clientId,
+                                            orElse: () => {'name': 'Cliente #$clientId'},
+                                          );
+                                          return Chip(
+                                            label: Text(client['name'] ?? 'N/A',
+                                              style: const TextStyle(fontSize: 11)),
+                                            visualDensity: VisualDensity.compact,
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ],
+                                    
                                     const SizedBox(height: 12),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
@@ -1050,10 +1157,28 @@ class CompanyTab extends StatefulWidget {
 class _CompanyTabState extends State<CompanyTab> {
   final _formKey = GlobalKey<FormState>();
   final _companyNameController = TextEditingController();
+  final _tradeNameController = TextEditingController();
   final _nifController = TextEditingController();
   final _addressController = TextEditingController();
+  final _postalCodeController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _countryController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _websiteController = TextEditingController();
+  final _invoicePrefixController = TextEditingController();
+  final _defaultVatRateController = TextEditingController();
+  final _vatExemptionReasonController = TextEditingController();
+  final _atcudValidationCodeFTController = TextEditingController();
+  final _atcudSeriesFTController = TextEditingController();
+  final _atcudValidationCodeFRController = TextEditingController();
+  final _atcudSeriesFRController = TextEditingController();
+  final _atcudValidationCodeNCController = TextEditingController();
+  final _atcudSeriesNCController = TextEditingController();
+  final _atcudValidationCodeNDController = TextEditingController();
+  final _atcudSeriesNDController = TextEditingController();
+  final _bankNameController = TextEditingController();
+  final _ibanController = TextEditingController();
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -1066,10 +1191,28 @@ class _CompanyTabState extends State<CompanyTab> {
   @override
   void dispose() {
     _companyNameController.dispose();
+    _tradeNameController.dispose();
     _nifController.dispose();
     _addressController.dispose();
+    _postalCodeController.dispose();
+    _cityController.dispose();
+    _countryController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _websiteController.dispose();
+    _invoicePrefixController.dispose();
+    _defaultVatRateController.dispose();
+    _vatExemptionReasonController.dispose();
+    _atcudValidationCodeFTController.dispose();
+    _atcudSeriesFTController.dispose();
+    _atcudValidationCodeFRController.dispose();
+    _atcudSeriesFRController.dispose();
+    _atcudValidationCodeNCController.dispose();
+    _atcudSeriesNCController.dispose();
+    _atcudValidationCodeNDController.dispose();
+    _atcudSeriesNDController.dispose();
+    _bankNameController.dispose();
+    _ibanController.dispose();
     super.dispose();
   }
 
@@ -1083,10 +1226,28 @@ class _CompanyTabState extends State<CompanyTab> {
       if (responseData != null && responseData is Map) {
         setState(() {
           _companyNameController.text = responseData['companyName'] ?? '';
+          _tradeNameController.text = responseData['tradeName'] ?? '';
           _nifController.text = responseData['nif'] ?? '';
           _addressController.text = responseData['fiscalAddress'] ?? '';
+          _postalCodeController.text = responseData['postalCode'] ?? '';
+          _cityController.text = responseData['city'] ?? '';
+          _countryController.text = responseData['country'] ?? 'PT';
           _emailController.text = responseData['email'] ?? '';
           _phoneController.text = responseData['phone'] ?? '';
+          _websiteController.text = responseData['website'] ?? '';
+          _invoicePrefixController.text = responseData['invoicePrefix'] ?? '';
+          _defaultVatRateController.text = (responseData['defaultVatRate'] ?? 0).toString();
+          _vatExemptionReasonController.text = responseData['vatExemptionReason'] ?? 'Art.º 40º do CIVA';
+          _atcudValidationCodeFTController.text = responseData['atcudValidationCodeFT'] ?? '';
+          _atcudSeriesFTController.text = responseData['atcudSeriesFT'] ?? 'GSA-FT2025';
+          _atcudValidationCodeFRController.text = responseData['atcudValidationCodeFR'] ?? '';
+          _atcudSeriesFRController.text = responseData['atcudSeriesFR'] ?? 'GSA-FR2025';
+          _atcudValidationCodeNCController.text = responseData['atcudValidationCodeNC'] ?? '';
+          _atcudSeriesNCController.text = responseData['atcudSeriesNC'] ?? 'GSA-NC2025';
+          _atcudValidationCodeNDController.text = responseData['atcudValidationCodeND'] ?? '';
+          _atcudSeriesNDController.text = responseData['atcudSeriesND'] ?? 'GSA-ND2025';
+          _bankNameController.text = responseData['bankName'] ?? '';
+          _ibanController.text = responseData['iban'] ?? '';
         });
       }
     } catch (e) {
@@ -1104,10 +1265,28 @@ class _CompanyTabState extends State<CompanyTab> {
     try {
       final data = {
         'companyName': _companyNameController.text.trim(),
+        'tradeName': _tradeNameController.text.trim(),
         'nif': _nifController.text.trim(),
         'fiscalAddress': _addressController.text.trim(),
+        'postalCode': _postalCodeController.text.trim(),
+        'city': _cityController.text.trim(),
+        'country': _countryController.text.trim(),
         'email': _emailController.text.trim(),
         'phone': _phoneController.text.trim(),
+        'website': _websiteController.text.trim(),
+        'invoicePrefix': _invoicePrefixController.text.trim(),
+        'defaultVatRate': double.tryParse(_defaultVatRateController.text) ?? 0,
+        'vatExemptionReason': _vatExemptionReasonController.text.trim(),
+        'atcudValidationCodeFT': _atcudValidationCodeFTController.text.trim(),
+        'atcudSeriesFT': _atcudSeriesFTController.text.trim(),
+        'atcudValidationCodeFR': _atcudValidationCodeFRController.text.trim(),
+        'atcudSeriesFR': _atcudSeriesFRController.text.trim(),
+        'atcudValidationCodeNC': _atcudValidationCodeNCController.text.trim(),
+        'atcudSeriesNC': _atcudSeriesNCController.text.trim(),
+        'atcudValidationCodeND': _atcudValidationCodeNDController.text.trim(),
+        'atcudSeriesND': _atcudSeriesNDController.text.trim(),
+        'bankName': _bankNameController.text.trim(),
+        'iban': _ibanController.text.trim(),
       };
 
       final response = await ApiService.post('/api/company-settings', data);
@@ -1157,7 +1336,7 @@ class _CompanyTabState extends State<CompanyTab> {
                       const Icon(Icons.business, size: 20),
                       const SizedBox(width: 8),
                       const Text(
-                        'Configurações da Empresa',
+                        'Dados da Empresa',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1166,7 +1345,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   TextFormField(
                     controller: _companyNameController,
                     decoration: const InputDecoration(
-                      labelText: 'Nome da Empresa *',
+                      labelText: 'Nome da Empresa (Razão Social) *',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
@@ -1176,7 +1355,15 @@ class _CompanyTabState extends State<CompanyTab> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _tradeNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nome Comercial',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _nifController,
                     decoration: const InputDecoration(
@@ -1190,16 +1377,48 @@ class _CompanyTabState extends State<CompanyTab> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _addressController,
                     decoration: const InputDecoration(
-                      labelText: 'Endereço Fiscal',
+                      labelText: 'Morada Fiscal',
                       border: OutlineInputBorder(),
                     ),
                     maxLines: 2,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _postalCodeController,
+                          decoration: const InputDecoration(
+                            labelText: 'Código Postal',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _cityController,
+                          decoration: const InputDecoration(
+                            labelText: 'Cidade',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _countryController,
+                    decoration: const InputDecoration(
+                      labelText: 'País',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _emailController,
                     decoration: const InputDecoration(
@@ -1208,7 +1427,7 @@ class _CompanyTabState extends State<CompanyTab> {
                     ),
                     keyboardType: TextInputType.emailAddress,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _phoneController,
                     decoration: const InputDecoration(
@@ -1217,18 +1436,216 @@ class _CompanyTabState extends State<CompanyTab> {
                     ),
                     keyboardType: TextInputType.phone,
                   ),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
-                    onPressed: _isSaving ? null : _saveSettings,
-                    icon: const Icon(Icons.save),
-                    label: Text(_isSaving ? 'Salvando...' : 'Salvar Configurações'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.all(16),
-                      minimumSize: const Size(double.infinity, 50),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _websiteController,
+                    decoration: const InputDecoration(
+                      labelText: 'Website',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.url,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.receipt_long, size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Configurações Fiscais',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _invoicePrefixController,
+                    decoration: const InputDecoration(
+                      labelText: 'Prefixo da Fatura',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _defaultVatRateController,
+                    decoration: const InputDecoration(
+                      labelText: 'Taxa de IVA Padrão (%)',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _vatExemptionReasonController,
+                    decoration: const InputDecoration(
+                      labelText: 'Motivo de Isenção de IVA',
+                      border: OutlineInputBorder(),
+                    ),
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_user, size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Configurações ATCUD',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Fatura (FT)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _atcudValidationCodeFTController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de Validação FT',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _atcudSeriesFTController,
+                    decoration: const InputDecoration(
+                      labelText: 'Série FT',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Fatura Recibo (FR)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _atcudValidationCodeFRController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de Validação FR',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _atcudSeriesFRController,
+                    decoration: const InputDecoration(
+                      labelText: 'Série FR',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Nota de Crédito (NC)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _atcudValidationCodeNCController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de Validação NC',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _atcudSeriesNCController,
+                    decoration: const InputDecoration(
+                      labelText: 'Série NC',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Nota de Débito (ND)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _atcudValidationCodeNDController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de Validação ND',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _atcudSeriesNDController,
+                    decoration: const InputDecoration(
+                      labelText: 'Série ND',
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.account_balance, size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Dados Bancários',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nome do Banco',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _ibanController,
+                    decoration: const InputDecoration(
+                      labelText: 'IBAN',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _isSaving ? null : _saveSettings,
+            icon: const Icon(Icons.save),
+            label: Text(_isSaving ? 'Salvando...' : 'Salvar Configurações'),
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.all(16),
+              minimumSize: const Size(double.infinity, 50),
             ),
           ),
         ],
@@ -1310,6 +1727,27 @@ class _BackupTabState extends State<BackupTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Download iniciado...')),
       );
+
+      // Get backup file from API
+      final response = await ApiService.get('/api/backups/$filename');
+      
+      if (response.statusCode != 200) {
+        throw Exception('Falha ao baixar backup');
+      }
+
+      // Get downloads directory
+      final directory = await getDownloadsDirectory() ?? await getApplicationDocumentsDirectory();
+      final filePath = '${directory.path}/$filename';
+      
+      // Save file
+      final file = File(filePath);
+      await file.writeAsBytes(response.bodyBytes);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Backup salvo em: ${directory.path}')),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

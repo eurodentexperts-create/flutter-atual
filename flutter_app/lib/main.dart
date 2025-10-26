@@ -7,6 +7,7 @@ import 'providers/client_provider.dart';
 import 'providers/service_order_provider.dart';
 import 'providers/budget_provider.dart';
 import 'providers/invoice_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
@@ -36,23 +37,37 @@ class EuroDentApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ClientProvider()),
         ChangeNotifierProvider(create: (_) => ServiceOrderProvider()),
         ChangeNotifierProvider(create: (_) => BudgetProvider()),
         ChangeNotifierProvider(create: (_) => InvoiceProvider()),
       ],
-      child: Consumer<AuthProvider>(
-        builder: (context, authProvider, _) {
+      child: Consumer2<AuthProvider, ThemeProvider>(
+        builder: (context, authProvider, themeProvider, _) {
           return MaterialApp(
             title: 'Euro Dent Experts',
             debugShowCheckedModeBanner: false,
+            themeMode: themeProvider.themeMode,
             theme: ThemeData(
               primarySwatch: Colors.blue,
               useMaterial3: true,
               colorScheme: ColorScheme.fromSeed(
                 seedColor: const Color(0xFF2563EB),
                 brightness: Brightness.light,
+              ),
+              appBarTheme: const AppBarTheme(
+                elevation: 0,
+                centerTitle: true,
+              ),
+            ),
+            darkTheme: ThemeData(
+              primarySwatch: Colors.blue,
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF2563EB),
+                brightness: Brightness.dark,
               ),
               appBarTheme: const AppBarTheme(
                 elevation: 0,

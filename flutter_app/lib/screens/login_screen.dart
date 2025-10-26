@@ -111,6 +111,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           label: 'Campo de nome de usuário',
                           child: TextFormField(
                             controller: _usernameController,
+                            autofillHints: const [AutofillHints.username],
+                            keyboardType: TextInputType.text,
                             decoration: InputDecoration(
                               labelText: 'Usuário',
                               prefixIcon: const Icon(Icons.person),
@@ -133,9 +135,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
+                            autofillHints: const [AutofillHints.password],
+                            keyboardType: TextInputType.visiblePassword,
                             decoration: InputDecoration(
                               labelText: 'Senha',
-                              prefixIcon: const Icon(Icons.person),
+                              prefixIcon: const Icon(Icons.lock),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword

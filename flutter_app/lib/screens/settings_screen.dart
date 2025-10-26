@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/theme_provider.dart';
 import '../services/api_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -48,6 +49,24 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
 
     return Column(
       children: [
+        Consumer<ThemeProvider>(
+          builder: (context, themeProvider, _) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Row(
+              children: [
+                const Icon(Icons.brightness_6),
+                const SizedBox(width: 12),
+                const Text('Modo Escuro', style: TextStyle(fontSize: 16)),
+                const Spacer(),
+                Switch(
+                  value: themeProvider.isDarkMode,
+                  onChanged: (_) => themeProvider.toggleTheme(),
+                ),
+              ],
+            ),
+          ),
+        ),
         Material(
           color: Theme.of(context).colorScheme.surface,
           elevation: 1,

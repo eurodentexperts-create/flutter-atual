@@ -4,6 +4,7 @@ import '../utils/budget_utils.dart';
 import '../models/client.dart';
 
 class BudgetFiltersWidget extends StatefulWidget {
+  final String searchQuery;
   final String statusFilter;
   final String clientFilter;
   final String dateFrom;
@@ -12,6 +13,7 @@ class BudgetFiltersWidget extends StatefulWidget {
   final String valueTo;
   final List<Client> clients;
   final VoidCallback onClearFilters;
+  final Function(String) onSearchChanged;
   final Function(String) onStatusFilterChanged;
   final Function(String) onClientFilterChanged;
   final Function(String) onDateFromChanged;
@@ -21,6 +23,7 @@ class BudgetFiltersWidget extends StatefulWidget {
 
   const BudgetFiltersWidget({
     super.key,
+    required this.searchQuery,
     required this.statusFilter,
     required this.clientFilter,
     required this.dateFrom,
@@ -29,6 +32,7 @@ class BudgetFiltersWidget extends StatefulWidget {
     required this.valueTo,
     required this.clients,
     required this.onClearFilters,
+    required this.onSearchChanged,
     required this.onStatusFilterChanged,
     required this.onClientFilterChanged,
     required this.onDateFromChanged,
@@ -44,8 +48,9 @@ class BudgetFiltersWidget extends StatefulWidget {
 class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
   bool _isExpanded = false;
 
-  int _getActiveFiltersCount() {
+  int get _activeFiltersCount {
     int count = 0;
+    if (widget.searchQuery.isNotEmpty) count++;
     if (widget.statusFilter != 'all') count++;
     if (widget.clientFilter != 'all') count++;
     if (widget.dateFrom.isNotEmpty) count++;
@@ -57,49 +62,64 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final activeCount = _getActiveFiltersCount();
-
-    return Card(
-      elevation: 2,
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.filter_list, color: AppColors.primary),
-            title: const Text(
-              'Filtros Avançados',
-              style: TextStyle(fontWeight: FontWeight.bold),
+    return Column(
+      children: [
+        // Search bar and filter button
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'Buscar por cliente, veículo, placa, cha...',
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                ),
+                onChanged: widget.onSearchChanged,
+              ),
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (activeCount > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '$activeCount',
-                      style: const TextStyle(
+            const SizedBox(width: 8),
+            // Filter button
+            ElevatedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _isExpanded = !_isExpanded;
+                });
+              },
+              icon: const Icon(Icons.filter_list, size: 18),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Filtros'),
+                  if (_activeFiltersCount > 0) ...[
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '$_activeFiltersCount',
+                        style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.bold),
                       ),
                     ),
-                  ),
-                const SizedBox(width: 8),
-                Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
-              ],
+                  ],
+                ],
+              ),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              ),
             ),
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-          ),
-          if (_isExpanded)
-            Padding(
+          ],
+        ),
+        if (_isExpanded) ...[
+          const SizedBox(height: 12),
+          Card(
+            elevation: 2,
+            child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,7 +277,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                   const SizedBox(height: 16),
 
                   // Clear filters button
-                  if (activeCount > 0)
+                  if (_activeFiltersCount > 0)
                     OutlinedButton.icon(
                       onPressed: widget.onClearFilters,
                       icon: const Icon(Icons.clear),
@@ -269,8 +289,9 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                 ],
               ),
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

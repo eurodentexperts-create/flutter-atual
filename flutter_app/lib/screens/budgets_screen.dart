@@ -215,42 +215,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           children: [
             Column(
               children: [
-                // Search bar
+                // Search bar and filters
                 Padding(
                   padding: AppSpacing.paddingMd,
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Buscar por cliente, veículo, placa, chassi...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear, size: 24),
-                              onPressed: () {
-                                setState(() {
-                                  _searchQuery = '';
-                                  _currentPage = 1;
-                                });
-                              },
-                              padding: const EdgeInsets.all(12),
-                            )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: AppSpacing.borderRadiusMd,
-                      ),
-                    ),
-                    onChanged: (value) {
-                      setState(() {
-                        _searchQuery = value;
-                        _currentPage = 1;
-                      });
-                    },
-                  ),
-                ),
-
-                // Filters
-                Padding(
-                  padding: AppSpacing.horizontalMd,
                   child: BudgetFiltersWidget(
+                    searchQuery: _searchQuery,
                     statusFilter: _statusFilter,
                     clientFilter: _clientFilter,
                     dateFrom: _dateFrom,
@@ -259,6 +228,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     valueTo: _valueTo,
                     clients: clients,
                     onClearFilters: _clearFilters,
+                    onSearchChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                        _currentPage = 1;
+                      });
+                    },
                     onStatusFilterChanged: (value) {
                       setState(() {
                         _statusFilter = value;
@@ -295,31 +270,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         _currentPage = 1;
                       });
                     },
-                  ),
-                ),
-
-                // Sorting controls
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      const Text('Ordenar por:', style: TextStyle(fontWeight: FontWeight.bold)),
-                      AppSpacing.hGapSm,
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              _buildSortChip('Data', 'date'),
-                              _buildSortChip('Cliente', 'client'),
-                              _buildSortChip('Status', 'status'),
-                              _buildSortChip('Valor', 'value'),
-                              _buildSortChip('Veículo', 'vehicle'),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
 

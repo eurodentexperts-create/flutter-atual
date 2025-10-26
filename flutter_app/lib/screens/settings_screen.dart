@@ -449,7 +449,21 @@ class _UsersTabState extends State<UsersTab> {
     try {
       final response = await ApiService.get('/api/users');
       final responseData = jsonDecode(response.body);
-      final usersList = (responseData['data'] ?? responseData) as List;
+      
+      // Extract list from response - handle both direct list and paginated responses
+      final List usersList;
+      if (responseData is List) {
+        usersList = responseData;
+      } else if (responseData is Map) {
+        final dataField = responseData['data'];
+        if (dataField is List) {
+          usersList = dataField;
+        } else {
+          usersList = [];
+        }
+      } else {
+        usersList = [];
+      }
       
       setState(() {
         _users = usersList
@@ -741,7 +755,21 @@ class _ManagersTabState extends State<ManagersTab> {
     try {
       final response = await ApiService.get('/api/users');
       final responseData = jsonDecode(response.body);
-      final usersList = (responseData['data'] ?? responseData) as List;
+      
+      // Extract list from response - handle both direct list and paginated responses
+      final List usersList;
+      if (responseData is List) {
+        usersList = responseData;
+      } else if (responseData is Map) {
+        final dataField = responseData['data'];
+        if (dataField is List) {
+          usersList = dataField;
+        } else {
+          usersList = [];
+        }
+      } else {
+        usersList = [];
+      }
       
       setState(() {
         _managers = usersList

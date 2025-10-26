@@ -1,0 +1,234 @@
+Auditoria Completa de App Interno (sem monetização)
+
+Contexto
+
+Este app é de uso interno (não avaliar monetização, ads, paywalls, preços).
+
+Objetivo: produzir um laudo técnico + UX com achados, evidências, severidades, priorização e plano de ação.
+
+Plataformas: {Android/iOS/Web/Desktop} (preencha aqui).
+
+Repositório(s): {link(s)}.
+
+Stack principal: {ex.: Flutter 3.x + Dart 3.x / React + TS / Node etc.}
+
+Variáveis/segredos disponíveis: {como fornecer ao agente, ex.: .env.example}.
+
+Contas de teste (papéis): {admin, técnico, gestor…}, credenciais: {user/pass} (ou peça ao agente para gerar dados fictícios).
+
+1) Entregáveis obrigatórios
+
+Produza todos estes artefatos (anexe arquivos e cole resumos no relatório):
+
+Resumo executivo (≤ 1 página): visão geral, score 0–100, 5 principais riscos, 5 quick wins.
+
+Matriz de severidade: Crítico/Alto/Médio/Baixo com evidências (prints, logs, trechos de código, URLs).
+
+Checklist completo preenchido (todas as seções deste prompt).
+
+Plano de ação priorizado (P1 P2 P3) com esforço estimado (h/m/d) e impacto esperado.
+
+Relatórios técnicos:
+
+flutter analyze / dart analyze / linter equivalente
+
+auditoria de dependências (ex.: flutter pub outdated/npm audit/gradle dependencies)
+
+tamanho do app (APK/AAB/IPA e assets) com top 10 contribuidores
+
+perf: frame times (ms), jank %, memória, CPU, rede (har) em 3 cenários: 4G ruim, Wi-Fi bom, offline
+
+acessibilidade: lista de violações e prints com o elemento destacado
+
+lighthouse (se web/PWA): Perf, A11y, Best Practices, SEO (+ capturas)
+
+2) Metodologia (o que executar)
+
+Setup & Build
+
+Rodar projeto do zero (clean install). Documentar passos, falhas e soluções.
+
+Fixar versões (Flutter SDK, Node, JDK). Validar --version no relatório.
+
+Gerar builds de dev (Android debug, iOS sim) e, se possível, release (sem publicar).
+
+Static Analysis & Qualidade de Código
+
+Linters e formatadores: checar regras ativas, % de arquivos formatados, warnings > 0.
+
+Smells: classes gigantes, funções > 50 linhas, duplicações, God objects, magic numbers.
+
+Arquitetura: camadas (UI/Domain/Data), injeção de dependência, SOLID, separação por feature.
+
+Testes: cobertura (unit/integration/widget), existência de casos críticos (auth, sync, parsing).
+
+Execução Guiada (UX + Fluxos Chave)
+
+Onboarding/login/logout/recuperar senha/biometria.
+
+Fluxo principal (ex.: criar OS, editar, anexar fotos, sincronizar).
+
+Estados vazios, loading, erro, sucesso (prints obrigatórios).
+
+Navegação: rotas profundas, retorno/back, preservação de estado, teclado cobrindo campos.
+
+Performance & Confiabilidade
+
+Frame budget (16,67 ms): telas com jank > 1% → evidenciar.
+
+Memória: picos, leaks suspeitos (navega repete X10, observar uso subir).
+
+Rede: timeouts, retry with backoff, cancelamento em background, filas pendentes.
+
+Offline: cache, fila de operações (idempotência), resolução de conflitos (última escrita x merge).
+
+Inicialização: TTFB da API, TTI da app, cold start/hot start.
+
+Segurança & Privacidade (minúcias)
+
+Segredos no repo: chaves, tokens, endpoints sensíveis. Validar .gitignore/.env.
+
+TLS obrigatório, certificate pinning (se aplicável), rejeitar HTTP.
+
+Permissões: câmera/galeria/localização — pedir just in time, razão clara, telas de negação.
+
+Armazenamento local: dados sensíveis criptografados? (ex.: flutter_secure_storage após ensureInitialized()).
+
+Logs: sem PII em logs. Nivelamento (debug/info/warn/error), correlação (request-id).
+
+Autorização: RBAC por papel (admin/técnico/etc.), testar horizontal/vertical privilege escalation.
+
+Sessão: expiração, refresh tokens, revogação, logout server-side.
+
+Acessibilidade (A11y)
+
+Labels/semantics em todos os controles interativos.
+
+Contraste mínimo WCAG (verificar com ferramenta).
+
+Tamanho de toque ≥ 44x44 pt; foco visível por teclado.
+
+Suporte a Dynamic Type (iOS) / Escala de fonte (Android).
+
+Leitores de tela: ordem lógica, alt text em imagens.
+
+UI/Design (polimento milimétrico)
+
+Consistência de paddings, grids, espaçamentos 4/8/12, alinhamento pixel-perfect.
+
+Estados dos botões: normal/hover/focus/pressed/disabled.
+
+Animações: duração 150–300ms; evitar “layout shift”.
+
+Keyboard avoidance; Safe Area/notch; dark mode; orientação (portrait/landscape).
+
+Ícones e tipografia: tamanhos e hierarquia visual coerentes.
+
+Internacionalização (i18n) & Regionalização (l10n)
+
+Fallback de idioma, placeholders/sprintf corretos (ordem/sexo/plural).
+
+Datas/números/moedas conforme locale do usuário.
+
+RTL pronto? (se aplicável).
+
+Notificações & Background
+
+Registro de token, tópicos, foreground/background handling, deep links.
+
+Preferências do usuário (opt-in/opt-out), canais/categorias.
+
+Observabilidade & Suporte
+
+Crash reporting ativo (ex.: Sentry, Firebase Crashlytics) — Crash-free rate alvo ≥ 99,5%.
+
+Métricas de uso (eventos principais nomeados e documentados).
+
+Telas de erro acionáveis (mensagem clara + ação de retry + código de suporte).
+
+Audit log de ações críticas (quem, o quê, quando, onde).
+
+Build, Tamanho & Assets
+
+Tree shaking, minify/obfuscation (proguard/r8), split por ABI.
+
+Top 10 assets mais pesados; imagens otimizadas (WebP/AVIF), ícones como vetor.
+
+Dependências não usadas / alternativas mais leves.
+
+Backend & API (se aplicável)
+
+Versionamento de API, rate limit, paginação, filtros, ordenação.
+
+Idempotência em POST críticos; retry-safety.
+
+Validação server-side (não confiar no cliente).
+
+Consistência de códigos HTTP, mensagens de erro padronizadas.
+
+CI/CD & Qualidade Contínua
+
+Pipelines: lint/test/build/release; gates de qualidade (falhar se warning crítico).
+
+Assinatura de builds, supply chain (lockfiles, checksums), SBOM se possível.
+
+Feature flags e remote config para experimentos internos.
+
+3) Critérios de Avaliação (como pontuar)
+
+Peso sugerido (100 pts)
+UX (20), UI (10), Performance (20), Segurança/Privacidade (20), Funcionalidades (15), Comunicação (5), Acessibilidade (7), i18n/l10n (3).
+
+Severidade
+
+Crítico: falha de segurança/dado, perda de informação, crash frequente, bloqueia operação.
+
+Alto: degradação séria, risco de erro humano, inconsistência de permissões.
+
+Médio: problemas percebidos, mas com workaround.
+
+Baixo: polimento/estética.
+
+4) Roteiro de Testes (checklist rápido)
+
+Autenticação: login normal/SSO/biometria; troca de senha; sessão expirada.
+
+Fluxos CRUD: criar/editar/excluir; validações; confirmações; desfazer (quando aplicável).
+
+Arquivos/fotos: câmera/galeria; permissões negadas; upload grande; offline → reenvio.
+
+Rede: 4G ruim (simular 400–800ms RTT), perda de pacote 10%, airplane mode, retry.
+
+Conflitos offline: editar o mesmo registro em dois dispositivos → política de merge documentada.
+
+Acessibilidade: leitor de tela em todos os fluxos; contraste mínimo; navegação por teclado.
+
+Internacionalização: alterar idioma do SO; formatos de data/numeração; truncamentos.
+
+Erros controlados: 401/403/404/409/422/500 → mensagens claras + ações.
+
+Logs: verificar que não há PII; correlação entre cliente/servidor (request-id).
+
+Tamanho/perf: medir cold start, jank, memória; capturar gráficos e tabelas.
+
+5) Formato do Relatório Final (modelo)
+
+Resumo executivo (score + top 5 riscos + top 5 quick wins).
+
+Tabela de achados (ID, título, seção, severidade, evidência/print, recomendação, esforço).
+
+Métricas (perf, acessibilidade, cobertura de testes, tamanho app).
+
+Plano de ação (P1 ≤ 7 dias, P2 ≤ 30 dias, P3 ≤ 90 dias).
+
+Apêndices: comandos executados, configs, logs, versões de tools, screenshots.
+
+6) Observações finais para o agente
+
+Não avaliar monetização/modelo de negócio.
+
+Ser minucioso: apontar desde vulnerabilidades até desalinhamentos de 2–4px, rótulos ausentes, toque < 44pt, textos truncados, frame jank > 1%, loading sem skeleton, retry sem backoff, cache sem TTL, ausência de empty states, falta de keyboard avoidance, campos sem autofill hints, dark mode incompleto, falta de semantic labels, datas sem timezone, hardcoded strings, etc.
+
+Sempre anexar provas (prints, logs, trechos de código, testes).
+
+Onde houver incerteza, reproduzir o problema 3x e documentar passos.

@@ -19,8 +19,8 @@ class DetailedReportsScreen extends StatefulWidget {
   State<DetailedReportsScreen> createState() => _DetailedReportsScreenState();
 }
 
-class _DetailedReportsScreenState extends State<DetailedReportsScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
+  int _selectedIndex = 0;
   
   bool _isLoading = false;
   bool _isExporting = false;
@@ -55,21 +55,15 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
-        setState(() {
-          _currentPage = 0;
-        });
-      }
-    });
     _loadInitialData();
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  void _onMenuItemSelected(int index) {
+    setState(() {
+      _selectedIndex = index;
+      _currentPage = 0;
+    });
+    Navigator.of(context).pop();
   }
 
   Future<void> _loadInitialData() async {
@@ -268,9 +262,9 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
       excel.rename('Sheet1', sheetName);
       final sheet = excel[sheetName];
 
-      if (_tabController.index == 0) {
+      if (_selectedIndex == 0) {
         _exportServicesSheet(sheet);
-      } else if (_tabController.index == 1) {
+      } else if (_selectedIndex == 1) {
         _exportFinancialsSheet(sheet);
       } else {
         _exportClientsSheet(sheet);
@@ -391,7 +385,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
   }
 
   String _getActiveTabName() {
-    switch (_tabController.index) {
+    switch (_selectedIndex) {
       case 0:
         return 'Services';
       case 1:
@@ -408,7 +402,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     int totalItems = 0;
     double avgValue = 0;
 
-    if (_tabController.index == 0) {
+    if (_selectedIndex == 0) {
       totalItems = _filteredServiceOrders.length;
       if (totalItems > 0) {
         final total = _filteredServiceOrders.fold<double>(
@@ -416,7 +410,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
         );
         avgValue = total / totalItems;
       }
-    } else if (_tabController.index == 1) {
+    } else if (_selectedIndex == 1) {
       totalItems = _filteredFinancialRecords.length;
       if (totalItems > 0) {
         final total = _filteredFinancialRecords.fold<double>(0, (sum, rec) => sum + rec.amount);
@@ -1363,6 +1357,103 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     return items.sublist(startIndex, endIndex);
   }
 
+  Widget _buildDrawer() {
+    final loc = AppLocalizations.of(context);
+
+    return Drawer(
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.menu_book,
+                  size: 40,
+                  color: Colors.white,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  loc?.translate('reports_navigation') ?? 'Navegação',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withOpacity(0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.build,
+                    color: _selectedIndex == 0 ? AppColors.primary : null,
+                  ),
+                  title: Text(
+                    loc?.translate('tab_services') ?? 'Serviços',
+                    style: TextStyle(
+                      fontWeight: _selectedIndex == 0 ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  selected: _selectedIndex == 0,
+                  selectedTileColor: AppColors.primary.withOpacity(0.1),
+                  onTap: () => _onMenuItemSelected(0),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.euro,
+                    color: _selectedIndex == 1 ? AppColors.primary : null,
+                  ),
+                  title: Text(
+                    loc?.translate('tab_financials') ?? 'Financeiro',
+                    style: TextStyle(
+                      fontWeight: _selectedIndex == 1 ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  selected: _selectedIndex == 1,
+                  selectedTileColor: AppColors.primary.withOpacity(0.1),
+                  onTap: () => _onMenuItemSelected(1),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.people,
+                    color: _selectedIndex == 2 ? AppColors.primary : null,
+                  ),
+                  title: Text(
+                    loc?.translate('tab_clients_report') ?? 'Clientes',
+                    style: TextStyle(
+                      fontWeight: _selectedIndex == 2 ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  selected: _selectedIndex == 2,
+                  selectedTileColor: AppColors.primary.withOpacity(0.1),
+                  onTap: () => _onMenuItemSelected(2),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -1397,31 +1488,8 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
               tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
             ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelColor: Colors.white,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          unselectedLabelColor: Colors.white70,
-          unselectedLabelStyle: const TextStyle(fontSize: 13),
-          labelPadding: const EdgeInsets.symmetric(vertical: 4),
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.build, size: 18),
-              text: loc?.translate('tab_services') ?? 'Serviços',
-            ),
-            Tab(
-              icon: const Icon(Icons.euro, size: 18),
-              text: loc?.translate('tab_financials') ?? 'Financeiro',
-            ),
-            Tab(
-              icon: const Icon(Icons.people, size: 18),
-              text: loc?.translate('tab_clients_report') ?? 'Clientes',
-            ),
-          ],
-        ),
       ),
+      drawer: _buildDrawer(),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
@@ -1452,8 +1520,8 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
                     _buildFiltersSection(),
                     _buildSummaryCards(),
                     Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
+                      child: IndexedStack(
+                        index: _selectedIndex,
                         children: [
                           _buildServicesTab(),
                           _buildFinancialsTab(),

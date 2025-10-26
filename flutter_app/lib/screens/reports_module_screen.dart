@@ -14,8 +14,8 @@ class ReportsModuleScreen extends StatefulWidget {
   State<ReportsModuleScreen> createState() => _ReportsModuleScreenState();
 }
 
-class _ReportsModuleScreenState extends State<ReportsModuleScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
+  int _selectedIndex = 0;
   bool _isAdmin = false;
 
   @override
@@ -31,15 +31,111 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> with SingleTi
     setState(() {
       _isAdmin = user?.isAdmin ?? false;
     });
-
-    final tabCount = _isAdmin ? 3 : 2;
-    _tabController = TabController(length: tabCount, vsync: this);
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  void _onMenuItemSelected(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+    Navigator.of(context).pop();
+  }
+
+  Widget _buildDrawer() {
+    final loc = AppLocalizations.of(context)!;
+
+    return Drawer(
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.menu_book,
+                  size: 40,
+                  color: AppColors.primaryForeground,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  loc.translate('reports_navigation') ?? 'Navegação',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryForeground,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  loc.translate('reports') ?? 'Relatórios',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.primaryForeground.withOpacity(0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.analytics_outlined,
+                    color: _selectedIndex == 0 ? AppColors.primary : null,
+                  ),
+                  title: Text(
+                    loc.translate('reports_analytics') ?? 'Analytics',
+                    style: TextStyle(
+                      fontWeight: _selectedIndex == 0 ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  selected: _selectedIndex == 0,
+                  selectedTileColor: AppColors.primary.withOpacity(0.1),
+                  onTap: () => _onMenuItemSelected(0),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.summarize_outlined,
+                    color: _selectedIndex == 1 ? AppColors.primary : null,
+                  ),
+                  title: Text(
+                    loc.translate('reports_detailed') ?? 'Detalhado',
+                    style: TextStyle(
+                      fontWeight: _selectedIndex == 1 ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  selected: _selectedIndex == 1,
+                  selectedTileColor: AppColors.primary.withOpacity(0.1),
+                  onTap: () => _onMenuItemSelected(1),
+                ),
+                if (_isAdmin)
+                  ListTile(
+                    leading: Icon(
+                      Icons.history_outlined,
+                      color: _selectedIndex == 2 ? AppColors.primary : null,
+                    ),
+                    title: Text(
+                      loc.translate('reports_audit') ?? 'Auditoria',
+                      style: TextStyle(
+                        fontWeight: _selectedIndex == 2 ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                    selected: _selectedIndex == 2,
+                    selectedTileColor: AppColors.primary.withOpacity(0.1),
+                    onTap: () => _onMenuItemSelected(2),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -52,51 +148,14 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> with SingleTi
           loc.translate('reports'),
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        toolbarHeight: 60,
+        toolbarHeight: 48,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.primaryForeground,
         elevation: 2,
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.primaryForeground,
-          indicatorWeight: 4,
-          indicatorSize: TabBarIndicatorSize.tab,
-          labelColor: AppColors.primaryForeground,
-          labelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
-          unselectedLabelColor: AppColors.primaryForeground.withOpacity(0.65),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 13,
-          ),
-          labelPadding: const EdgeInsets.symmetric(horizontal: 8),
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.analytics_outlined, size: 24),
-              iconMargin: const EdgeInsets.only(bottom: 4),
-              text: loc.translate('reports_analytics'),
-              height: 72,
-            ),
-            Tab(
-              icon: const Icon(Icons.summarize_outlined, size: 24),
-              iconMargin: const EdgeInsets.only(bottom: 4),
-              text: loc.translate('reports_detailed'),
-              height: 72,
-            ),
-            if (_isAdmin)
-              Tab(
-                icon: const Icon(Icons.history_outlined, size: 24),
-                iconMargin: const EdgeInsets.only(bottom: 4),
-                text: loc.translate('reports_audit'),
-                height: 72,
-              ),
-          ],
-        ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+      drawer: _buildDrawer(),
+      body: IndexedStack(
+        index: _selectedIndex,
         children: [
           const AnalyticsDashboardScreen(),
           const DetailedReportsScreen(),

@@ -1397,61 +1397,6 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
     
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
-          style: const TextStyle(fontSize: 16),
-        ),
-        toolbarHeight: 48,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            onPressed: _showFiltersDialog,
-            icon: const Icon(Icons.filter_list, size: 22),
-            tooltip: loc?.translate('filters') ?? 'Filtros',
-          ),
-          if (_isExporting)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              ),
-            )
-          else
-            IconButton(
-              onPressed: _exportToExcel,
-              icon: const Icon(Icons.file_download, size: 22),
-              tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
-            ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-          unselectedLabelStyle: const TextStyle(fontSize: 14),
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.build, size: 20),
-              text: loc?.translate('tab_services') ?? 'Serviços',
-            ),
-            Tab(
-              icon: const Icon(Icons.euro, size: 20),
-              text: loc?.translate('tab_financials') ?? 'Financeiro',
-            ),
-            Tab(
-              icon: const Icon(Icons.people, size: 20),
-              text: loc?.translate('tab_clients_report') ?? 'Clientes',
-            ),
-          ],
-        ),
-      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
@@ -1477,20 +1422,79 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                     ],
                   ),
                 )
-              : Column(
-                  children: [
-                    _buildSummaryCards(),
-                    Expanded(
-                      child: TabBarView(
+              : NestedScrollView(
+                  headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                    SliverAppBar(
+                      floating: true,
+                      snap: true,
+                      pinned: false,
+                      expandedHeight: 0,
+                      toolbarHeight: 48,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      title: Text(
+                        loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      actions: [
+                        IconButton(
+                          onPressed: _showFiltersDialog,
+                          icon: const Icon(Icons.filter_list, size: 22),
+                          tooltip: loc?.translate('filters') ?? 'Filtros',
+                        ),
+                        if (_isExporting)
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            ),
+                          )
+                        else
+                          IconButton(
+                            onPressed: _exportToExcel,
+                            icon: const Icon(Icons.file_download, size: 22),
+                            tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
+                          ),
+                      ],
+                      bottom: TabBar(
                         controller: _tabController,
-                        children: [
-                          _buildServicesTab(),
-                          _buildFinancialsTab(),
-                          _buildClientsTab(),
+                        indicatorColor: Colors.white,
+                        indicatorWeight: 3,
+                        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        unselectedLabelStyle: const TextStyle(fontSize: 14),
+                        tabs: [
+                          Tab(
+                            icon: const Icon(Icons.build, size: 20),
+                            text: loc?.translate('tab_services') ?? 'Serviços',
+                          ),
+                          Tab(
+                            icon: const Icon(Icons.euro, size: 20),
+                            text: loc?.translate('tab_financials') ?? 'Financeiro',
+                          ),
+                          Tab(
+                            icon: const Icon(Icons.people, size: 20),
+                            text: loc?.translate('tab_clients_report') ?? 'Clientes',
+                          ),
                         ],
                       ),
                     ),
+                    SliverToBoxAdapter(
+                      child: _buildSummaryCards(),
+                    ),
                   ],
+                  body: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildServicesTab(),
+                      _buildFinancialsTab(),
+                      _buildClientsTab(),
+                    ],
+                  ),
                 ),
     );
   }

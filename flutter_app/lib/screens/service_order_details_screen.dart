@@ -11,6 +11,7 @@ import '../models/user.dart';
 import '../utils/service_order_utils.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/image_gallery_viewer.dart';
+import '../theme/app_spacing.dart';
 
 class ServiceOrderDetailsScreen extends StatefulWidget {
   final int serviceOrderId;
@@ -282,13 +283,13 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.error_outline, size: 80, color: Colors.grey[400]),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         Text(
                           _errorMessage!,
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey[600]),
                         ),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         ElevatedButton.icon(
                           onPressed: _loadData,
                           icon: const Icon(Icons.refresh),
@@ -302,38 +303,38 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                     : RefreshIndicator(
                         onRefresh: _loadData,
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
+                          padding: AppSpacing.paddingMd,
                           physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Status Card
                               _buildStatusCard(userRole),
-                              const SizedBox(height: 16),
+                              AppSpacing.vGapMd,
 
                               // Images Gallery
                               if (_imageUrls.isNotEmpty) ...[
                                 _buildImagesSection(),
-                                const SizedBox(height: 16),
+                                AppSpacing.vGapMd,
                               ],
 
                               // Vehicle Info
                               _buildVehicleInfoCard(),
-                              const SizedBox(height: 16),
+                              AppSpacing.vGapMd,
 
                               // Service Info
                               _buildServiceInfoCard(isAdmin),
-                              const SizedBox(height: 16),
+                              AppSpacing.vGapMd,
 
                               // Worked Parts (only for 'amassado' with parts)
                               if (_serviceOrder!.serviceType == 'amassado' && _hasWorkedParts())
                                 _buildWorkedPartsCard(),
                               if (_serviceOrder!.serviceType == 'amassado' && _hasWorkedParts())
-                                const SizedBox(height: 16),
+                                AppSpacing.vGapMd,
 
                               // Client & Technician
                               _buildPeopleCard(),
-                              const SizedBox(height: 16),
+                              AppSpacing.vGapMd,
 
                               // Notes
                               if (_serviceOrder!.notes != null && _serviceOrder!.notes!.isNotEmpty)
@@ -353,7 +354,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     return Card(
       color: statusColor.withOpacity(0.1),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Row(
           children: [
             Expanded(
@@ -396,7 +397,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   Widget _buildImagesSection() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -458,7 +459,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   Widget _buildVehicleInfoCard() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -472,7 +473,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
             _buildInfoRow('Veículo', _serviceOrder!.vehicle),
             if (_serviceOrder!.plate != null)
               _buildInfoRow('Placa', _serviceOrder!.plate!),
@@ -491,7 +492,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -505,7 +506,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
             _buildInfoRow('Tipo de Serviço', serviceTypeName),
             if (_serviceOrder!.serviceValue != null)
               _buildInfoRow('Valor Base', '€ ${_serviceOrder!.serviceValue!.toStringAsFixed(2)}'),
@@ -522,7 +523,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   Widget _buildPeopleCard() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -536,7 +537,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
             if (_serviceOrder!.clientName != null)
               _buildInfoRow('Cliente', _serviceOrder!.clientName!),
             if (_serviceOrder!.technicianName != null)
@@ -601,7 +602,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -615,7 +616,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.vGapMd,
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -637,7 +638,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   Widget _buildNotesCard() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -651,7 +652,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            AppSpacing.vGapMd,
             Text(
               _serviceOrder!.notes!,
               style: const TextStyle(fontSize: 14),
@@ -925,7 +926,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
               : Form(
                   key: _formKey,
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: AppSpacing.paddingMd,
                     children: [
                       TextFormField(
                         controller: _vehicleController,
@@ -940,7 +941,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       TextFormField(
                         controller: _plateController,
                         decoration: const InputDecoration(
@@ -948,7 +949,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       TextFormField(
                         controller: _chassisController,
                         decoration: const InputDecoration(
@@ -956,7 +957,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       DropdownButtonFormField<String>(
                         value: _selectedServiceType,
                         decoration: const InputDecoration(
@@ -979,7 +980,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                       
                       // Worked Parts (only for amassado) - MOVED UP before values
                       if (_selectedServiceType == 'amassado') ...[
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -987,7 +988,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                               'Peças Trabalhadas *',
                               style: TextStyle(fontSize: 12, color: Colors.grey),
                             ),
-                            const SizedBox(height: 8),
+                            AppSpacing.vGapSm,
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
@@ -1014,7 +1015,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                       
                       // AW Count (only for granizo + administrator)
                       if (_selectedServiceType == 'granizo' && widget.user.role == 'administrator') ...[
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         TextFormField(
                           controller: _awCountController,
                           decoration: const InputDecoration(
@@ -1044,7 +1045,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                         ),
                       ],
                       
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       TextFormField(
                         controller: _serviceValueController,
                         decoration: InputDecoration(
@@ -1066,7 +1067,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                       
                       // Admin value (hidden for technicians)
                       if (widget.user.role != 'technician') ...[
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         TextFormField(
                           controller: _adminValueController,
                           decoration: const InputDecoration(
@@ -1078,7 +1079,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                       ],
                       
                       // Status dropdown
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       DropdownButtonFormField<String>(
                         value: _selectedStatus,
                         decoration: const InputDecoration(
@@ -1100,7 +1101,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                       ),
                       
                       // Images section
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1117,7 +1118,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.vGapSm,
                           
                           // Display existing and new images
                           if (_editImages.isNotEmpty || _newImages.isNotEmpty)
@@ -1190,7 +1191,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                               },
                             ),
                           
-                          const SizedBox(height: 8),
+                          AppSpacing.vGapSm,
                           
                           // Add images button
                           if (_editImages.length + _newImages.length < 15)
@@ -1202,7 +1203,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                         ],
                       ),
                       
-                      const SizedBox(height: 16),
+                      AppSpacing.vGapMd,
                       TextFormField(
                         controller: _notesController,
                         decoration: const InputDecoration(
@@ -1211,7 +1212,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                         ),
                         maxLines: 3,
                       ),
-                      const SizedBox(height: 24),
+                      AppSpacing.vGapLg,
                       Row(
                         children: [
                           Expanded(

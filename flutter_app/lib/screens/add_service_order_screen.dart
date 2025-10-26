@@ -556,7 +556,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
+              AppSpacing.vGapMd,
             ],
 
             // AW Count (only for 'granizo' and admin)
@@ -572,7 +572,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
-              const SizedBox(height: 16),
+              AppSpacing.vGapMd,
             ],
 
             // Técnico Responsável
@@ -605,7 +605,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 enabled: false,
                 style: const TextStyle(color: Colors.grey),
               ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Valor do Serviço
             TextFormField(
@@ -617,7 +617,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Valor Admin (only for admin)
             if (isAdmin) ...[
@@ -630,13 +630,13 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
-              const SizedBox(height: 16),
+              AppSpacing.vGapMd,
             ],
 
             // Images Section
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingMd,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -725,7 +725,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.vGapLg,
 
             // Submit Button
             ElevatedButton.icon(
@@ -733,7 +733,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               icon: const Icon(Icons.check),
               label: Text(_isSaving ? 'Criando...' : 'Criar Ordem de Serviço'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingMd,
                 minimumSize: const Size(double.infinity, 50),
               ),
             ),

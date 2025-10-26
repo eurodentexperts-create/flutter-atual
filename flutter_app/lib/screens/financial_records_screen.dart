@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
+import '../theme/app_spacing.dart';
 
 class FinancialRecordsScreen extends StatefulWidget {
   const FinancialRecordsScreen({super.key});
@@ -433,7 +434,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       });
                     },
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   TextFormField(
                     controller: _amountController,
@@ -456,7 +457,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       _amount = double.tryParse(value.replaceAll(',', '.'));
                     },
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   TextFormField(
                     controller: _descriptionController,
@@ -473,7 +474,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     },
                     onChanged: (value) => _description = value,
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   DropdownButtonFormField<String>(
                     value: _selectedCategory,
@@ -488,7 +489,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       });
                     },
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   InkWell(
                     onTap: () async {
@@ -605,14 +606,14 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         children: [
           _buildSummaryCards(),
-          const SizedBox(height: 24),
+          AppSpacing.vGapLg,
           
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -620,7 +621,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     '${loc.translate('chart_trend')} (${loc.translate('last_6_months')})',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   SizedBox(
                     height: 200,
                     child: _buildTrendLineChart(),
@@ -629,11 +630,11 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.vGapMd,
           
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -641,7 +642,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     loc.translate('chart_by_category'),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   SizedBox(
                     height: 200,
                     child: _buildCategoryPieChart(),
@@ -677,11 +678,11 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -694,7 +695,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     loc.translate('chart_monthly_comparison'),
                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   SizedBox(
                     height: 300,
                     child: _buildRevenueExpenseLineChart(),
@@ -703,11 +704,11 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.vGapMd,
           
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -715,7 +716,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     loc.translate('chart_by_category'),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   SizedBox(
                     height: 300,
                     child: _buildCategoryBarChart(),
@@ -724,11 +725,11 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.vGapMd,
           
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -736,7 +737,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     loc.translate('general_balance'),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   SizedBox(
                     height: 250,
                     child: _buildIncomeExpensePieChart(),
@@ -994,7 +995,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     final loc = AppLocalizations.of(context)!;
     
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: AppSpacing.paddingMd,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -1085,7 +1086,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
           InkWell(
             onTap: () => setState(() => _showFilters = !_showFilters),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Row(
                 children: [
                   const Icon(Icons.filter_list, size: 20),
@@ -1106,7 +1107,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
           if (_showFilters) ...[
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingMd,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1136,7 +1137,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       });
                     },
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   Text(loc.translate('filter_type'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
@@ -1175,7 +1176,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  AppSpacing.vGapMd,
                   
                   Text(
                     loc.translate('filter_value'),
@@ -1277,7 +1278,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
         
         if (_totalPages > 1)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.paddingMd,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

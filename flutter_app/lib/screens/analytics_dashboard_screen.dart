@@ -9,6 +9,7 @@ import '../models/report_summary.dart';
 import '../models/technician_performance.dart';
 import '../services/reports_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/app_localizations.dart';
 
 class AnalyticsDashboardScreen extends StatefulWidget {
@@ -230,7 +231,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const CircularProgressIndicator(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     Text(loc.translate('loading_reports')),
                   ],
                 ),
@@ -241,12 +242,12 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.error_outline, size: 48, color: AppColors.destructive),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         Text(
                           loc.translate('error_loading'),
                           style: const TextStyle(fontSize: 16),
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.vGapSm,
                         ElevatedButton(
                           onPressed: _loadData,
                           child: Text(loc.translate('try_again')),
@@ -256,17 +257,17 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                   )
                 : SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Period Selector
                         _buildPeriodSelector(loc),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         
                         // KPI Cards Grid
                         _buildKpiGrid(loc),
-                        const SizedBox(height: 20),
+                        AppSpacing.vGapLg,
                         
                         // Charts Section
                         Text(
@@ -276,15 +277,15 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                             fontSize: 18,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        AppSpacing.vGapMd,
                         
                         // Revenue Evolution Chart
                         _buildRevenueChart(loc),
-                        const SizedBox(height: 20),
+                        AppSpacing.vGapLg,
                         
                         // Service Distribution Chart
                         _buildServiceDistributionChart(loc),
-                        const SizedBox(height: 20),
+                        AppSpacing.vGapLg,
                         
                         // Technician Performance Chart
                         _buildTechnicianPerformanceChart(loc),

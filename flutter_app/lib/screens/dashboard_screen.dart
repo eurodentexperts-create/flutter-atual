@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -112,7 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onRefresh: _loadStats,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.paddingMd,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -129,7 +130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    AppSpacing.vGapXs,
                     Text(
                       'Visão geral do sistema',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -165,15 +166,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            AppSpacing.vGapLg,
             
             // Stats Cards Grid - 2x2
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
+              crossAxisSpacing: AppSpacing.md,
+              mainAxisSpacing: AppSpacing.md,
               childAspectRatio: 1.2,
               children: [
                 _buildStatCard(
@@ -206,21 +207,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            AppSpacing.vGapLg,
             
             // Total Revenue Card
             Card(
               elevation: 3,
               color: AppColors.withOpacity(AppColors.success, 0.1),
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: AppSpacing.paddingLg,
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.success,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppSpacing.borderRadiusMd,
                       ),
                       child: const Icon(
                         Icons.account_balance_wallet,
@@ -228,7 +229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         size: 32,
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    AppSpacing.hGapMd,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          AppSpacing.vGapXs,
                           Text(
                             _hideValues 
                                 ? '€ •••••' 
@@ -257,13 +258,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            AppSpacing.vGapLg,
             
             // Service Types Distribution
             Card(
               elevation: 2,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingMd,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -273,7 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Icons.category,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.hGapSm,
                         Text(
                           'Distribuição de Serviços',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -282,19 +283,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildServiceTypesList(),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
             
             // Service Orders Status
             Card(
               elevation: 2,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingMd,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -304,7 +305,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Icons.list_alt,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.hGapSm,
                         Text(
                           'Status das Ordens de Serviço',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -313,7 +314,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildStatusList(),
                   ],
                 ),

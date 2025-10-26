@@ -10,6 +10,7 @@ import '../models/financial_record.dart';
 import '../models/client.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 
@@ -278,7 +279,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingMd,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withOpacity(0.1),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -286,7 +287,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                 child: Row(
                   children: [
                     Icon(Icons.filter_list, color: AppColors.primary),
-                    const SizedBox(width: 8),
+                    AppSpacing.hGapSm,
                     Text(
                       loc?.translate('advanced_filters') ?? 'Filtros Avançados',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -303,20 +304,20 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.paddingMd,
                   children: [
                     _buildDateRangePicker(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildTechniciansMultiSelect(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildClientsMultiSelect(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildServiceTypesMultiSelect(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildStatusMultiSelect(),
-                    const SizedBox(height: 16),
+                    AppSpacing.vGapMd,
                     _buildValueRangeInputs(),
-                    const SizedBox(height: 24),
+                    AppSpacing.vGapLg,
                     Row(
                       children: [
                         Expanded(

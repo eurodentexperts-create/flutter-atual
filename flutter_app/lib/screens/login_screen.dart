@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../theme/app_spacing.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -73,14 +74,14 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: AppSpacing.paddingLg,
               child: Card(
                 elevation: 8,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: AppSpacing.borderRadiusLg,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(32.0),
+                  padding: AppSpacing.paddingXl,
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -91,28 +92,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           size: 80,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         Text(
                           'Euro Dent Experts',
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.vGapSm,
                         Text(
                           'Gestão de Serviços Automotivos',
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.grey[600],
                           ),
                         ),
-                        const SizedBox(height: 32),
+                        AppSpacing.vGapXl,
                         TextFormField(
                           controller: _usernameController,
                           decoration: InputDecoration(
                             labelText: 'Usuário',
                             prefixIcon: const Icon(Icons.person),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppSpacing.borderRadiusMd,
                             ),
                           ),
                           validator: (value) {
@@ -123,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                           textInputAction: TextInputAction.next,
                         ),
-                        const SizedBox(height: 16),
+                        AppSpacing.vGapMd,
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
@@ -143,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppSpacing.borderRadiusMd,
                             ),
                           ),
                           validator: (value) {
@@ -154,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                           onFieldSubmitted: (_) => _handleLogin(),
                         ),
-                        const SizedBox(height: 24),
+                        AppSpacing.vGapLg,
                         SizedBox(
                           width: double.infinity,
                           height: 50,
@@ -162,7 +163,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _isLoading ? null : _handleLogin,
                             style: ElevatedButton.styleFrom(
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: AppSpacing.borderRadiusMd,
                               ),
                             ),
                             child: _isLoading

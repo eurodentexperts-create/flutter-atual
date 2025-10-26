@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../providers/client_provider.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 import 'client_details_screen.dart';
@@ -89,7 +90,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
+              AppSpacing.vGapMd,
               TextFormField(
                 controller: locationController,
                 decoration: InputDecoration(
@@ -259,7 +260,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
               children: [
                 // Search bar
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.paddingMd,
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
@@ -272,7 +273,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                             )
                           : null,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppSpacing.borderRadiusMd,
                       ),
                     ),
                     onChanged: (value) {
@@ -298,7 +299,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                     size: 80,
                                     color: Colors.grey[400],
                                   ),
-                                  const SizedBox(height: 16),
+                                  AppSpacing.vGapMd,
                                   Text(
                                     _searchQuery.isNotEmpty
                                         ? localizations.translate('clients_no_clients_found')
@@ -310,7 +311,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                     textAlign: TextAlign.center,
                                   ),
                                   if (allClients.isEmpty) ...[
-                                    const SizedBox(height: 24),
+                                    AppSpacing.vGapLg,
                                     ElevatedButton.icon(
                                       onPressed: () => _showClientDialog(),
                                       icon: const Icon(Icons.add),

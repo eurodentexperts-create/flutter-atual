@@ -9,6 +9,7 @@ import '../services/api_service.dart';
 import '../models/service_order.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/service_order_utils.dart';
 import '../widgets/service_order_filters.dart';
 import '../widgets/skeleton_loading.dart';
@@ -227,7 +228,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
               children: [
                 // Filters
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.paddingMd,
                   child: ServiceOrderFilters(
                     searchQuery: _searchQuery,
                     statusFilter: _statusFilter,

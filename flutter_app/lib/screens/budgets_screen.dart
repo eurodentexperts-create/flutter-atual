@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../models/budget.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/budget_utils.dart';
 import '../utils/toast_utils.dart';
 import '../utils/budget_pdf_generator.dart';
@@ -216,7 +217,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               children: [
                 // Search bar
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.paddingMd,
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Buscar por cliente, veículo, placa, chassi...',
@@ -233,7 +234,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             )
                           : null,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppSpacing.borderRadiusMd,
                       ),
                     ),
                     onChanged: (value) {
@@ -247,7 +248,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
                 // Filters
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: AppSpacing.horizontalMd,
                   child: BudgetFiltersWidget(
                     statusFilter: _statusFilter,
                     clientFilter: _clientFilter,
@@ -298,11 +299,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
                 // Sorting controls
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                   child: Row(
                     children: [
                       const Text('Ordenar por:', style: TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(width: 8),
+                      AppSpacing.hGapSm,
                       Expanded(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,

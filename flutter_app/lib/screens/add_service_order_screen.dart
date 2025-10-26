@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../theme/app_spacing.dart';
 
 class AddServiceOrderScreen extends StatefulWidget {
   const AddServiceOrderScreen({super.key});
@@ -378,7 +379,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
           if (_isSaving)
             const Center(
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: AppSpacing.paddingMd,
                 child: SizedBox(
                   width: 20,
                   height: 20,
@@ -391,7 +392,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.paddingMd,
           children: [
             // Cliente
             DropdownButtonFormField<int>(
@@ -408,7 +409,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               }).toList(),
               onChanged: (value) => setState(() => _selectedClientId = value),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Veículo
             TextFormField(
@@ -419,7 +420,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 hintText: 'Ex: BMW X5 2020',
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Placa e Chassi
             Row(
@@ -435,7 +436,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                     textCapitalization: TextCapitalization.characters,
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.hGapMd,
                 Expanded(
                   child: TextFormField(
                     controller: _chassisController,
@@ -449,7 +450,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Data
             InkWell(
@@ -480,7 +481,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Tipo de Serviço
             DropdownButtonFormField<String>(
@@ -496,7 +497,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               ],
               onChanged: (value) => setState(() => _serviceType = value ?? ''),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.vGapMd,
 
             // Peças Trabalhadas (only for 'amassado')
             if (_serviceType == 'amassado') ...[
@@ -529,10 +530,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                     ),
                   ),
                   if (_selectedParts.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    AppSpacing.vGapSm,
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
                       children: _selectedParts.map((partValue) {
                         final partLabel = _vehicleParts
                             .firstWhere((p) => p['value'] == partValue)['label']!;

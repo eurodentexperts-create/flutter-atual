@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/invoice_provider.dart';
 import '../models/invoice.dart';
+import '../theme/app_spacing.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
@@ -87,7 +88,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     children: [
                       Expanded(
                         child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: AppSpacing.horizontalMd,
                           itemCount: invoices.length,
                           itemBuilder: (context, index) {
                             return _buildInvoiceCard(context, invoices[index], loc);
@@ -113,14 +114,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Widget _buildSearchBar(BuildContext context, AppLocalizations loc) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.paddingMd,
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
           hintText: loc.translate('filter_by_search'),
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppSpacing.borderRadiusMd,
           ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
@@ -142,17 +143,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   Widget _buildStatusFilters(BuildContext context, AppLocalizations loc) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: AppSpacing.horizontalMd,
       child: Row(
         children: [
           _buildFilterChip(context, loc, 'all', loc.translate('all_invoices')),
-          const SizedBox(width: 8),
+          AppSpacing.hGapSm,
           _buildFilterChip(context, loc, 'draft', loc.translate('invoice_status_draft')),
-          const SizedBox(width: 8),
+          AppSpacing.hGapSm,
           _buildFilterChip(context, loc, 'issued', loc.translate('invoice_status_issued')),
-          const SizedBox(width: 8),
+          AppSpacing.hGapSm,
           _buildFilterChip(context, loc, 'paid', loc.translate('invoice_status_paid')),
-          const SizedBox(width: 8),
+          AppSpacing.hGapSm,
           _buildFilterChip(context, loc, 'cancelled', loc.translate('invoice_status_cancelled')),
         ],
       ),

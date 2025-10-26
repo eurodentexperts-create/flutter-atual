@@ -69,6 +69,7 @@ export default function Settings() {
     companyName: '',
     tradeName: '',
     nif: '',
+    cae: '',
     fiscalAddress: '',
     postalCode: '',
     city: '',
@@ -349,6 +350,7 @@ export default function Settings() {
         companyName: companySettings.companyName || '',
         tradeName: companySettings.tradeName || '',
         nif: companySettings.nif || '',
+        cae: companySettings.cae || '',
         fiscalAddress: companySettings.fiscalAddress || '',
         postalCode: companySettings.postalCode || '',
         city: companySettings.city || '',
@@ -1155,7 +1157,7 @@ export default function Settings() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <Label htmlFor="companyNif">NIF *</Label>
                     <Input
@@ -1164,6 +1166,17 @@ export default function Settings() {
                       onChange={(e) => setCompanyForm(prev => ({ ...prev, nif: e.target.value }))}
                       placeholder="123456789"
                       data-testid="input-company-nif"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="companyCae">CAE</Label>
+                    <Input
+                      id="companyCae"
+                      value={companyForm.cae || ''}
+                      onChange={(e) => setCompanyForm(prev => ({ ...prev, cae: e.target.value }))}
+                      placeholder="45200"
+                      data-testid="input-company-cae"
                     />
                   </div>
 

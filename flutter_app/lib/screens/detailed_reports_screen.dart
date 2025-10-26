@@ -19,13 +19,13 @@ class DetailedReportsScreen extends StatefulWidget {
   State<DetailedReportsScreen> createState() => _DetailedReportsScreenState();
 }
 
-class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
-  int _selectedIndex = 0;
+class _DetailedReportsScreenState extends State<DetailedReportsScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   
   bool _isLoading = false;
   bool _isExporting = false;
   String? _errorMessage;
-  bool _filtersExpanded = false;
   
   DateTime? _startDate;
   DateTime? _endDate;
@@ -55,15 +55,21 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        setState(() {
+          _currentPage = 0;
+        });
+      }
+    });
     _loadInitialData();
   }
 
-  void _onMenuItemSelected(int index) {
-    setState(() {
-      _selectedIndex = index;
-      _currentPage = 0;
-    });
-    Navigator.of(context).pop();
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadInitialData() async {
@@ -251,6 +257,109 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
     });
   }
 
+  void _showFiltersDialog() {
+    final loc = AppLocalizations.of(context);
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        maxChildSize: 0.9,
+        minChildSize: 0.5,
+        expand: false,
+        builder: (context, scrollController) => Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.filter_list, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      loc?.translate('advanced_filters') ?? 'Filtros Avançados',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _buildDateRangePicker(),
+                    const SizedBox(height: 16),
+                    _buildTechniciansMultiSelect(),
+                    const SizedBox(height: 16),
+                    _buildClientsMultiSelect(),
+                    const SizedBox(height: 16),
+                    _buildServiceTypesMultiSelect(),
+                    const SizedBox(height: 16),
+                    _buildStatusMultiSelect(),
+                    const SizedBox(height: 16),
+                    _buildValueRangeInputs(),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              _resetFilters();
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(Icons.clear),
+                            label: Text(loc?.translate('reset_filters') ?? 'Limpar'),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _applyFilters();
+                            },
+                            icon: const Icon(Icons.check),
+                            label: Text(loc?.translate('apply_filters') ?? 'Aplicar'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _exportToExcel() async {
     setState(() {
       _isExporting = true;
@@ -262,9 +371,9 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
       excel.rename('Sheet1', sheetName);
       final sheet = excel[sheetName];
 
-      if (_selectedIndex == 0) {
+      if (_tabController.index == 0) {
         _exportServicesSheet(sheet);
-      } else if (_selectedIndex == 1) {
+      } else if (_tabController.index == 1) {
         _exportFinancialsSheet(sheet);
       } else {
         _exportClientsSheet(sheet);
@@ -385,7 +494,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
   }
 
   String _getActiveTabName() {
-    switch (_selectedIndex) {
+    switch (_tabController.index) {
       case 0:
         return 'Services';
       case 1:
@@ -402,7 +511,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
     int totalItems = 0;
     double avgValue = 0;
 
-    if (_selectedIndex == 0) {
+    if (_tabController.index == 0) {
       totalItems = _filteredServiceOrders.length;
       if (totalItems > 0) {
         final total = _filteredServiceOrders.fold<double>(
@@ -410,7 +519,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
         );
         avgValue = total / totalItems;
       }
-    } else if (_selectedIndex == 1) {
+    } else if (_tabController.index == 1) {
       totalItems = _filteredFinancialRecords.length;
       if (totalItems > 0) {
         final total = _filteredFinancialRecords.fold<double>(0, (sum, rec) => sum + rec.amount);
@@ -467,7 +576,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
 
   Widget _buildSummaryCard(String label, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -485,97 +594,21 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 10,
               color: AppColors.mutedForeground,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
             value,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               color: color,
               fontWeight: FontWeight.bold,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFiltersSection() {
-    final loc = AppLocalizations.of(context);
-    
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      elevation: 2,
-      child: ExpansionTile(
-        title: Row(
-          children: [
-            Icon(Icons.filter_list, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              loc?.translate('advanced_filters') ?? 'Filtros Avançados',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        initiallyExpanded: _filtersExpanded,
-        onExpansionChanged: (expanded) {
-          setState(() {
-            _filtersExpanded = expanded;
-          });
-        },
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildDateRangePicker(),
-                const SizedBox(height: 16),
-                _buildTechniciansMultiSelect(),
-                const SizedBox(height: 16),
-                _buildClientsMultiSelect(),
-                const SizedBox(height: 16),
-                _buildServiceTypesMultiSelect(),
-                const SizedBox(height: 16),
-                _buildStatusMultiSelect(),
-                const SizedBox(height: 16),
-                _buildValueRangeInputs(),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _applyFilters,
-                        icon: const Icon(Icons.check),
-                        label: Text(loc?.translate('apply_filters') ?? 'Aplicar Filtros'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _resetFilters,
-                        icon: const Icon(Icons.clear),
-                        label: Text(loc?.translate('reset_filters') ?? 'Limpar'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -1357,102 +1390,6 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
     return items.sublist(startIndex, endIndex);
   }
 
-  Widget _buildDrawer() {
-    final loc = AppLocalizations.of(context);
-
-    return Drawer(
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.menu_book,
-                  size: 40,
-                  color: Colors.white,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  loc?.translate('reports_navigation') ?? 'Navegação',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                ListTile(
-                  leading: Icon(
-                    Icons.build,
-                    color: _selectedIndex == 0 ? AppColors.primary : null,
-                  ),
-                  title: Text(
-                    loc?.translate('tab_services') ?? 'Serviços',
-                    style: TextStyle(
-                      fontWeight: _selectedIndex == 0 ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  selected: _selectedIndex == 0,
-                  selectedTileColor: AppColors.primary.withOpacity(0.1),
-                  onTap: () => _onMenuItemSelected(0),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.euro,
-                    color: _selectedIndex == 1 ? AppColors.primary : null,
-                  ),
-                  title: Text(
-                    loc?.translate('tab_financials') ?? 'Financeiro',
-                    style: TextStyle(
-                      fontWeight: _selectedIndex == 1 ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  selected: _selectedIndex == 1,
-                  selectedTileColor: AppColors.primary.withOpacity(0.1),
-                  onTap: () => _onMenuItemSelected(1),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.people,
-                    color: _selectedIndex == 2 ? AppColors.primary : null,
-                  ),
-                  title: Text(
-                    loc?.translate('tab_clients_report') ?? 'Clientes',
-                    style: TextStyle(
-                      fontWeight: _selectedIndex == 2 ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  selected: _selectedIndex == 2,
-                  selectedTileColor: AppColors.primary.withOpacity(0.1),
-                  onTap: () => _onMenuItemSelected(2),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1469,6 +1406,11 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            onPressed: _showFiltersDialog,
+            icon: const Icon(Icons.filter_list, size: 22),
+            tooltip: loc?.translate('filters') ?? 'Filtros',
+          ),
           if (_isExporting)
             const Padding(
               padding: EdgeInsets.all(16),
@@ -1488,8 +1430,28 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
               tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
             ),
         ],
+        bottom: TabBar(
+          controller: _tabController,
+          indicatorColor: Colors.white,
+          indicatorWeight: 3,
+          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          unselectedLabelStyle: const TextStyle(fontSize: 14),
+          tabs: [
+            Tab(
+              icon: const Icon(Icons.build, size: 20),
+              text: loc?.translate('tab_services') ?? 'Serviços',
+            ),
+            Tab(
+              icon: const Icon(Icons.euro, size: 20),
+              text: loc?.translate('tab_financials') ?? 'Financeiro',
+            ),
+            Tab(
+              icon: const Icon(Icons.people, size: 20),
+              text: loc?.translate('tab_clients_report') ?? 'Clientes',
+            ),
+          ],
+        ),
       ),
-      drawer: _buildDrawer(),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
@@ -1517,11 +1479,10 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> {
                 )
               : Column(
                   children: [
-                    _buildFiltersSection(),
                     _buildSummaryCards(),
                     Expanded(
-                      child: IndexedStack(
-                        index: _selectedIndex,
+                      child: TabBarView(
+                        controller: _tabController,
                         children: [
                           _buildServicesTab(),
                           _buildFinancialsTab(),

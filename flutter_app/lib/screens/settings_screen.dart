@@ -455,6 +455,17 @@ class _UsersTabState extends State<UsersTab> {
         _users = usersList
             .map((u) => u as Map<String, dynamic>)
             .where((user) => user['role'] == 'administrator' || user['role'] == 'technician')
+            .map((user) {
+              // Ensure clientAccess is properly handled even for non-manager users
+              if (user['clientAccess'] != null && user['clientAccess'] is String) {
+                try {
+                  user['clientAccess'] = jsonDecode(user['clientAccess']);
+                } catch (e) {
+                  user['clientAccess'] = null;
+                }
+              }
+              return user;
+            })
             .toList();
         _isLoading = false;
       });

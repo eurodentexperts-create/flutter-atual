@@ -47,6 +47,27 @@ class BudgetFiltersWidget extends StatefulWidget {
 
 class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
   bool _isExpanded = false;
+  late TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.searchQuery);
+  }
+
+  @override
+  void didUpdateWidget(BudgetFiltersWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchQuery != oldWidget.searchQuery) {
+      _searchController.text = widget.searchQuery;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   int get _activeFiltersCount {
     int count = 0;
@@ -69,6 +90,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
           children: [
             Expanded(
               child: TextField(
+                controller: _searchController,
                 decoration: InputDecoration(
                   hintText: 'Buscar por cliente, veículo, placa, cha...',
                   prefixIcon: const Icon(Icons.search, size: 20),
@@ -98,12 +120,12 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         '$_activeFiltersCount',
-                        style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 11, color: Colors.white),
                       ),
                     ),
                   ],

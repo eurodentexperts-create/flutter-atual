@@ -30,6 +30,9 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   String _searchText = '';
   final _searchController = TextEditingController();
   
+  bool _isFiltersExpanded = false;
+  bool _isSearchVisible = false;
+  
   int _currentPage = 1;
   final int _itemsPerPage = 10;
   
@@ -532,8 +535,38 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.translate('payment_management')),
+        title: _isSearchVisible
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: loc.translate('search'),
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(color: Colors.grey[400]),
+                ),
+                style: const TextStyle(color: Colors.white),
+                onChanged: (value) {
+                  setState(() {
+                    _searchText = value;
+                    _currentPage = 1;
+                  });
+                },
+              )
+            : Text(loc.translate('payment_management')),
         actions: [
+          IconButton(
+            icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
+            onPressed: () {
+              setState(() {
+                _isSearchVisible = !_isSearchVisible;
+                if (!_isSearchVisible) {
+                  _searchController.clear();
+                  _searchText = '';
+                  _currentPage = 1;
+                }
+              });
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadData,
@@ -620,90 +653,106 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   Widget _buildFiltersSection() {
     final loc = AppLocalizations.of(context)!;
     
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                labelText: loc.translate('search'),
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-                suffixIcon: _searchText.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isFiltersExpanded = !_isFiltersExpanded;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue[200]!),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.filter_list, color: Colors.blue[700], size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        loc.translate('filters'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.blue[700],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Icon(
+                    _isFiltersExpanded ? Icons.expand_less : Icons.expand_more,
+                    color: Colors.blue[700],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_isFiltersExpanded)
+            Card(
+              margin: const EdgeInsets.only(top: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _filterPeriod,
+                        decoration: InputDecoration(
+                          labelText: loc.translate('filter_period'),
+                          border: const OutlineInputBorder(),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        items: [
+                          DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
+                          DropdownMenuItem(value: 'today', child: Text(loc.translate('period_today'))),
+                          DropdownMenuItem(value: 'week', child: Text(loc.translate('period_week'))),
+                          DropdownMenuItem(value: 'month', child: Text(loc.translate('period_month'))),
+                        ],
+                        onChanged: (value) {
                           setState(() {
-                            _searchText = '';
+                            _filterPeriod = value!;
                             _currentPage = 1;
                           });
                         },
-                      )
-                    : null,
-              ),
-              onChanged: (value) {
-                setState(() {
-                  _searchText = value;
-                  _currentPage = 1;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: _filterPeriod,
-                    decoration: InputDecoration(
-                      labelText: loc.translate('filter_period'),
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
-                      DropdownMenuItem(value: 'today', child: Text(loc.translate('period_today'))),
-                      DropdownMenuItem(value: 'week', child: Text(loc.translate('period_week'))),
-                      DropdownMenuItem(value: 'month', child: Text(loc.translate('period_month'))),
-                    ],
-                    onChanged: (value) {
-                      setState(() {
-                        _filterPeriod = value!;
-                        _currentPage = 1;
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (_currentUser?.role == 'administrator')
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _filterTechnician,
-                      decoration: InputDecoration(
-                        labelText: loc.translate('technician'),
-                        border: const OutlineInputBorder(),
                       ),
-                      items: [
-                        DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
-                        ..._technicians.map((tech) => DropdownMenuItem(
-                          value: tech.id.toString(),
-                          child: Text(tech.name),
-                        )),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          _filterTechnician = value!;
-                          _currentPage = 1;
-                        });
-                      },
                     ),
-                  ),
-              ],
+                    const SizedBox(width: 8),
+                    if (_currentUser?.role == 'administrator')
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _filterTechnician,
+                          decoration: InputDecoration(
+                            labelText: loc.translate('technician'),
+                            border: const OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          items: [
+                            DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
+                            ..._technicians.map((tech) => DropdownMenuItem(
+                              value: tech.id.toString(),
+                              child: Text(tech.name),
+                            )),
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              _filterTechnician = value!;
+                              _currentPage = 1;
+                            });
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -713,91 +762,64 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final stats = _statistics;
     
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Expanded(
-            child: Card(
-              color: Colors.orange.shade50,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      loc.translate('pending_value'),
-                      style: const TextStyle(fontSize: 12),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '€${stats['pendingValue'].toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.orange,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          _buildCompactStat(
+            icon: Icons.pending_actions,
+            value: '€${stats['pendingValue'].toStringAsFixed(2)}',
+            color: Colors.orange,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Card(
-              color: Colors.green.shade50,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      loc.translate('paid_value'),
-                      style: const TextStyle(fontSize: 12),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '€${stats['paidValue'].toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          Container(
+            width: 1,
+            height: 30,
+            color: Colors.grey[300],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Card(
-              color: Colors.blue.shade50,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      loc.translate('total_requests'),
-                      style: const TextStyle(fontSize: 12),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${stats['total']}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          _buildCompactStat(
+            icon: Icons.check_circle,
+            value: '€${stats['paidValue'].toStringAsFixed(2)}',
+            color: Colors.green,
+          ),
+          Container(
+            width: 1,
+            height: 30,
+            color: Colors.grey[300],
+          ),
+          _buildCompactStat(
+            icon: Icons.list_alt,
+            value: '${stats['total']}',
+            color: Colors.blue,
           ),
         ],
       ),
+    );
+  }
+  
+  Widget _buildCompactStat({
+    required IconData icon,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: color, size: 18),
+        const SizedBox(width: 6),
+        Text(
+          value,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: color,
+          ),
+        ),
+      ],
     );
   }
   

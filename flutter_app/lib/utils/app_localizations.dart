@@ -602,11 +602,25 @@ class AppLocalizations {
       
       // Reports Module - Messages
       'no_data_available': 'Nenhum dado disponível',
+      'no_audit_logs': 'Nenhum log disponível',
       'loading_reports': 'Carregando relatórios...',
       'generating_pdf': 'Gerando PDF...',
       'generating_excel': 'Gerando Excel...',
       'export_success': 'Exportação concluída com sucesso',
       'export_error': 'Erro ao exportar',
+      
+      // Reports Module - Audit Details
+      'access_denied': 'Acesso Negado',
+      'admin_access_required': 'Somente administradores podem acessar a trilha de auditoria',
+      'entity_id': 'ID',
+      'user_details': 'Detalhes do Usuário',
+      'role': 'Função',
+      'changes': 'Alterações',
+      'metadata': 'Metadados',
+      'critical': 'CRÍTICO',
+      'previous': 'Anterior',
+      'next': 'Próximo',
+      'of': 'de',
     },
     'de_DE': {
       // Navigation
@@ -1196,11 +1210,25 @@ class AppLocalizations {
       
       // Reports Module - Messages
       'no_data_available': 'Keine Daten verfügbar',
+      'no_audit_logs': 'Keine Logs verfügbar',
       'loading_reports': 'Berichte Laden...',
       'generating_pdf': 'PDF Wird Generiert...',
       'generating_excel': 'Excel Wird Generiert...',
       'export_success': 'Export Erfolgreich Abgeschlossen',
       'export_error': 'Fehler Beim Exportieren',
+      
+      // Reports Module - Audit Details
+      'access_denied': 'Zugriff Verweigert',
+      'admin_access_required': 'Nur Administratoren können auf den Prüfpfad zugreifen',
+      'entity_id': 'ID',
+      'user_details': 'Benutzerdetails',
+      'role': 'Rolle',
+      'changes': 'Änderungen',
+      'metadata': 'Metadaten',
+      'critical': 'KRITISCH',
+      'previous': 'Zurück',
+      'next': 'Weiter',
+      'of': 'von',
     },
     'es_ES': {
       // Navigation
@@ -1790,11 +1818,25 @@ class AppLocalizations {
       
       // Reports Module - Messages
       'no_data_available': 'No hay datos disponibles',
+      'no_audit_logs': 'No hay registros disponibles',
       'loading_reports': 'Cargando informes...',
       'generating_pdf': 'Generando PDF...',
       'generating_excel': 'Generando Excel...',
       'export_success': 'Exportación completada con éxito',
       'export_error': 'Error al exportar',
+      
+      // Reports Module - Audit Details
+      'access_denied': 'Acceso Denegado',
+      'admin_access_required': 'Solo los administradores pueden acceder al registro de auditoría',
+      'entity_id': 'ID',
+      'user_details': 'Detalles del Usuario',
+      'role': 'Rol',
+      'changes': 'Cambios',
+      'metadata': 'Metadatos',
+      'critical': 'CRÍTICO',
+      'previous': 'Anterior',
+      'next': 'Siguiente',
+      'of': 'de',
     },
   };
 

@@ -7,6 +7,7 @@ import 'service_orders_screen.dart';
 import 'budgets_screen.dart';
 import 'scheduling_screen.dart';
 import 'financial_module_screen.dart';
+import 'reports_module_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,7 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const DashboardScreen(),
     const ProducaoModule(),
     const FinancialModuleScreen(),
-    const RelatoriosModule(),
+    const ReportsModuleScreen(),
     const SettingsModule(),
   ];
 
@@ -179,115 +180,6 @@ class _ProducaoModuleState extends State<ProducaoModule> with SingleTickerProvid
           BudgetsScreen(),
           SchedulingScreen(),
           ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// MÓDULO RELATÓRIOS - Com sub-navegação
-class RelatoriosModule extends StatefulWidget {
-  const RelatoriosModule({super.key});
-
-  @override
-  State<RelatoriosModule> createState() => _RelatoriosModuleState();
-}
-
-class _RelatoriosModuleState extends State<RelatoriosModule> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Material(
-          color: Theme.of(context).colorScheme.surface,
-          elevation: 1,
-          child: TabBar(
-            controller: _tabController,
-            labelColor: Theme.of(context).colorScheme.primary,
-            tabs: const [
-              Tab(icon: Icon(Icons.analytics), text: 'Analytics'),
-              Tab(icon: Icon(Icons.summarize), text: 'Detalhados'),
-              Tab(icon: Icon(Icons.history), text: 'Auditoria'),
-            ],
-          ),
-        ),
-        Expanded(
-          child: TabBarView(
-        controller: _tabController,
-        children: [
-          // Analytics será implementado depois
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.analytics, size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Dashboard Analytics',
-                  style: TextStyle(fontSize: 20, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Em desenvolvimento',
-                  style: TextStyle(color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
-          // Detailed Reports
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.summarize, size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Relatórios Detalhados',
-                  style: TextStyle(fontSize: 20, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Em desenvolvimento',
-                  style: TextStyle(color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
-          // Audit Trail
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.history, size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Trilha de Auditoria',
-                  style: TextStyle(fontSize: 20, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Em desenvolvimento',
-                  style: TextStyle(color: Colors.grey[500]),
-                ),
-              ],
-            ),
-          ),
-        ],
           ),
         ),
       ],

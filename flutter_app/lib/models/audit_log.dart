@@ -90,6 +90,26 @@ class AuditLog {
   }
 }
 
+class AuditLogPage {
+  final List<AuditLog> logs;
+  final int total;
+
+  AuditLogPage({
+    required this.logs,
+    required this.total,
+  });
+
+  factory AuditLogPage.fromJson(Map<String, dynamic> json) {
+    final dataList = json['data'] as List<dynamic>? ?? [];
+    return AuditLogPage(
+      logs: dataList
+          .map((item) => AuditLog.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      total: JsonHelper.parseInt(json['total']),
+    );
+  }
+}
+
 class AuditSummary {
   final int totalLogs;
   final int todayLogs;

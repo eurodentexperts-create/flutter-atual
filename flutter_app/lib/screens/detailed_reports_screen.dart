@@ -1,0 +1,1287 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:excel/excel.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import '../services/api_service.dart';
+import '../models/service_order.dart';
+import '../models/financial_record.dart';
+import '../models/client.dart';
+import '../models/user.dart';
+import '../theme/app_colors.dart';
+import '../utils/app_localizations.dart';
+
+class DetailedReportsScreen extends StatefulWidget {
+  const DetailedReportsScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DetailedReportsScreen> createState() => _DetailedReportsScreenState();
+}
+
+class _DetailedReportsScreenState extends State<DetailedReportsScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  
+  bool _isLoading = false;
+  bool _isExporting = false;
+  String? _errorMessage;
+  bool _filtersExpanded = false;
+  
+  DateTime? _startDate;
+  DateTime? _endDate;
+  List<int> _selectedTechnicianIds = [];
+  List<int> _selectedClientIds = [];
+  List<String> _selectedServiceTypes = [];
+  List<String> _selectedStatuses = [];
+  double? _minValue;
+  double? _maxValue;
+  
+  List<ServiceOrder> _serviceOrders = [];
+  List<FinancialRecord> _financialRecords = [];
+  List<Client> _clients = [];
+  List<User> _technicians = [];
+  
+  Map<int, Client> _clientsMap = {};
+  Map<int, int> _clientOrderCount = {};
+  Map<int, double> _clientTotalValue = {};
+  Map<int, DateTime?> _clientLastOrder = {};
+  
+  int _currentPage = 0;
+  final int _itemsPerPage = 20;
+
+  final List<String> _serviceTypes = ['Amassado', 'Granizo', 'Outros'];
+  final List<String> _statuses = ['Em Progresso', 'Concluído', 'Cancelado', 'Aprovado', 'Faturado', 'Pago'];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging) {
+        setState(() {
+          _currentPage = 0;
+        });
+      }
+    });
+    _loadInitialData();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadInitialData() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await Future.wait([
+        _loadClients(),
+        _loadTechnicians(),
+        _loadServiceOrders(),
+        _loadFinancialRecords(),
+      ]);
+      _aggregateClientData();
+    } catch (e) {
+      setState(() {
+        _errorMessage = e.toString();
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadClients() async {
+    try {
+      final response = await ApiService.get('/api/clients');
+      final data = ApiService.handleResponse(response);
+      final list = ApiService.extractList(data);
+      
+      setState(() {
+        _clients = list.map((json) => Client.fromJson(json)).toList();
+        _clientsMap = {for (var client in _clients) client.id: client};
+      });
+    } catch (e) {
+      debugPrint('Error loading clients: $e');
+    }
+  }
+
+  Future<void> _loadTechnicians() async {
+    try {
+      final response = await ApiService.get('/api/users');
+      final data = ApiService.handleResponse(response);
+      final list = ApiService.extractList(data);
+      
+      setState(() {
+        _technicians = list
+            .map((json) => User.fromJson(json))
+            .where((user) => user.isTechnician || user.isManager)
+            .toList();
+      });
+    } catch (e) {
+      debugPrint('Error loading technicians: $e');
+    }
+  }
+
+  Future<void> _loadServiceOrders() async {
+    try {
+      final response = await ApiService.get('/api/service-orders');
+      final data = ApiService.handleResponse(response);
+      final list = ApiService.extractList(data);
+      
+      setState(() {
+        _serviceOrders = list.map((json) => ServiceOrder.fromJson(json)).toList();
+      });
+    } catch (e) {
+      debugPrint('Error loading service orders: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> _loadFinancialRecords() async {
+    try {
+      final response = await ApiService.get('/api/financial-records');
+      final data = ApiService.handleResponse(response);
+      final list = ApiService.extractList(data);
+      
+      setState(() {
+        _financialRecords = list.map((json) => FinancialRecord.fromJson(json)).toList();
+      });
+    } catch (e) {
+      debugPrint('Error loading financial records: $e');
+    }
+  }
+
+  void _aggregateClientData() {
+    _clientOrderCount.clear();
+    _clientTotalValue.clear();
+    _clientLastOrder.clear();
+
+    for (var order in _serviceOrders) {
+      _clientOrderCount[order.clientId] = (_clientOrderCount[order.clientId] ?? 0) + 1;
+      _clientTotalValue[order.clientId] = (_clientTotalValue[order.clientId] ?? 0) + 
+          (order.serviceValue ?? 0) + order.adminValue;
+      
+      final lastOrder = _clientLastOrder[order.clientId];
+      if (lastOrder == null || order.date.isAfter(lastOrder)) {
+        _clientLastOrder[order.clientId] = order.date;
+      }
+    }
+  }
+
+  List<ServiceOrder> get _filteredServiceOrders {
+    return _serviceOrders.where((order) {
+      if (_startDate != null && order.date.isBefore(_startDate!)) return false;
+      if (_endDate != null && order.date.isAfter(_endDate!.add(const Duration(days: 1)))) return false;
+      
+      if (_selectedTechnicianIds.isNotEmpty && !_selectedTechnicianIds.contains(order.technicianId)) {
+        return false;
+      }
+      
+      if (_selectedClientIds.isNotEmpty && !_selectedClientIds.contains(order.clientId)) {
+        return false;
+      }
+      
+      if (_selectedServiceTypes.isNotEmpty && !_selectedServiceTypes.contains(order.serviceType)) {
+        return false;
+      }
+      
+      if (_selectedStatuses.isNotEmpty) {
+        final statusMap = {
+          'Em Progresso': 'in_progress',
+          'Concluído': 'completed',
+          'Cancelado': 'cancelled',
+          'Aprovado': 'approved',
+          'Faturado': 'invoiced',
+          'Pago': 'paid',
+        };
+        final mappedStatuses = _selectedStatuses.map((s) => statusMap[s] ?? s).toList();
+        if (!mappedStatuses.contains(order.status)) return false;
+      }
+      
+      final totalValue = (order.serviceValue ?? 0) + order.adminValue;
+      if (_minValue != null && totalValue < _minValue!) return false;
+      if (_maxValue != null && totalValue > _maxValue!) return false;
+      
+      return true;
+    }).toList();
+  }
+
+  List<FinancialRecord> get _filteredFinancialRecords {
+    return _financialRecords.where((record) {
+      if (_startDate != null && record.date.isBefore(_startDate!)) return false;
+      if (_endDate != null && record.date.isAfter(_endDate!.add(const Duration(days: 1)))) return false;
+      
+      if (_minValue != null && record.amount < _minValue!) return false;
+      if (_maxValue != null && record.amount > _maxValue!) return false;
+      
+      return true;
+    }).toList();
+  }
+
+  List<Client> get _filteredClients {
+    final filteredOrders = _filteredServiceOrders;
+    final clientIds = filteredOrders.map((o) => o.clientId).toSet();
+    
+    return _clients.where((client) {
+      if (_selectedClientIds.isNotEmpty && !_selectedClientIds.contains(client.id)) {
+        return false;
+      }
+      return clientIds.contains(client.id);
+    }).toList();
+  }
+
+  void _applyFilters() {
+    setState(() {
+      _currentPage = 0;
+    });
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _startDate = null;
+      _endDate = null;
+      _selectedTechnicianIds.clear();
+      _selectedClientIds.clear();
+      _selectedServiceTypes.clear();
+      _selectedStatuses.clear();
+      _minValue = null;
+      _maxValue = null;
+      _currentPage = 0;
+    });
+  }
+
+  Future<void> _exportToExcel() async {
+    setState(() {
+      _isExporting = true;
+    });
+
+    try {
+      final excel = Excel.createExcel();
+      final sheetName = _getActiveTabName();
+      excel.rename('Sheet1', sheetName);
+      final sheet = excel[sheetName];
+
+      if (_tabController.index == 0) {
+        _exportServicesSheet(sheet);
+      } else if (_tabController.index == 1) {
+        _exportFinancialsSheet(sheet);
+      } else {
+        _exportClientsSheet(sheet);
+      }
+
+      final directory = await getApplicationDocumentsDirectory();
+      final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final filePath = '${directory.path}/relatorio_${sheetName.toLowerCase()}_$timestamp.xlsx';
+      
+      final fileBytes = excel.save();
+      if (fileBytes != null) {
+        File(filePath)
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(fileBytes);
+
+        if (!mounted) return;
+        Fluttertoast.showToast(
+          msg: AppLocalizations.of(context)?.translate('export_success') ?? 'Exportado com sucesso!',
+          backgroundColor: AppColors.success,
+          textColor: Colors.white,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      Fluttertoast.showToast(
+        msg: AppLocalizations.of(context)?.translate('export_error') ?? 'Erro ao exportar',
+        backgroundColor: AppColors.destructive,
+        textColor: Colors.white,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isExporting = false;
+        });
+      }
+    }
+  }
+
+  void _exportServicesSheet(Sheet sheet) {
+    sheet.appendRow([
+      'ID',
+      'Cliente',
+      'Veículo',
+      'Placa',
+      'Status',
+      'Tipo de Serviço',
+      'Valor Total (€)',
+      'Data',
+      'Técnico',
+    ]);
+
+    for (var order in _filteredServiceOrders) {
+      sheet.appendRow([
+        order.id,
+        order.clientName ?? 'N/D',
+        order.vehicle,
+        order.plate ?? 'N/D',
+        order.statusDisplayName,
+        order.serviceType,
+        ((order.serviceValue ?? 0) + order.adminValue).toStringAsFixed(2),
+        DateFormat('dd/MM/yyyy').format(order.date),
+        order.technicianName ?? 'N/D',
+      ]);
+    }
+  }
+
+  void _exportFinancialsSheet(Sheet sheet) {
+    sheet.appendRow([
+      'ID',
+      'Tipo',
+      'Valor (€)',
+      'Descrição',
+      'Categoria',
+      'Data',
+      'Usuário',
+    ]);
+
+    for (var record in _filteredFinancialRecords) {
+      sheet.appendRow([
+        record.id,
+        record.isIncome ? 'Receita' : 'Despesa',
+        record.amount.toStringAsFixed(2),
+        record.description,
+        record.category ?? 'N/D',
+        DateFormat('dd/MM/yyyy').format(record.date),
+        record.userName ?? 'N/D',
+      ]);
+    }
+  }
+
+  void _exportClientsSheet(Sheet sheet) {
+    sheet.appendRow([
+      'ID',
+      'Nome',
+      'Localização',
+      'Total de Ordens',
+      'Valor Total (€)',
+      'Ticket Médio (€)',
+      'Última Ordem',
+    ]);
+
+    for (var client in _filteredClients) {
+      final orderCount = _clientOrderCount[client.id] ?? 0;
+      final totalValue = _clientTotalValue[client.id] ?? 0;
+      final avgValue = orderCount > 0 ? totalValue / orderCount : 0;
+      final lastOrder = _clientLastOrder[client.id];
+
+      sheet.appendRow([
+        client.id,
+        client.name,
+        client.location,
+        orderCount,
+        totalValue.toStringAsFixed(2),
+        avgValue.toStringAsFixed(2),
+        lastOrder != null ? DateFormat('dd/MM/yyyy').format(lastOrder) : 'N/D',
+      ]);
+    }
+  }
+
+  String _getActiveTabName() {
+    switch (_tabController.index) {
+      case 0:
+        return 'Services';
+      case 1:
+        return 'Financials';
+      case 2:
+        return 'Clients';
+      default:
+        return 'Report';
+    }
+  }
+
+  Widget _buildSummaryCards() {
+    final loc = AppLocalizations.of(context);
+    int totalItems = 0;
+    double avgValue = 0;
+
+    if (_tabController.index == 0) {
+      totalItems = _filteredServiceOrders.length;
+      if (totalItems > 0) {
+        final total = _filteredServiceOrders.fold<double>(
+          0, (sum, order) => sum + (order.serviceValue ?? 0) + order.adminValue
+        );
+        avgValue = total / totalItems;
+      }
+    } else if (_tabController.index == 1) {
+      totalItems = _filteredFinancialRecords.length;
+      if (totalItems > 0) {
+        final total = _filteredFinancialRecords.fold<double>(0, (sum, rec) => sum + rec.amount);
+        avgValue = total / totalItems;
+      }
+    } else {
+      totalItems = _filteredClients.length;
+      if (totalItems > 0) {
+        final total = _filteredClients.fold<double>(
+          0, (sum, client) => sum + (_clientTotalValue[client.id] ?? 0)
+        );
+        avgValue = totalItems > 0 ? total / totalItems : 0;
+      }
+    }
+
+    String periodText = loc?.translate('all') ?? 'Todos';
+    if (_startDate != null || _endDate != null) {
+      final start = _startDate != null ? DateFormat('dd/MM/yy').format(_startDate!) : '...';
+      final end = _endDate != null ? DateFormat('dd/MM/yy').format(_endDate!) : '...';
+      periodText = '$start - $end';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildSummaryCard(
+              loc?.translate('total_items') ?? 'Total de Itens',
+              totalItems.toString(),
+              AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildSummaryCard(
+              loc?.translate('avg_order_value') ?? 'Valor Médio',
+              '€${avgValue.toStringAsFixed(2)}',
+              AppColors.success,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildSummaryCard(
+              loc?.translate('date_range') ?? 'Período',
+              periodText,
+              AppColors.chart3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.mutedForeground,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFiltersSection() {
+    final loc = AppLocalizations.of(context);
+    
+    return Card(
+      margin: const EdgeInsets.all(16),
+      elevation: 2,
+      child: ExpansionTile(
+        title: Row(
+          children: [
+            Icon(Icons.filter_list, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Text(
+              loc?.translate('advanced_filters') ?? 'Filtros Avançados',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        initiallyExpanded: _filtersExpanded,
+        onExpansionChanged: (expanded) {
+          setState(() {
+            _filtersExpanded = expanded;
+          });
+        },
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDateRangePicker(),
+                const SizedBox(height: 16),
+                _buildTechniciansMultiSelect(),
+                const SizedBox(height: 16),
+                _buildClientsMultiSelect(),
+                const SizedBox(height: 16),
+                _buildServiceTypesMultiSelect(),
+                const SizedBox(height: 16),
+                _buildStatusMultiSelect(),
+                const SizedBox(height: 16),
+                _buildValueRangeInputs(),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _applyFilters,
+                        icon: const Icon(Icons.check),
+                        label: Text(loc?.translate('apply_filters') ?? 'Aplicar Filtros'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _resetFilters,
+                        icon: const Icon(Icons.clear),
+                        label: Text(loc?.translate('reset_filters') ?? 'Limpar'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateRangePicker() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_period') ?? 'Período',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _startDate ?? DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime.now(),
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      _startDate = picked;
+                    });
+                  }
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: loc?.translate('filter_date_from') ?? 'Data De',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: const Icon(Icons.calendar_today),
+                  ),
+                  child: Text(
+                    _startDate != null 
+                        ? DateFormat('dd/MM/yyyy').format(_startDate!)
+                        : loc?.translate('select_date') ?? 'Selecionar',
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: InkWell(
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _endDate ?? DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime.now(),
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      _endDate = picked;
+                    });
+                  }
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: loc?.translate('filter_date_to') ?? 'Data Até',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: const Icon(Icons.calendar_today),
+                  ),
+                  child: Text(
+                    _endDate != null 
+                        ? DateFormat('dd/MM/yyyy').format(_endDate!)
+                        : loc?.translate('select_date') ?? 'Selecionar',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTechniciansMultiSelect() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_technician') ?? 'Técnicos',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _technicians.map((tech) {
+            final isSelected = _selectedTechnicianIds.contains(tech.id);
+            return FilterChip(
+              label: Text(tech.name),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  if (selected) {
+                    _selectedTechnicianIds.add(tech.id);
+                  } else {
+                    _selectedTechnicianIds.remove(tech.id);
+                  }
+                });
+              },
+              selectedColor: AppColors.primary.withOpacity(0.2),
+              checkmarkColor: AppColors.primary,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildClientsMultiSelect() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_client') ?? 'Clientes',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _clients.take(10).map((client) {
+            final isSelected = _selectedClientIds.contains(client.id);
+            return FilterChip(
+              label: Text(client.name),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  if (selected) {
+                    _selectedClientIds.add(client.id);
+                  } else {
+                    _selectedClientIds.remove(client.id);
+                  }
+                });
+              },
+              selectedColor: AppColors.success.withOpacity(0.2),
+              checkmarkColor: AppColors.success,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildServiceTypesMultiSelect() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_service_type') ?? 'Tipos de Serviço',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _serviceTypes.map((type) {
+            final isSelected = _selectedServiceTypes.contains(type);
+            return FilterChip(
+              label: Text(type),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  if (selected) {
+                    _selectedServiceTypes.add(type);
+                  } else {
+                    _selectedServiceTypes.remove(type);
+                  }
+                });
+              },
+              selectedColor: AppColors.chart3.withOpacity(0.2),
+              checkmarkColor: AppColors.chart3,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusMultiSelect() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_status') ?? 'Status',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _statuses.map((status) {
+            final isSelected = _selectedStatuses.contains(status);
+            return FilterChip(
+              label: Text(status),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  if (selected) {
+                    _selectedStatuses.add(status);
+                  } else {
+                    _selectedStatuses.remove(status);
+                  }
+                });
+              },
+              selectedColor: AppColors.chart4.withOpacity(0.2),
+              checkmarkColor: AppColors.chart4,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildValueRangeInputs() {
+    final loc = AppLocalizations.of(context);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc?.translate('filter_value') ?? 'Faixa de Valor',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                decoration: InputDecoration(
+                  labelText: loc?.translate('filter_value_min') ?? 'Mín (€)',
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  _minValue = double.tryParse(value);
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                decoration: InputDecoration(
+                  labelText: loc?.translate('filter_value_max') ?? 'Máx (€)',
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  _maxValue = double.tryParse(value);
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildServicesTab() {
+    final paginatedOrders = _getPaginatedItems(_filteredServiceOrders);
+    
+    if (paginatedOrders.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadInitialData,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: paginatedOrders.length + 1,
+        itemBuilder: (context, index) {
+          if (index == paginatedOrders.length) {
+            return _buildPaginationControls(_filteredServiceOrders.length);
+          }
+          return _buildServiceOrderCard(paginatedOrders[index]);
+        },
+      ),
+    );
+  }
+
+  Widget _buildServiceOrderCard(ServiceOrder order) {
+    final totalValue = (order.serviceValue ?? 0) + order.adminValue;
+    
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 2,
+      child: ExpansionTile(
+        title: Text(
+          '${order.clientName ?? "Cliente"} - ${order.vehicle}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${order.plate ?? "N/D"} • ${DateFormat('dd/MM/yyyy').format(order.date)}',
+        ),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: _getStatusColor(order.status),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            order.statusDisplayName,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDetailRow('ID', '#${order.id}'),
+                _buildDetailRow('Tipo de Serviço', order.serviceType),
+                _buildDetailRow('Valor Total', '€${totalValue.toStringAsFixed(2)}'),
+                _buildDetailRow('Técnico', order.technicianName ?? 'N/D'),
+                if (order.notes != null && order.notes!.isNotEmpty)
+                  _buildDetailRow('Observações', order.notes!),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFinancialsTab() {
+    final paginatedRecords = _getPaginatedItems(_filteredFinancialRecords);
+    
+    if (paginatedRecords.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadInitialData,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: paginatedRecords.length + 1,
+        itemBuilder: (context, index) {
+          if (index == paginatedRecords.length) {
+            return _buildPaginationControls(_filteredFinancialRecords.length);
+          }
+          return _buildFinancialRecordCard(paginatedRecords[index]);
+        },
+      ),
+    );
+  }
+
+  Widget _buildFinancialRecordCard(FinancialRecord record) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 2,
+      child: ExpansionTile(
+        title: Text(
+          record.description,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${record.isIncome ? "Receita" : "Despesa"} • ${DateFormat('dd/MM/yyyy').format(record.date)}',
+        ),
+        trailing: Text(
+          '€${record.amount.toStringAsFixed(2)}',
+          style: TextStyle(
+            color: record.isIncome ? AppColors.success : AppColors.destructive,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDetailRow('ID', '#${record.id}'),
+                _buildDetailRow('Tipo', record.isIncome ? 'Receita' : 'Despesa'),
+                _buildDetailRow('Categoria', record.category ?? 'N/D'),
+                _buildDetailRow('Usuário', record.userName ?? 'N/D'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClientsTab() {
+    final paginatedClients = _getPaginatedItems(_filteredClients);
+    
+    if (paginatedClients.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadInitialData,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: paginatedClients.length + 1,
+        itemBuilder: (context, index) {
+          if (index == paginatedClients.length) {
+            return _buildPaginationControls(_filteredClients.length);
+          }
+          return _buildClientReportCard(paginatedClients[index]);
+        },
+      ),
+    );
+  }
+
+  Widget _buildClientReportCard(Client client) {
+    final orderCount = _clientOrderCount[client.id] ?? 0;
+    final totalValue = _clientTotalValue[client.id] ?? 0;
+    final avgTicket = orderCount > 0 ? totalValue / orderCount : 0;
+    final lastOrder = _clientLastOrder[client.id];
+    
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              client.name,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              client.location,
+              style: TextStyle(color: AppColors.mutedForeground),
+            ),
+            const Divider(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildClientStat('Total de Ordens', orderCount.toString()),
+                _buildClientStat('Valor Total', '€${totalValue.toStringAsFixed(2)}'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildClientStat('Ticket Médio', '€${avgTicket.toStringAsFixed(2)}'),
+                _buildClientStat(
+                  'Última Ordem',
+                  lastOrder != null ? DateFormat('dd/MM/yyyy').format(lastOrder) : 'N/D',
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildClientStat(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.mutedForeground,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaginationControls(int totalItems) {
+    final totalPages = (totalItems / _itemsPerPage).ceil();
+    final canGoBack = _currentPage > 0;
+    final canGoForward = _currentPage < totalPages - 1;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            onPressed: canGoBack
+                ? () {
+                    setState(() {
+                      _currentPage--;
+                    });
+                  }
+                : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          const SizedBox(width: 16),
+          Text(
+            AppLocalizations.of(context)?.translate('page_of')?.replaceAll('%s', '${_currentPage + 1}').replaceAll('%s', '$totalPages').replaceAll('%s', '$totalItems') 
+                ?? 'Página ${_currentPage + 1} de $totalPages ($totalItems itens)',
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(width: 16),
+          IconButton(
+            onPressed: canGoForward
+                ? () {
+                    setState(() {
+                      _currentPage++;
+                    });
+                  }
+                : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    final loc = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.inbox_outlined,
+            size: 64,
+            color: AppColors.mutedForeground,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            loc?.translate('no_data_available') ?? 'Nenhum dado disponível',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppColors.mutedForeground,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'in_progress':
+        return AppColors.statusInProgress;
+      case 'completed':
+        return AppColors.statusCompleted;
+      case 'approved':
+        return AppColors.statusApproved;
+      case 'invoiced':
+        return AppColors.statusInvoiced;
+      case 'paid':
+        return AppColors.statusPaid;
+      default:
+        return AppColors.mutedForeground;
+    }
+  }
+
+  List<T> _getPaginatedItems<T>(List<T> items) {
+    final startIndex = _currentPage * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, items.length);
+    
+    if (startIndex >= items.length) {
+      return [];
+    }
+    
+    return items.sublist(startIndex, endIndex);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(loc?.translate('reports_detailed') ?? 'Relatórios Detalhados'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        actions: [
+          if (_isExporting)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+            )
+          else
+            IconButton(
+              onPressed: _exportToExcel,
+              icon: const Icon(Icons.file_download),
+              tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
+            ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          indicatorColor: Colors.white,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          tabs: [
+            Tab(text: loc?.translate('tab_services') ?? 'Serviços'),
+            Tab(text: loc?.translate('tab_financials') ?? 'Financeiro'),
+            Tab(text: loc?.translate('tab_clients_report') ?? 'Clientes'),
+          ],
+        ),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _errorMessage != null
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        size: 64,
+                        color: AppColors.destructive,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        _errorMessage!,
+                        style: TextStyle(color: AppColors.destructive),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loadInitialData,
+                        child: Text(loc?.translate('try_again') ?? 'Tentar Novamente'),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  children: [
+                    _buildFiltersSection(),
+                    _buildSummaryCards(),
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildServicesTab(),
+                          _buildFinancialsTab(),
+                          _buildClientsTab(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+    );
+  }
+}

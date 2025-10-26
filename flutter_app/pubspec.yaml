@@ -4,8 +4,8 @@ publish_to: 'none'
 version: 1.0.1+2
 
 environment:
-  sdk: '>=3.7.0 <4.0.0'
-  flutter: '>=3.29.0'
+  sdk: '>=3.2.4 <4.0.0'
+  flutter: '>=3.16.0'
 
 dependencies:
   flutter:
@@ -25,7 +25,7 @@ dependencies:
   shared_preferences: ^2.2.2
   
   # Internationalization
-  intl: ^0.19.0
+  intl: 0.18.1
   flutter_localizations:
     sdk: flutter
   
@@ -33,14 +33,15 @@ dependencies:
   table_calendar: ^3.0.9
   
   # Image Picker
-  image_picker: ^1.1.2
+  image_picker: ^1.0.0
   fluttertoast: ^8.2.5
   
-  # PDF Generation
+  # PDF Generation & Reports
   pdf: ^3.10.0
-  printing: ^5.14.2
   path_provider: ^2.1.0
-  fl_chart: ^1.1.1
+  fl_chart: ^0.66.0
+  excel: ^2.1.0
+  share_plus: ^7.0.0
   
 dev_dependencies:
   flutter_test:
@@ -48,8 +49,8 @@ dev_dependencies:
   flutter_lints: ^3.0.0
 
 dependency_overrides:
-  vector_math: ^2.2.0
-  win32: 5.10.0
+  vector_math: ^2.1.4
+  win32: 5.0.0
   pdf_widget_wrapper: 1.0.4
 
 flutter:

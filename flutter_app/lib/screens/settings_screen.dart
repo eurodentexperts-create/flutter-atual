@@ -290,7 +290,7 @@ class _PasswordTabState extends State<PasswordTab> {
     setState(() => _isSaving = true);
 
     try {
-      final response = await ApiService.put('/api/users/password', {
+      final response = await ApiService.put('/api/users/change-password', {
         'currentPassword': _currentPasswordController.text,
         'newPassword': _newPasswordController.text,
       });

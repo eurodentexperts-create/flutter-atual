@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/schedule.dart';
 import '../utils/app_localizations.dart';
+import '../utils/json_helper.dart';
 
 class SchedulingScreen extends StatefulWidget {
   const SchedulingScreen({super.key});
@@ -45,21 +46,28 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
           .where((s) => s.status != 'cancelled')
           .toList();
       
-      // Load technicians - using ApiService pattern
+      // Load technicians - using ApiService pattern with type-safe parsing
       final usersResponse = await ApiService.get('/api/users');
       final usersData = ApiService.handleResponse(usersResponse);
       final usersList = ApiService.extractList(usersData);
       _technicians = usersList
           .where((u) => u['role'] == 'technician')
-          .map((u) => {'id': u['id'], 'name': u['name']})
+          .map((u) => {
+                'id': JsonHelper.parseInt(u['id']),
+                'name': JsonHelper.parseString(u['name'])
+              })
           .toList();
       
-      // Load clients - using ApiService pattern
+      // Load clients - using ApiService pattern with type-safe parsing
       final clientsResponse = await ApiService.get('/api/clients');
       final clientsData = ApiService.handleResponse(clientsResponse);
       final clientsList = ApiService.extractList(clientsData);
       _clients = clientsList
-          .map((c) => {'id': c['id'], 'name': c['name'], 'location': c['location']})
+          .map((c) => {
+                'id': JsonHelper.parseInt(c['id']),
+                'name': JsonHelper.parseString(c['name']),
+                'location': JsonHelper.parseString(c['location'])
+              })
           .toList();
       
       setState(() => _isLoading = false);

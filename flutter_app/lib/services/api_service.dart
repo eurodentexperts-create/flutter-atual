@@ -155,7 +155,7 @@ class ApiService {
     Map<String, dynamic> body, {
     bool includeAuth = true,
   }) async {
-    try {
+    return _retryRequest(() async {
       final headers = await getHeaders(includeAuth: includeAuth);
       final response = await http.put(
         Uri.parse('$baseUrl$endpoint'),
@@ -163,7 +163,6 @@ class ApiService {
         body: jsonEncode(body),
       ).timeout(_timeout);
 
-      // Only try to refresh token if this request requires authentication
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
@@ -177,13 +176,7 @@ class ApiService {
       }
 
       return response;
-    } on SocketException {
-      throw Exception('Sem conexão com a internet');
-    } on TimeoutException {
-      throw Exception('Tempo de requisição esgotado');
-    } catch (e) {
-      throw Exception('Erro na requisição: $e');
-    }
+    });
   }
 
   static Future<http.Response> patch(
@@ -191,7 +184,7 @@ class ApiService {
     Map<String, dynamic> body, {
     bool includeAuth = true,
   }) async {
-    try {
+    return _retryRequest(() async {
       final headers = await getHeaders(includeAuth: includeAuth);
       final response = await http.patch(
         Uri.parse('$baseUrl$endpoint'),
@@ -199,7 +192,6 @@ class ApiService {
         body: jsonEncode(body),
       ).timeout(_timeout);
 
-      // Only try to refresh token if this request requires authentication
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
@@ -213,24 +205,17 @@ class ApiService {
       }
 
       return response;
-    } on SocketException {
-      throw Exception('Sem conexão com a internet');
-    } on TimeoutException {
-      throw Exception('Tempo de requisição esgotado');
-    } catch (e) {
-      throw Exception('Erro na requisição: $e');
-    }
+    });
   }
 
   static Future<http.Response> delete(String endpoint, {bool includeAuth = true}) async {
-    try {
+    return _retryRequest(() async {
       final headers = await getHeaders(includeAuth: includeAuth);
       final response = await http.delete(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
       ).timeout(_timeout);
 
-      // Only try to refresh token if this request requires authentication
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
@@ -243,13 +228,7 @@ class ApiService {
       }
 
       return response;
-    } on SocketException {
-      throw Exception('Sem conexão com a internet');
-    } on TimeoutException {
-      throw Exception('Tempo de requisição esgotado');
-    } catch (e) {
-      throw Exception('Erro na requisição: $e');
-    }
+    });
   }
 
   static Future<bool> refreshAccessToken() async {

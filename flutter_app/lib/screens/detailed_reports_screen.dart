@@ -440,7 +440,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     }
 
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Row(
         children: [
           Expanded(
@@ -450,7 +450,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
               AppColors.primary,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: _buildSummaryCard(
               loc?.translate('avg_order_value') ?? 'Valor Médio',
@@ -458,7 +458,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
               AppColors.success,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: _buildSummaryCard(
               loc?.translate('date_range') ?? 'Período',
@@ -473,7 +473,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
 
   Widget _buildSummaryCard(String label, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -491,16 +491,16 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               color: AppColors.mutedForeground,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             value,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               color: color,
               fontWeight: FontWeight.bold,
             ),
@@ -516,7 +516,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     final loc = AppLocalizations.of(context);
     
     return Card(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       elevation: 2,
       child: ExpansionTile(
         title: Row(
@@ -537,7 +537,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
         },
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -868,7 +868,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     return RefreshIndicator(
       onRefresh: _loadInitialData,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         itemCount: paginatedOrders.length + 1,
         itemBuilder: (context, index) {
           if (index == paginatedOrders.length) {
@@ -884,7 +884,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     final totalValue = (order.serviceValue ?? 0) + order.adminValue;
     
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       elevation: 3,
       shadowColor: Colors.black.withOpacity(0.1),
       shape: RoundedRectangleBorder(
@@ -971,7 +971,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     return RefreshIndicator(
       onRefresh: _loadInitialData,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         itemCount: paginatedRecords.length + 1,
         itemBuilder: (context, index) {
           if (index == paginatedRecords.length) {
@@ -988,7 +988,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     final iconColor = record.isIncome ? AppColors.success : AppColors.destructive;
     
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       elevation: 3,
       shadowColor: Colors.black.withOpacity(0.1),
       shape: RoundedRectangleBorder(
@@ -1079,7 +1079,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     return RefreshIndicator(
       onRefresh: _loadInitialData,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         itemCount: paginatedClients.length + 1,
         itemBuilder: (context, index) {
           if (index == paginatedClients.length) {
@@ -1098,7 +1098,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
     final lastOrder = _clientLastOrder[client.id];
     
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 8),
       elevation: 3,
       shadowColor: Colors.black.withOpacity(0.1),
       shape: RoundedRectangleBorder(
@@ -1372,9 +1372,9 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
       appBar: AppBar(
         title: Text(
           loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
-          style: const TextStyle(fontSize: 18),
+          style: const TextStyle(fontSize: 16),
         ),
-        toolbarHeight: 56,
+        toolbarHeight: 48,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
@@ -1402,20 +1402,21 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
           indicatorColor: Colors.white,
           indicatorWeight: 3,
           labelColor: Colors.white,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
           unselectedLabelColor: Colors.white70,
           unselectedLabelStyle: const TextStyle(fontSize: 13),
+          labelPadding: const EdgeInsets.symmetric(vertical: 4),
           tabs: [
             Tab(
-              icon: const Icon(Icons.build, size: 20),
+              icon: const Icon(Icons.build, size: 18),
               text: loc?.translate('tab_services') ?? 'Serviços',
             ),
             Tab(
-              icon: const Icon(Icons.euro, size: 20),
+              icon: const Icon(Icons.euro, size: 18),
               text: loc?.translate('tab_financials') ?? 'Financeiro',
             ),
             Tab(
-              icon: const Icon(Icons.people, size: 20),
+              icon: const Icon(Icons.people, size: 18),
               text: loc?.translate('tab_clients_report') ?? 'Clientes',
             ),
           ],

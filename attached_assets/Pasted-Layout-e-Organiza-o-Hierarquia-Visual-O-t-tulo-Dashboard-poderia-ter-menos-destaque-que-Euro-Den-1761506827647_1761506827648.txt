@@ -1,0 +1,91 @@
+Layout e Organização
+
+Hierarquia Visual
+
+O título Dashboard poderia ter menos destaque que “Euro Dent Experts”, que é sua marca. Assim, a marca aparece mais forte no topo e o usuário entende melhor o contexto.
+
+Agrupe métricas relacionadas (ex: “Total de Ordens”, “Em Andamento”, “Concluídas”) em um mesmo bloco visual.
+
+Cards mais consistentes
+
+Cada card tem uma cor diferente, o que gera “poluição visual”. Sugiro usar cores padrão para categorias:
+
+Azul → Ordens
+
+Verde → Receita
+
+Roxo → Financeiro
+
+Laranja → Status
+
+Isso cria consistência e ajuda o olho a navegar.
+
+Redução de repetição
+
+“Em andamento” e “Concluídas” aparecem duas vezes (nos cards de cima e depois no status das ordens). Poderia manter só no gráfico de status e, nos cards superiores, focar em indicadores mais financeiros (ex: Receita por mês, Receita pendente, % crescimento).
+
+🔹 Dados e Métricas
+
+Indicadores mais relevantes
+
+Hoje você mostra Receita Total (€99.879,20), mas poderia incluir:
+
+Receita do mês atual
+
+Receita pendente (faturadas mas não pagas)
+
+% de ordens concluídas x em andamento
+
+Ticket Médio Dinâmico
+
+Mostrar variação: “Ticket Médio: €387 (+12% em relação ao mês passado)”.
+
+🔹 Gráficos
+
+Visualização melhor
+
+Substituir listas (ex: Distribuição de Serviços) por gráficos:
+
+Pizza/rosca para Amassado x Granizo x Outros.
+
+Barras horizontais para Status das Ordens.
+
+Isso facilita comparação rápida.
+
+🔹 Usabilidade
+
+Acesso rápido
+
+Clique em cada card deve abrir a lista filtrada (ex: tocar em “11 Em Andamento” → ir direto para ordens em andamento).
+
+Ícones menores ou no canto, texto mais centralizado.
+
+Modo claro/escuro
+
+Dashboard em dark mode é muito útil para apps de gestão, menos cansativo à noite.
+
+🔹 Estética
+
+Espaçamento e alinhamento
+
+Mais “respiro” entre cards. Eles hoje parecem muito próximos.
+
+Arredondar cantos em todos os cards no mesmo padrão (pode ser 12px ou 16px).
+
+Tipografia
+
+Use variações de peso (ex: números em bold e descrições em regular).
+
+Destaque números grandes, pois são os mais importantes.
+
+📌 Resumindo:
+
+Use cores padronizadas por categoria.
+
+Substitua listas por gráficos visuais.
+
+Mostre indicadores mais relevantes (pendente, mês atual, % crescimento).
+
+Melhore a navegação por cliques nos cards.
+
+Trabalhe com dark mode e tipografia hierárquica.

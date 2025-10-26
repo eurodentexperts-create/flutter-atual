@@ -556,7 +556,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   ],
                 ],
               ),
-              AppSpacing.vGapMd,
+              const SizedBox(height: 12),
             ],
 
             // AW Count (only for 'granizo' and admin)
@@ -572,7 +572,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
-              AppSpacing.vGapMd,
+              const SizedBox(height: 12),
             ],
 
             // Técnico Responsável
@@ -605,7 +605,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 enabled: false,
                 style: const TextStyle(color: Colors.grey),
               ),
-            AppSpacing.vGapMd,
+            const SizedBox(height: 12),
 
             // Valor do Serviço
             TextFormField(
@@ -617,7 +617,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
-            AppSpacing.vGapMd,
+            const SizedBox(height: 12),
 
             // Valor Admin (only for admin)
             if (isAdmin) ...[
@@ -630,7 +630,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
-              AppSpacing.vGapMd,
+              const SizedBox(height: 12),
             ],
 
             // Images Section

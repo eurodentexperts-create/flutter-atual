@@ -512,6 +512,101 @@ class AppLocalizations {
       'clients_deleted_success': 'Cliente excluído com sucesso',
       'clients_please_enter_name': 'Por favor, insira o nome',
       'clients_please_enter_location': 'Por favor, insira a localização',
+      
+      // Reports Module - Navigation
+      'reports': 'Relatórios',
+      'reports_analytics': 'Analytics',
+      'reports_detailed': 'Detalhado',
+      'reports_audit': 'Auditoria',
+      
+      // Reports Module - Periods
+      'period_week': 'Semana',
+      'period_month': 'Mês',
+      'period_quarter': 'Trimestre',
+      'period_year': 'Ano',
+      'period_custom': 'Personalizado',
+      
+      // Reports Module - KPIs
+      'kpi_total_orders': 'Total de Ordens',
+      'kpi_total_revenue': 'Receita Total',
+      'kpi_completion_rate': 'Taxa de Conclusão',
+      'kpi_avg_service_time': 'Tempo Médio',
+      'kpi_client_satisfaction': 'Satisfação',
+      'kpi_top_service': 'Serviço Principal',
+      'kpi_top_technician': 'Top Técnico',
+      'kpi_top_client': 'Top Cliente',
+      
+      // Reports Module - Charts
+      'chart_revenue_evolution': 'Evolução da Receita',
+      'chart_service_distribution': 'Distribuição de Serviços',
+      'chart_technician_performance': 'Performance dos Técnicos',
+      'chart_trends': 'Tendências',
+      
+      // Reports Module - Actions
+      'export_pdf': 'Exportar PDF',
+      'export_excel': 'Exportar Excel',
+      'refresh_data': 'Atualizar Dados',
+      'apply_filters': 'Aplicar Filtros',
+      'reset_filters': 'Limpar Filtros',
+      
+      // Reports Module - Detailed Reports
+      'tab_services': 'Serviços',
+      'tab_financials': 'Financeiro',
+      'tab_clients_report': 'Clientes',
+      'tab_technicians': 'Técnicos',
+      'report_summary': 'Resumo do Relatório',
+      'avg_order_value': 'Valor Médio',
+      'total_items': 'Total de Itens',
+      'date_range': 'Período',
+      'select_technicians': 'Selecionar Técnicos',
+      'select_clients': 'Selecionar Clientes',
+      'select_service_types': 'Selecionar Tipos',
+      'select_statuses': 'Selecionar Status',
+      'min_value': 'Valor Mínimo',
+      'max_value': 'Valor Máximo',
+      'sort_by': 'Ordenar Por',
+      'sort_order_asc': 'Crescente',
+      'sort_order_desc': 'Decrescente',
+      
+      // Reports Module - Audit Trail
+      'audit_timeline': 'Linha do Tempo',
+      'audit_statistics': 'Estatísticas',
+      'audit_critical': 'Eventos Críticos',
+      'entity_type': 'Tipo de Entidade',
+      'action_type': 'Tipo de Ação',
+      'user_filter': 'Usuário',
+      'show_critical_only': 'Somente Críticos',
+      'total_logs': 'Total de Logs',
+      'today_logs': 'Logs de Hoje',
+      'week_logs': 'Logs da Semana',
+      'critical_actions': 'Ações Críticas',
+      
+      // Reports Module - Entity Types
+      'entity_service_order': 'Ordem de Serviço',
+      'entity_budget': 'Orçamento',
+      'entity_client': 'Cliente',
+      'entity_user': 'Usuário',
+      'entity_payment_request': 'Solicitação de Pagamento',
+      'entity_financial_record': 'Registro Financeiro',
+      'entity_system': 'Sistema',
+      
+      // Reports Module - Actions
+      'action_created': 'Criado',
+      'action_updated': 'Atualizado',
+      'action_deleted': 'Excluído',
+      'action_status_changed': 'Status Alterado',
+      'action_approved': 'Aprovado',
+      'action_rejected': 'Rejeitado',
+      'action_login': 'Login',
+      'action_logout': 'Logout',
+      
+      // Reports Module - Messages
+      'no_data_available': 'Nenhum dado disponível',
+      'loading_reports': 'Carregando relatórios...',
+      'generating_pdf': 'Gerando PDF...',
+      'generating_excel': 'Gerando Excel...',
+      'export_success': 'Exportação concluída com sucesso',
+      'export_error': 'Erro ao exportar',
     },
     'de_DE': {
       // Navigation
@@ -1011,6 +1106,101 @@ class AppLocalizations {
       'clients_deleted_success': 'Kunde erfolgreich gelöscht',
       'clients_please_enter_name': 'Bitte geben Sie den Namen ein',
       'clients_please_enter_location': 'Bitte geben Sie den Standort ein',
+      
+      // Reports Module - Navigation
+      'reports': 'Berichte',
+      'reports_analytics': 'Analytics',
+      'reports_detailed': 'Detailliert',
+      'reports_audit': 'Audit',
+      
+      // Reports Module - Periods
+      'period_week': 'Woche',
+      'period_month': 'Monat',
+      'period_quarter': 'Quartal',
+      'period_year': 'Jahr',
+      'period_custom': 'Benutzerdefiniert',
+      
+      // Reports Module - KPIs
+      'kpi_total_orders': 'Gesamtaufträge',
+      'kpi_total_revenue': 'Gesamtumsatz',
+      'kpi_completion_rate': 'Abschlussrate',
+      'kpi_avg_service_time': 'Durchschn. Zeit',
+      'kpi_client_satisfaction': 'Zufriedenheit',
+      'kpi_top_service': 'Top Service',
+      'kpi_top_technician': 'Top Techniker',
+      'kpi_top_client': 'Top Kunde',
+      
+      // Reports Module - Charts
+      'chart_revenue_evolution': 'Umsatzentwicklung',
+      'chart_service_distribution': 'Serviceverteilung',
+      'chart_technician_performance': 'Technikerleistung',
+      'chart_trends': 'Trends',
+      
+      // Reports Module - Actions
+      'export_pdf': 'PDF Exportieren',
+      'export_excel': 'Excel Exportieren',
+      'refresh_data': 'Daten Aktualisieren',
+      'apply_filters': 'Filter Anwenden',
+      'reset_filters': 'Filter Zurücksetzen',
+      
+      // Reports Module - Detailed Reports
+      'tab_services': 'Services',
+      'tab_financials': 'Finanzen',
+      'tab_clients_report': 'Kunden',
+      'tab_technicians': 'Techniker',
+      'report_summary': 'Berichtszusammenfassung',
+      'avg_order_value': 'Durchschn. Auftragswert',
+      'total_items': 'Gesamtartikel',
+      'date_range': 'Zeitraum',
+      'select_technicians': 'Techniker Auswählen',
+      'select_clients': 'Kunden Auswählen',
+      'select_service_types': 'Typen Auswählen',
+      'select_statuses': 'Status Auswählen',
+      'min_value': 'Mindestwert',
+      'max_value': 'Höchstwert',
+      'sort_by': 'Sortieren Nach',
+      'sort_order_asc': 'Aufsteigend',
+      'sort_order_desc': 'Absteigend',
+      
+      // Reports Module - Audit Trail
+      'audit_timeline': 'Zeitleiste',
+      'audit_statistics': 'Statistiken',
+      'audit_critical': 'Kritische Ereignisse',
+      'entity_type': 'Entitätstyp',
+      'action_type': 'Aktionstyp',
+      'user_filter': 'Benutzer',
+      'show_critical_only': 'Nur Kritische',
+      'total_logs': 'Gesamt Logs',
+      'today_logs': 'Heute Logs',
+      'week_logs': 'Woche Logs',
+      'critical_actions': 'Kritische Aktionen',
+      
+      // Reports Module - Entity Types
+      'entity_service_order': 'Auftrag',
+      'entity_budget': 'Angebot',
+      'entity_client': 'Kunde',
+      'entity_user': 'Benutzer',
+      'entity_payment_request': 'Zahlungsanfrage',
+      'entity_financial_record': 'Finanzdatensatz',
+      'entity_system': 'System',
+      
+      // Reports Module - Actions
+      'action_created': 'Erstellt',
+      'action_updated': 'Aktualisiert',
+      'action_deleted': 'Gelöscht',
+      'action_status_changed': 'Status Geändert',
+      'action_approved': 'Genehmigt',
+      'action_rejected': 'Abgelehnt',
+      'action_login': 'Anmelden',
+      'action_logout': 'Abmelden',
+      
+      // Reports Module - Messages
+      'no_data_available': 'Keine Daten verfügbar',
+      'loading_reports': 'Berichte Laden...',
+      'generating_pdf': 'PDF Wird Generiert...',
+      'generating_excel': 'Excel Wird Generiert...',
+      'export_success': 'Export Erfolgreich Abgeschlossen',
+      'export_error': 'Fehler Beim Exportieren',
     },
     'es_ES': {
       // Navigation
@@ -1510,6 +1700,101 @@ class AppLocalizations {
       'clients_deleted_success': 'Cliente eliminado con éxito',
       'clients_please_enter_name': 'Por favor, ingrese el nombre',
       'clients_please_enter_location': 'Por favor, ingrese la ubicación',
+      
+      // Reports Module - Navigation
+      'reports': 'Informes',
+      'reports_analytics': 'Analytics',
+      'reports_detailed': 'Detallado',
+      'reports_audit': 'Auditoría',
+      
+      // Reports Module - Periods
+      'period_week': 'Semana',
+      'period_month': 'Mes',
+      'period_quarter': 'Trimestre',
+      'period_year': 'Año',
+      'period_custom': 'Personalizado',
+      
+      // Reports Module - KPIs
+      'kpi_total_orders': 'Total de Órdenes',
+      'kpi_total_revenue': 'Ingresos Totales',
+      'kpi_completion_rate': 'Tasa de Finalización',
+      'kpi_avg_service_time': 'Tiempo Promedio',
+      'kpi_client_satisfaction': 'Satisfacción',
+      'kpi_top_service': 'Servicio Principal',
+      'kpi_top_technician': 'Top Técnico',
+      'kpi_top_client': 'Top Cliente',
+      
+      // Reports Module - Charts
+      'chart_revenue_evolution': 'Evolución de Ingresos',
+      'chart_service_distribution': 'Distribución de Servicios',
+      'chart_technician_performance': 'Rendimiento de Técnicos',
+      'chart_trends': 'Tendencias',
+      
+      // Reports Module - Actions
+      'export_pdf': 'Exportar PDF',
+      'export_excel': 'Exportar Excel',
+      'refresh_data': 'Actualizar Datos',
+      'apply_filters': 'Aplicar Filtros',
+      'reset_filters': 'Limpiar Filtros',
+      
+      // Reports Module - Detailed Reports
+      'tab_services': 'Servicios',
+      'tab_financials': 'Financiero',
+      'tab_clients_report': 'Clientes',
+      'tab_technicians': 'Técnicos',
+      'report_summary': 'Resumen del Informe',
+      'avg_order_value': 'Valor Promedio',
+      'total_items': 'Total de Elementos',
+      'date_range': 'Período',
+      'select_technicians': 'Seleccionar Técnicos',
+      'select_clients': 'Seleccionar Clientes',
+      'select_service_types': 'Seleccionar Tipos',
+      'select_statuses': 'Seleccionar Estados',
+      'min_value': 'Valor Mínimo',
+      'max_value': 'Valor Máximo',
+      'sort_by': 'Ordenar Por',
+      'sort_order_asc': 'Ascendente',
+      'sort_order_desc': 'Descendente',
+      
+      // Reports Module - Audit Trail
+      'audit_timeline': 'Línea de Tiempo',
+      'audit_statistics': 'Estadísticas',
+      'audit_critical': 'Eventos Críticos',
+      'entity_type': 'Tipo de Entidad',
+      'action_type': 'Tipo de Acción',
+      'user_filter': 'Usuario',
+      'show_critical_only': 'Solo Críticos',
+      'total_logs': 'Total de Registros',
+      'today_logs': 'Registros de Hoy',
+      'week_logs': 'Registros de la Semana',
+      'critical_actions': 'Acciones Críticas',
+      
+      // Reports Module - Entity Types
+      'entity_service_order': 'Orden de Servicio',
+      'entity_budget': 'Presupuesto',
+      'entity_client': 'Cliente',
+      'entity_user': 'Usuario',
+      'entity_payment_request': 'Solicitud de Pago',
+      'entity_financial_record': 'Registro Financiero',
+      'entity_system': 'Sistema',
+      
+      // Reports Module - Actions
+      'action_created': 'Creado',
+      'action_updated': 'Actualizado',
+      'action_deleted': 'Eliminado',
+      'action_status_changed': 'Estado Cambiado',
+      'action_approved': 'Aprobado',
+      'action_rejected': 'Rechazado',
+      'action_login': 'Iniciar Sesión',
+      'action_logout': 'Cerrar Sesión',
+      
+      // Reports Module - Messages
+      'no_data_available': 'No hay datos disponibles',
+      'loading_reports': 'Cargando informes...',
+      'generating_pdf': 'Generando PDF...',
+      'generating_excel': 'Generando Excel...',
+      'export_success': 'Exportación completada con éxito',
+      'export_error': 'Error al exportar',
     },
   };
 

@@ -5,6 +5,7 @@ import '../providers/invoice_provider.dart';
 import '../models/invoice.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
+import '../widgets/skeleton_loading.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});
@@ -71,7 +72,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             child: Consumer<InvoiceProvider>(
               builder: (context, provider, child) {
                 if (provider.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return SkeletonLoading.list(itemCount: 5);
                 }
 
                 final invoices = provider.paginatedInvoices;
@@ -252,30 +253,33 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     if (invoice.canEdit)
                       ElevatedButton.icon(
                         onPressed: () => _showEditInvoiceDialog(context, invoice),
-                        icon: const Icon(Icons.edit, size: 16),
+                        icon: const Icon(Icons.edit, size: 24),
                         label: Text(loc.translate('edit')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
+                          minimumSize: const Size(48, 48),
                         ),
                       ),
                     ElevatedButton.icon(
                       onPressed: () => _handleDownloadPdf(context, invoice),
-                      icon: const Icon(Icons.download, size: 16),
+                      icon: const Icon(Icons.download, size: 24),
                       label: Text(loc.translate('download_pdf_action')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
+                        minimumSize: const Size(48, 48),
                       ),
                     ),
                     if (invoice.canCancel)
                       ElevatedButton.icon(
                         onPressed: () => _handleCancelInvoice(context, invoice),
-                        icon: const Icon(Icons.cancel, size: 16),
+                        icon: const Icon(Icons.cancel, size: 24),
                         label: Text(loc.translate('cancel_invoice_action')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
+                          minimumSize: const Size(48, 48),
                         ),
                       ),
                   ],

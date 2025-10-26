@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../models/schedule.dart';
 import '../utils/app_localizations.dart';
 import '../utils/json_helper.dart';
+import '../widgets/skeleton_loading.dart';
 
 class SchedulingScreen extends StatefulWidget {
   const SchedulingScreen({super.key});
@@ -283,7 +284,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
             // Schedules for selected day
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? SkeletonLoading.list(itemCount: 5)
                   : _buildSchedulesList(),
             ),
           ],
@@ -375,25 +376,25 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                             children: [
                               ElevatedButton.icon(
                                 onPressed: () => _updateScheduleStatus(schedule.id, 'confirmed'),
-                                icon: const Icon(Icons.check, size: 16),
+                                icon: const Icon(Icons.check, size: 24),
                                 label: Text(loc.translate('scheduling_confirm_schedule')),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.green,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  minimumSize: const Size(0, 32),
+                                  minimumSize: const Size(48, 48),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               ElevatedButton.icon(
                                 onPressed: () => _updateScheduleStatus(schedule.id, 'cancelled'),
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: const Icon(Icons.close, size: 24),
                                 label: Text(loc.translate('scheduling_cancel_schedule')),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.red,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  minimumSize: const Size(0, 32),
+                                  minimumSize: const Size(48, 48),
                                 ),
                               ),
                             ],

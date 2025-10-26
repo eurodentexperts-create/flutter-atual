@@ -11,6 +11,7 @@ import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../utils/service_order_utils.dart';
 import '../widgets/service_order_filters.dart';
+import '../widgets/skeleton_loading.dart';
 import 'service_order_details_screen.dart';
 import 'add_service_order_screen.dart';
 
@@ -312,7 +313,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                 // Order list
                 Expanded(
                   child: serviceOrderProvider.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? SkeletonLoading.list(itemCount: 5)
                       : filteredOrders.isEmpty
                           ? Center(
                               child: Column(

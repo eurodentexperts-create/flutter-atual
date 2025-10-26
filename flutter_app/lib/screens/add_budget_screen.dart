@@ -286,18 +286,22 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 children: [
                   const Icon(Icons.directions_car, size: 40, color: Colors.grey),
                   const SizedBox(height: 8),
-                  const Text('Imagem do Veículo', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+                  const Text('Imagem do Veículo', textAlign: TextAlign.center, style: TextStyle(fontSize: 14)),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.camera_alt, size: 20),
+                        icon: const Icon(Icons.camera_alt, size: 24),
                         onPressed: _takeVehiclePhoto,
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.photo_library, size: 20),
+                        icon: const Icon(Icons.photo_library, size: 24),
                         onPressed: _pickVehicleImage,
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
                       ),
                     ],
                   ),
@@ -316,7 +320,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
         border: Border.all(color: Colors.grey[300]!),
         borderRadius: BorderRadius.circular(8),
       ),
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -324,7 +328,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           // Part name
           Text(
             partLabel,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -340,7 +344,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                   Text(
                     type['label'],
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: type['color'],
                     ),
@@ -356,7 +360,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       ),
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 11),
+                      style: const TextStyle(fontSize: 13),
                       onChanged: (value) => _updateDamage(partKey, type['value'], value),
                     ),
                   ),
@@ -378,19 +382,18 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    width: 12,
-                    height: 12,
+                    width: 24,
+                    height: 24,
                     child: Checkbox(
                       value: isChecked,
                       onChanged: (value) => _updateMaterial(partKey, material['key'], value ?? false),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
                     ),
                   ),
-                  const SizedBox(width: 2),
+                  const SizedBox(width: 4),
                   Text(
                     material['key'], 
-                    style: const TextStyle(fontSize: 8, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
               );
@@ -567,11 +570,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Materiais Especiais:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                          const SizedBox(height: 4),
-                          const Text('(A) = Alumínio (+25%)', style: TextStyle(fontSize: 11)),
-                          const Text('(K) = Cola (+30%)', style: TextStyle(fontSize: 11)),
-                          const Text('(P) = Pintura', style: TextStyle(fontSize: 11)),
+                          const Text('Materiais Especiais:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          const SizedBox(height: 6),
+                          const Text('(A) = Alumínio (+25%)', style: TextStyle(fontSize: 13)),
+                          const Text('(K) = Cola (+30%)', style: TextStyle(fontSize: 13)),
+                          const Text('(P) = Pintura', style: TextStyle(fontSize: 13)),
                         ],
                       ),
                     ),

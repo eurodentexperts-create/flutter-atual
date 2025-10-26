@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/loading_widget.dart';
+import '../widgets/skeleton_loading.dart';
 
 class PaymentManagementScreen extends StatefulWidget {
   const PaymentManagementScreen({super.key});
@@ -529,7 +530,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
         appBar: AppBar(
           title: Text(loc.translate('payment_management')),
         ),
-        body: const LoadingWidget(),
+        body: SkeletonLoading.list(itemCount: 5),
       );
     }
     
@@ -972,11 +973,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () => _approveRequest(request.id),
-                            icon: const Icon(Icons.check, size: 16),
+                            icon: const Icon(Icons.check, size: 24),
                             label: Text(loc.translate('approve_request')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                               foregroundColor: Colors.white,
+                              minimumSize: const Size(48, 48),
                             ),
                           ),
                         ),
@@ -987,11 +989,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                             onPressed: () {
                               _showRejectDialog(request.id);
                             },
-                            icon: const Icon(Icons.close, size: 16),
+                            icon: const Icon(Icons.close, size: 24),
                             label: Text(loc.translate('reject_request')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.red,
                               foregroundColor: Colors.white,
+                              minimumSize: const Size(48, 48),
                             ),
                           ),
                         ),
@@ -999,11 +1002,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () => _invoiceRequest(request.id),
-                            icon: const Icon(Icons.receipt, size: 16),
+                            icon: const Icon(Icons.receipt, size: 24),
                             label: Text(loc.translate('invoice_request')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple,
                               foregroundColor: Colors.white,
+                              minimumSize: const Size(48, 48),
                             ),
                           ),
                         ),
@@ -1011,11 +1015,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: () => _payRequest(request.id),
-                            icon: const Icon(Icons.payments, size: 16),
+                            icon: const Icon(Icons.payments, size: 24),
                             label: Text(loc.translate('pay_request')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue,
                               foregroundColor: Colors.white,
+                              minimumSize: const Size(48, 48),
                             ),
                           ),
                         ),

@@ -5,6 +5,7 @@ import '../providers/client_provider.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_localizations.dart';
+import '../widgets/skeleton_loading.dart';
 import 'client_details_screen.dart';
 
 class ClientsScreen extends StatefulWidget {
@@ -286,7 +287,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 // Client list
                 Expanded(
                   child: clientProvider.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? SkeletonLoading.list(itemCount: 5)
                       : filteredClients.isEmpty
                           ? Center(
                               child: Column(
@@ -473,14 +474,18 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit, size: 20),
+                        icon: const Icon(Icons.edit, size: 24),
                         onPressed: () => _showClientDialog(client: client),
                         tooltip: localizations.translate('edit'),
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, size: 20, color: Colors.red),
+                        icon: const Icon(Icons.delete, size: 24, color: Colors.red),
                         onPressed: () => _deleteClient(client),
                         tooltip: localizations.translate('delete'),
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
                       ),
                     ],
                   ),

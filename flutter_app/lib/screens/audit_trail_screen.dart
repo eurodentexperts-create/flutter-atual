@@ -9,6 +9,7 @@ import '../services/api_service.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_localizations.dart';
+import '../widgets/skeleton_loading.dart';
 
 class AuditTrailScreen extends StatefulWidget {
   const AuditTrailScreen({Key? key}) : super(key: key);
@@ -330,7 +331,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
 
   Widget _buildStatisticsCards(BuildContext context, AppLocalizations loc) {
     if (_isLoadingSummary) {
-      return const Center(child: CircularProgressIndicator());
+      return SkeletonLoading.list(itemCount: 4);
     }
 
     if (_summaryError != null) {
@@ -661,12 +662,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
 
   Widget _buildTimelineSection(BuildContext context, AppLocalizations loc) {
     if (_isLoadingLogs) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return SkeletonLoading.list(itemCount: 5);
     }
 
     if (_logsError != null) {

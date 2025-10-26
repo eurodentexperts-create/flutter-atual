@@ -11,6 +11,7 @@ import '../utils/budget_utils.dart';
 import '../utils/toast_utils.dart';
 import '../utils/budget_pdf_generator.dart';
 import '../widgets/budget_filters.dart';
+import '../widgets/skeleton_loading.dart';
 import 'budget_details_screen.dart';
 import 'add_budget_screen.dart';
 
@@ -323,7 +324,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 // Budget list
                 Expanded(
                   child: budgetProvider.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? SkeletonLoading.list(itemCount: 5)
                       : filteredBudgets.isEmpty
                           ? Center(
                               child: Column(
@@ -608,10 +609,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         }
                       });
                     },
-                    icon: const Icon(Icons.visibility, size: 18),
+                    icon: const Icon(Icons.visibility, size: 24),
                     label: const Text('Ver Detalhes'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
+                      minimumSize: const Size(48, 48),
                     ),
                   ),
                 ),
@@ -619,10 +621,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _handleDownloadPDF(context, budget),
-                    icon: const Icon(Icons.picture_as_pdf, size: 18),
+                    icon: const Icon(Icons.picture_as_pdf, size: 24),
                     label: const Text('Download PDF'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.destructive,
+                      minimumSize: const Size(48, 48),
                     ),
                   ),
                 ),

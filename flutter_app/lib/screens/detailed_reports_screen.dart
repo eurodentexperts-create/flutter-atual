@@ -11,6 +11,7 @@ import '../models/client.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_localizations.dart';
+import '../widgets/skeleton_loading.dart';
 
 class DetailedReportsScreen extends StatefulWidget {
   const DetailedReportsScreen({Key? key}) : super(key: key);
@@ -1398,7 +1399,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading.list(itemCount: 5)
           : _errorMessage != null
               ? Center(
                   child: Column(
@@ -1439,8 +1440,10 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                       actions: [
                         IconButton(
                           onPressed: _showFiltersDialog,
-                          icon: const Icon(Icons.filter_list, size: 22),
+                          icon: const Icon(Icons.filter_list, size: 24),
                           tooltip: loc?.translate('filters') ?? 'Filtros',
+                          iconSize: 24,
+                          padding: const EdgeInsets.all(12),
                         ),
                         if (_isExporting)
                           const Padding(
@@ -1457,8 +1460,10 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                         else
                           IconButton(
                             onPressed: _exportToExcel,
-                            icon: const Icon(Icons.file_download, size: 22),
+                            icon: const Icon(Icons.file_download, size: 24),
                             tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
+                            iconSize: 24,
+                            padding: const EdgeInsets.all(12),
                           ),
                       ],
                       bottom: TabBar(

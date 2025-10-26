@@ -75,12 +75,12 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             icon: CircleAvatar(
-              radius: 16,
+              radius: 18,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
               child: Text(
                 user?.name.substring(0, 1).toUpperCase() ?? 'U',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 ),
@@ -88,6 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             onPressed: () => _handleLogout(),
             tooltip: 'Sair',
+            iconSize: 36,
+            padding: const EdgeInsets.all(6),
           ),
         ],
       ),

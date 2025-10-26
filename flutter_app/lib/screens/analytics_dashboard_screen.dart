@@ -309,7 +309,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 loc.translate('report_period_week'),
                 style: const TextStyle(fontSize: 12),
               ),
-              icon: const Icon(Icons.calendar_view_week, size: 16),
+              icon: const Icon(Icons.calendar_view_week, size: 20),
             ),
             ButtonSegment(
               value: 'month',
@@ -317,7 +317,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 loc.translate('report_period_month'),
                 style: const TextStyle(fontSize: 12),
               ),
-              icon: const Icon(Icons.calendar_month, size: 16),
+              icon: const Icon(Icons.calendar_month, size: 20),
             ),
             ButtonSegment(
               value: 'quarter',
@@ -325,7 +325,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 loc.translate('report_period_quarter'),
                 style: const TextStyle(fontSize: 12),
               ),
-              icon: const Icon(Icons.date_range, size: 16),
+              icon: const Icon(Icons.date_range, size: 20),
             ),
             ButtonSegment(
               value: 'year',
@@ -333,7 +333,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 loc.translate('report_period_year'),
                 style: const TextStyle(fontSize: 12),
               ),
-              icon: const Icon(Icons.calendar_today, size: 16),
+              icon: const Icon(Icons.calendar_today, size: 20),
             ),
           ],
           selected: {_selectedPeriod},

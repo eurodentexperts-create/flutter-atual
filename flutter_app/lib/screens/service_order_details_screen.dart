@@ -379,11 +379,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
             if (userRole != 'manager')
               ElevatedButton.icon(
                 onPressed: _showStatusDialog,
-                icon: const Icon(Icons.swap_horiz, size: 18),
+                icon: const Icon(Icons.swap_horiz, size: 24),
                 label: const Text('Alterar'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: statusColor,
                   foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48),
                 ),
               ),
           ],

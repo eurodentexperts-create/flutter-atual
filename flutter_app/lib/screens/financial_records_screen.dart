@@ -6,6 +6,7 @@ import '../models/financial_record.dart';
 import '../services/api_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
+import '../widgets/skeleton_loading.dart';
 
 class FinancialRecordsScreen extends StatefulWidget {
   const FinancialRecordsScreen({super.key});
@@ -581,7 +582,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading.list(itemCount: 5)
           : TabBarView(
               controller: _tabController,
               children: [

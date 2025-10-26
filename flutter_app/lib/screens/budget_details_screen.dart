@@ -325,10 +325,11 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                       if (userRole != 'manager')
                                         ElevatedButton.icon(
                                           onPressed: _showStatusDialog,
-                                          icon: const Icon(Icons.swap_horiz, size: 18),
+                                          icon: const Icon(Icons.swap_horiz, size: 24),
                                           label: const Text('Alterar'),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: _getStatusColor(_budget!.status),
+                                            minimumSize: const Size(48, 48),
                                           ),
                                         ),
                                     ],

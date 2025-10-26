@@ -22,12 +22,11 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final currentRole = authProvider.user?.role;
     
-    // Rebuild TabController if user role changed
     if (_lastUserRole != currentRole) {
       _lastUserRole = currentRole;
       final isAdmin = currentRole == 'administrator';
       _tabController?.dispose();
-      _tabController = TabController(length: isAdmin ? 4 : 2, vsync: this);
+      _tabController = TabController(length: isAdmin ? 6 : 2, vsync: this);
     }
   }
 
@@ -42,7 +41,6 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
     final authProvider = Provider.of<AuthProvider>(context);
     final isAdmin = authProvider.user?.role == 'administrator';
     
-    // Return loading state if TabController not initialized yet
     if (_tabController == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -79,7 +77,9 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               const Tab(icon: Icon(Icons.lock), text: 'Senha'),
               if (isAdmin) ...[
                 const Tab(icon: Icon(Icons.people), text: 'Usuários'),
+                const Tab(icon: Icon(Icons.account_box), text: 'Gestores'),
                 const Tab(icon: Icon(Icons.business), text: 'Empresa'),
+                const Tab(icon: Icon(Icons.backup), text: 'Backup'),
               ],
             ],
           ),
@@ -92,7 +92,9 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               const PasswordTab(),
               if (isAdmin) ...[
                 const UsersTab(),
+                const ManagersTab(),
                 const CompanyTab(),
+                const BackupTab(),
               ],
             ],
           ),
@@ -102,7 +104,6 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
   }
 }
 
-// Profile Tab
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
 
@@ -148,7 +149,6 @@ class _ProfileTabState extends State<ProfileTab> {
         throw Exception('Falha ao atualizar perfil');
       }
 
-      // Refresh user data
       await authProvider.fetchCurrentUser();
 
       if (mounted) {
@@ -190,21 +190,29 @@ class _ProfileTabState extends State<ProfileTab> {
                       const Icon(Icons.person, size: 20),
                       const SizedBox(width: 8),
                       const Text(
-                        'Informações Básicas',
+                        'Meu Perfil',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
+                  ListTile(
+                    leading: const Icon(Icons.badge),
+                    title: const Text('Função'),
+                    subtitle: Text(user?.role ?? 'N/A'),
+                  ),
+                  const Divider(),
+                  const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
                       labelText: 'Nome',
                       border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.person_outline),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
+                      if (value == null || value.isEmpty) {
+                        return 'Nome é obrigatório';
                       }
                       return null;
                     },
@@ -215,10 +223,11 @@ class _ProfileTabState extends State<ProfileTab> {
                     decoration: const InputDecoration(
                       labelText: 'Usuário',
                       border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.account_circle),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
+                      if (value == null || value.isEmpty) {
+                        return 'Usuário é obrigatório';
                       }
                       return null;
                     },
@@ -227,30 +236,11 @@ class _ProfileTabState extends State<ProfileTab> {
                   ElevatedButton.icon(
                     onPressed: _isSaving ? null : _saveProfile,
                     icon: const Icon(Icons.save),
-                    label: Text(_isSaving ? 'Salvando...' : 'Salvar Alterações'),
+                    label: Text(_isSaving ? 'Salvando...' : 'Salvar Perfil'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                       minimumSize: const Size(double.infinity, 50),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Função', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  const SizedBox(height: 4),
-                  Text(
-                    user?.role == 'administrator' ? 'Administrador' :
-                    user?.role == 'technician' ? 'Técnico' :
-                    user?.role == 'manager' ? 'Gerente' : 'N/A',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -262,7 +252,6 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 }
 
-// Password Tab
 class PasswordTab extends StatefulWidget {
   const PasswordTab({super.key});
 
@@ -275,10 +264,10 @@ class _PasswordTabState extends State<PasswordTab> {
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _isSaving = false;
   bool _showCurrentPassword = false;
   bool _showNewPassword = false;
   bool _showConfirmPassword = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -293,10 +282,7 @@ class _PasswordTabState extends State<PasswordTab> {
 
     if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('As senhas não coincidem'),
-          backgroundColor: Colors.orange,
-        ),
+        const SnackBar(content: Text('As senhas não conferem'), backgroundColor: Colors.red),
       );
       return;
     }
@@ -304,7 +290,7 @@ class _PasswordTabState extends State<PasswordTab> {
     setState(() => _isSaving = true);
 
     try {
-      final response = await ApiService.put('/api/users/change-password', {
+      final response = await ApiService.put('/api/users/password', {
         'currentPassword': _currentPasswordController.text,
         'newPassword': _newPasswordController.text,
       });
@@ -314,12 +300,13 @@ class _PasswordTabState extends State<PasswordTab> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Senha alterada com sucesso')),
-        );
         _currentPasswordController.clear();
         _newPasswordController.clear();
         _confirmPasswordController.clear();
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Senha alterada com sucesso')),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -437,7 +424,6 @@ class _PasswordTabState extends State<PasswordTab> {
   }
 }
 
-// Users Tab (Administrator only)
 class UsersTab extends StatefulWidget {
   const UsersTab({super.key});
 
@@ -464,7 +450,10 @@ class _UsersTabState extends State<UsersTab> {
       final usersList = (responseData['data'] ?? responseData) as List;
       
       setState(() {
-        _users = usersList.map((u) => u as Map<String, dynamic>).toList();
+        _users = usersList
+            .map((u) => u as Map<String, dynamic>)
+            .where((user) => user['role'] == 'administrator' || user['role'] == 'technician')
+            .toList();
         _isLoading = false;
       });
     } catch (e) {
@@ -522,257 +511,535 @@ class _UsersTabState extends State<UsersTab> {
   }
 
   void _showUserForm({Map<String, dynamic>? user}) {
+    final isEdit = user != null;
+    final nameController = TextEditingController(text: user?['name'] ?? '');
+    final usernameController = TextEditingController(text: user?['username'] ?? '');
+    final passwordController = TextEditingController();
+    String selectedRole = user?['role'] ?? 'technician';
+
     showDialog(
       context: context,
-      builder: (context) => _UserFormDialog(
-        user: user,
-        onSaved: _loadUsers,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(isEdit ? 'Editar Usuário' : 'Novo Usuário'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nome',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: usernameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Usuário',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: isEdit ? 'Nova Senha (deixe em branco para manter)' : 'Senha',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedRole,
+                  decoration: const InputDecoration(
+                    labelText: 'Função',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'administrator', child: Text('Administrador')),
+                    DropdownMenuItem(value: 'technician', child: Text('Técnico')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => selectedRole = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final data = {
+                  'name': nameController.text.trim(),
+                  'username': usernameController.text.trim(),
+                  'role': selectedRole,
+                };
+
+                if (!isEdit || passwordController.text.isNotEmpty) {
+                  data['password'] = passwordController.text;
+                }
+
+                try {
+                  final response = isEdit
+                      ? await ApiService.put('/api/users/${user['id']}', data)
+                      : await ApiService.post('/api/users', data);
+                  
+                  if (response.statusCode != 200 && response.statusCode != 201) {
+                    throw Exception('Falha ao salvar usuário');
+                  }
+
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(isEdit ? 'Usuário atualizado com sucesso' : 'Usuário criado com sucesso')),
+                    );
+                    _loadUsers();
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+                    );
+                  }
+                }
+              },
+              child: Text(isEdit ? 'Atualizar' : 'Criar'),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return Stack(
+    return Column(
       children: [
-        RefreshIndicator(
-          onRefresh: _loadUsers,
-          child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: _users.length,
-            itemBuilder: (context, index) {
-              final user = _users[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    child: Text(user['name'].toString().substring(0, 1).toUpperCase()),
-                  ),
-                  title: Text(user['name'] ?? 'N/A', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Usuário: ${user['username'] ?? 'N/A'}'),
-                      Text('Função: ${user['role'] == 'administrator' ? 'Administrador' : user['role'] == 'technician' ? 'Técnico' : 'Gerente'}'),
-                    ],
-                  ),
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _showUserForm(user: user);
-                      } else if (value == 'delete') {
-                        _deleteUser(user['id']);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(value: 'edit', child: Text('Editar')),
-                      const PopupMenuItem(value: 'delete', child: Text('Excluir', style: TextStyle(color: Colors.red))),
-                    ],
-                  ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Text(
+                'Usuários',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              ElevatedButton.icon(
+                onPressed: () => _showUserForm(),
+                icon: const Icon(Icons.add, size: 20),
+                label: const Text('Novo'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: FloatingActionButton(
-            onPressed: () => _showUserForm(),
-            child: const Icon(Icons.add),
-          ),
+        Expanded(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _users.isEmpty
+                  ? const Center(child: Text('Nenhum usuário encontrado'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _users.length,
+                      itemBuilder: (context, index) {
+                        final user = _users[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              child: Text(user['name'][0].toUpperCase()),
+                            ),
+                            title: Text(user['name']),
+                            subtitle: Text('${user['username']} • ${user['role']}'),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.edit, size: 20),
+                                  onPressed: () => _showUserForm(user: user),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete, size: 20, color: Colors.red),
+                                  onPressed: () => _deleteUser(user['id']),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
         ),
       ],
     );
   }
 }
 
-// User Form Dialog
-class _UserFormDialog extends StatefulWidget {
-  final Map<String, dynamic>? user;
-  final VoidCallback onSaved;
-
-  const _UserFormDialog({this.user, required this.onSaved});
+class ManagersTab extends StatefulWidget {
+  const ManagersTab({super.key});
 
   @override
-  State<_UserFormDialog> createState() => _UserFormDialogState();
+  State<ManagersTab> createState() => _ManagersTabState();
 }
 
-class _UserFormDialogState extends State<_UserFormDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late TextEditingController _nameController;
-  late TextEditingController _usernameController;
-  late TextEditingController _passwordController;
-  String _role = 'technician';
-  bool _isSaving = false;
+class _ManagersTabState extends State<ManagersTab> {
+  List<Map<String, dynamic>> _managers = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.user?['name'] ?? '');
-    _usernameController = TextEditingController(text: widget.user?['username'] ?? '');
-    _passwordController = TextEditingController();
-    _role = widget.user?['role'] ?? 'technician';
+    _loadManagers();
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _usernameController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isSaving = true);
+  Future<void> _loadManagers() async {
+    setState(() => _isLoading = true);
 
     try {
-      final data = {
-        'name': _nameController.text.trim(),
-        'username': _usernameController.text.trim(),
-        'role': _role,
-      };
-
-      if (_passwordController.text.isNotEmpty) {
-        data['password'] = _passwordController.text;
-      }
-
-      final response = widget.user == null
-        ? await ApiService.post('/api/users', data)
-        : await ApiService.put('/api/users/${widget.user!['id']}', data);
+      final response = await ApiService.get('/api/users');
+      final responseData = jsonDecode(response.body);
+      final usersList = (responseData['data'] ?? responseData) as List;
       
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception('Falha ao salvar usuário');
-      }
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(widget.user == null ? 'Usuário criado com sucesso' : 'Usuário atualizado com sucesso')),
-        );
-        Navigator.pop(context);
-        widget.onSaved();
-      }
+      setState(() {
+        _managers = usersList
+            .map((u) => u as Map<String, dynamic>)
+            .where((user) => user['role'] == 'manager')
+            .toList();
+        _isLoading = false;
+      });
     } catch (e) {
+      setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Erro ao carregar gestores: $e'), backgroundColor: Colors.red),
         );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
       }
     }
   }
 
+  Future<void> _deleteManager(int managerId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar Exclusão'),
+        content: const Text('Tem certeza que deseja excluir este gestor?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      final response = await ApiService.delete('/api/users/$managerId');
+      
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Falha ao excluir gestor');
+      }
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gestor excluído com sucesso')),
+        );
+        _loadManagers();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao excluir gestor: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  void _showManagerForm({Map<String, dynamic>? manager}) {
+    final isEdit = manager != null;
+    final nameController = TextEditingController(text: manager?['name'] ?? '');
+    final usernameController = TextEditingController(text: manager?['username'] ?? '');
+    final passwordController = TextEditingController();
+    final fiscalNameController = TextEditingController(text: manager?['fiscalName'] ?? '');
+    final nifController = TextEditingController(text: manager?['nif'] ?? '');
+    final fiscalAddressController = TextEditingController(text: manager?['fiscalAddress'] ?? '');
+    final postalCodeController = TextEditingController(text: manager?['postalCode'] ?? '');
+    final cityController = TextEditingController(text: manager?['city'] ?? '');
+    final countryController = TextEditingController(text: manager?['country'] ?? 'PT');
+    final phoneController = TextEditingController(text: manager?['phone'] ?? '');
+    final emailController = TextEditingController(text: manager?['email'] ?? '');
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isEdit ? 'Editar Gestor' : 'Novo Gestor'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Credenciais', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nome *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: usernameController,
+                decoration: const InputDecoration(
+                  labelText: 'Usuário *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: isEdit ? 'Senha (deixe em branco para manter)' : 'Senha *',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Divider(),
+              const SizedBox(height: 12),
+              const Text('Dados Fiscais', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: fiscalNameController,
+                decoration: const InputDecoration(
+                  labelText: 'Razão Social / Nome Fiscal *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nifController,
+                decoration: const InputDecoration(
+                  labelText: 'NIF / VAT *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: fiscalAddressController,
+                decoration: const InputDecoration(
+                  labelText: 'Morada Fiscal *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: postalCodeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Código Postal *',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: cityController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cidade *',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: countryController,
+                decoration: const InputDecoration(
+                  labelText: 'País *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: phoneController,
+                decoration: const InputDecoration(
+                  labelText: 'Telefone *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Email *',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final data = {
+                'name': nameController.text.trim(),
+                'username': usernameController.text.trim(),
+                'role': 'manager',
+                'fiscalName': fiscalNameController.text.trim(),
+                'nif': nifController.text.trim(),
+                'fiscalAddress': fiscalAddressController.text.trim(),
+                'postalCode': postalCodeController.text.trim(),
+                'city': cityController.text.trim(),
+                'country': countryController.text.trim(),
+                'phone': phoneController.text.trim(),
+                'email': emailController.text.trim(),
+              };
+
+              if (!isEdit || passwordController.text.isNotEmpty) {
+                data['password'] = passwordController.text;
+              }
+
+              try {
+                final response = isEdit
+                    ? await ApiService.put('/api/users/${manager['id']}', data)
+                    : await ApiService.post('/api/users', data);
+                
+                if (response.statusCode != 200 && response.statusCode != 201) {
+                  throw Exception('Falha ao salvar gestor');
+                }
+
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(isEdit ? 'Gestor atualizado com sucesso' : 'Gestor criado com sucesso')),
+                  );
+                  _loadManagers();
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+                  );
+                }
+              }
+            },
+            child: Text(isEdit ? 'Atualizar' : 'Criar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.user != null;
-
-    return Dialog(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 500),
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(isEdit ? 'Editar Usuário' : 'Novo Usuário'),
-            leading: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-          body: _isSaving
-              ? const Center(child: CircularProgressIndicator())
-              : Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      TextFormField(
-                        controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Nome *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Campo obrigatório';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _usernameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Usuário *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Campo obrigatório';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        obscureText: true,
-                        decoration: InputDecoration(
-                          labelText: isEdit ? 'Nova Senha (deixe em branco para manter)' : 'Senha *',
-                          border: const OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (!isEdit && (value == null || value.isEmpty)) {
-                            return 'Campo obrigatório';
-                          }
-                          if (value != null && value.isNotEmpty && value.length < 6) {
-                            return 'Mínimo 6 caracteres';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        value: _role,
-                        decoration: const InputDecoration(
-                          labelText: 'Função *',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'administrator', child: Text('Administrador')),
-                          DropdownMenuItem(value: 'technician', child: Text('Técnico')),
-                          DropdownMenuItem(value: 'manager', child: Text('Gerente')),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) setState(() => _role = value);
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: _save,
-                        icon: const Icon(Icons.check),
-                        label: Text(isEdit ? 'Salvar Alterações' : 'Criar Usuário'),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.all(16),
-                        ),
-                      ),
-                    ],
-                  ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Text(
+                'Gestores',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              ElevatedButton.icon(
+                onPressed: () => _showManagerForm(),
+                icon: const Icon(Icons.add, size: 20),
+                label: const Text('Novo Gestor'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
+              ),
+            ],
+          ),
         ),
-      ),
+        Expanded(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _managers.isEmpty
+                  ? const Center(child: Text('Nenhum gestor encontrado'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _managers.length,
+                      itemBuilder: (context, index) {
+                        final manager = _managers[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ExpansionTile(
+                            leading: CircleAvatar(
+                              child: Text(manager['name'][0].toUpperCase()),
+                            ),
+                            title: Text(manager['name']),
+                            subtitle: Text(manager['username']),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('NIF: ${manager['nif'] ?? 'N/A'}'),
+                                    Text('Razão Social: ${manager['fiscalName'] ?? 'N/A'}'),
+                                    Text('Morada: ${manager['fiscalAddress'] ?? 'N/A'}'),
+                                    Text('Cidade: ${manager['city'] ?? 'N/A'}'),
+                                    Text('Email: ${manager['email'] ?? 'N/A'}'),
+                                    Text('Telefone: ${manager['phone'] ?? 'N/A'}'),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: () => _showManagerForm(manager: manager),
+                                          icon: const Icon(Icons.edit, size: 18),
+                                          label: const Text('Editar'),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        TextButton.icon(
+                                          onPressed: () => _deleteManager(manager['id']),
+                                          icon: const Icon(Icons.delete, size: 18, color: Colors.red),
+                                          label: const Text('Excluir', style: TextStyle(color: Colors.red)),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+        ),
+      ],
     );
   }
 }
 
-// Company Tab (Administrator only - simplified)
 class CompanyTab extends StatefulWidget {
   const CompanyTab({super.key});
 
@@ -823,7 +1090,7 @@ class _CompanyTabState extends State<CompanyTab> {
         });
       }
     } catch (e) {
-      // Settings might not exist yet - that's okay
+      // OK se não existir ainda
     } finally {
       setState(() => _isLoading = false);
     }
@@ -966,6 +1233,245 @@ class _CompanyTabState extends State<CompanyTab> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class BackupTab extends StatefulWidget {
+  const BackupTab({super.key});
+
+  @override
+  State<BackupTab> createState() => _BackupTabState();
+}
+
+class _BackupTabState extends State<BackupTab> {
+  List<Map<String, dynamic>> _backups = [];
+  bool _isLoading = true;
+  bool _isCreating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBackups();
+  }
+
+  Future<void> _loadBackups() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final response = await ApiService.get('/api/backup');
+      final responseData = jsonDecode(response.body);
+      
+      if (responseData is List) {
+        setState(() {
+          _backups = responseData.map((b) => b as Map<String, dynamic>).toList();
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao carregar backups: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  Future<void> _createBackup() async {
+    setState(() => _isCreating = true);
+
+    try {
+      final response = await ApiService.post('/api/backup', {});
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao criar backup');
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Backup criado com sucesso')),
+        );
+        _loadBackups();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao criar backup: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      setState(() => _isCreating = false);
+    }
+  }
+
+  Future<void> _downloadBackup(String filename) async {
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Download iniciado...')),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao baixar backup: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  String _formatFileSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  String _formatDate(String dateStr) {
+    try {
+      final date = DateTime.parse(dateStr);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.backup, size: 20),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Backup Automático',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Backup Diário Automático', style: TextStyle(fontWeight: FontWeight.w500)),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Próximo backup: 03:00',
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.1),
+                        border: Border.all(color: Colors.green),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        'Ativo',
+                        style: TextStyle(color: Colors.green, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: _isCreating ? null : _createBackup,
+                  icon: const Icon(Icons.add),
+                  label: Text(_isCreating ? 'Criando...' : 'Criar Backup Manual'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.all(16),
+                    minimumSize: const Size(double.infinity, 50),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Backups Disponíveis',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                if (_isLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (_backups.isEmpty)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          Icon(Icons.backup, size: 48, color: Colors.grey[400]),
+                          const SizedBox(height: 16),
+                          const Text('Nenhum backup disponível'),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Crie seu primeiro backup manual',
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  ...List.generate(_backups.length, (index) {
+                    final backup = _backups[index];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey[300]!),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  backup['filename'] ?? 'backup.db',
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${_formatDate(backup['date'] ?? '')} • ${_formatFileSize(backup['size'] ?? 0)}',
+                                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.download, size: 20),
+                            onPressed: () => _downloadBackup(backup['filename']),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -222,13 +222,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with privacy toggle
-            _buildHeader(
-              title: 'Euro Dent Experts',
-              subtitle: 'Visão Geral do Sistema',
-              showBrandFirst: true,
-            ),
-            AppSpacing.vGapLg,
+            // Action buttons (privacy toggle & refresh)
+            _buildActionButtons(),
+            AppSpacing.vGapMd,
             
             // Metric Cards - 4 cards with standardized colors
             GridView.count(
@@ -237,7 +233,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: AppSpacing.md,
               mainAxisSpacing: AppSpacing.md,
-              childAspectRatio: 1.3,
+              childAspectRatio: 1.2,
               children: [
                 _buildMetricCard(
                   title: 'Total de Ordens',
@@ -393,13 +389,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            _buildHeader(
-              title: 'Euro Dent Experts',
-              subtitle: 'Gestão de Clientes',
-              showBrandFirst: true,
-            ),
-            AppSpacing.vGapLg,
+            // Action buttons (privacy toggle & refresh)
+            _buildActionButtons(),
+            AppSpacing.vGapMd,
             
             // Metric Cards (no financial data for managers)
             GridView.count(
@@ -408,7 +400,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: AppSpacing.md,
               mainAxisSpacing: AppSpacing.md,
-              childAspectRatio: 1.3,
+              childAspectRatio: 1.2,
               children: [
                 _buildMetricCard(
                   title: 'Total de Ordens',
@@ -458,73 +450,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // SHARED COMPONENTS
   // ============================================================================
   
-  Widget _buildHeader({
-    required String title,
-    required String subtitle,
-    bool showBrandFirst = false,
-  }) {
+  Widget _buildActionButtons() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showBrandFirst) ...[
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-                AppSpacing.vGapXs,
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-              ] else ...[
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-                AppSpacing.vGapXs,
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ],
+        IconButton(
+          icon: Icon(
+            _hideValues ? Icons.visibility_off : Icons.visibility,
+            color: _hideValues ? AppColors.mutedForeground : AppColors.primary,
           ),
+          onPressed: () {
+            final newValue = !_hideValues;
+            setState(() {
+              _hideValues = newValue;
+            });
+            _savePrivacyPreference(newValue);
+          },
+          tooltip: _hideValues ? 'Mostrar valores' : 'Ocultar valores',
         ),
-        Row(
-          children: [
-            IconButton(
-              icon: Icon(
-                _hideValues ? Icons.visibility_off : Icons.visibility,
-                color: _hideValues ? AppColors.mutedForeground : AppColors.primary,
-              ),
-              onPressed: () {
-                final newValue = !_hideValues;
-                setState(() {
-                  _hideValues = newValue;
-                });
-                _savePrivacyPreference(newValue);
-              },
-              tooltip: _hideValues ? 'Mostrar valores' : 'Ocultar valores',
-            ),
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: _loadStats,
-              tooltip: 'Atualizar',
-            ),
-          ],
+        IconButton(
+          icon: const Icon(Icons.refresh),
+          onPressed: _loadStats,
+          tooltip: 'Atualizar',
         ),
       ],
     );

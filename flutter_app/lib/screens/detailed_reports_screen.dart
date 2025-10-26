@@ -1160,7 +1160,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen> with Sing
           ),
           const SizedBox(height: 16),
           Text(
-            loc?.translate('no_data_available') ?? 'Nenhum dado disponível',
+            loc?.translate('report_no_data') ?? 'Nenhum dado disponível',
             style: TextStyle(
               fontSize: 16,
               color: AppColors.mutedForeground,

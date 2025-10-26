@@ -81,7 +81,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 ),
                 pw.SizedBox(height: 10),
                 pw.Text(
-                  loc.translate('period_$_selectedPeriod'),
+                  loc.translate('report_period_$_selectedPeriod'),
                   style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
                 ),
                 pw.Divider(thickness: 2),
@@ -299,22 +299,22 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
           segments: [
             ButtonSegment(
               value: 'week',
-              label: Text(loc.translate('period_week')),
+              label: Text(loc.translate('report_period_week')),
               icon: const Icon(Icons.calendar_view_week, size: 18),
             ),
             ButtonSegment(
               value: 'month',
-              label: Text(loc.translate('period_month')),
+              label: Text(loc.translate('report_period_month')),
               icon: const Icon(Icons.calendar_month, size: 18),
             ),
             ButtonSegment(
               value: 'quarter',
-              label: Text(loc.translate('period_quarter')),
+              label: Text(loc.translate('report_period_quarter')),
               icon: const Icon(Icons.date_range, size: 18),
             ),
             ButtonSegment(
               value: 'year',
-              label: Text(loc.translate('period_year')),
+              label: Text(loc.translate('report_period_year')),
               icon: const Icon(Icons.calendar_today, size: 18),
             ),
           ],
@@ -332,7 +332,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
   Widget _buildKpiGrid(AppLocalizations loc) {
     if (_reportSummary == null) {
-      return Center(child: Text(loc.translate('no_data_available')));
+      return Center(child: Text(loc.translate('report_no_data')));
     }
 
     return GridView.count(
@@ -659,7 +659,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: Text(loc.translate('no_data_available')),
+            child: Text(loc.translate('report_no_data')),
           ),
         ),
       );

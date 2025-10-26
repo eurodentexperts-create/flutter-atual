@@ -520,11 +520,11 @@ class AppLocalizations {
       'reports_audit': 'Auditoria',
       
       // Reports Module - Periods
-      'period_week': 'Semana',
-      'period_month': 'Mês',
-      'period_quarter': 'Trimestre',
-      'period_year': 'Ano',
-      'period_custom': 'Personalizado',
+      'report_period_week': 'Semana',
+      'report_period_month': 'Mês',
+      'report_period_quarter': 'Trimestre',
+      'report_period_year': 'Ano',
+      'report_period_custom': 'Personalizado',
       
       // Reports Module - KPIs
       'kpi_total_orders': 'Total de Ordens',
@@ -562,8 +562,8 @@ class AppLocalizations {
       'select_clients': 'Selecionar Clientes',
       'select_service_types': 'Selecionar Tipos',
       'select_statuses': 'Selecionar Status',
-      'min_value': 'Valor Mínimo',
-      'max_value': 'Valor Máximo',
+      'report_min_value': 'Valor Mínimo',
+      'report_max_value': 'Valor Máximo',
       'sort_by': 'Ordenar Por',
       'sort_order_asc': 'Crescente',
       'sort_order_desc': 'Decrescente',
@@ -601,7 +601,7 @@ class AppLocalizations {
       'action_logout': 'Logout',
       
       // Reports Module - Messages
-      'no_data_available': 'Nenhum dado disponível',
+      'report_no_data': 'Nenhum dado disponível',
       'no_audit_logs': 'Nenhum log disponível',
       'loading_reports': 'Carregando relatórios...',
       'generating_pdf': 'Gerando PDF...',
@@ -1128,11 +1128,11 @@ class AppLocalizations {
       'reports_audit': 'Audit',
       
       // Reports Module - Periods
-      'period_week': 'Woche',
-      'period_month': 'Monat',
-      'period_quarter': 'Quartal',
-      'period_year': 'Jahr',
-      'period_custom': 'Benutzerdefiniert',
+      'report_period_week': 'Woche',
+      'report_period_month': 'Monat',
+      'report_period_quarter': 'Quartal',
+      'report_period_year': 'Jahr',
+      'report_period_custom': 'Benutzerdefiniert',
       
       // Reports Module - KPIs
       'kpi_total_orders': 'Gesamtaufträge',
@@ -1170,8 +1170,8 @@ class AppLocalizations {
       'select_clients': 'Kunden Auswählen',
       'select_service_types': 'Typen Auswählen',
       'select_statuses': 'Status Auswählen',
-      'min_value': 'Mindestwert',
-      'max_value': 'Höchstwert',
+      'report_min_value': 'Mindestwert',
+      'report_max_value': 'Höchstwert',
       'sort_by': 'Sortieren Nach',
       'sort_order_asc': 'Aufsteigend',
       'sort_order_desc': 'Absteigend',
@@ -1209,7 +1209,7 @@ class AppLocalizations {
       'action_logout': 'Abmelden',
       
       // Reports Module - Messages
-      'no_data_available': 'Keine Daten verfügbar',
+      'report_no_data': 'Keine Daten verfügbar',
       'no_audit_logs': 'Keine Logs verfügbar',
       'loading_reports': 'Berichte Laden...',
       'generating_pdf': 'PDF Wird Generiert...',
@@ -1736,11 +1736,11 @@ class AppLocalizations {
       'reports_audit': 'Auditoría',
       
       // Reports Module - Periods
-      'period_week': 'Semana',
-      'period_month': 'Mes',
-      'period_quarter': 'Trimestre',
-      'period_year': 'Año',
-      'period_custom': 'Personalizado',
+      'report_period_week': 'Semana',
+      'report_period_month': 'Mes',
+      'report_period_quarter': 'Trimestre',
+      'report_period_year': 'Año',
+      'report_period_custom': 'Personalizado',
       
       // Reports Module - KPIs
       'kpi_total_orders': 'Total de Órdenes',
@@ -1778,8 +1778,8 @@ class AppLocalizations {
       'select_clients': 'Seleccionar Clientes',
       'select_service_types': 'Seleccionar Tipos',
       'select_statuses': 'Seleccionar Estados',
-      'min_value': 'Valor Mínimo',
-      'max_value': 'Valor Máximo',
+      'report_min_value': 'Valor Mínimo',
+      'report_max_value': 'Valor Máximo',
       'sort_by': 'Ordenar Por',
       'sort_order_asc': 'Ascendente',
       'sort_order_desc': 'Descendente',
@@ -1817,7 +1817,7 @@ class AppLocalizations {
       'action_logout': 'Cerrar Sesión',
       
       // Reports Module - Messages
-      'no_data_available': 'No hay datos disponibles',
+      'report_no_data': 'No hay datos disponibles',
       'no_audit_logs': 'No hay registros disponibles',
       'loading_reports': 'Cargando informes...',
       'generating_pdf': 'Generando PDF...',

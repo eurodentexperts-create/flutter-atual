@@ -38,6 +38,7 @@ dependencies:
   
   # PDF Generation & Reports
   pdf: ^3.10.0
+  printing: ^5.11.0
   path_provider: ^2.1.0
   fl_chart: ^0.66.0
   excel: ^2.1.0

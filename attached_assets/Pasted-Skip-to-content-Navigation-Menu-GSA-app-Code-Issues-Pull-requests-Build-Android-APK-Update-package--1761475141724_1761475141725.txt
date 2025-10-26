@@ -1,0 +1,74 @@
+Skip to content
+Navigation Menu
+GSA-app
+
+Code
+Issues
+Pull requests
+Build Android APK
+Update package dependencies to resolve build failures #111
+Build APK
+failed now in 1m 47s
+3s
+5s
+42s
+17s
+16s
+22s
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:565:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:566:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:604:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1131:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1132:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1134:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1135:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1173:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1174:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1212:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1739:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1740:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1742:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1743:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1781:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1782:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1820:7 • equal_keys_in_map
+   info • The parameter name 'num' matches a visible type name • lib/utils/budget_calculations.dart:102:49 • avoid_types_as_parameter_names
+   info • Function literals shouldn't be passed to 'forEach' • lib/utils/budget_calculations.dart:131:20 • avoid_function_literals_in_foreach_calls
+   info • The imported package 'printing' isn't a dependency of the importing package • lib/utils/budget_pdf_generator.dart:5:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:printing/printing.dart' • lib/utils/budget_pdf_generator.dart:5:8 • uri_does_not_exist
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:19:10 • prefer_const_declarations
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:24 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:28:32 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:21 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:29 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:27 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:31 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:26 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:42 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:22 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:38 • prefer_single_quotes
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:350:5 • prefer_const_declarations
+   info • Unnecessary braces in a string interpolation • lib/utils/budget_pdf_generator.dart:400:49 • unnecessary_brace_in_string_interps
+  error • Undefined name 'Printing' • lib/utils/budget_pdf_generator.dart:718:11 • undefined_identifier
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/widgets/image_gallery_viewer.dart:227:42 • deprecated_member_use
+   info • Parameter 'key' could be a super parameter • lib/widgets/loading_widget.dart:6:9 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/widgets/service_order_filters.dart:437:40 • deprecated_member_use
+182 issues found. (ran in 21.1s)
+Error: Process completed with exit code 1.
+0s
+0s
+0s
+0s
+0s
+0s
+0s
+0s
+0s
+0s
+0s
+0s

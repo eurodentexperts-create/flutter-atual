@@ -242,7 +242,11 @@ class ApiService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        // CRITICAL: Save BOTH tokens - backend uses token rotation
         await _storage.write(key: 'accessToken', value: data['accessToken']);
+        if (data['refreshToken'] != null) {
+          await _storage.write(key: 'refreshToken', value: data['refreshToken']);
+        }
         return true;
       }
 

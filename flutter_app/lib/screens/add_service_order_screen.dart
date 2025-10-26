@@ -146,19 +146,26 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       return;
     }
 
-    final ImagePicker picker = ImagePicker();
-    final List<XFile> images = await picker.pickMultiImage();
-    
-    if (images.isNotEmpty) {
-      final int remainingSlots = 15 - _selectedImages.length;
-      final List<File> newImages = images
-          .take(remainingSlots)
-          .map((xFile) => File(xFile.path))
-          .toList();
+    try {
+      final ImagePicker picker = ImagePicker();
+      final List<XFile> images = await picker.pickMultiImage();
       
-      setState(() {
-        _selectedImages.addAll(newImages);
-      });
+      if (images.isNotEmpty) {
+        final int remainingSlots = 15 - _selectedImages.length;
+        final List<File> newImages = images
+            .take(remainingSlots)
+            .map((xFile) => File(xFile.path))
+            .toList();
+        
+        setState(() {
+          _selectedImages.addAll(newImages);
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao selecionar imagens: ${e.toString()}'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -170,13 +177,20 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       return;
     }
 
-    final ImagePicker picker = ImagePicker();
-    final XFile? photo = await picker.pickImage(source: ImageSource.camera);
-    
-    if (photo != null) {
-      setState(() {
-        _selectedImages.add(File(photo.path));
-      });
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+      
+      if (photo != null) {
+        setState(() {
+          _selectedImages.add(File(photo.path));
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao capturar foto: ${e.toString()}'), backgroundColor: Colors.red),
+      );
     }
   }
 

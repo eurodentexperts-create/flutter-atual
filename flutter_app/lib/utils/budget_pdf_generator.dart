@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../models/budget.dart';
 import '../models/client.dart';
 import 'dart:convert';
+import 'logger.dart';
 
 class BudgetPdfGenerator {
   static const double margin = 20.0;
@@ -53,7 +54,7 @@ class BudgetPdfGenerator {
         return response.bodyBytes;
       }
     } catch (e) {
-      print('[PDF] Failed to load image from URL: $e');
+      Logger.error('Failed to load image from URL', error: e, tag: 'PDF');
     }
     return null;
   }
@@ -65,7 +66,7 @@ class BudgetPdfGenerator {
     try {
       return json.decode(vehicleDamageJson) as Map<String, dynamic>;
     } catch (e) {
-      print('[PDF] Failed to parse vehicleDamage: $e');
+      Logger.error('Failed to parse vehicleDamage', error: e, tag: 'PDF');
       return {};
     }
   }
@@ -73,11 +74,11 @@ class BudgetPdfGenerator {
   static Future<File> generatePdf(Budget budget, Client client) async {
     // Pre-load data before creating PDF page (pw.Page builder must be synchronous)
     final vehicleDamageData = _parseVehicleDamage(budget.vehicleDamage);
-    print('[PDF] Budget ${budget.id}: vehicleDamage ${budget.vehicleDamage != null ? 'exists' : 'is null'} - ${vehicleDamageData.keys.length} parts with damage');
+    Logger.info('Budget ${budget.id}: vehicleDamage ${budget.vehicleDamage != null ? 'exists' : 'is null'} - ${vehicleDamageData.keys.length} parts with damage', tag: 'PDF');
     
     // Pre-load vehicle image if available
     Uint8List? vehicleImageBytes;
-    print('[PDF] Budget ${budget.id}: vehicleImage ${budget.vehicleImage != null ? 'exists' : 'is null'}');
+    Logger.info('Budget ${budget.id}: vehicleImage ${budget.vehicleImage != null ? 'exists' : 'is null'}', tag: 'PDF');
     if (budget.vehicleImage != null && budget.vehicleImage!.isNotEmpty) {
       if (budget.vehicleImage!.startsWith('http://') || budget.vehicleImage!.startsWith('https://')) {
         vehicleImageBytes = await _loadImageFromUrl(budget.vehicleImage!);
@@ -90,7 +91,7 @@ class BudgetPdfGenerator {
           }
           vehicleImageBytes = base64Decode(base64String);
         } catch (e) {
-          print('[PDF] Failed to decode vehicle image: $e');
+          Logger.error('Failed to decode vehicle image', error: e, tag: 'PDF');
         }
       }
     }

@@ -128,24 +128,38 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   }
 
   Future<void> _pickVehicleImage() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? photo = await picker.pickImage(source: ImageSource.gallery);
-    
-    if (photo != null) {
-      setState(() {
-        _vehicleImage = File(photo.path);
-      });
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(source: ImageSource.gallery);
+      
+      if (photo != null) {
+        setState(() {
+          _vehicleImage = File(photo.path);
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao selecionar imagem: ${e.toString()}'), backgroundColor: Colors.red),
+      );
     }
   }
 
   Future<void> _takeVehiclePhoto() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? photo = await picker.pickImage(source: ImageSource.camera);
-    
-    if (photo != null) {
-      setState(() {
-        _vehicleImage = File(photo.path);
-      });
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+      
+      if (photo != null) {
+        setState(() {
+          _vehicleImage = File(photo.path);
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao capturar foto: ${e.toString()}'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -157,19 +171,26 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       return;
     }
 
-    final ImagePicker picker = ImagePicker();
-    final List<XFile> images = await picker.pickMultiImage();
-    
-    if (images.isNotEmpty) {
-      final int remainingSlots = 30 - _budgetImages.length;
-      final List<File> newImages = images
-          .take(remainingSlots)
-          .map((xFile) => File(xFile.path))
-          .toList();
+    try {
+      final ImagePicker picker = ImagePicker();
+      final List<XFile> images = await picker.pickMultiImage();
       
-      setState(() {
-        _budgetImages.addAll(newImages);
-      });
+      if (images.isNotEmpty) {
+        final int remainingSlots = 30 - _budgetImages.length;
+        final List<File> newImages = images
+            .take(remainingSlots)
+            .map((xFile) => File(xFile.path))
+            .toList();
+        
+        setState(() {
+          _budgetImages.addAll(newImages);
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao selecionar imagens: ${e.toString()}'), backgroundColor: Colors.red),
+      );
     }
   }
 

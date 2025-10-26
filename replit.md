@@ -87,7 +87,7 @@ Preferred communication style: Simple, everyday language.
         - **Architecture**: 3 specialized screens (Analytics Dashboard, Detailed Reports, Audit Trail) with role-based access control
         - **Data Models**: ReportSummary, TechnicianPerformance, AuditLog, AuditLogPage with type-safe JSON parsing
         - **Analytics Dashboard**: Period selector (Week/Month/Quarter/Year), 8 KPI cards with icons and gradients, 3 interactive charts (fl_chart: Line/Pie/Bar), PDF export, compact header design
-        - **Detailed Reports**: Icon-only filter trigger (AppBar), horizontal TabBar navigation, compact summary cards, color-coded status badges, client-side pagination (20 items/page), Excel export
+        - **Detailed Reports**: Floating auto-hide AppBar (gains ~100px when scrolling), icon-only filter trigger (AppBar), horizontal TabBar navigation, compact summary cards, color-coded status badges, client-side pagination (20 items/page), Excel export
         - **Audit Trail** (Admin only): Timeline visualization with gradient connectors, 4 stats cards with gradients, advanced filters, server-side pagination with filtered totals, JSON prettification, color-coded action badges (CREATE/UPDATE/DELETE/LOGIN)
         - **ReportsService**: Dedicated API service for /api/reports/summary, /api/reports/technicians, /api/audit-logs endpoints with proper error handling
         - **Navigation Integration**: Hybrid approach balancing usability and space optimization
@@ -99,12 +99,13 @@ Preferred communication style: Simple, everyday language.
         - **Backend Integration**: New /api/reports/summary endpoint with period-based aggregation and role-based financial visibility
         - Full i18n support (PT/DE/ES) with 90+ translation keys covering all report elements
         - **UI/UX Enhancements**: Compact headers (48px), circular icon backgrounds, semantic color coding (green=success, blue=info, red=error, orange=warning, purple=auth), improved shadows and contrast
-        - **Space Optimization**: Strategic UI compacting freed ~245px total vertical space:
+        - **Space Optimization**: Strategic UI compacting freed ~245px static + ~100px dynamic vertical space:
           - Initial compact design (headers, cards, padding): ~130px
           - Main menu Drawer (removed TabBar): +84px
           - Filter icon-only trigger (removed ExpansionTile card): +60px
           - Compact summary cards (reduced padding/fonts): +25px
           - Sub-navigation TabBar (restored for usability): -54px
+          - **Dynamic gain**: Floating AppBar with auto-hide on scroll (NestedScrollView + SliverAppBar): +100px when scrolling up, reappe ars smoothly on scroll down
         - Critical fixes: Token rotation support, endpoint alignment (/api/audit-logs), pagination with filtered API totals, Excel export compatibility (excel 2.1.0)
 
 ### System Design Choices

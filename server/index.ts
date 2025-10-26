@@ -93,7 +93,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Run database migrations for ATCUD fields
+// Run database migrations for ATCUD fields and invoice numbering
 async function runATCUDMigration() {
   try {
     log('Starting ATCUD migration...');
@@ -108,7 +108,12 @@ async function runATCUDMigration() {
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_nc TEXT`,
       `ALTER TABLE company_settings ADD COLUMN atcud_series_nc TEXT DEFAULT 'GSA-NC2025'`,
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_nd TEXT`,
-      `ALTER TABLE company_settings ADD COLUMN atcud_series_nd TEXT DEFAULT 'GSA-ND2025'`
+      `ALTER TABLE company_settings ADD COLUMN atcud_series_nd TEXT DEFAULT 'GSA-ND2025'`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_ft INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_fr INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_nc INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_nd INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN swift TEXT`
     ];
 
     for (const migration of migrations) {

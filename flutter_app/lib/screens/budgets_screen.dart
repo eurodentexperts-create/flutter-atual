@@ -224,13 +224,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear),
+                              icon: const Icon(Icons.clear, size: 24),
                               onPressed: () {
                                 setState(() {
                                   _searchQuery = '';
                                   _currentPage = 1;
                                 });
                               },
+                              padding: const EdgeInsets.all(12),
                             )
                           : null,
                       border: OutlineInputBorder(
@@ -383,14 +384,16 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                               onPressed: _currentPage > 1
                                                   ? () => setState(() => _currentPage--)
                                                   : null,
-                                              icon: const Icon(Icons.chevron_left),
+                                              icon: const Icon(Icons.chevron_left, size: 24),
+                                              padding: const EdgeInsets.all(12),
                                             ),
                                             Text('$_currentPage'),
                                             IconButton(
                                               onPressed: _currentPage < totalPages
                                                   ? () => setState(() => _currentPage++)
                                                   : null,
-                                              icon: const Icon(Icons.chevron_right),
+                                              icon: const Icon(Icons.chevron_right, size: 24),
+                                              padding: const EdgeInsets.all(12),
                                             ),
                                           ],
                                         ),

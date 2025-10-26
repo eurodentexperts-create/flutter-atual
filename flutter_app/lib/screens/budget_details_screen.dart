@@ -247,15 +247,17 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
           actions: [
             if (_budget != null && userRole != 'manager')
               IconButton(
-                icon: const Icon(Icons.edit),
+                icon: const Icon(Icons.edit, size: 24),
                 onPressed: _showEditDialog,
                 tooltip: 'Editar',
+                padding: const EdgeInsets.all(12),
               ),
             if (_budget != null && userRole == 'administrator')
               IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red),
+                icon: const Icon(Icons.delete, color: Colors.red, size: 24),
                 onPressed: _deleteBudget,
                 tooltip: 'Excluir',
+                padding: const EdgeInsets.all(12),
               ),
           ],
         ),
@@ -276,8 +278,11 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
                           onPressed: _loadData,
-                          icon: const Icon(Icons.refresh),
+                          icon: const Icon(Icons.refresh, size: 24),
                           label: const Text('Tentar Novamente'),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                          ),
                         ),
                       ],
                     ),

@@ -274,8 +274,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                     top: 4,
                     right: 4,
                     child: IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
-                      style: IconButton.styleFrom(backgroundColor: Colors.red),
+                      icon: const Icon(Icons.close, color: Colors.white, size: 24),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        padding: const EdgeInsets.all(12),
+                      ),
                       onPressed: () => setState(() => _vehicleImage = null),
                     ),
                   ),
@@ -294,13 +297,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       IconButton(
                         icon: const Icon(Icons.camera_alt, size: 24),
                         onPressed: _takeVehiclePhoto,
-                        iconSize: 24,
                         padding: const EdgeInsets.all(12),
                       ),
                       IconButton(
                         icon: const Icon(Icons.photo_library, size: 24),
                         onPressed: _pickVehicleImage,
-                        iconSize: 24,
                         padding: const EdgeInsets.all(12),
                       ),
                     ],
@@ -328,7 +329,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           // Part name
           Text(
             partLabel,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -344,7 +345,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                   Text(
                     type['label'],
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: type['color'],
                     ),
@@ -360,7 +361,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       ),
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 14),
                       onChanged: (value) => _updateDamage(partKey, type['value'], value),
                     ),
                   ),
@@ -393,7 +394,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                   const SizedBox(width: 4),
                   Text(
                     material['key'], 
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                 ],
               );
@@ -572,9 +573,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                         children: [
                           const Text('Materiais Especiais:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                           const SizedBox(height: 6),
-                          const Text('(A) = Alumínio (+25%)', style: TextStyle(fontSize: 13)),
-                          const Text('(K) = Cola (+30%)', style: TextStyle(fontSize: 13)),
-                          const Text('(P) = Pintura', style: TextStyle(fontSize: 13)),
+                          const Text('(A) = Alumínio (+25%)', style: TextStyle(fontSize: 14)),
+                          const Text('(K) = Cola (+30%)', style: TextStyle(fontSize: 14)),
+                          const Text('(P) = Pintura', style: TextStyle(fontSize: 14)),
                         ],
                       ),
                     ),
@@ -596,8 +597,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       children: [
                         Text('Imagens do Orçamento (${_budgetImages.length}/30)', style: const TextStyle(fontWeight: FontWeight.bold)),
                         IconButton(
-                          icon: const Icon(Icons.add_photo_alternate),
+                          icon: const Icon(Icons.add_photo_alternate, size: 24),
                           onPressed: _pickBudgetImages,
+                          padding: const EdgeInsets.all(12),
                         ),
                       ],
                     ),
@@ -716,11 +718,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             // Submit Button
             ElevatedButton.icon(
               onPressed: _isSaving ? null : _saveBudget,
-              icon: const Icon(Icons.check),
+              icon: const Icon(Icons.check, size: 24),
               label: Text(_isSaving ? 'Criando...' : 'Criar Orçamento'),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
-                minimumSize: const Size(double.infinity, 50),
+                minimumSize: const Size(double.infinity, 48),
               ),
             ),
           ],

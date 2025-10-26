@@ -217,9 +217,10 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Icon(Icons.picture_as_pdf, size: 22),
+                  : const Icon(Icons.picture_as_pdf, size: 24),
               onPressed: _isExporting ? null : _exportToPdf,
               tooltip: loc.translate('export_pdf'),
+              padding: const EdgeInsets.all(12),
             ),
         ],
       ),

@@ -268,8 +268,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear),
+                              icon: const Icon(Icons.clear, size: 24),
                               onPressed: _clearSearch,
+                              padding: const EdgeInsets.all(12),
                             )
                           : null,
                       border: OutlineInputBorder(
@@ -314,9 +315,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                     AppSpacing.vGapLg,
                                     ElevatedButton.icon(
                                       onPressed: () => _showClientDialog(),
-                                      icon: const Icon(Icons.add),
+                                      icon: const Icon(Icons.add, size: 24),
                                       label: Text(
                                         localizations.translate('clients_add_first_client')
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        minimumSize: const Size(0, 48),
                                       ),
                                     ),
                                   ],
@@ -359,14 +363,16 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                               onPressed: _currentPage > 1
                                                   ? () => setState(() => _currentPage--)
                                                   : null,
-                                              icon: const Icon(Icons.chevron_left),
+                                              icon: const Icon(Icons.chevron_left, size: 24),
+                                              padding: const EdgeInsets.all(12),
                                             ),
                                             Text('$_currentPage'),
                                             IconButton(
                                               onPressed: _currentPage < totalPages
                                                   ? () => setState(() => _currentPage++)
                                                   : null,
-                                              icon: const Icon(Icons.chevron_right),
+                                              icon: const Icon(Icons.chevron_right, size: 24),
+                                              padding: const EdgeInsets.all(12),
                                             ),
                                           ],
                                         ),

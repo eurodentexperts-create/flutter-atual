@@ -54,14 +54,16 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.download),
+            icon: const Icon(Icons.download, size: 24),
             tooltip: loc.translate('export_saft_action'),
             onPressed: () => _showExportSaftDialog(context),
+            padding: const EdgeInsets.all(12),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, size: 24),
             tooltip: loc.translate('refreshing'),
             onPressed: _handleRefresh,
+            padding: const EdgeInsets.all(12),
           ),
         ],
       ),
@@ -125,11 +127,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear),
+                  icon: const Icon(Icons.clear, size: 24),
                   onPressed: () {
                     _searchController.clear();
                     context.read<InvoiceProvider>().setSearchText('');
                   },
+                  padding: const EdgeInsets.all(12),
                 )
               : null,
         ),
@@ -334,7 +337,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             onPressed: provider.currentPage > 1
                 ? () => provider.setCurrentPage(provider.currentPage - 1)
                 : null,
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(Icons.chevron_left, size: 24),
+            padding: const EdgeInsets.all(12),
           ),
           Text(
             '${loc.translate('page')} ${provider.currentPage} / ${provider.totalPages}',
@@ -344,7 +348,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             onPressed: provider.currentPage < provider.totalPages
                 ? () => provider.setCurrentPage(provider.currentPage + 1)
                 : null,
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(Icons.chevron_right, size: 24),
+            padding: const EdgeInsets.all(12),
           ),
         ],
       ),

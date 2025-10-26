@@ -563,8 +563,9 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
           appBar: AppBar(
             title: Text(loc.translate('scheduling_new_schedule')),
             leading: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close, size: 24),
               onPressed: () => Navigator.pop(context),
+              padding: const EdgeInsets.all(12),
             ),
           ),
           body: _isSaving
@@ -802,8 +803,9 @@ class _ScheduleDetailsDialog extends StatelessWidget {
           appBar: AppBar(
             title: Text(loc.translate('schedule_details')),
             leading: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close, size: 24),
               onPressed: () => Navigator.pop(context),
+              padding: const EdgeInsets.all(12),
             ),
           ),
           body: ListView(

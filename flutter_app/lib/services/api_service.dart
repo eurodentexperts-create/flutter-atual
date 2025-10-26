@@ -14,7 +14,7 @@ class _WarmupException implements Exception {
 }
 
 class ApiService {
-  static const String baseUrl = 'https://eurodentexperts.replit.app';
+  static const String baseUrl = 'https://gsa-app-flutter-eurodentexpert1.replit.app';
   static const Duration _timeout = Duration(seconds: 30);
   
   static FlutterSecureStorage? _storageInstance;

@@ -1,0 +1,124 @@
+2025-10-27 22:18:30.66
+be5c2b0a
+User
+API: Service orders fetched successfully: 260
+2025-10-27 22:18:30.68
+be5c2b0a
+User
+9:18:30 PM [express] GET /api/service-orders 304 in 789ms :: [{"id":491,"clientId":8,"technicianId":…
+2025-10-27 22:18:30.78
+be5c2b0a
+User
+9:18:30 PM [express] GET /api/dashboard-stats 304 in 898ms :: {"totalOrders":260,"pendingOrders":13,…
+2025-10-27 22:18:32.16
+be5c2b0a
+User
+9:18:32 PM [express] GET /api/clients 304 in 119ms :: [{"id":16,"name":"Homelland ","location":"Görw…
+2025-10-27 22:18:33.52
+be5c2b0a
+User
+Fetching all budgets...
+2025-10-27 22:18:33.63
+be5c2b0a
+User
+9:18:33 PM [express] GET /api/users 304 in 115ms :: [{"id":16,"username":"kayky","password":"[REDACT…
+2025-10-27 22:18:33.95
+be5c2b0a
+User
+Budgets fetched successfully: 79
+2025-10-27 22:18:33.96
+be5c2b0a
+User
+9:18:33 PM [express] GET /api/budgets 304 in 438ms :: [{"id":144,"date":{},"clientId":5,"vehicle":"V…
+2025-10-27 22:18:35.77
+be5c2b0a
+User
+[BudgetService] Budget 144 fetched: {
+2025-10-27 22:18:35.77
+be5c2b0a
+User
+hasVehicleImage: true,
+2025-10-27 22:18:35.77
+be5c2b0a
+User
+vehicleImageLength: 106,
+2025-10-27 22:18:35.77
+be5c2b0a
+User
+vehicleImagePreview: "https://res.cloudinary.com/dukrdrqcd/image/upload/",
+2025-10-27 22:18:35.77
+be5c2b0a
+User
+}
+2025-10-27 22:18:35.78
+be5c2b0a
+User
+9:18:35 PM [express] GET /api/budgets/144 304 in 116ms :: {"id":144,"date":{},"clientId":5,"vehicle"…
+2025-10-27 22:18:37.55
+be5c2b0a
+User
+[BudgetService] Budget 144 fetched: {
+2025-10-27 22:18:37.55
+be5c2b0a
+User
+hasVehicleImage: true,
+2025-10-27 22:18:37.55
+be5c2b0a
+User
+vehicleImageLength: 106,
+2025-10-27 22:18:37.55
+be5c2b0a
+User
+vehicleImagePreview: "https://res.cloudinary.com/dukrdrqcd/image/upload/",
+2025-10-27 22:18:37.55
+be5c2b0a
+User
+}
+2025-10-27 22:18:37.81
+be5c2b0a
+User
+[2025-10-27T21:18:37.817Z] [BudgetService] Budget updated successfully {
+2025-10-27 22:18:37.81
+be5c2b0a
+User
+budgetId: 144,
+2025-10-27 22:18:37.81
+be5c2b0a
+User
+}
+2025-10-27 22:18:38.05
+be5c2b0a
+User
+[2025-10-27T21:18:38.058Z] [AuditService] Audit log created {
+2025-10-27 22:18:38.05
+be5c2b0a
+User
+entityType: "budget",
+2025-10-27 22:18:38.05
+be5c2b0a
+User
+action: "updated",
+2025-10-27 22:18:38.05
+be5c2b0a
+User
+}
+2025-10-27 22:18:38.05
+be5c2b0a
+User
+9:18:38 PM [express] POST /api/budgets/144/generate-public-link 200 in 621ms :: {"token":"[REDACTED]…
+2025-10-27 22:18:45.65
+be5c2b0a
+User
+[PUBLIC BUDGET] Request received for token: 58c0083268ac251b49cfa382ee5514d3672e2f1f9eb11dcb8cac2a3d320fed74
+2025-10-27 22:18:46.08
+be5c2b0a
+User
+[PUBLIC BUDGET] Total budgets: 79
+2025-10-27 22:18:46.08
+be5c2b0a
+User
+[PUBLIC BUDGET] Budget found: false
+2025-10-27 22:18:46.08
+be5c2b0a
+User
+[PUBLIC BUDGET] Budget not found for token: 58c0083268ac251b49cfa382ee5514d3672e2f1f9eb11dcb8cac2a3d320fed7

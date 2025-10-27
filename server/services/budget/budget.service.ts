@@ -21,6 +21,7 @@ export class BudgetService extends BaseService {
           totalValue: budgets.totalValue,
           totalAW: budgets.totalAW,
           status: budgets.status,
+          publicToken: budgets.publicToken,
           createdAt: budgets.createdAt,
           client: {
             id: clients.id,
@@ -66,6 +67,7 @@ export class BudgetService extends BaseService {
           totalValue: budgets.totalValue,
           totalAW: budgets.totalAW,
           status: budgets.status,
+          publicToken: budgets.publicToken,
           createdAt: budgets.createdAt,
           client: {
             id: clients.id,
@@ -111,6 +113,7 @@ export class BudgetService extends BaseService {
           totalValue: budgets.totalValue,
           totalAW: budgets.totalAW,
           status: budgets.status,
+          publicToken: budgets.publicToken,
           createdAt: budgets.createdAt,
           client: {
             id: clients.id,
@@ -158,6 +161,7 @@ export class BudgetService extends BaseService {
           totalValue: budgets.totalValue,
           totalAW: budgets.totalAW,
           status: budgets.status,
+          publicToken: budgets.publicToken,
           createdAt: budgets.createdAt,
           client: {
             id: clients.id,

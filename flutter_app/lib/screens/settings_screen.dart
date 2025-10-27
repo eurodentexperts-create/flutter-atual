@@ -860,6 +860,7 @@ class _ManagersTabState extends State<ManagersTab> {
   }
 
   void _showManagerForm({Map<String, dynamic>? manager}) {
+    debugPrint('[DEBUG] _showManagerForm called. Manager: ${manager != null ? jsonEncode(manager) : 'NULL'}');
     final isEdit = manager != null;
     final nameController = TextEditingController(text: manager?['name'] ?? '');
     final usernameController = TextEditingController(text: manager?['username'] ?? '');
@@ -1191,7 +1192,11 @@ class _ManagersTabState extends State<ManagersTab> {
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         TextButton.icon(
-                                          onPressed: () => _showManagerForm(manager: manager),
+                                          onPressed: () {
+                                            debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
+                                            debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
+                                            _showManagerForm(manager: manager);
+                                          },
                                           icon: const Icon(Icons.edit, size: 18),
                                           label: const Text('Editar'),
                                         ),

@@ -1973,6 +1973,85 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Generate public link for budget sharing (authenticated)
+  app.post("/api/budgets/:id/generate-public-link", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const id = parseInt(req.params.id);
+      const budget = await storageFacade.getBudget(id);
+      
+      if (!budget) {
+        return res.status(404).json({ message: "Budget not found" });
+      }
+      
+      // Generate unique token using crypto
+      const crypto = require('crypto');
+      const token = crypto.randomBytes(32).toString('hex');
+      
+      // Update budget with public token
+      await storageFacade.updateBudget(id, { publicToken: token });
+      
+      // Create audit log
+      await storageFacade.createAuditLog({
+        entityType: 'budget',
+        entityId: id,
+        action: 'updated',
+        userId: req.user!.id,
+        changes: JSON.stringify({ publicToken: 'generated' }),
+        description: `Link público gerado para orçamento #${id}`
+      });
+      
+      res.json({ token, publicUrl: `/public/budget/${token}` });
+    } catch (error) {
+      console.error("Error generating public link:", error);
+      res.status(500).json({ message: "Failed to generate public link" });
+    }
+  });
+
+  // Public budget view (NO authentication required)
+  app.get("/public/budget/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Find budget by publicToken
+      const allBudgets = await storageFacade.getAllBudgets();
+      const budget = allBudgets.find(b => b.publicToken === token);
+      
+      if (!budget) {
+        return res.status(404).json({ message: "Budget not found or link expired" });
+      }
+      
+      // Return budget WITHOUT sensitive financial information
+      const publicBudget = {
+        id: budget.id,
+        date: budget.date,
+        clientId: budget.clientId,
+        vehicle: budget.vehicle,
+        plate: budget.plate,
+        chassis: budget.chassis,
+        vehicleDamage: budget.vehicleDamage,
+        vehicleImage: budget.vehicleImage,
+        images: budget.images,
+        status: budget.status,
+        createdAt: budget.createdAt,
+        // Financial data EXCLUDED for security
+        // totalValue: undefined,
+        // totalAW: undefined,
+        client: budget.client ? {
+          id: budget.client.id,
+          name: budget.client.name,
+          location: budget.client.location
+        } : undefined
+      };
+      
+      res.json(publicBudget);
+    } catch (error) {
+      console.error("Error fetching public budget:", error);
+      res.status(500).json({ message: "Failed to fetch budget" });
+    }
+  });
+
   // Get audit logs for a budget
   app.get("/api/budgets/:id/audit-logs", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

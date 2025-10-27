@@ -60,6 +60,7 @@ export const budgets = sqliteTable("budgets", {
   totalValue: real("total_value"),
   totalAW: real("total_aw"),
   status: text("status").notNull().default('draft'), // 'draft', 'sent', 'approved', 'rejected'
+  publicToken: text("public_token").unique(), // Unique token for public sharing (no auth required)
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 });
 

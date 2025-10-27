@@ -121,7 +121,7 @@ async function runATCUDMigration() {
       `ALTER TABLE company_settings ADD COLUMN iban TEXT`,
       `ALTER TABLE company_settings ADD COLUMN swift TEXT`,
       `ALTER TABLE invoices ADD COLUMN serie TEXT NOT NULL DEFAULT 'FT'`,
-      `ALTER TABLE budgets ADD COLUMN public_token TEXT UNIQUE`
+      `ALTER TABLE budgets ADD COLUMN public_token TEXT`
     ];
 
     for (const migration of migrations) {

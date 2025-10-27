@@ -89,10 +89,14 @@ export default function PublicBudgetView() {
       // Parse images
       if (data.images) {
         try {
-          setImages(JSON.parse(data.images));
+          const parsedImages = JSON.parse(data.images);
+          console.log('[PUBLIC] Parsed images:', parsedImages.length);
+          setImages(parsedImages);
         } catch (e) {
           console.error('Error parsing images:', e);
         }
+      } else {
+        console.log('[PUBLIC] No images field in response');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar orçamento');
@@ -341,11 +345,14 @@ export default function PublicBudgetView() {
         </Card>
 
         {/* Images */}
-        {images.length > 0 && (
-          <Card className="p-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-              Imagens do Orçamento
-            </h2>
+        {images.length > 0 ? (
+          <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
+            <div className="mb-4">
+              <div className="h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                IMAGENS DO ORÇAMENTO
+              </h2>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {images.map((imageUrl, index) => (
                 <div key={index} className="relative group">
@@ -376,6 +383,20 @@ export default function PublicBudgetView() {
                   </div>
                 </div>
               ))}
+            </div>
+          </Card>
+        ) : (
+          <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg border-dashed border-2">
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-3xl">📷</span>
+              </div>
+              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Sem imagens
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Este orçamento não possui imagens anexadas
+              </p>
             </div>
           </Card>
         )}

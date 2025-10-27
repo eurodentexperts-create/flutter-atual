@@ -2057,6 +2057,8 @@ export function registerRoutes(app: Express): Server {
         } : undefined
       };
       
+      console.log('[PUBLIC BUDGET] Images field:', budget.images ? `${budget.images.length} chars` : 'null/undefined');
+      
       res.json(publicBudget);
     } catch (error) {
       console.error("Error fetching public budget:", error);

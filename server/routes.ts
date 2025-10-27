@@ -388,7 +388,7 @@ export function registerRoutes(app: Express): Server {
       
       // PERFORMANCE: Use SQL aggregation instead of loading all orders into memory
       // This is much faster for clients with 1000+ service orders
-      const stats = await storageFacade.getClientStats(id, req.user!.role);
+      const stats = await storageFacade.getClientStats(id, req.user!.role as 'administrator' | 'manager' | 'technician');
       
       console.log(`[Client Stats] Client ${id}, User ${req.user!.id} (${req.user!.role}): ${JSON.stringify(stats)}`);
       res.json(stats);

@@ -1,0 +1,120 @@
+2025-10-27 19:35:57.00
+605cb7b5
+User
+3 | /** @private */
+2025-10-27 19:35:57.00
+605cb7b5
+User
+4 | constructor(message) {
+2025-10-27 19:35:57.00
+605cb7b5
+User
+^
+2025-10-27 19:35:57.00
+605cb7b5
+User
+ResponseError: SQLite error: table company_settings has no column named default_vat_rate
+2025-10-27 19:35:57.00
+605cb7b5
+User
+code: "SQLITE_UNKNOWN"
+2025-10-27 19:35:57.00
+605cb7b5
+User
+2025-10-27 19:35:57.00
+605cb7b5
+User
+at /home/runner/workspace/node_modules/@libsql/hrana-client/lib-esm/errors.js:4:11
+2025-10-27 19:35:57.00
+605cb7b5
+User
+Error saving company settings: 6 | rawCode;
+2025-10-27 19:35:57.00
+605cb7b5
+User
+7 | constructor(message, code, rawCode, cause) {
+2025-10-27 19:35:57.00
+605cb7b5
+User
+8 | if (code !== undefined) {
+2025-10-27 19:35:57.00
+605cb7b5
+User
+9 | message = `${code}: ${message}`;
+2025-10-27 19:35:57.00
+605cb7b5
+User
+10 | }
+2025-10-27 19:35:57.00
+605cb7b5
+User
+11 | super(message, { cause });
+2025-10-27 19:35:57.00
+605cb7b5
+User
+^
+2025-10-27 19:35:57.00
+605cb7b5
+User
+LibsqlError: SQLITE_UNKNOWN: SQLite error: table company_settings has no column named default_vat_rate
+2025-10-27 19:35:57.00
+605cb7b5
+User
+code: "SQLITE_UNKNOWN"
+2025-10-27 19:35:57.00
+605cb7b5
+User
+2025-10-27 19:35:57.00
+605cb7b5
+User
+at new LibsqlError (/home/runner/workspace/node_modules/@libsql/core/lib-esm/api.js:11:9)
+2025-10-27 19:35:57.00
+605cb7b5
+User
+at mapHranaError (/home/runner/workspace/node_modules/@libsql/client/lib-esm/hrana.js:279:16)
+2025-10-27 19:35:57.00
+605cb7b5
+User
+at /home/runner/workspace/node_modules/@libsql/client/lib-esm/http.js:84:23
+2025-10-27 19:35:57.00
+605cb7b5
+User
+2025-10-27 19:35:57.00
+605cb7b5
+User
+1 | /** Generic error produced by the Hrana client. */
+2025-10-27 19:35:57.00
+605cb7b5
+User
+2 | export class ClientError extends Error {
+2025-10-27 19:35:57.00
+605cb7b5
+User
+3 | /** @private */
+2025-10-27 19:35:57.00
+605cb7b5
+User
+4 | constructor(message) {
+2025-10-27 19:35:57.00
+605cb7b5
+User
+^
+2025-10-27 19:35:57.00
+605cb7b5
+User
+ResponseError: SQLite error: table company_settings has no column named default_vat_rate
+2025-10-27 19:35:57.00
+605cb7b5
+User
+code: "SQLITE_UNKNOWN"
+2025-10-27 19:35:57.00
+605cb7b5
+User
+2025-10-27 19:35:57.00
+605cb7b5
+User
+at /home/runner/workspace/node_modules/@libsql/hrana-client/lib-esm/errors.js:4:11
+2025-10-27 19:35:57.00
+605cb7b5
+User
+6:35:57 PM [express] POST /api/company-settings 500 in 231ms :: {"message":"Failed to save company 

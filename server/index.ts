@@ -109,10 +109,14 @@ async function runATCUDMigration() {
       `ALTER TABLE company_settings ADD COLUMN atcud_series_nc TEXT DEFAULT 'GSA-NC2025'`,
       `ALTER TABLE company_settings ADD COLUMN atcud_validation_code_nd TEXT`,
       `ALTER TABLE company_settings ADD COLUMN atcud_series_nd TEXT DEFAULT 'GSA-ND2025'`,
-      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_ft INTEGER NOT NULL DEFAULT 1`,
-      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_fr INTEGER NOT NULL DEFAULT 1`,
-      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_nc INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_ft INTEGER NOT NULL DEFAULT 43`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_fr INTEGER NOT NULL DEFAULT 18`,
+      `ALTER TABLE company_settings ADD COLUMN next_invoice_number_nc INTEGER NOT NULL DEFAULT 17`,
       `ALTER TABLE company_settings ADD COLUMN next_invoice_number_nd INTEGER NOT NULL DEFAULT 1`,
+      `ALTER TABLE company_settings ADD COLUMN default_vat_rate REAL NOT NULL DEFAULT 0`,
+      `ALTER TABLE company_settings ADD COLUMN vat_exemption_reason TEXT DEFAULT 'Art.º 40º do CIVA'`,
+      `ALTER TABLE company_settings ADD COLUMN certificate_password TEXT`,
+      `ALTER TABLE company_settings ADD COLUMN invoice_prefix TEXT`,
       `ALTER TABLE company_settings ADD COLUMN swift TEXT`
     ];
 
@@ -127,26 +131,6 @@ async function runATCUDMigration() {
       }
     }
     
-    // Update invoice numbering to match Portal das Finanças registered values
-    // Only update if company settings exist and numbers haven't been set yet
-    try {
-      const result = await db.run(sql.raw(`
-        UPDATE company_settings 
-        SET 
-          next_invoice_number_ft = CASE WHEN next_invoice_number_ft <= 1 THEN 43 ELSE next_invoice_number_ft END,
-          next_invoice_number_fr = CASE WHEN next_invoice_number_fr <= 1 THEN 18 ELSE next_invoice_number_fr END,
-          next_invoice_number_nc = CASE WHEN next_invoice_number_nc <= 1 THEN 17 ELSE next_invoice_number_nc END,
-          next_invoice_number_nd = CASE WHEN next_invoice_number_nd < 1 THEN 1 ELSE next_invoice_number_nd END
-        WHERE id = (SELECT MIN(id) FROM company_settings)
-      `));
-      if (result.rowsAffected && result.rowsAffected > 0) {
-        log('✓ Invoice numbering updated to match Portal das Finanças');
-      }
-    } catch (error: any) {
-      if (!error.message?.includes('no such table') && !error.message?.includes('no such column')) {
-        console.error('Failed to update invoice numbering:', error);
-      }
-    }
     
     log('ATCUD migration completed successfully');
   } catch (error) {

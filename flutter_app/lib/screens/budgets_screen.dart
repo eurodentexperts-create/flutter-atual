@@ -157,15 +157,19 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     try {
       ToastUtils.showInfo('Gerando PDF...');
       
+      // Load complete budget details (including vehicleDamage and vehicleImage)
+      final budgetProvider = context.read<BudgetProvider>();
+      final completebudget = await budgetProvider.getBudgetById(budget.id);
+      
       final clientProvider = context.read<ClientProvider>();
       final clients = clientProvider.clients;
       
       final client = clients.firstWhere(
-        (c) => c.id == budget.clientId,
+        (c) => c.id == completebudget.clientId,
         orElse: () => throw Exception('Cliente não encontrado'),
       );
       
-      final pdfFile = await BudgetPdfGenerator.generatePdf(budget, client);
+      final pdfFile = await BudgetPdfGenerator.generatePdf(completebudget, client);
       
       await BudgetPdfGenerator.savePdf(pdfFile);
       

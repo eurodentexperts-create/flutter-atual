@@ -74,7 +74,11 @@ class BudgetPdfGenerator {
   static Future<File> generatePdf(Budget budget, Client client) async {
     // Pre-load data before creating PDF page (pw.Page builder must be synchronous)
     final vehicleDamageData = _parseVehicleDamage(budget.vehicleDamage);
-    Logger.info('Budget ${budget.id}: vehicleDamage ${budget.vehicleDamage != null ? 'exists' : 'is null'} - ${vehicleDamageData.keys.length} parts with damage', tag: 'PDF');
+    Logger.info('Budget ${budget.id}: vehicleDamage ${budget.vehicleDamage != null ? 'exists (length: ${budget.vehicleDamage!.length} chars)' : 'is NULL'} - ${vehicleDamageData.keys.length} parts with damage', tag: 'PDF');
+    
+    if (vehicleDamageData.isNotEmpty) {
+      Logger.info('Sample damage data: ${vehicleDamageData.keys.take(3).join(', ')}', tag: 'PDF');
+    }
     
     // Pre-load vehicle image if available
     Uint8List? vehicleImageBytes;

@@ -508,40 +508,42 @@ export default function BudgetDetails() {
                 </Button>
               </>
             ) : (
-              !isManager && (
-                <>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={handleGeneratePublicLink}
-                    className="gap-2"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Compartilhar
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={handleDelete}
-                    disabled={deleteBudgetMutation.isPending}
-                  >
-                    {deleteBudgetMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4 mr-2" />
-                    )}
-                    {t('common.delete')}
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <Edit className="h-4 w-4 mr-2" />
-                    {t('common.edit')}
-                  </Button>
-                </>
-              )
+              <>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleGeneratePublicLink}
+                  className="gap-2"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Compartilhar
+                </Button>
+                {!isManager && (
+                  <>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleDelete}
+                      disabled={deleteBudgetMutation.isPending}
+                    >
+                      {deleteBudgetMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4 mr-2" />
+                      )}
+                      {t('common.delete')}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setIsEditing(true)}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      {t('common.edit')}
+                    </Button>
+                  </>
+                )}
+              </>
             )}
           </div>
         </div>

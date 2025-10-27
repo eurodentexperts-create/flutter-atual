@@ -3097,16 +3097,12 @@ export function registerRoutes(app: Express): Server {
     if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
     
     try {
-      console.log("[DEBUG] Company settings request body:", JSON.stringify(req.body, null, 2));
       const validated = insertCompanySettingsSchema.parse(req.body);
-      console.log("[DEBUG] Company settings validated:", JSON.stringify(validated, null, 2));
       const settings = await storageFacade.createOrUpdateCompanySettings(validated);
-      console.log("[DEBUG] Company settings saved successfully");
       res.json(settings);
     } catch (error) {
       console.error("Error saving company settings:", error);
       if (error instanceof z.ZodError) {
-        console.error("[DEBUG] Zod validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to save company settings" });

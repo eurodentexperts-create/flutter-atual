@@ -117,6 +117,8 @@ async function runATCUDMigration() {
       `ALTER TABLE company_settings ADD COLUMN vat_exemption_reason TEXT DEFAULT 'Art.º 40º do CIVA'`,
       `ALTER TABLE company_settings ADD COLUMN certificate_password TEXT`,
       `ALTER TABLE company_settings ADD COLUMN invoice_prefix TEXT`,
+      `ALTER TABLE company_settings ADD COLUMN bank_name TEXT`,
+      `ALTER TABLE company_settings ADD COLUMN iban TEXT`,
       `ALTER TABLE company_settings ADD COLUMN swift TEXT`
     ];
 

@@ -1188,48 +1188,56 @@ class _ManagersTabState extends State<ManagersTab> {
                                     ],
                                     
                                     const SizedBox(height: 12),
-                                    Material(
-                                      color: Colors.transparent,
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                              debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
-                                              debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
-                                              _showManagerForm(manager: manager);
-                                            },
-                                            borderRadius: BorderRadius.circular(8),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: const [
-                                                  Icon(Icons.edit, size: 18),
-                                                  SizedBox(width: 4),
-                                                  Text('Editar'),
-                                                ],
-                                              ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
+                                            debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
+                                            _showManagerForm(manager: manager);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.blue.withOpacity(0.1),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: const [
+                                                Icon(Icons.edit, size: 18, color: Colors.blue),
+                                                SizedBox(width: 4),
+                                                Text('Editar', style: TextStyle(color: Colors.blue)),
+                                              ],
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
-                                          InkWell(
-                                            onTap: () => _deleteManager(manager['id']),
-                                            borderRadius: BorderRadius.circular(8),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: const [
-                                                  Icon(Icons.delete, size: 18, color: Colors.red),
-                                                  SizedBox(width: 4),
-                                                  Text('Excluir', style: TextStyle(color: Colors.red)),
-                                                ],
-                                              ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            debugPrint('[DEBUG] Excluir gestor clicado: ${manager['name']}');
+                                            _deleteManager(manager['id']);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.red.withOpacity(0.1),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: const [
+                                                Icon(Icons.delete, size: 18, color: Colors.red),
+                                                SizedBox(width: 4),
+                                                Text('Excluir', style: TextStyle(color: Colors.red)),
+                                              ],
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

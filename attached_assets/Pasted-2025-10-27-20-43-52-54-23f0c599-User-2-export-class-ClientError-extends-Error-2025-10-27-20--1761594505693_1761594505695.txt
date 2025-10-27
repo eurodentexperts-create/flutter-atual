@@ -1,0 +1,120 @@
+2025-10-27 20:43:52.54
+23f0c599
+User
+2 | export class ClientError extends Error {
+2025-10-27 20:43:52.54
+23f0c599
+User
+3 | /** @private */
+2025-10-27 20:43:52.54
+23f0c599
+User
+4 | constructor(message) {
+2025-10-27 20:43:52.54
+23f0c599
+User
+^
+2025-10-27 20:43:52.54
+23f0c599
+User
+ResponseError: SQLite input error: no such column: invoices.serie (at offset 53)
+2025-10-27 20:43:52.54
+23f0c599
+User
+code: "SQL_INPUT_ERROR"
+2025-10-27 20:43:52.54
+23f0c599
+User
+2025-10-27 20:43:52.54
+23f0c599
+User
+at /home/runner/workspace/node_modules/@libsql/hrana-client/lib-esm/errors.js:4:11
+2025-10-27 20:43:52.54
+23f0c599
+User
+Error fetching invoices: 6 | rawCode;
+2025-10-27 20:43:52.54
+23f0c599
+User
+7 | constructor(message, code, rawCode, cause) {
+2025-10-27 20:43:52.54
+23f0c599
+User
+8 | if (code !== undefined) {
+2025-10-27 20:43:52.54
+23f0c599
+User
+9 | message = `${code}: ${message}`;
+2025-10-27 20:43:52.54
+23f0c599
+User
+10 | }
+2025-10-27 20:43:52.54
+23f0c599
+User
+11 | super(message, { cause });
+2025-10-27 20:43:52.54
+23f0c599
+User
+^
+2025-10-27 20:43:52.54
+23f0c599
+User
+LibsqlError: SQL_INPUT_ERROR: SQLite input error: no such column: invoices.serie (at offset 53)
+2025-10-27 20:43:52.54
+23f0c599
+User
+code: "SQL_INPUT_ERROR"
+2025-10-27 20:43:52.54
+23f0c599
+User
+2025-10-27 20:43:52.54
+23f0c599
+User
+at new LibsqlError (/home/runner/workspace/node_modules/@libsql/core/lib-esm/api.js:11:9)
+2025-10-27 20:43:52.54
+23f0c599
+User
+at mapHranaError (/home/runner/workspace/node_modules/@libsql/client/lib-esm/hrana.js:279:16)
+2025-10-27 20:43:52.54
+23f0c599
+User
+at /home/runner/workspace/node_modules/@libsql/client/lib-esm/http.js:84:23
+2025-10-27 20:43:52.54
+23f0c599
+User
+2025-10-27 20:43:52.54
+23f0c599
+User
+1 | /** Generic error produced by the Hrana client. */
+2025-10-27 20:43:52.54
+23f0c599
+User
+2 | export class ClientError extends Error {
+2025-10-27 20:43:52.54
+23f0c599
+User
+3 | /** @private */
+2025-10-27 20:43:52.54
+23f0c599
+User
+4 | constructor(message) {
+2025-10-27 20:43:52.54
+23f0c599
+User
+^
+2025-10-27 20:43:52.54
+23f0c599
+User
+ResponseError: SQLite input error: no such column: invoices.serie (at offset 53)
+2025-10-27 20:43:52.54
+23f0c599
+User
+code: "SQL_INPUT_ERROR"
+2025-10-27 20:43:52.54
+23f0c599
+User
+2025-10-27 20:43:52.54
+23f0c599
+User
+at /home/runner/workspace/node_modules/@libsql/hrana-client/lib-esm/errors.js:4:11

@@ -2,6 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:excel/excel.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../services/api_service.dart';
@@ -148,7 +151,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
 
   Future<void> _loadFinancialRecords() async {
     try {
-      final response = await ApiService.get('/api/financial-records');
+      final response = await ApiService.get('/api/finances/records');
       final data = ApiService.handleResponse(response);
       final list = ApiService.extractList(data);
       
@@ -412,6 +415,257 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
         });
       }
     }
+  }
+
+  Future<void> _exportToPdf() async {
+    setState(() {
+      _isExporting = true;
+    });
+
+    try {
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async {
+          final pdf = pw.Document();
+          final loc = AppLocalizations.of(context);
+
+          pdf.addPage(
+            pw.MultiPage(
+              pageFormat: PdfPageFormat.a4,
+              build: (pw.Context context) {
+                if (_tabController.index == 0) {
+                  return [_buildServicesPdfContent(loc)];
+                } else if (_tabController.index == 1) {
+                  return [_buildFinancialsPdfContent(loc)];
+                } else {
+                  return [_buildClientsPdfContent(loc)];
+                }
+              },
+            ),
+          );
+
+          return pdf.save();
+        },
+        name: 'Relatorio_${_getActiveTabName()}_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.pdf',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Fluttertoast.showToast(
+        msg: AppLocalizations.of(context)?.translate('export_error') ?? 'Erro ao exportar',
+        backgroundColor: AppColors.destructive,
+        textColor: Colors.white,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isExporting = false;
+        });
+      }
+    }
+  }
+
+  pw.Widget _buildServicesPdfContent(AppLocalizations? loc) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          loc?.translate('tab_services') ?? 'Serviços',
+          style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.Divider(thickness: 2),
+        pw.SizedBox(height: 10),
+        pw.Table(
+          border: pw.TableBorder.all(color: PdfColors.grey400),
+          children: [
+            pw.TableRow(
+              decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('ID', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Cliente', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Veículo', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Status', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Valor (€)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+              ],
+            ),
+            ..._filteredServiceOrders.map((order) {
+              final totalValue = (order.serviceValue ?? 0) + order.adminValue;
+              return pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text('#${order.id}', style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(order.clientName ?? 'N/D', style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(order.vehicle, style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(order.statusDisplayName, style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(totalValue.toStringAsFixed(2), style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _buildFinancialsPdfContent(AppLocalizations? loc) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          loc?.translate('tab_financials') ?? 'Financeiro',
+          style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.Divider(thickness: 2),
+        pw.SizedBox(height: 10),
+        pw.Table(
+          border: pw.TableBorder.all(color: PdfColors.grey400),
+          children: [
+            pw.TableRow(
+              decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('ID', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Tipo', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Descrição', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Valor (€)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Data', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+              ],
+            ),
+            ..._filteredFinancialRecords.map((record) {
+              return pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text('#${record.id}', style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(record.isIncome ? 'Receita' : 'Despesa', style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(record.description, style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(record.amount.toStringAsFixed(2), style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(DateFormat('dd/MM/yyyy').format(record.date), style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _buildClientsPdfContent(AppLocalizations? loc) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          loc?.translate('tab_clients_report') ?? 'Clientes',
+          style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.Divider(thickness: 2),
+        pw.SizedBox(height: 10),
+        pw.Table(
+          border: pw.TableBorder.all(color: PdfColors.grey400),
+          children: [
+            pw.TableRow(
+              decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Cliente', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Localização', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Ordens', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text('Valor Total (€)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                ),
+              ],
+            ),
+            ..._filteredClients.map((client) {
+              final orderCount = _clientOrderCount[client.id] ?? 0;
+              final totalValue = _clientTotalValue[client.id] ?? 0;
+              return pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(client.name, style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(client.location, style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(orderCount.toString(), style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(totalValue.toStringAsFixed(2), style: const pw.TextStyle(fontSize: 9)),
+                  ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ],
+    );
   }
 
   void _exportServicesSheet(Sheet sheet) {
@@ -1458,7 +1712,14 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                               ),
                             ),
                           )
-                        else
+                        else ...[
+                          IconButton(
+                            onPressed: _exportToPdf,
+                            icon: const Icon(Icons.picture_as_pdf, size: 24),
+                            tooltip: loc?.translate('export_pdf') ?? 'Exportar PDF',
+                            iconSize: 24,
+                            padding: const EdgeInsets.all(12),
+                          ),
                           IconButton(
                             onPressed: _exportToExcel,
                             icon: const Icon(Icons.file_download, size: 24),
@@ -1466,6 +1727,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                             iconSize: 24,
                             padding: const EdgeInsets.all(12),
                           ),
+                        ],
                       ],
                       bottom: TabBar(
                         controller: _tabController,

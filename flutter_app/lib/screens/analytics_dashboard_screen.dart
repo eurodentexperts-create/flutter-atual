@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:path_provider/path_provider.dart';
+import 'package:printing/printing.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'dart:io';
 import '../models/report_summary.dart';
 import '../models/technician_performance.dart';
 import '../services/reports_service.dart';
@@ -67,106 +66,101 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
     final loc = AppLocalizations.of(context)!;
 
     try {
-      final pdf = pw.Document();
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async {
+          final pdf = pw.Document();
 
-      pdf.addPage(
-        pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          build: (pw.Context context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  loc.translate('reports_analytics'),
-                  style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
-                ),
-                pw.SizedBox(height: 10),
-                pw.Text(
-                  loc.translate('report_period_$_selectedPeriod'),
-                  style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
-                ),
-                pw.Divider(thickness: 2),
-                pw.SizedBox(height: 20),
-                
-                // KPIs Section
-                pw.Text(
-                  'KPIs',
-                  style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
-                ),
-                pw.SizedBox(height: 10),
-                
-                _buildPdfKpiRow(
-                  loc.translate('kpi_total_orders'),
-                  _reportSummary!.totalOrders.toString(),
-                ),
-                _buildPdfKpiRow(
-                  loc.translate('kpi_total_revenue'),
-                  '€ ${_reportSummary!.totalRevenue.toStringAsFixed(2)}',
-                ),
-                _buildPdfKpiRow(
-                  loc.translate('kpi_completion_rate'),
-                  '${(_reportSummary!.completionRate * 100).toStringAsFixed(1)}%',
-                ),
-                _buildPdfKpiRow(
-                  loc.translate('kpi_avg_service_time'),
-                  '${_reportSummary!.avgCompletionTime.toStringAsFixed(1)} h',
-                ),
-                
-                if (_reportSummary!.topServiceType != null)
-                  _buildPdfKpiRow(
-                    loc.translate('kpi_top_service'),
-                    _reportSummary!.topServiceType!,
-                  ),
-                
-                if (_reportSummary!.topTechnician != null)
-                  _buildPdfKpiRow(
-                    loc.translate('kpi_top_technician'),
-                    _reportSummary!.topTechnician!,
-                  ),
-                
-                if (_reportSummary!.topClient != null)
-                  _buildPdfKpiRow(
-                    loc.translate('kpi_top_client'),
-                    _reportSummary!.topClient!,
-                  ),
-                
-                pw.SizedBox(height: 20),
-                
-                // Technicians Performance Section
-                if (_technicianPerformance.isNotEmpty) ...[
-                  pw.Text(
-                    loc.translate('chart_technician_performance'),
-                    style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
-                  ),
-                  pw.SizedBox(height: 10),
-                  
-                  ..._technicianPerformance.map((tech) => pw.Container(
-                    margin: const pw.EdgeInsets.only(bottom: 5),
-                    child: pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text(tech.technicianName),
-                        pw.Text('${tech.ordersCompleted} ${loc.translate('kpi_total_orders')}'),
-                      ],
+          pdf.addPage(
+            pw.Page(
+              pageFormat: PdfPageFormat.a4,
+              build: (pw.Context context) {
+                return pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      loc.translate('reports_analytics'),
+                      style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
                     ),
-                  )),
-                ],
-              ],
-            );
-          },
-        ),
-      );
+                    pw.SizedBox(height: 10),
+                    pw.Text(
+                      loc.translate('report_period_$_selectedPeriod'),
+                      style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
+                    ),
+                    pw.Divider(thickness: 2),
+                    pw.SizedBox(height: 20),
+                    
+                    // KPIs Section
+                    pw.Text(
+                      'KPIs',
+                      style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+                    ),
+                    pw.SizedBox(height: 10),
+                    
+                    _buildPdfKpiRow(
+                      loc.translate('kpi_total_orders'),
+                      _reportSummary!.totalOrders.toString(),
+                    ),
+                    _buildPdfKpiRow(
+                      loc.translate('kpi_total_revenue'),
+                      '€ ${_reportSummary!.totalRevenue.toStringAsFixed(2)}',
+                    ),
+                    _buildPdfKpiRow(
+                      loc.translate('kpi_completion_rate'),
+                      '${(_reportSummary!.completionRate * 100).toStringAsFixed(1)}%',
+                    ),
+                    _buildPdfKpiRow(
+                      loc.translate('kpi_avg_service_time'),
+                      '${_reportSummary!.avgCompletionTime.toStringAsFixed(1)} h',
+                    ),
+                    
+                    if (_reportSummary!.topServiceType != null)
+                      _buildPdfKpiRow(
+                        loc.translate('kpi_top_service'),
+                        _reportSummary!.topServiceType!,
+                      ),
+                    
+                    if (_reportSummary!.topTechnician != null)
+                      _buildPdfKpiRow(
+                        loc.translate('kpi_top_technician'),
+                        _reportSummary!.topTechnician!,
+                      ),
+                    
+                    if (_reportSummary!.topClient != null)
+                      _buildPdfKpiRow(
+                        loc.translate('kpi_top_client'),
+                        _reportSummary!.topClient!,
+                      ),
+                    
+                    pw.SizedBox(height: 20),
+                    
+                    // Technicians Performance Section
+                    if (_technicianPerformance.isNotEmpty) ...[
+                      pw.Text(
+                        loc.translate('chart_technician_performance'),
+                        style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+                      ),
+                      pw.SizedBox(height: 10),
+                      
+                      ..._technicianPerformance.map((tech) => pw.Container(
+                        margin: const pw.EdgeInsets.only(bottom: 5),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(tech.technicianName),
+                            pw.Text('${tech.ordersCompleted} ${loc.translate('kpi_total_orders')}'),
+                          ],
+                        ),
+                      )),
+                    ],
+                  ],
+                );
+              },
+            ),
+          );
 
-      final directory = await getTemporaryDirectory();
-      final file = File('${directory.path}/analytics_${DateTime.now().millisecondsSinceEpoch}.pdf');
-      await file.writeAsBytes(await pdf.save());
-
-      Fluttertoast.showToast(
-        msg: loc.translate('export_success'),
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: AppColors.success,
-        textColor: Colors.white,
+          return pdf.save();
+        },
+        name: 'Analytics_${DateTime.now().millisecondsSinceEpoch}.pdf',
       );
     } catch (e) {
       Fluttertoast.showToast(

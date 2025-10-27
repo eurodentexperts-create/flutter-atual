@@ -1188,25 +1188,48 @@ class _ManagersTabState extends State<ManagersTab> {
                                     ],
                                     
                                     const SizedBox(height: 12),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
-                                            debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
-                                            _showManagerForm(manager: manager);
-                                          },
-                                          icon: const Icon(Icons.edit, size: 18),
-                                          label: const Text('Editar'),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        TextButton.icon(
-                                          onPressed: () => _deleteManager(manager['id']),
-                                          icon: const Icon(Icons.delete, size: 18, color: Colors.red),
-                                          label: const Text('Excluir', style: TextStyle(color: Colors.red)),
-                                        ),
-                                      ],
+                                    Material(
+                                      color: Colors.transparent,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          InkWell(
+                                            onTap: () {
+                                              debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
+                                              debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
+                                              _showManagerForm(manager: manager);
+                                            },
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: const [
+                                                  Icon(Icons.edit, size: 18),
+                                                  SizedBox(width: 4),
+                                                  Text('Editar'),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          InkWell(
+                                            onTap: () => _deleteManager(manager['id']),
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: const [
+                                                  Icon(Icons.delete, size: 18, color: Colors.red),
+                                                  SizedBox(width: 4),
+                                                  Text('Excluir', style: TextStyle(color: Colors.red)),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),

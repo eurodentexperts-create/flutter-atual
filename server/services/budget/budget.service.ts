@@ -146,6 +146,53 @@ export class BudgetService extends BaseService {
     }
   }
 
+  async getByPublicToken(token: string): Promise<BudgetWithClient | undefined> {
+    try {
+      const [budget] = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          vehicleImage: budgets.vehicleImage,
+          images: budgets.images,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          publicToken: budgets.publicToken,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .where(eq(budgets.publicToken, token));
+
+      if (!budget) return undefined;
+
+      this.log('Budget fetched by public token', { 
+        budgetId: budget.id,
+        hasImages: !!budget.images,
+        imagesLength: budget.images?.length
+      });
+
+      return {
+        ...budget,
+        client: budget.client
+      };
+    } catch (error) {
+      this.logError('Error getting budget by public token', error);
+      throw error;
+    }
+  }
+
   async getByClient(clientId: number): Promise<BudgetWithClient[]> {
     try {
       // Exclude heavy blob columns (vehicleImage, images) for performance

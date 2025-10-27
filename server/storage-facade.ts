@@ -183,6 +183,12 @@ export class StorageFacade implements IStorage {
     return { ...budget, client: budget.client! } as any;
   }
 
+  async getBudgetByPublicToken(token: string): Promise<(Budget & { client: Client }) | undefined> {
+    const budget = await budgetService.getByPublicToken(token);
+    if (!budget) return undefined;
+    return { ...budget, client: budget.client! } as any;
+  }
+
   async getBudgetsByClient(clientId: number): Promise<(Budget & { client: Client })[]> {
     const budgets = await budgetService.getByClient(clientId);
     return budgets.map(b => ({ ...b, client: b.client! })) as any;

@@ -2014,25 +2014,19 @@ export function registerRoutes(app: Express): Server {
   // Note: Using /api/ prefix so Vite doesn't intercept this route
   app.get("/api/public/budget/:token", async (req, res) => {
     try {
-      console.log('[PUBLIC BUDGET] Request received for token:', req.params.token);
       const { token } = req.params;
+      console.log('[PUBLIC BUDGET] Request received for token:', token);
       
-      // Find budget by publicToken
-      const allBudgets = await storageFacade.getAllBudgets();
-      console.log('[PUBLIC BUDGET] Total budgets:', allBudgets.length);
-      console.log('[PUBLIC BUDGET] Sample tokens:', allBudgets.slice(0, 3).map(b => ({ id: b.id, token: b.publicToken })));
-      const budget = allBudgets.find(b => b.publicToken === token);
-      console.log('[PUBLIC BUDGET] Budget found:', !!budget);
-      console.log('[PUBLIC BUDGET] Looking for token:', token);
-      if (!budget) {
-        const budgetsWithTokens = allBudgets.filter(b => b.publicToken);
-        console.log('[PUBLIC BUDGET] Budgets with tokens:', budgetsWithTokens.length);
-      }
+      // Find budget by publicToken using dedicated method
+      const budget = await storageFacade.getBudgetByPublicToken(token);
       
       if (!budget) {
         console.log('[PUBLIC BUDGET] Budget not found for token:', token);
         return res.status(404).json({ message: "Budget not found or link expired" });
       }
+      
+      console.log('[PUBLIC BUDGET] Budget found:', budget.id);
+      console.log('[PUBLIC BUDGET] Images field:', budget.images ? `${budget.images.length} chars` : 'null/undefined');
       
       // Return budget WITHOUT sensitive financial information
       const publicBudget = {
@@ -2056,8 +2050,6 @@ export function registerRoutes(app: Express): Server {
           location: budget.client.location
         } : undefined
       };
-      
-      console.log('[PUBLIC BUDGET] Images field:', budget.images ? `${budget.images.length} chars` : 'null/undefined');
       
       res.json(publicBudget);
     } catch (error) {

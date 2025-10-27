@@ -70,7 +70,7 @@ export default function PublicBudgetView() {
 
   const fetchBudget = async () => {
     try {
-      const response = await fetch(`/public/budget/${token}`);
+      const response = await fetch(`/api/public/budget/${token}`);
       if (!response.ok) {
         throw new Error('Orçamento não encontrado');
       }

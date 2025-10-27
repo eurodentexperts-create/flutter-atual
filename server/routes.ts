@@ -2002,6 +2002,7 @@ export function registerRoutes(app: Express): Server {
         description: `Link público gerado para orçamento #${id}`
       });
       
+      // Return the frontend route (React Router handles it)
       res.json({ token, publicUrl: `/public/budget/${token}` });
     } catch (error) {
       console.error("Error generating public link:", error);
@@ -2010,7 +2011,8 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Public budget view (NO authentication required)
-  app.get("/public/budget/:token", async (req, res) => {
+  // Note: Using /api/ prefix so Vite doesn't intercept this route
+  app.get("/api/public/budget/:token", async (req, res) => {
     try {
       console.log('[PUBLIC BUDGET] Request received for token:', req.params.token);
       const { token } = req.params;

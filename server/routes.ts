@@ -2012,13 +2012,17 @@ export function registerRoutes(app: Express): Server {
   // Public budget view (NO authentication required)
   app.get("/public/budget/:token", async (req, res) => {
     try {
+      console.log('[PUBLIC BUDGET] Request received for token:', req.params.token);
       const { token } = req.params;
       
       // Find budget by publicToken
       const allBudgets = await storageFacade.getAllBudgets();
+      console.log('[PUBLIC BUDGET] Total budgets:', allBudgets.length);
       const budget = allBudgets.find(b => b.publicToken === token);
+      console.log('[PUBLIC BUDGET] Budget found:', !!budget);
       
       if (!budget) {
+        console.log('[PUBLIC BUDGET] Budget not found for token:', token);
         return res.status(404).json({ message: "Budget not found or link expired" });
       }
       

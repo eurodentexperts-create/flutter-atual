@@ -2020,8 +2020,14 @@ export function registerRoutes(app: Express): Server {
       // Find budget by publicToken
       const allBudgets = await storageFacade.getAllBudgets();
       console.log('[PUBLIC BUDGET] Total budgets:', allBudgets.length);
+      console.log('[PUBLIC BUDGET] Sample tokens:', allBudgets.slice(0, 3).map(b => ({ id: b.id, token: b.publicToken })));
       const budget = allBudgets.find(b => b.publicToken === token);
       console.log('[PUBLIC BUDGET] Budget found:', !!budget);
+      console.log('[PUBLIC BUDGET] Looking for token:', token);
+      if (!budget) {
+        const budgetsWithTokens = allBudgets.filter(b => b.publicToken);
+        console.log('[PUBLIC BUDGET] Budgets with tokens:', budgetsWithTokens.length);
+      }
       
       if (!budget) {
         console.log('[PUBLIC BUDGET] Budget not found for token:', token);

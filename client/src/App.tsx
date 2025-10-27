@@ -31,6 +31,7 @@ import { GlobalSearch } from "@/components/global-search";
 import { useTranslation } from 'react-i18next';
 import DebugLogsPage from "@/pages/debug-logs";
 import { logCollector } from "@/services/LogCollector";
+import PublicBudgetView from "@/pages/public-budget-view";
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -153,6 +154,9 @@ function Router() {
     <AuthProvider>
       <AppLayout>
         <Switch>
+          {/* Public routes - NO authentication required */}
+          <Route path="/public/budget/:token" component={PublicBudgetView} />
+          
           <ProtectedRoute path="/" component={Dashboard} />
           
           {/* Módulo Produção - rotas diretas */}

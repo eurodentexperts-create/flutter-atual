@@ -20,10 +20,14 @@ import {
   Trash2,
   Calculator,
   Loader2,
-  Download
+  Download,
+  Share2,
+  Copy,
+  Check
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -116,6 +120,9 @@ export default function BudgetDetails() {
   const [vehicleImage, setVehicleImage] = useState<string | null>(null);
   const [budgetImages, setBudgetImages] = useState<string[]>([]);
   const isManager = user?.role === 'manager';
+  const [showPublicLinkDialog, setShowPublicLinkDialog] = useState(false);
+  const [publicLink, setPublicLink] = useState<string>("");
+  const [copiedLink, setCopiedLink] = useState(false);
   
   const { data: budget, isLoading, error } = useQuery<BudgetWithClient>({
     queryKey: ["/api/budgets", id],
@@ -380,6 +387,50 @@ export default function BudgetDetails() {
     }
   };
 
+  const handleGeneratePublicLink = async () => {
+    if (!budget) return;
+    
+    try {
+      const response = await apiRequest(`/api/budgets/${budget.id}/generate-public-link`, "POST");
+      const data = await response.json();
+      
+      const fullUrl = `${window.location.origin}${data.publicUrl}`;
+      setPublicLink(fullUrl);
+      setShowPublicLinkDialog(true);
+      setCopiedLink(false);
+      
+      toast({
+        title: "Link gerado!",
+        description: "Link público gerado com sucesso",
+      });
+    } catch (error) {
+      console.error('Failed to generate public link:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível gerar o link público",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(publicLink);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+      toast({
+        title: "Copiado!",
+        description: "Link copiado para a área de transferência",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível copiar o link",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="p-4 pb-24">
@@ -459,6 +510,15 @@ export default function BudgetDetails() {
             ) : (
               !isManager && (
                 <>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={handleGeneratePublicLink}
+                    className="gap-2"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    Compartilhar
+                  </Button>
                   <Button 
                     variant="outline" 
                     size="sm"
@@ -766,6 +826,85 @@ export default function BudgetDetails() {
           </Card>
         )}
       </form>
+
+      {/* Public Link Dialog */}
+      <Dialog open={showPublicLinkDialog} onOpenChange={setShowPublicLinkDialog}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Share2 className="h-5 w-5" />
+              Link Público de Compartilhamento
+            </DialogTitle>
+            <DialogDescription>
+              Compartilhe este link para que outras pessoas possam visualizar o orçamento sem fazer login. 
+              O link não exibe informações financeiras (valores e AW).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="flex items-center gap-2">
+              <Input
+                value={publicLink}
+                readOnly
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleCopyLink}
+                className="flex-shrink-0"
+              >
+                {copiedLink ? (
+                  <Check className="h-4 w-4 text-green-600" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
+            <div className="text-sm text-muted-foreground space-y-2">
+              <p className="font-semibold">✅ O que é compartilhado:</p>
+              <ul className="list-disc list-inside space-y-1 ml-2">
+                <li>Informações do cliente e veículo</li>
+                <li>Grid completo de danos do veículo com fotos</li>
+                <li>Imagens do orçamento</li>
+                <li>Status do orçamento</li>
+              </ul>
+              <p className="font-semibold mt-3">❌ O que NÃO é compartilhado:</p>
+              <ul className="list-disc list-inside space-y-1 ml-2">
+                <li>Valores totais</li>
+                <li>AW (Arbeitswert)</li>
+                <li>Informações financeiras</li>
+              </ul>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowPublicLinkDialog(false)}
+            >
+              Fechar
+            </Button>
+            <Button
+              type="button"
+              onClick={handleCopyLink}
+              className="gap-2"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Copiado!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  Copiar Link
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -330,6 +330,7 @@ export const insertBudgetSchema = z.object({
   totalValue: z.number().optional(),
   totalAW: z.number().optional(),
   status: z.string().default('draft'),
+  publicToken: z.string().optional().nullable(),
 });
 
 export const insertFinancialRecordSchema = createInsertSchema(financialRecords).omit({

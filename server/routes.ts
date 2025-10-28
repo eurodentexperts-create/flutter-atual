@@ -2015,20 +2015,28 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/public/budget/:token", async (req, res) => {
     try {
       const { token } = req.params;
-      console.log('[PUBLIC BUDGET] Request received for token:', token);
+      
+      // Validate token format
+      if (!token || typeof token !== 'string' || token.length < 32) {
+        console.log('[PUBLIC BUDGET] Invalid token format');
+        return res.status(400).json({ message: "Invalid token format" });
+      }
+      
+      console.log('[PUBLIC BUDGET] Request received for token:', token.substring(0, 16) + '...');
       
       // Find budget by publicToken using dedicated method
       const budget = await storageFacade.getBudgetByPublicToken(token);
       
       if (!budget) {
-        console.log('[PUBLIC BUDGET] Budget not found for token:', token);
+        console.log('[PUBLIC BUDGET] Budget not found for token');
         return res.status(404).json({ message: "Budget not found or link expired" });
       }
       
       console.log('[PUBLIC BUDGET] Budget found:', budget.id);
       console.log('[PUBLIC BUDGET] Images field:', budget.images ? `${budget.images.length} chars` : 'null/undefined');
       
-      // Return budget WITHOUT sensitive financial information
+      // SECURITY: Explicitly exclude ALL sensitive financial information
+      // This creates a new object WITHOUT financial fields to prevent leaks
       const publicBudget = {
         id: budget.id,
         date: budget.date,
@@ -2041,19 +2049,25 @@ export function registerRoutes(app: Express): Server {
         images: budget.images,
         status: budget.status,
         createdAt: budget.createdAt,
-        // Financial data EXCLUDED for security
-        // totalValue: undefined,
-        // totalAW: undefined,
         client: budget.client ? {
           id: budget.client.id,
           name: budget.client.name,
           location: budget.client.location
         } : undefined
+        // IMPORTANT: totalValue and totalAW are NOT included
+        // They are never sent to unauthenticated users
       };
+      
+      // Double-check: ensure no financial data leaked
+      if ('totalValue' in publicBudget || 'totalAW' in publicBudget) {
+        console.error('[PUBLIC BUDGET] SECURITY BREACH: Financial data leaked!');
+        throw new Error('Security violation: financial data in public response');
+      }
       
       res.json(publicBudget);
     } catch (error) {
-      console.error("Error fetching public budget:", error);
+      console.error("[PUBLIC BUDGET] Error:", error);
+      // Don't leak error details to public users
       res.status(500).json({ message: "Failed to fetch budget" });
     }
   });

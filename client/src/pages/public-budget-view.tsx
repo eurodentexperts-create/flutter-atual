@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, ExternalLink } from "lucide-react";
+import { Download, ExternalLink, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { BudgetPDFGenerator } from "@/lib/pdf-generator";
 
 interface PublicBudget {
   id: number;
@@ -158,6 +159,73 @@ export default function PublicBudgetView() {
     setSelectedImageIndex(null);
   };
 
+  const handleDownloadPDF = async () => {
+    if (!budget) return;
+
+    try {
+      toast({
+        title: "Gerando PDF",
+        description: "Aguarde enquanto o PDF é gerado...",
+      });
+
+      // Simple translation function for public page (Portuguese)
+      const t = (key: string) => {
+        const translations: Record<string, string> = {
+          'budgets.budget': 'Orçamento',
+          'budgets.client': 'Cliente',
+          'budgets.date': 'Data',
+          'budgets.vehicle': 'Veículo',
+          'budgets.plate': 'Placa',
+          'budgets.pdf.chassisNumber': 'Número do Chassi',
+          'budgets.pdf.notInformed': 'Não informado',
+          'budgets.form.vehicleDamageTitle': 'Danos do Veículo',
+          'budgets.form.specialMaterials': 'MATERIAIS ESPECIAIS',
+          'budgets.form.aluminum': 'Alumínio',
+          'budgets.form.glue': 'Cola',
+          'budgets.form.paint': 'Pintura',
+          // Vehicle parts
+          'budgets.vehicleParts.front_fender_left': 'Para-lama Esq.',
+          'budgets.vehicleParts.hood': 'Capô',
+          'budgets.vehicleParts.front_fender_right': 'Para-lama Dir.',
+          'budgets.vehicleParts.a_pillar_left': 'Coluna Esq.',
+          'budgets.vehicleParts.roof': 'Teto',
+          'budgets.vehicleParts.a_pillar_right': 'Coluna Dir.',
+          'budgets.vehicleParts.front_door_left': 'Porta Diant. Esq.',
+          'budgets.vehicleParts.front_door_right': 'Porta Diant. Dir.',
+          'budgets.vehicleParts.rear_door_left': 'Porta Tras. Esq.',
+          'budgets.vehicleParts.trunk_lid_s': 'Tampa Mala S',
+          'budgets.vehicleParts.rear_door_right': 'Porta Tras. Dir.',
+          'budgets.vehicleParts.quarter_panel_left': 'Lateral Esq.',
+          'budgets.vehicleParts.trunk_lid_i': 'Tampa Mala I',
+          'budgets.vehicleParts.quarter_panel_right': 'Lateral Dir.',
+        };
+        return translations[key] || key;
+      };
+
+      // Create budget object without financial data
+      const publicBudgetData = {
+        ...budget,
+        totalValue: undefined,
+        totalAW: undefined,
+      };
+
+      const pdfGenerator = new BudgetPDFGenerator(t);
+      await pdfGenerator.downloadPDF(publicBudgetData as any);
+
+      toast({
+        title: "PDF gerado",
+        description: "O orçamento foi baixado com sucesso",
+      });
+    } catch (error) {
+      console.error('[PUBLIC] Failed to generate PDF:', error);
+      toast({
+        title: "Erro ao gerar PDF",
+        description: "Não foi possível gerar o PDF do orçamento",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
@@ -192,14 +260,24 @@ export default function PublicBudgetView() {
       {/* Header */}
       <div className="bg-[#192337] text-white shadow-lg">
         <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="text-3xl font-bold">EURO DENT</h1>
               <p className="text-sm text-slate-300">EXPERTS</p>
             </div>
-            <div className="text-right">
-              <div className="text-sm text-slate-300 mb-1">ORÇAMENTO</div>
-              <div className="text-2xl font-bold">#{budget.id.toString().padStart(3, '0')}</div>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={handleDownloadPDF}
+                className="gap-2 bg-white hover:bg-slate-100 text-[#192337] font-semibold"
+                data-testid="button-download-pdf"
+              >
+                <FileText className="w-4 h-4" />
+                Baixar PDF
+              </Button>
+              <div className="text-right">
+                <div className="text-sm text-slate-300 mb-1">ORÇAMENTO</div>
+                <div className="text-2xl font-bold">#{budget.id.toString().padStart(3, '0')}</div>
+              </div>
             </div>
           </div>
         </div>

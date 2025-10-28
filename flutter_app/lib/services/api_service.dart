@@ -16,7 +16,16 @@ class _WarmupException implements Exception {
 
 class ApiService {
   // F-S1 FIX: API URL now loaded from environment variables instead of hardcoded
-  static String get baseUrl => dotenv.env['API_BASE_URL'] ?? 'https://gsa-app-flutter-eurodentexpert1.replit.app';
+  static String get baseUrl {
+    try {
+      if (dotenv.isInitialized) {
+        return dotenv.env['API_BASE_URL'] ?? 'https://flutterappgsa.replit.app';
+      }
+    } catch (e) {
+      // Fallback if dotenv is not initialized
+    }
+    return 'https://flutterappgsa.replit.app';
+  }
   static const Duration _timeout = Duration(seconds: 15);
   static const int _maxRetries = 3;
   static const Duration _retryDelay = Duration(seconds: 2);

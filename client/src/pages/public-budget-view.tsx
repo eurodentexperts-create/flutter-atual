@@ -62,6 +62,7 @@ export default function PublicBudgetView() {
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -105,29 +106,56 @@ export default function PublicBudgetView() {
     }
   };
 
-  const downloadImage = async (imageUrl: string, index: number) => {
-    try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `orcamento_${budget?.id}_imagem_${index + 1}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      toast({
-        title: "Download iniciado",
-        description: `Imagem ${index + 1} baixada com sucesso`,
-      });
-    } catch (error) {
-      toast({
-        title: "Erro ao baixar",
-        description: "Não foi possível baixar a imagem",
-        variant: "destructive",
-      });
+  const downloadAllImages = async () => {
+    if (images.length === 0) return;
+
+    toast({
+      title: "Download iniciado",
+      description: `Baixando ${images.length} imagem(ns)...`,
+    });
+
+    for (let i = 0; i < images.length; i++) {
+      try {
+        const response = await fetch(images[i]);
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `orcamento_${budget?.id}_imagem_${i + 1}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        // Small delay between downloads to avoid browser blocking
+        if (i < images.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+      } catch (error) {
+        console.error(`Failed to download image ${i + 1}:`, error);
+      }
     }
+
+    toast({
+      title: "Download concluído",
+      description: `${images.length} imagem(ns) baixada(s) com sucesso`,
+    });
+  };
+
+  const nextImage = () => {
+    if (selectedImageIndex === null) return;
+    setSelectedImageIndex((selectedImageIndex + 1) % images.length);
+  };
+
+  const previousImage = () => {
+    if (selectedImageIndex === null) return;
+    setSelectedImageIndex(
+      selectedImageIndex === 0 ? images.length - 1 : selectedImageIndex - 1
+    );
+  };
+
+  const closeGallery = () => {
+    setSelectedImageIndex(null);
   };
 
   if (loading) {
@@ -344,44 +372,46 @@ export default function PublicBudgetView() {
           </div>
         </Card>
 
-        {/* Images */}
+        {/* Images Gallery */}
         {images.length > 0 ? (
           <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
-            <div className="mb-4">
-              <div className="h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                IMAGENS DO ORÇAMENTO
-              </h2>
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex-1">
+                <div className="h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  IMAGENS DO ORÇAMENTO ({images.length})
+                </h2>
+              </div>
+              <Button
+                onClick={downloadAllImages}
+                className="gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-slate-900 font-semibold"
+                data-testid="button-download-all-images"
+              >
+                <Download className="w-4 h-4" />
+                Baixar Todas
+              </Button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+
+            {/* Thumbnails Grid */}
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
               {images.map((imageUrl, index) => (
-                <div key={index} className="relative group">
+                <button
+                  key={index}
+                  onClick={() => setSelectedImageIndex(index)}
+                  className="relative aspect-square rounded-lg overflow-hidden border-2 border-slate-200 dark:border-slate-700 hover:border-yellow-400 dark:hover:border-yellow-500 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-400 group"
+                  data-testid={`thumbnail-image-${index}`}
+                >
                   <img
                     src={imageUrl}
-                    alt={`Imagem ${index + 1}`}
-                    className="w-full aspect-square object-cover rounded-lg shadow-md"
+                    alt={`Miniatura ${index + 1}`}
+                    className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => downloadImage(imageUrl, index)}
-                      className="gap-2"
-                    >
-                      <Download className="w-4 h-4" />
-                      Baixar
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => window.open(imageUrl, '_blank')}
-                      className="gap-2"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Abrir
-                    </Button>
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="text-white text-sm font-semibold bg-black/50 px-3 py-1 rounded-full">
+                      Ver imagem
+                    </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </Card>
@@ -399,6 +429,72 @@ export default function PublicBudgetView() {
               </p>
             </div>
           </Card>
+        )}
+
+        {/* Image Gallery Modal */}
+        {selectedImageIndex !== null && (
+          <div
+            className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4"
+            onClick={closeGallery}
+          >
+            {/* Close button */}
+            <button
+              onClick={closeGallery}
+              className="absolute top-4 right-4 text-white hover:text-yellow-400 transition-colors z-10"
+              data-testid="button-close-gallery"
+            >
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            {/* Previous button */}
+            {images.length > 1 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  previousImage();
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-yellow-400 transition-colors bg-black/50 rounded-full p-3 z-10"
+                data-testid="button-previous-image"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            )}
+
+            {/* Image */}
+            <div className="relative max-w-5xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
+              <img
+                src={images[selectedImageIndex]}
+                alt={`Imagem ${selectedImageIndex + 1}`}
+                className="w-full h-full object-contain rounded-lg"
+                data-testid="gallery-main-image"
+              />
+              
+              {/* Image counter */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                {selectedImageIndex + 1} / {images.length}
+              </div>
+            </div>
+
+            {/* Next button */}
+            {images.length > 1 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextImage();
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-yellow-400 transition-colors bg-black/50 rounded-full p-3 z-10"
+                data-testid="button-next-image"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            )}
+          </div>
         )}
 
         {/* Footer */}

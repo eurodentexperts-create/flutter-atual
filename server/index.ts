@@ -90,36 +90,42 @@ app.use(fileUpload({
 // SECURITY: Apply rate limiting to all API routes (prevents DoS attacks)
 app.use("/api", apiLimiter);
 
-// SECURITY (SEC-004): CSRF protection - DISABLED temporarily for regression testing
-// Re-enable after confirming all flows work correctly
-// 
-// CSRF will be implemented in two phases:
-// Phase 1: Test all existing flows work without CSRF (current)
-// Phase 2: Enable CSRF after validation (task web-3)
-//
-// const csrfProtection = csrf({ 
-//   cookie: { 
-//     httpOnly: true, 
-//     secure: process.env.NODE_ENV === 'production',
-//     sameSite: 'strict' 
-//   } 
-// });
-//
-// app.use('/api', (req, res, next) => {
-//   const exemptRoutes = ['/api/public/', '/api/auth/', '/api/user'];
-//   const isExemptRoute = exemptRoutes.some(route => req.path.startsWith(route));
-//   const isGetRequest = req.method === 'GET';
-//   
-//   if (isExemptRoute || isGetRequest) {
-//     return next();
-//   }
-//   
-//   csrfProtection(req, res, next);
-// });
+// SECURITY (SEC-004): CSRF protection - ENABLED for production readiness
+// Protects against Cross-Site Request Forgery attacks
+const csrfProtection = csrf({ 
+  cookie: { 
+    httpOnly: true, 
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict' 
+  } 
+});
 
-// Placeholder endpoint for CSRF token (will be activated in Phase 2)
-app.get('/api/csrf-token', (req, res) => {
-  res.json({ csrfToken: 'CSRF_DISABLED_FOR_TESTING' });
+// CSRF token endpoint - must be protected to issue cookie
+app.get('/api/csrf-token', csrfProtection, (req, res) => {
+  try {
+    const token = req.csrfToken();
+    res.json({ csrfToken: token });
+  } catch (error) {
+    log('CSRF token generation failed:', error);
+    res.status(500).json({ message: 'Failed to generate CSRF token' });
+  }
+});
+
+// Apply CSRF protection to state-changing requests
+app.use('/api', (req, res, next) => {
+  // Exempt routes that don't need CSRF (public access, read-only)
+  const exemptRoutes = ['/api/public/', '/api/csrf-token'];
+  const isExemptRoute = exemptRoutes.some(route => req.path.startsWith(route));
+  
+  // GET requests are read-only, don't need CSRF
+  const isGetRequest = req.method === 'GET';
+  
+  if (isExemptRoute || isGetRequest) {
+    return next();
+  }
+  
+  // Protect POST, PUT, PATCH, DELETE
+  csrfProtection(req, res, next);
 });
 
 app.use((req, res, next) => {

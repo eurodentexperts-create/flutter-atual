@@ -70,19 +70,23 @@ class ApiService {
   
   static Future<String> _fetchCsrfToken() async {
     try {
+      Logger.debug('Fetching CSRF token from $baseUrl/api/csrf-token', tag: 'API');
       final response = await http.get(
         Uri.parse('$baseUrl/api/csrf-token'),
         headers: await getHeaders(includeAuth: false),
       ).timeout(_timeout);
       
+      Logger.debug('CSRF token response: ${response.statusCode}', tag: 'API');
+      
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final token = data['csrfToken'];
         await saveCsrfToken(token);
+        Logger.debug('CSRF token saved successfully', tag: 'API');
         return token;
       }
     } catch (e) {
-      // Ignore CSRF errors for now
+      Logger.error('Failed to fetch CSRF token', error: e, tag: 'API');
     }
     return '';
   }
@@ -176,40 +180,52 @@ class ApiService {
     bool includeAuth = true,
   }) async {
     return _retryRequest(() async {
-      final needsCsrf = includeAuth && !endpoint.contains('/login') && !endpoint.contains('/auth/');
-      final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-      final response = await http.post(
-        Uri.parse('$baseUrl$endpoint'),
-        headers: headers,
-        body: jsonEncode(body),
-      ).timeout(_timeout);
-      
-      // Retry with new CSRF token if invalid
-      if (response.statusCode == 403 && response.body.contains('csrf')) {
-        final newCsrfToken = await _fetchCsrfToken();
-        if (newCsrfToken.isNotEmpty) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.post(
-            Uri.parse('$baseUrl$endpoint'),
-            headers: newHeaders,
-            body: jsonEncode(body),
-          ).timeout(_timeout);
+      try {
+        final needsCsrf = includeAuth && !endpoint.contains('/login') && !endpoint.contains('/auth/');
+        Logger.debug('POST $endpoint - needsCsrf: $needsCsrf', tag: 'API');
+        
+        final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+        Logger.debug('POST $endpoint - headers ready, making request', tag: 'API');
+        
+        var response = await http.post(
+          Uri.parse('$baseUrl$endpoint'),
+          headers: headers,
+          body: jsonEncode(body),
+        ).timeout(_timeout);
+        
+        Logger.debug('POST $endpoint - response: ${response.statusCode}', tag: 'API');
+        
+        // Retry with new CSRF token if invalid
+        if (response.statusCode == 403 && response.body.contains('csrf')) {
+          Logger.debug('POST $endpoint - 403 CSRF error, retrying', tag: 'API');
+          final newCsrfToken = await _fetchCsrfToken();
+          if (newCsrfToken.isNotEmpty) {
+            final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+            response = await http.post(
+              Uri.parse('$baseUrl$endpoint'),
+              headers: newHeaders,
+              body: jsonEncode(body),
+            ).timeout(_timeout);
+          }
         }
-      }
 
-      if (response.statusCode == 401 && includeAuth) {
-        final refreshed = await refreshAccessToken();
-        if (refreshed) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.post(
-            Uri.parse('$baseUrl$endpoint'),
-            headers: newHeaders,
-            body: jsonEncode(body),
-          ).timeout(_timeout);
+        if (response.statusCode == 401 && includeAuth) {
+          final refreshed = await refreshAccessToken();
+          if (refreshed) {
+            final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+            response = await http.post(
+              Uri.parse('$baseUrl$endpoint'),
+              headers: newHeaders,
+              body: jsonEncode(body),
+            ).timeout(_timeout);
+          }
         }
-      }
 
-      return response;
+        return response;
+      } catch (e) {
+        Logger.error('POST $endpoint failed', error: e, tag: 'API');
+        rethrow;
+      }
     }, shouldRetry: endpoint != '/api/login');
   }
 

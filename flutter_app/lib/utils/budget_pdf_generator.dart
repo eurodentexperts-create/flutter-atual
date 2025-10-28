@@ -64,7 +64,8 @@ class BudgetPdfGenerator {
       return {};
     }
     try {
-      return json.decode(vehicleDamageJson) as Map<String, dynamic>;
+      final decoded = json.decode(vehicleDamageJson);
+      return Map<String, dynamic>.from(decoded as Map);
     } catch (e) {
       Logger.error('Failed to parse vehicleDamage', error: e, tag: 'PDF');
       return {};
@@ -403,7 +404,10 @@ class BudgetPdfGenerator {
             children: List.generate(vehiclePartsGrid[rowIndex].length, (colIndex) {
               final part = vehiclePartsGrid[rowIndex][colIndex];
               final partKey = 'part_${rowIndex}_${colIndex}';
-              final partData = vehicleDamageData[partKey] ?? {};
+              final rawPartData = vehicleDamageData[partKey];
+              final partData = rawPartData != null 
+                  ? Map<String, dynamic>.from(rawPartData as Map) 
+                  : <String, dynamic>{};
               
               if (part.isEmpty) {
                 // Center cell - vehicle image
@@ -541,7 +545,10 @@ class BudgetPdfGenerator {
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: specialMaterials.map((material) {
-                  final materials = partData['materials'] ?? {};
+                  final rawMaterials = partData['materials'];
+                  final materials = rawMaterials != null 
+                      ? Map<String, dynamic>.from(rawMaterials as Map) 
+                      : <String, dynamic>{};
                   final isSelected = materials[material['key']] == true;
                   
                   return pw.Container(

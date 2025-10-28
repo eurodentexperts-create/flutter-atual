@@ -686,6 +686,12 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
                           hintText: loc.translate('form_vehicle_placeholder'),
                           border: const OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Por favor, informe o veículo';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
 

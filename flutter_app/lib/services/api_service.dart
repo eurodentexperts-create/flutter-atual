@@ -48,18 +48,46 @@ class ApiService {
   static Future<String?> getRefreshToken() async {
     return await _storage.read(key: 'refreshToken');
   }
+  
+  static Future<String?> getCsrfToken() async {
+    return await _storage.read(key: 'csrfToken');
+  }
 
   static Future<void> saveTokens(String accessToken, String refreshToken) async {
     await _storage.write(key: 'accessToken', value: accessToken);
     await _storage.write(key: 'refreshToken', value: refreshToken);
   }
+  
+  static Future<void> saveCsrfToken(String csrfToken) async {
+    await _storage.write(key: 'csrfToken', value: csrfToken);
+  }
 
   static Future<void> clearTokens() async {
     await _storage.delete(key: 'accessToken');
     await _storage.delete(key: 'refreshToken');
+    await _storage.delete(key: 'csrfToken');
+  }
+  
+  static Future<String> _fetchCsrfToken() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/csrf-token'),
+        headers: await getHeaders(includeAuth: false),
+      ).timeout(_timeout);
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final token = data['csrfToken'];
+        await saveCsrfToken(token);
+        return token;
+      }
+    } catch (e) {
+      // Ignore CSRF errors for now
+    }
+    return '';
   }
 
-  static Future<Map<String, String>> getHeaders({bool includeAuth = true}) async {
+  static Future<Map<String, String>> getHeaders({bool includeAuth = true, bool includeCsrf = false}) async {
     final headers = {
       'Content-Type': 'application/json',
     };
@@ -68,6 +96,16 @@ class ApiService {
       final token = await getAccessToken();
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
+      }
+    }
+    
+    if (includeCsrf) {
+      var csrfToken = await getCsrfToken();
+      if (csrfToken == null || csrfToken.isEmpty) {
+        csrfToken = await _fetchCsrfToken();
+      }
+      if (csrfToken.isNotEmpty) {
+        headers['X-CSRF-Token'] = csrfToken;
       }
     }
 
@@ -138,17 +176,31 @@ class ApiService {
     bool includeAuth = true,
   }) async {
     return _retryRequest(() async {
-      final headers = await getHeaders(includeAuth: includeAuth);
+      final needsCsrf = includeAuth && !endpoint.contains('/login') && !endpoint.contains('/auth/');
+      final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
       final response = await http.post(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
         body: jsonEncode(body),
       ).timeout(_timeout);
+      
+      // Retry with new CSRF token if invalid
+      if (response.statusCode == 403 && response.body.contains('csrf')) {
+        final newCsrfToken = await _fetchCsrfToken();
+        if (newCsrfToken.isNotEmpty) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+          return await http.post(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+            body: jsonEncode(body),
+          ).timeout(_timeout);
+        }
+      }
 
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
           return await http.post(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
@@ -167,17 +219,31 @@ class ApiService {
     bool includeAuth = true,
   }) async {
     return _retryRequest(() async {
-      final headers = await getHeaders(includeAuth: includeAuth);
+      final needsCsrf = includeAuth;
+      final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
       final response = await http.put(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
         body: jsonEncode(body),
       ).timeout(_timeout);
+      
+      // Retry with new CSRF token if invalid
+      if (response.statusCode == 403 && response.body.contains('csrf')) {
+        final newCsrfToken = await _fetchCsrfToken();
+        if (newCsrfToken.isNotEmpty) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+          return await http.put(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+            body: jsonEncode(body),
+          ).timeout(_timeout);
+        }
+      }
 
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
           return await http.put(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
@@ -196,17 +262,31 @@ class ApiService {
     bool includeAuth = true,
   }) async {
     return _retryRequest(() async {
-      final headers = await getHeaders(includeAuth: includeAuth);
+      final needsCsrf = includeAuth;
+      final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
       final response = await http.patch(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
         body: jsonEncode(body),
       ).timeout(_timeout);
+      
+      // Retry with new CSRF token if invalid
+      if (response.statusCode == 403 && response.body.contains('csrf')) {
+        final newCsrfToken = await _fetchCsrfToken();
+        if (newCsrfToken.isNotEmpty) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+          return await http.patch(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+            body: jsonEncode(body),
+          ).timeout(_timeout);
+        }
+      }
 
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
           return await http.patch(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
@@ -221,16 +301,29 @@ class ApiService {
 
   static Future<http.Response> delete(String endpoint, {bool includeAuth = true}) async {
     return _retryRequest(() async {
-      final headers = await getHeaders(includeAuth: includeAuth);
+      final needsCsrf = includeAuth;
+      final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
       final response = await http.delete(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
       ).timeout(_timeout);
+      
+      // Retry with new CSRF token if invalid
+      if (response.statusCode == 403 && response.body.contains('csrf')) {
+        final newCsrfToken = await _fetchCsrfToken();
+        if (newCsrfToken.isNotEmpty) {
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
+          return await http.delete(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: newHeaders,
+          ).timeout(_timeout);
+        }
+      }
 
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
-          final newHeaders = await getHeaders(includeAuth: includeAuth);
+          final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
           return await http.delete(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,

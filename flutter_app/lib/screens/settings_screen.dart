@@ -1909,7 +1909,7 @@ class _BackupTabState extends State<BackupTab> {
                           const Text('Backup Diário Automático', style: TextStyle(fontWeight: FontWeight.w500)),
                           const SizedBox(height: 4),
                           Text(
-                            'Próximo backup: 03:00',
+                            'Próximo backup: 23:00',
                             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                           ),
                         ],

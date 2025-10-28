@@ -2,9 +2,16 @@ import { useEffect, useState } from "react";
 import { useParams } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, ExternalLink, FileText } from "lucide-react";
+import { Download, FileText, ChevronLeft, ChevronRight, X, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BudgetPDFGenerator } from "@/lib/pdf-generator";
+import { usePublicTranslation, type Language, translations } from "@/lib/public-translations";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface PublicBudget {
   id: number;
@@ -36,24 +43,19 @@ interface DamageData {
   };
 }
 
-const vehiclePartsGrid = [
-  ["Para-lama Esq.", "Capô", "Para-lama Dir."],
-  ["Coluna Esq.", "Teto", "Coluna Dir."],
-  ["Porta Diant. Esq.", "", "Porta Diant. Dir."],
-  ["Porta Tras. Esq.", "Tampa Mala S", "Porta Tras. Dir."],
-  ["Lateral Esq.", "Tampa Mala I", "Lateral Dir."]
+// Vehicle parts keys (same as in database and PDF generator)
+const vehiclePartsKeys = [
+  ["pLamaE", "capo", "pLamaD"],
+  ["colunaE", "teto", "colunaD"],
+  ["pDiantE", "", "pDiantD"],
+  ["pTrasE", "pMalasS", "pTrasD"],
+  ["lateralE", "pMalasI", "lateralD"]
 ];
 
 const damageTypes = [
   { value: '20', label: '20mm', color: 'bg-blue-500' },
   { value: '30', label: '30mm', color: 'bg-orange-500' },
   { value: '40', label: '40mm', color: 'bg-red-500' }
-];
-
-const specialMaterials = [
-  { key: 'A', label: 'Alumínio (+25%)' },
-  { key: 'K', label: 'Cola (+30%)' },
-  { key: 'P', label: 'Pintura' }
 ];
 
 export default function PublicBudgetView() {
@@ -65,6 +67,7 @@ export default function PublicBudgetView() {
   const [error, setError] = useState<string | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const { toast } = useToast();
+  const { t, language, changeLanguage, availableLanguages } = usePublicTranslation();
 
   useEffect(() => {
     fetchBudget();
@@ -74,12 +77,11 @@ export default function PublicBudgetView() {
     try {
       const response = await fetch(`/api/public/budget/${token}`);
       if (!response.ok) {
-        throw new Error('Orçamento não encontrado');
+        throw new Error(t('error.notFound'));
       }
       const data = await response.json();
       setBudget(data);
 
-      // Parse vehicle damage
       if (data.vehicleDamage) {
         try {
           setDamageData(JSON.parse(data.vehicleDamage));
@@ -88,7 +90,6 @@ export default function PublicBudgetView() {
         }
       }
 
-      // Parse images
       if (data.images) {
         try {
           const parsedImages = JSON.parse(data.images);
@@ -101,7 +102,7 @@ export default function PublicBudgetView() {
         console.log('[PUBLIC] No images field in response');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar orçamento');
+      setError(err instanceof Error ? err.message : t('error.notFound'));
     } finally {
       setLoading(false);
     }
@@ -111,8 +112,8 @@ export default function PublicBudgetView() {
     if (images.length === 0) return;
 
     toast({
-      title: "Download iniciado",
-      description: `Baixando ${images.length} imagem(ns)...`,
+      title: t('toast.downloadStarted'),
+      description: t('toast.downloadingImages', { count: images.length }),
     });
 
     for (let i = 0; i < images.length; i++) {
@@ -125,104 +126,64 @@ export default function PublicBudgetView() {
         a.download = `orcamento_${budget?.id}_imagem_${i + 1}.jpg`;
         document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
         
-        // Small delay between downloads to avoid browser blocking
-        if (i < images.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 500));
-        }
+        await new Promise(resolve => setTimeout(resolve, 300));
       } catch (error) {
-        console.error(`Failed to download image ${i + 1}:`, error);
+        console.error(`Error downloading image ${i + 1}:`, error);
       }
     }
-
-    toast({
-      title: "Download concluído",
-      description: `${images.length} imagem(ns) baixada(s) com sucesso`,
-    });
-  };
-
-  const nextImage = () => {
-    if (selectedImageIndex === null) return;
-    setSelectedImageIndex((selectedImageIndex + 1) % images.length);
-  };
-
-  const previousImage = () => {
-    if (selectedImageIndex === null) return;
-    setSelectedImageIndex(
-      selectedImageIndex === 0 ? images.length - 1 : selectedImageIndex - 1
-    );
-  };
-
-  const closeGallery = () => {
-    setSelectedImageIndex(null);
   };
 
   const handleDownloadPDF = async () => {
     if (!budget) return;
-
+    
     try {
-      toast({
-        title: "Gerando PDF",
-        description: "Aguarde enquanto o PDF é gerado...",
-      });
+      // Use translations for the current language
+      const currentTranslations = translations[language];
+      const tFunc = (key: string) => currentTranslations[key] || key;
 
-      // Simple translation function for public page (Portuguese)
-      const t = (key: string) => {
-        const translations: Record<string, string> = {
-          'budgets.budget': 'Orçamento',
-          'budgets.client': 'Cliente',
-          'budgets.date': 'Data',
-          'budgets.vehicle': 'Veículo',
-          'budgets.plate': 'Placa',
-          'budgets.pdf.chassisNumber': 'Número do Chassi',
-          'budgets.pdf.notInformed': 'Não informado',
-          'budgets.form.vehicleDamageTitle': 'Danos do Veículo',
-          'budgets.form.specialMaterials': 'MATERIAIS ESPECIAIS',
-          'budgets.form.aluminum': 'Alumínio',
-          'budgets.form.glue': 'Cola',
-          'budgets.form.paint': 'Pintura',
-          // Vehicle parts
-          'budgets.vehicleParts.front_fender_left': 'Para-lama Esq.',
-          'budgets.vehicleParts.hood': 'Capô',
-          'budgets.vehicleParts.front_fender_right': 'Para-lama Dir.',
-          'budgets.vehicleParts.a_pillar_left': 'Coluna Esq.',
-          'budgets.vehicleParts.roof': 'Teto',
-          'budgets.vehicleParts.a_pillar_right': 'Coluna Dir.',
-          'budgets.vehicleParts.front_door_left': 'Porta Diant. Esq.',
-          'budgets.vehicleParts.front_door_right': 'Porta Diant. Dir.',
-          'budgets.vehicleParts.rear_door_left': 'Porta Tras. Esq.',
-          'budgets.vehicleParts.trunk_lid_s': 'Tampa Mala S',
-          'budgets.vehicleParts.rear_door_right': 'Porta Tras. Dir.',
-          'budgets.vehicleParts.quarter_panel_left': 'Lateral Esq.',
-          'budgets.vehicleParts.trunk_lid_i': 'Tampa Mala I',
-          'budgets.vehicleParts.quarter_panel_right': 'Lateral Dir.',
-        };
-        return translations[key] || key;
-      };
-
-      // Create budget object without financial data
       const publicBudgetData = {
         ...budget,
         totalValue: undefined,
         totalAW: undefined,
       };
 
-      const pdfGenerator = new BudgetPDFGenerator(t);
+      const pdfGenerator = new BudgetPDFGenerator(tFunc);
       await pdfGenerator.downloadPDF(publicBudgetData as any);
 
       toast({
-        title: "PDF gerado",
-        description: "O orçamento foi baixado com sucesso",
+        title: t('toast.pdfGenerated'),
+        description: t('toast.pdfSuccess'),
       });
     } catch (error) {
       console.error('[PUBLIC] Failed to generate PDF:', error);
       toast({
-        title: "Erro ao gerar PDF",
-        description: "Não foi possível gerar o PDF do orçamento",
+        title: t('toast.pdfError'),
+        description: t('toast.pdfErrorDesc'),
         variant: "destructive",
       });
+    }
+  };
+
+  const openImageModal = (index: number) => {
+    setSelectedImageIndex(index);
+  };
+
+  const closeImageModal = () => {
+    setSelectedImageIndex(null);
+  };
+
+  const nextImage = () => {
+    if (selectedImageIndex !== null && selectedImageIndex < images.length - 1) {
+      setSelectedImageIndex(selectedImageIndex + 1);
+    }
+  };
+
+  const previousImage = () => {
+    if (selectedImageIndex !== null && selectedImageIndex > 0) {
+      setSelectedImageIndex(selectedImageIndex - 1);
     }
   };
 
@@ -231,7 +192,7 @@ export default function PublicBudgetView() {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600 dark:text-slate-400">Carregando orçamento...</p>
+          <p className="text-slate-600 dark:text-slate-400">{t('loading.budget')}</p>
         </div>
       </div>
     );
@@ -245,15 +206,21 @@ export default function PublicBudgetView() {
             <span className="text-4xl">❌</span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-            Orçamento não encontrado
+            {t('error.notFound')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 mb-6">
-            {error || 'Link inválido ou expirado'}
+            {error || t('error.invalidLink')}
           </p>
         </Card>
       </div>
     );
   }
+
+  const languageNames: Record<Language, string> = {
+    pt: 'Português',
+    de: 'Deutsch',
+    es: 'Español'
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
@@ -262,325 +229,283 @@ export default function PublicBudgetView() {
         <div className="max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-3xl font-bold">EURO DENT</h1>
-              <p className="text-sm text-slate-300">EXPERTS</p>
+              <h1 className="text-3xl font-bold">{t('header.company')}</h1>
+              <p className="text-sm text-slate-300">{t('header.subtitle')}</p>
             </div>
             <div className="flex items-center gap-3">
+              {/* Language Selector */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/20"
+                    data-testid="button-language-selector"
+                  >
+                    <Globe className="w-4 h-4" />
+                    <span className="hidden sm:inline">{languageNames[language]}</span>
+                    <span className="sm:hidden">{language.toUpperCase()}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {availableLanguages.map((lang) => (
+                    <DropdownMenuItem
+                      key={lang}
+                      onClick={() => changeLanguage(lang)}
+                      className={language === lang ? 'bg-slate-100 dark:bg-slate-800' : ''}
+                      data-testid={`menu-item-language-${lang}`}
+                    >
+                      {languageNames[lang]}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <Button
                 onClick={handleDownloadPDF}
                 className="gap-2 bg-white hover:bg-slate-100 text-[#192337] font-semibold"
                 data-testid="button-download-pdf"
               >
                 <FileText className="w-4 h-4" />
-                Baixar PDF
+                <span className="hidden sm:inline">{t('header.downloadPDF')}</span>
+                <span className="sm:hidden">PDF</span>
               </Button>
-              <div className="text-right">
-                <div className="text-sm text-slate-300 mb-1">ORÇAMENTO</div>
-                <div className="text-2xl font-bold">#{budget.id.toString().padStart(3, '0')}</div>
-              </div>
+
+              {images.length > 0 && (
+                <Button
+                  onClick={downloadAllImages}
+                  variant="outline"
+                  className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/20"
+                  data-testid="button-download-all-images"
+                >
+                  <Download className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t('header.downloadAllImages')}</span>
+                  <span className="sm:hidden">{t('header.downloadAllImages')}</span>
+                </Button>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Content */}
+      {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Client and Vehicle Info */}
-        <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
+        {/* Budget Details Card */}
+        <Card className="p-6 mb-6 bg-white dark:bg-slate-800 shadow-lg">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
-                Cliente
-              </div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                {budget.client?.name || 'Cliente'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
-                Data
-              </div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                {new Date(budget.date).toLocaleDateString('pt-BR')}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
-                Veículo
-              </div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                {budget.vehicle}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
-                Placa
-              </div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                {budget.plate || 'Não informado'}
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+                {t('budget.client')}: {budget.client?.name}
+              </h2>
+              <div className="space-y-2 text-slate-600 dark:text-slate-300">
+                <p>
+                  <span className="font-medium">{t('budget.date')}:</span>{' '}
+                  {new Date(budget.date).toLocaleDateString(language === 'pt' ? 'pt-BR' : language === 'de' ? 'de-DE' : 'es-ES')}
+                </p>
+                <p>
+                  <span className="font-medium">{t('budget.vehicle')}:</span> {budget.vehicle}
+                </p>
+                {budget.plate && (
+                  <p>
+                    <span className="font-medium">{t('budget.plate')}:</span> {budget.plate}
+                  </p>
+                )}
+                {budget.chassis && (
+                  <p>
+                    <span className="font-medium">{t('budget.chassis')}:</span> {budget.chassis}
+                  </p>
+                )}
               </div>
             </div>
-            {budget.chassis && (
-              <div className="md:col-span-2">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">
-                  Chassi
-                </div>
-                <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                  {budget.chassis}
-                </div>
-              </div>
-            )}
           </div>
         </Card>
 
         {/* Vehicle Damage Grid */}
-        <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
-          <div className="mb-4">
-            <div className="h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              MAPA DE DANOS DO VEÍCULO
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {vehiclePartsGrid.map((row, rowIndex) =>
-              row.map((part, colIndex) => {
-                const partKey = `part_${rowIndex}_${colIndex}`;
-                const partData = damageData[partKey] || {};
-
-                if (!part) {
-                  // Center cell - vehicle image
-                  return (
-                    <div
-                      key={`${rowIndex}-${colIndex}`}
-                      className="aspect-square bg-slate-100 dark:bg-slate-700 rounded-lg border-2 border-slate-300 dark:border-slate-600 overflow-hidden flex items-center justify-center"
-                    >
-                      {budget.vehicleImage ? (
-                        <img
-                          src={budget.vehicleImage}
-                          alt="Veículo"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-slate-400 dark:text-slate-500 text-sm">VEÍCULO</span>
-                      )}
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={`${rowIndex}-${colIndex}`}
-                    className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-3 shadow-sm"
-                  >
-                    {/* Part name */}
-                    <div className="bg-slate-100 dark:bg-slate-700 rounded-t px-2 py-1 -mx-3 -mt-3 mb-2">
-                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
-                        {part}
-                      </div>
-                      <div className="h-0.5 bg-[#192337] dark:bg-slate-500 mt-1"></div>
-                    </div>
-
-                    {/* Damage inputs */}
-                    <div className="space-y-1 mb-3">
-                      {damageTypes.map((damage) => {
-                        const value = (partData as any)[damage.value] || 0;
-                        return (
-                          <div key={damage.value} className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-1">
-                              <div className={`w-2 h-2 rounded-full ${damage.color}`}></div>
-                              <span className="text-slate-600 dark:text-slate-400">{damage.label}:</span>
-                            </div>
-                            <div
-                              className={`px-2 py-0.5 rounded ${
-                                value > 0
-                                  ? 'bg-blue-50 dark:bg-blue-900/30 border border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200 font-semibold'
-                                  : 'bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-400 dark:text-slate-500'
-                              }`}
-                            >
-                              {value}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Material badges */}
-                    <div className="flex gap-1 justify-between">
-                      {specialMaterials.map((material) => {
-                        const isSelected = (partData.materials as any)?.[material.key] || false;
-                        return (
-                          <div
-                            key={material.key}
-                            className={`w-7 h-5 rounded flex items-center justify-center text-xs font-semibold ${
-                              isSelected
-                                ? 'bg-yellow-400 text-slate-900 border-2 border-yellow-500'
-                                : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 border border-slate-300 dark:border-slate-600'
-                            }`}
-                          >
-                            {material.key}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Materials Legend */}
-          <div className="mt-6 bg-slate-50 dark:bg-slate-700/50 rounded-lg p-4 border border-slate-200 dark:border-slate-600">
-            <div className="h-0.5 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">
-              MATERIAIS ESPECIAIS
+        {Object.keys(damageData).length > 0 && (
+          <Card className="p-6 mb-6 bg-white dark:bg-slate-800 shadow-lg">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+              {t('damage.title')}
             </h3>
-            <div className="flex flex-wrap gap-4">
-              {specialMaterials.map((material) => (
-                <div key={material.key} className="flex items-center gap-2">
-                  <div className="w-6 h-5 bg-yellow-400 rounded flex items-center justify-center text-xs font-bold text-slate-900">
-                    {material.key}
-                  </div>
-                  <span className="text-sm text-slate-700 dark:text-slate-300">
-                    = {material.label}
-                  </span>
+
+            {/* Legend */}
+            <div className="flex flex-wrap gap-4 mb-4">
+              {damageTypes.map((type) => (
+                <div key={type.value} className="flex items-center gap-2">
+                  <div className={`w-4 h-4 rounded ${type.color}`}></div>
+                  <span className="text-sm text-slate-600 dark:text-slate-300">{type.label}</span>
                 </div>
               ))}
             </div>
-          </div>
-        </Card>
 
-        {/* Images Gallery */}
-        {images.length > 0 ? (
-          <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex-1">
-                <div className="h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full mb-3"></div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  IMAGENS DO ORÇAMENTO ({images.length})
-                </h2>
-              </div>
-              <Button
-                onClick={downloadAllImages}
-                className="gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-slate-900 font-semibold"
-                data-testid="button-download-all-images"
-              >
-                <Download className="w-4 h-4" />
-                Baixar Todas
-              </Button>
+            {/* Vehicle Grid */}
+            <div className="grid gap-2">
+              {vehiclePartsKeys.map((row, rowIndex) => (
+                <div key={rowIndex} className="grid grid-cols-3 gap-2">
+                  {row.map((partKey, colIndex) => {
+                    if (!partKey) {
+                      return <div key={colIndex} className="h-20" />;
+                    }
+
+                    const partData = damageData[partKey];
+                    const hasDamage = partData && (partData['20'] || partData['30'] || partData['40']);
+
+                    return (
+                      <div
+                        key={colIndex}
+                        className={`p-3 rounded border-2 transition-all ${
+                          hasDamage
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900'
+                        }`}
+                      >
+                        <div className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+                          {t(`parts.${partKey}`)}
+                        </div>
+                        {hasDamage && (
+                          <div className="flex gap-1 flex-wrap">
+                            {partData['20'] && (
+                              <span className="px-2 py-0.5 bg-blue-500 text-white text-xs rounded">
+                                20: {partData['20']}
+                              </span>
+                            )}
+                            {partData['30'] && (
+                              <span className="px-2 py-0.5 bg-orange-500 text-white text-xs rounded">
+                                30: {partData['30']}
+                              </span>
+                            )}
+                            {partData['40'] && (
+                              <span className="px-2 py-0.5 bg-red-500 text-white text-xs rounded">
+                                40: {partData['40']}
+                              </span>
+                            )}
+                            {partData.materials?.A && (
+                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">A</span>
+                            )}
+                            {partData.materials?.K && (
+                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">K</span>
+                            )}
+                            {partData.materials?.P && (
+                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">P</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
 
-            {/* Thumbnails Grid */}
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {/* Special Materials Legend */}
+            {Object.values(damageData).some(part => part.materials) && (
+              <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  {t('damage.specialMaterials')}
+                </p>
+                <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
+                  <span><strong>A</strong> = {t('damage.aluminum')} (+25%)</span>
+                  <span><strong>K</strong> = {t('damage.glue')} (+30%)</span>
+                  <span><strong>P</strong> = {t('damage.paint')}</span>
+                </div>
+              </div>
+            )}
+          </Card>
+        )}
+
+        {/* Images Gallery */}
+        {images.length > 0 && (
+          <Card className="p-6 bg-white dark:bg-slate-800 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                {t('images.title')} ({images.length} {t('images.count')})
+              </h3>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {images.map((imageUrl, index) => (
-                <button
+                <div
                   key={index}
-                  onClick={() => setSelectedImageIndex(index)}
-                  className="relative aspect-square rounded-lg overflow-hidden border-2 border-slate-200 dark:border-slate-700 hover:border-yellow-400 dark:hover:border-yellow-500 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-400 group"
-                  data-testid={`thumbnail-image-${index}`}
+                  className="relative aspect-square rounded-lg overflow-hidden cursor-pointer group border-2 border-slate-200 dark:border-slate-700 hover:border-primary transition-all"
+                  onClick={() => openImageModal(index)}
+                  data-testid={`image-thumbnail-${index}`}
                 >
                   <img
                     src={imageUrl}
-                    alt={`Miniatura ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    alt={`${t('images.title')} ${index + 1}`}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="text-white text-sm font-semibold bg-black/50 px-3 py-1 rounded-full">
-                      Ver imagem
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center">
+                    <span className="text-white font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                      {index + 1}/{images.length}
                     </span>
                   </div>
-                </button>
+                </div>
               ))}
-            </div>
-          </Card>
-        ) : (
-          <Card className="p-6 mb-6 bg-white/95 dark:bg-slate-800/95 backdrop-blur shadow-lg border-dashed border-2">
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">📷</span>
-              </div>
-              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Sem imagens
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Este orçamento não possui imagens anexadas
-              </p>
             </div>
           </Card>
         )}
 
-        {/* Image Gallery Modal */}
-        {selectedImageIndex !== null && (
-          <div
-            className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4"
-            onClick={closeGallery}
-          >
-            {/* Close button */}
-            <button
-              onClick={closeGallery}
-              className="absolute top-4 right-4 text-white hover:text-yellow-400 transition-colors z-10"
-              data-testid="button-close-gallery"
-            >
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+        {images.length === 0 && (
+          <Card className="p-8 bg-white dark:bg-slate-800 shadow-lg text-center">
+            <p className="text-slate-500 dark:text-slate-400">{t('images.noImages')}</p>
+          </Card>
+        )}
+      </div>
 
-            {/* Previous button */}
-            {images.length > 1 && (
+      {/* Image Modal */}
+      {selectedImageIndex !== null && (
+        <div
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+          onClick={closeImageModal}
+          data-testid="image-modal"
+        >
+          <button
+            onClick={closeImageModal}
+            className="absolute top-4 right-4 text-white hover:text-slate-300 transition-colors"
+            data-testid="button-close-modal"
+          >
+            <X className="w-8 h-8" />
+          </button>
+
+          <div className="relative max-w-6xl w-full h-full flex items-center justify-center">
+            <img
+              src={images[selectedImageIndex]}
+              alt={`${t('images.title')} ${selectedImageIndex + 1}`}
+              className="max-h-full max-w-full object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {selectedImageIndex > 0 && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   previousImage();
                 }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-yellow-400 transition-colors bg-black/50 rounded-full p-3 z-10"
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full transition-all"
                 data-testid="button-previous-image"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <ChevronLeft className="w-6 h-6" />
               </button>
             )}
 
-            {/* Image */}
-            <div className="relative max-w-5xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
-              <img
-                src={images[selectedImageIndex]}
-                alt={`Imagem ${selectedImageIndex + 1}`}
-                className="w-full h-full object-contain rounded-lg"
-                data-testid="gallery-main-image"
-              />
-              
-              {/* Image counter */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                {selectedImageIndex + 1} / {images.length}
-              </div>
-            </div>
-
-            {/* Next button */}
-            {images.length > 1 && (
+            {selectedImageIndex < images.length - 1 && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   nextImage();
                 }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-yellow-400 transition-colors bg-black/50 rounded-full p-3 z-10"
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full transition-all"
                 data-testid="button-next-image"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
+                <ChevronRight className="w-6 h-6" />
               </button>
             )}
-          </div>
-        )}
 
-        {/* Footer */}
-        <div className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
-          <p>Este é um link público de visualização</p>
-          <p className="mt-1">Euro Dent Experts © {new Date().getFullYear()}</p>
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-4 py-2 rounded-full text-sm">
+              {selectedImageIndex + 1} / {images.length}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

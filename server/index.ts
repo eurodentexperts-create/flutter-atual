@@ -113,8 +113,9 @@ app.get('/api/csrf-token', csrfProtection, (req, res) => {
 
 // Apply CSRF protection to state-changing requests
 app.use('/api', (req, res, next) => {
-  // Exempt routes that don't need CSRF (public access, read-only)
-  const exemptRoutes = ['/api/public/', '/api/csrf-token'];
+  // Note: req.path inside app.use('/api', ...) doesn't include '/api' prefix
+  // Exempt routes that don't need CSRF (public access, auth flows, read-only)
+  const exemptRoutes = ['/public/', '/csrf-token', '/auth/'];
   const isExemptRoute = exemptRoutes.some(route => req.path.startsWith(route));
   
   // GET requests are read-only, don't need CSRF
@@ -124,7 +125,7 @@ app.use('/api', (req, res, next) => {
     return next();
   }
   
-  // Protect POST, PUT, PATCH, DELETE
+  // Protect POST, PUT, PATCH, DELETE (except exempted routes)
   csrfProtection(req, res, next);
 });
 

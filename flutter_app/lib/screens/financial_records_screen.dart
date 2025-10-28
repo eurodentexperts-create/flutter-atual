@@ -93,6 +93,8 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     await prefs.setBool('financial_privacy_mode', _privacyMode);
     
+    if (!mounted) return;
+    
     final loc = AppLocalizations.of(context)!;
     
     ToastUtils.showSuccess(

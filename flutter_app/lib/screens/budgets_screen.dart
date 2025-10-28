@@ -157,11 +157,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     try {
       ToastUtils.showInfo('Gerando PDF...');
       
-      // Load complete budget details (including vehicleDamage and vehicleImage)
+      // Capture providers before async operations
       final budgetProvider = context.read<BudgetProvider>();
+      final clientProvider = context.read<ClientProvider>();
+      
+      // Load complete budget details (including vehicleDamage and vehicleImage)
       final completebudget = await budgetProvider.getBudgetById(budget.id);
       
-      final clientProvider = context.read<ClientProvider>();
       final clients = clientProvider.clients;
       
       final client = clients.firstWhere(

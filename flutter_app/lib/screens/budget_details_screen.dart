@@ -236,10 +236,12 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
     final userRole = authProvider.user?.role;
 
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.pop(context, _hasChanges);
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) {
+        if (!didPop) {
+          Navigator.pop(context, _hasChanges);
+        }
       },
       child: Scaffold(
         appBar: AppBar(

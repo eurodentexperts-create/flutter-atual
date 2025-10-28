@@ -263,15 +263,20 @@ export function setupAuth(app: Express) {
       // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
       const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
 
-      if (refreshToken) {
-        await storageFacade.revokeRefreshToken(refreshToken);
-      }
-
-      // Clear the httpOnly cookie
+      // Clear the httpOnly cookie FIRST (instant logout)
       res.clearCookie('refreshToken', { path: '/' });
 
       console.log('[AUTH] User logged out');
-      return res.status(200).json({ message: "Logged out successfully" });
+      
+      // Send response immediately
+      res.status(200).json({ message: "Logged out successfully" });
+
+      // Revoke token in background (non-blocking for fast logout)
+      if (refreshToken) {
+        storageFacade.revokeRefreshToken(refreshToken).catch((error) => {
+          console.error('[AUTH] Background token revocation error:', error);
+        });
+      }
     } catch (error) {
       console.error('[AUTH] Logout error:', error);
       return res.status(500).json({ message: "Logout failed" });

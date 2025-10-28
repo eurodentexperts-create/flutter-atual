@@ -18,8 +18,14 @@ import 'utils/app_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Load environment variables from .env file
-  await dotenv.load(fileName: ".env");
+  // Load environment variables from .env file (if exists)
+  try {
+    await dotenv.load(fileName: ".env");
+    debugPrint('[ENV] Loaded .env file successfully');
+  } catch (e) {
+    // .env not found - will use fallback defaults (common in production builds)
+    debugPrint('[ENV] No .env file found, using defaults');
+  }
   
   runZonedGuarded(() {
     FlutterError.onError = (FlutterErrorDetails details) {

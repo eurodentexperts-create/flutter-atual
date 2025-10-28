@@ -21,11 +21,11 @@ app.set('trust proxy', 1);
 const isDev = process.env.NODE_ENV === 'development';
 
 app.use(helmet({
-  // CSP in report-only mode (SEC-001 fix - audit compliance)
+  // CSP ENFORCE MODE - Phase 4: Activated after CSRF validation (SEC-001)
   contentSecurityPolicy: isDev ? false : {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline for inline scripts (review later)
+      scriptSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline for inline scripts
       styleSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline for Tailwind CSS
       imgSrc: ["'self'", "data:", "https://res.cloudinary.com"], // Cloudinary for images
       connectSrc: ["'self'"], // API calls
@@ -34,17 +34,17 @@ app.use(helmet({
       mediaSrc: ["'self'"],
       frameSrc: ["'none'"], // No iframes
     },
-    reportOnly: true, // REPORT-ONLY MODE - monitor violations without blocking
+    reportOnly: false, // ENFORCE MODE - violations will be blocked
   },
   
-  // HSTS in report-only mode (SEC-002 fix - audit compliance)
+  // HSTS ENFORCE MODE - Phase 4: Activated (SEC-002)
   strictTransportSecurity: process.env.NODE_ENV === 'production' ? {
     maxAge: 31536000, // 1 year
     includeSubDomains: true,
-    preload: false, // Not ready for preload list yet
+    preload: false, // Not ready for HSTS preload list yet
   } : false,
   
-  // X-Frame-Options (SEC-003 fix - audit compliance)
+  // X-Frame-Options DENY - Active since Phase 2 (SEC-003)
   frameguard: {
     action: 'deny', // Prevent clickjacking attacks
   },

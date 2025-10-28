@@ -28,7 +28,14 @@ Preferred communication style: Simple, everyday language.
 - **Mobile Features**: HTML5 file input for camera access, browser geolocation.
 - **Logging**: In-app debug logging with search, filter, and export.
 - **Testing**: Vitest for regression testing, focusing on data preservation.
-- **Security**: Rate limiting, brute-force protection with account lockout, Zod input validation, refresh token rotation, payload limits, log sanitization, Helmet.js for security headers, environment-based CORS, and proxy trust.
+- **Security**: 
+  - **Core**: Rate limiting, brute-force protection with account lockout, Zod input validation, refresh token rotation, payload limits, log sanitization, environment-based CORS, proxy trust.
+  - **Security Headers** (Active in Production): 
+    - CSP (Content Security Policy) in ENFORCE MODE - blocks violations
+    - HSTS (HTTP Strict Transport Security) - forces HTTPS, maxAge 1 year
+    - X-Frame-Options: DENY - prevents clickjacking
+  - **CSRF Protection** (Active): csurf middleware protecting POST/PUT/PATCH/DELETE routes, HttpOnly cookies, SameSite strict, auto-token attachment on frontend.
+- **Bundle Optimization**: React.lazy + Suspense for code splitting (-58% bundle size), lazy loading on 6 modules (Reports, Financial, Clients, Budgets, ServiceOrders, Scheduling).
 
 ### Feature Specifications
 - **Database Schema**: Includes Users, Clients, Service Orders, Budgets, Financial Records, Payment Requests, Audit Logs, and Refresh Tokens.

@@ -1,0 +1,123 @@
+{
+  "@@locale": "pt",
+  
+  "title": "Euro Dent Experts",
+  "@title": {
+    "description": "Application title"
+  },
+  
+  "dashboard": "Dashboard",
+  "clients": "Clientes",
+  "serviceOrders": "Ordens de Serviço",
+  "budgets": "Orçamentos",
+  "invoices": "Faturas",
+  "financial": "Financeiro",
+  "scheduling": "Agendamento",
+  "settings": "Configurações",
+  "reports": "Relatórios",
+  
+  "searchPlaceholder": "Buscar (placa, chassi, cliente, veículo)...",
+  "filters": "Filtros",
+  "clearFilters": "Limpar filtros",
+  "advancedFilters": "Filtros Avançados",
+  "sorting": "Ordenação",
+  "all": "Todos",
+  
+  "statusInProgress": "Em Andamento",
+  "statusCompleted": "Concluído",
+  "statusPendingApproval": "Aguardando Aprovação",
+  "statusApproved": "Aprovado",
+  "statusInvoiced": "Faturado",
+  "statusPaid": "Pago",
+  
+  "serviceTypeAmassado": "Amassado",
+  "serviceTypeGranizo": "Granizo",
+  "serviceTypeOutros": "Outros",
+  
+  "edit": "Editar",
+  "delete": "Excluir",
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "saveChanges": "Salvar Alterações",
+  
+  "success": "Sucesso",
+  "error": "Erro",
+  "loading": "Carregando...",
+  "tryAgain": "Tentar Novamente",
+  
+  "requiredField": "Campo obrigatório",
+  "invalidValue": "Valor inválido",
+  
+  "confirmDelete": "Confirmar Exclusão",
+  "deleteConfirmationMessage": "Tem certeza que deseja excluir? Esta ação não pode ser desfeita.",
+  
+  "vehicle": "Veículo",
+  "plate": "Placa",
+  "chassis": "Chassis",
+  "date": "Data",
+  "serviceType": "Tipo de Serviço",
+  "baseValue": "Valor Base",
+  "adminValue": "Valor Admin",
+  "awCount": "AW Count",
+  "client": "Cliente",
+  "technician": "Técnico",
+  
+  "budgetTitle": "Orçamento",
+  "budgetStatus": "Status do Orçamento",
+  "budgetDate": "Data do Orçamento",
+  "budgetTotal": "Total",
+  "budgetApproved": "Aprovado",
+  "budgetPending": "Pendente",
+  "budgetRejected": "Rejeitado",
+  
+  "invoiceNumber": "Número da Fatura",
+  "invoiceDate": "Data da Fatura",
+  "invoiceTotal": "Total da Fatura",
+  "invoicePaid": "Paga",
+  "invoiceUnpaid": "Não Paga",
+  
+  "financialSummary": "Resumo Financeiro",
+  "totalRevenue": "Receita Total",
+  "totalExpenses": "Despesas Totais",
+  "netProfit": "Lucro Líquido",
+  
+  "schedulingTitle": "Sistema de Agendamento",
+  "schedulingSubtitle": "Gerencie os agendamentos dos técnicos",
+  "schedulingNewSchedule": "Novo Agendamento",
+  "schedulingNoSchedules": "Nenhum agendamento",
+  
+  "settingsTitle": "Configurações",
+  "settingsProfile": "Perfil",
+  "settingsLanguage": "Idioma",
+  "settingsTheme": "Tema",
+  "settingsNotifications": "Notificações",
+  
+  "reportsAnalytics": "Análises",
+  "reportsDetailed": "Relatórios Detalhados",
+  "reportsAudit": "Trilha de Auditoria",
+  "reportsExport": "Exportar",
+  
+  "exportPdf": "Exportar PDF",
+  "exportExcel": "Exportar Excel",
+  "exportSuccess": "Exportação concluída com sucesso",
+  "exportError": "Erro ao exportar",
+  
+  "logout": "Sair",
+  "login": "Entrar",
+  "username": "Nome de usuário",
+  "password": "Senha",
+  "forgotPassword": "Esqueceu a senha?",
+  
+  "welcomeBack": "Bem-vindo de volta",
+  "loginToContinue": "Entre para continuar",
+  
+  "profileInfo": "Informações do Perfil",
+  "name": "Nome",
+  "email": "E-mail",
+  "phone": "Telefone",
+  "role": "Função",
+  
+  "roleAdministrator": "Administrador",
+  "roleTechnician": "Técnico",
+  "roleManager": "Gerente"
+}

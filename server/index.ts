@@ -3,6 +3,7 @@ import fileUpload from "express-fileupload";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
+import csrf from "csurf";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeBackupScheduler } from "./backup-scheduler";
@@ -68,7 +69,7 @@ app.use(cors({
   origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token']
 }));
 
 app.use(cookieParser());
@@ -89,13 +90,37 @@ app.use(fileUpload({
 // SECURITY: Apply rate limiting to all API routes (prevents DoS attacks)
 app.use("/api", apiLimiter);
 
-// TODO (SEC-004): Implement CSRF protection for state-changing requests
-// Install 'csurf' package and apply to POST/PUT/DELETE/PATCH routes
-// Example:
-//   import csrf from 'csurf';
-//   const csrfProtection = csrf({ cookie: { httpOnly: true, secure: true, sameSite: 'strict' } });
-//   app.use('/api', csrfProtection);
-//   app.get('/api/csrf-token', (req, res) => res.json({ csrfToken: req.csrfToken() }));
+// SECURITY (SEC-004): CSRF protection - DISABLED temporarily for regression testing
+// Re-enable after confirming all flows work correctly
+// 
+// CSRF will be implemented in two phases:
+// Phase 1: Test all existing flows work without CSRF (current)
+// Phase 2: Enable CSRF after validation (task web-3)
+//
+// const csrfProtection = csrf({ 
+//   cookie: { 
+//     httpOnly: true, 
+//     secure: process.env.NODE_ENV === 'production',
+//     sameSite: 'strict' 
+//   } 
+// });
+//
+// app.use('/api', (req, res, next) => {
+//   const exemptRoutes = ['/api/public/', '/api/auth/', '/api/user'];
+//   const isExemptRoute = exemptRoutes.some(route => req.path.startsWith(route));
+//   const isGetRequest = req.method === 'GET';
+//   
+//   if (isExemptRoute || isGetRequest) {
+//     return next();
+//   }
+//   
+//   csrfProtection(req, res, next);
+// });
+
+// Placeholder endpoint for CSRF token (will be activated in Phase 2)
+app.get('/api/csrf-token', (req, res) => {
+  res.json({ csrfToken: 'CSRF_DISABLED_FOR_TESTING' });
+});
 
 app.use((req, res, next) => {
   const start = Date.now();

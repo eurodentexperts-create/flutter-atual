@@ -8,6 +8,37 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+// CSRF token cache
+let csrfToken: string | null = null;
+
+async function getCsrfToken(): Promise<string> {
+  if (csrfToken) return csrfToken;
+  
+  try {
+    const fullUrl = getApiUrl('/api/csrf-token');
+    const res = await fetch(fullUrl, {
+      method: 'GET',
+      credentials: 'include'
+    });
+    
+    if (!res.ok) {
+      throw new Error('Failed to fetch CSRF token');
+    }
+    
+    const data = await res.json();
+    csrfToken = data.csrfToken;
+    return csrfToken as string;
+  } catch (error) {
+    console.error('[CSRF] Failed to get token:', error);
+    throw error;
+  }
+}
+
+// Reset CSRF token on 403 Forbidden (token expired/invalid)
+function resetCsrfToken() {
+  csrfToken = null;
+}
+
 export async function apiRequest(
   url: string,
   method: string,
@@ -25,6 +56,18 @@ export async function apiRequest(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
+  // CSRF protection: Add token for state-changing requests
+  const needsCsrf = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method.toUpperCase());
+  if (needsCsrf) {
+    try {
+      const csrf = await getCsrfToken();
+      headers["X-CSRF-Token"] = csrf;
+    } catch (error) {
+      console.error('[CSRF] Failed to add token to request:', error);
+      // Continue without CSRF token - server will reject if required
+    }
+  }
+
   const fullUrl = getApiUrl(url);
 
   const res = await fetch(fullUrl, {
@@ -33,6 +76,11 @@ export async function apiRequest(
     body: data ? JSON.stringify(data) : undefined,
     credentials: 'include'
   });
+
+  // Reset CSRF token on 403 (invalid/expired token)
+  if (res.status === 403 && needsCsrf) {
+    resetCsrfToken();
+  }
 
   await throwIfResNotOk(res);
   return res;

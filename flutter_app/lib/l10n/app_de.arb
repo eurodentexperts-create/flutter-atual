@@ -1,0 +1,120 @@
+{
+  "@@locale": "de",
+  
+  "title": "Euro Dent Experts",
+  
+  "dashboard": "Dashboard",
+  "clients": "Kunden",
+  "serviceOrders": "Aufträge",
+  "budgets": "Angebote",
+  "invoices": "Rechnungen",
+  "financial": "Finanzen",
+  "scheduling": "Terminplanung",
+  "settings": "Einstellungen",
+  "reports": "Berichte",
+  
+  "searchPlaceholder": "Suchen (Kennzeichen, Fahrgestellnummer, Kunde, Fahrzeug)...",
+  "filters": "Filter",
+  "clearFilters": "Filter löschen",
+  "advancedFilters": "Erweiterte Filter",
+  "sorting": "Sortierung",
+  "all": "Alle",
+  
+  "statusInProgress": "In Bearbeitung",
+  "statusCompleted": "Abgeschlossen",
+  "statusPendingApproval": "Wartet auf Genehmigung",
+  "statusApproved": "Genehmigt",
+  "statusInvoiced": "Berechnet",
+  "statusPaid": "Bezahlt",
+  
+  "serviceTypeAmassado": "Dellenentfernung",
+  "serviceTypeGranizo": "Hagelschaden",
+  "serviceTypeOutros": "Andere",
+  
+  "edit": "Bearbeiten",
+  "delete": "Löschen",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "saveChanges": "Änderungen speichern",
+  
+  "success": "Erfolg",
+  "error": "Fehler",
+  "loading": "Laden...",
+  "tryAgain": "Erneut versuchen",
+  
+  "requiredField": "Pflichtfeld",
+  "invalidValue": "Ungültiger Wert",
+  
+  "confirmDelete": "Löschen bestätigen",
+  "deleteConfirmationMessage": "Sind Sie sicher, dass Sie löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+  
+  "vehicle": "Fahrzeug",
+  "plate": "Kennzeichen",
+  "chassis": "Fahrgestellnummer",
+  "date": "Datum",
+  "serviceType": "Servicetyp",
+  "baseValue": "Basiswert",
+  "adminValue": "Admin-Wert",
+  "awCount": "AW Anzahl",
+  "client": "Kunde",
+  "technician": "Techniker",
+  
+  "budgetTitle": "Angebot",
+  "budgetStatus": "Angebotsstatus",
+  "budgetDate": "Angebotsdatum",
+  "budgetTotal": "Gesamt",
+  "budgetApproved": "Genehmigt",
+  "budgetPending": "Ausstehend",
+  "budgetRejected": "Abgelehnt",
+  
+  "invoiceNumber": "Rechnungsnummer",
+  "invoiceDate": "Rechnungsdatum",
+  "invoiceTotal": "Rechnungssumme",
+  "invoicePaid": "Bezahlt",
+  "invoiceUnpaid": "Unbezahlt",
+  
+  "financialSummary": "Finanzübersicht",
+  "totalRevenue": "Gesamtumsatz",
+  "totalExpenses": "Gesamtausgaben",
+  "netProfit": "Nettogewinn",
+  
+  "schedulingTitle": "Terminsystem",
+  "schedulingSubtitle": "Techniker-Termine verwalten",
+  "schedulingNewSchedule": "Neuer Termin",
+  "schedulingNoSchedules": "Keine Termine",
+  
+  "settingsTitle": "Einstellungen",
+  "settingsProfile": "Profil",
+  "settingsLanguage": "Sprache",
+  "settingsTheme": "Thema",
+  "settingsNotifications": "Benachrichtigungen",
+  
+  "reportsAnalytics": "Analysen",
+  "reportsDetailed": "Detaillierte Berichte",
+  "reportsAudit": "Audit-Trail",
+  "reportsExport": "Exportieren",
+  
+  "exportPdf": "PDF exportieren",
+  "exportExcel": "Excel exportieren",
+  "exportSuccess": "Export erfolgreich abgeschlossen",
+  "exportError": "Fehler beim Exportieren",
+  
+  "logout": "Abmelden",
+  "login": "Anmelden",
+  "username": "Benutzername",
+  "password": "Passwort",
+  "forgotPassword": "Passwort vergessen?",
+  
+  "welcomeBack": "Willkommen zurück",
+  "loginToContinue": "Melden Sie sich an, um fortzufahren",
+  
+  "profileInfo": "Profilinformationen",
+  "name": "Name",
+  "email": "E-Mail",
+  "phone": "Telefon",
+  "role": "Rolle",
+  
+  "roleAdministrator": "Administrator",
+  "roleTechnician": "Techniker",
+  "roleManager": "Manager"
+}

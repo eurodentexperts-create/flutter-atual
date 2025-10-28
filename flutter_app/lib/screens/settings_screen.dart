@@ -1206,7 +1206,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
-                                              children: const [
+                                              children: [
                                                 Icon(Icons.edit, size: 18, color: Colors.blue),
                                                 SizedBox(width: 4),
                                                 Text('Editar', style: TextStyle(color: Colors.blue)),
@@ -1229,7 +1229,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
-                                              children: const [
+                                              children: [
                                                 Icon(Icons.delete, size: 18, color: Colors.red),
                                                 SizedBox(width: 4),
                                                 Text('Excluir', style: TextStyle(color: Colors.red)),

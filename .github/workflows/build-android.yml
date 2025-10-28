@@ -34,6 +34,19 @@ jobs:
           channel: 'stable'
           cache: true
       
+      - name: Create .env file
+        run: |
+          cd flutter_app
+          echo "# GSA Flutter App - Environment Variables" > .env
+          echo "# Auto-generated during build" >> .env
+          echo "" >> .env
+          echo "# API Configuration" >> .env
+          echo "API_BASE_URL=https://flutterappgsa.replit.app" >> .env
+          echo "" >> .env
+          echo "# Environment" >> .env
+          echo "APP_ENV=production" >> .env
+          cat .env
+      
       - name: Install dependencies
         run: |
           cd flutter_app

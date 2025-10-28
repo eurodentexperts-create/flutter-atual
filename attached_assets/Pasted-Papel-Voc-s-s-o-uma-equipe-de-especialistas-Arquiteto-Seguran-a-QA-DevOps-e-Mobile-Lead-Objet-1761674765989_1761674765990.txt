@@ -1,0 +1,76 @@
+Papel: Vocês são uma equipe de especialistas (Arquiteto, Segurança, QA, DevOps e Mobile Lead).
+Objetivo: Implementar as correções críticas da auditoria nos projetos Web App e Flutter App, garantindo que nenhum ajuste quebre o sistema existente.
+
+1) Escopo da Correção
+
+Corrigir os seguintes pontos:
+
+🔴 Web App
+
+ Reduzir bundle size para ≤ 500KB por página crítica
+
+ Implementar code splitting/lazy loading por rotas
+
+ Adicionar headers de segurança (CSP, HSTS, X-Frame-Options, CSRF protection)
+
+🔴 Flutter App
+
+ Remover URL da API hardcoded, substituindo por .env ou flavors (dev, staging, prod)
+
+ Corrigir i18n: migrar de app_localizations.dart para arquivos .arb/.json
+
+ Preencher assets/translations/ e configurar fallback locale
+
+2) Cuidados Obrigatórios
+
+Não alterar chaves, contratos de API ou lógica de negócio existentes.
+
+Qualquer mudança estrutural deve ser backwards compatible.
+
+Antes de aplicar CSP/HSTS → iniciar em report-only mode e validar.
+
+No Flutter → migrar i18n gradualmente, mantendo fallback hardcoded até final da transição.
+
+Não alterar fluxo de geração de PDFs, apenas garantir que use o idioma selecionado.
+
+3) Testes e Validação
+
+Executar build local e CI em ambos os projetos após cada correção.
+
+Rodar testes de regressão (Web: Cypress/Playwright, Flutter: integration_test).
+
+Validar:
+
+Navegação completa (Web e Flutter).
+
+Seleção de idioma e geração de PDF no idioma correto.
+
+Web: Lighthouse ≥ 90 em Performance/Best Practices/Security.
+
+Flutter: cold start ≤ 2,5s, builds (apk, aab, ios --no-codesign) sem crash.
+
+4) Entregáveis
+
+PR(s) separados → um para Web e outro para Flutter.
+
+Changelog com descrição das mudanças e riscos mitigados.
+
+Atualização de:
+
+.env.example com variáveis de API/idiomas.
+
+audit/report-executivo.md com status “Aprovado com Ajustes”.
+
+5) Estilo de Trabalho
+
+Implementar em fases, não tudo de uma vez:
+
+Fase 1: Web (bundle, lazy loading, segurança report-only).
+
+Fase 2: Flutter (API env/flavors, i18n parcial + fallback).
+
+Fase 3: Revisão final, ativar CSP/HSTS em modo enforce.
+
+Em cada fase → executar builds, validar testes e atualizar checklist.
+
+Iniciar agora: aplicar as correções de forma incremental, testada e documentada, garantindo zero quebra do sistema.

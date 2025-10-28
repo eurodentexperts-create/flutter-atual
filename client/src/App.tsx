@@ -52,6 +52,7 @@ function LoadingFallback() {
 const PublicBudgetViewWrapper = () => <Suspense fallback={<LoadingFallback />}><PublicBudgetView /></Suspense>;
 const DebugLogsPageWrapper = () => <Suspense fallback={<LoadingFallback />}><DebugLogsPage /></Suspense>;
 const AuthPageWrapper = () => <Suspense fallback={<LoadingFallback />}><AuthPage /></Suspense>;
+const NotFoundWrapper = () => <Suspense fallback={<LoadingFallback />}><NotFound /></Suspense>;
 
 function AppHeader() {
   const { user, logoutMutation } = useAuth();
@@ -360,7 +361,7 @@ function Router() {
           
           <Route path="/auth" component={AuthPageWrapper} />
           <Route path="/login" component={AuthPageWrapper} />
-          <Route component={NotFound} />
+          <Route component={NotFoundWrapper} />
         </Switch>
       </AppLayout>
     </AuthProvider>

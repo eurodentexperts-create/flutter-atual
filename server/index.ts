@@ -17,9 +17,38 @@ const app = express();
 app.set('trust proxy', 1);
 
 // SECURITY: Add helmet for security headers (protects against common vulnerabilities)
+const isDev = process.env.NODE_ENV === 'development';
+
 app.use(helmet({
-  contentSecurityPolicy: false, // Disabled to allow Vite HMR in development
-  crossOriginEmbedderPolicy: false, // Disabled for compatibility
+  // CSP in report-only mode (SEC-001 fix - audit compliance)
+  contentSecurityPolicy: isDev ? false : {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline for inline scripts (review later)
+      styleSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline for Tailwind CSS
+      imgSrc: ["'self'", "data:", "https://res.cloudinary.com"], // Cloudinary for images
+      connectSrc: ["'self'"], // API calls
+      fontSrc: ["'self'", "data:"],
+      objectSrc: ["'none'"],
+      mediaSrc: ["'self'"],
+      frameSrc: ["'none'"], // No iframes
+    },
+    reportOnly: true, // REPORT-ONLY MODE - monitor violations without blocking
+  },
+  
+  // HSTS in report-only mode (SEC-002 fix - audit compliance)
+  strictTransportSecurity: process.env.NODE_ENV === 'production' ? {
+    maxAge: 31536000, // 1 year
+    includeSubDomains: true,
+    preload: false, // Not ready for preload list yet
+  } : false,
+  
+  // X-Frame-Options (SEC-003 fix - audit compliance)
+  frameguard: {
+    action: 'deny', // Prevent clickjacking attacks
+  },
+  
+  crossOriginEmbedderPolicy: false, // Disabled for Cloudinary compatibility
 }));
 
 // SECURITY: Configure CORS based on environment
@@ -59,6 +88,14 @@ app.use(fileUpload({
 
 // SECURITY: Apply rate limiting to all API routes (prevents DoS attacks)
 app.use("/api", apiLimiter);
+
+// TODO (SEC-004): Implement CSRF protection for state-changing requests
+// Install 'csurf' package and apply to POST/PUT/DELETE/PATCH routes
+// Example:
+//   import csrf from 'csurf';
+//   const csrfProtection = csrf({ cookie: { httpOnly: true, secure: true, sameSite: 'strict' } });
+//   app.use('/api', csrfProtection);
+//   app.get('/api/csrf-token', (req, res) => res.json({ csrfToken: req.csrfToken() }));
 
 app.use((req, res, next) => {
   const start = Date.now();

@@ -114,18 +114,23 @@ app.get('/api/csrf-token', csrfProtection, (req, res) => {
 // Apply CSRF protection to state-changing requests
 app.use('/api', (req, res, next) => {
   // Note: req.path inside app.use('/api', ...) doesn't include '/api' prefix
-  // Exempt routes that don't need CSRF (public access, auth flows, read-only)
-  const exemptRoutes = ['/public/', '/csrf-token', '/auth/'];
-  const isExemptRoute = exemptRoutes.some(route => req.path.startsWith(route));
+  // Exempt routes that don't need CSRF:
+  // - /login, /logout: Initial credential exchange (unauthenticated)
+  // - /auth/refresh: Called automatically on page load (before CSRF token available)
+  // - /public/: Public budget sharing
+  // - /csrf-token: Token endpoint itself
+  const exemptPrefixes = ['/public/', '/csrf-token', '/auth/'];
+  const exemptExact = ['/login', '/logout'];
   
-  // GET requests are read-only, don't need CSRF
+  const isExemptPrefix = exemptPrefixes.some(prefix => req.path.startsWith(prefix));
+  const isExemptExact = exemptExact.includes(req.path);
   const isGetRequest = req.method === 'GET';
   
-  if (isExemptRoute || isGetRequest) {
+  if (isExemptPrefix || isExemptExact || isGetRequest) {
     return next();
   }
   
-  // Protect POST, PUT, PATCH, DELETE (except exempted routes)
+  // Protect POST, PUT, PATCH, DELETE on all other routes
   csrfProtection(req, res, next);
 });
 

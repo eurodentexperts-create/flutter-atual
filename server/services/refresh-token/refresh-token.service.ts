@@ -1,4 +1,4 @@
-import { eq, lt, and, isNull, sql } from "drizzle-orm";
+import { eq, lt, and, isNull } from "drizzle-orm";
 import { refreshTokens, type RefreshToken, type InsertRefreshToken } from "@shared/schema";
 import { BaseService } from "../base.service";
 import bcrypt from "bcryptjs";
@@ -26,37 +26,19 @@ export class RefreshTokenService extends BaseService {
 
   async findByToken(token: string): Promise<RefreshToken | undefined> {
     try {
-      // PERFORMANCE FIX: Only check recent tokens (last 30 days) and limit to 100
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-      const recentActiveTokens = await this.db
+      const allActiveTokens = await this.db
         .select()
         .from(refreshTokens)
-        .where(
-          and(
-            isNull(refreshTokens.revokedAt),
-            // Only check tokens created in last 30 days (old tokens are expired anyway)
-            (() => {
-              if (refreshTokens.createdAt) {
-                return sql`${refreshTokens.createdAt} > ${thirtyDaysAgo.toISOString()}`;
-              }
-              return sql`true`;
-            })()
-          )
-        )
-        .limit(100); // Safety limit
+        .where(isNull(refreshTokens.revokedAt));
 
-      // Parallel bcrypt comparisons for better performance
-      const matchPromises = recentActiveTokens.map(async (storedToken) => {
+      for (const storedToken of allActiveTokens) {
         const isMatch = await bcrypt.compare(token, storedToken.token);
-        return isMatch ? storedToken : null;
-      });
+        if (isMatch) {
+          return storedToken;
+        }
+      }
 
-      const results = await Promise.all(matchPromises);
-      const matchedToken = results.find((result) => result !== null);
-
-      return matchedToken || undefined;
+      return undefined;
     } catch (error) {
       this.logError('Error finding refresh token', error);
       throw error;

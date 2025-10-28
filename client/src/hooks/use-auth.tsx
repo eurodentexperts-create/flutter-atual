@@ -270,10 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Clear tokens
       clearTokens();
       
-      // Clear cache
-      queryClient.clear();
-      
-      // Reload page
+      // Reload page (cache will be cleared automatically)
       window.location.reload();
     },
     onError: (error: Error) => {
@@ -281,7 +278,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('[AUTH] Logout error:', error);
       
       clearTokens();
-      queryClient.clear();
       window.location.reload();
     },
   });

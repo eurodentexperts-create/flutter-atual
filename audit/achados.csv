@@ -1,0 +1,50 @@
+ID,Projeto,Área,Severidade,Probabilidade,Descrição,Evidência,Fix Sugerido,SLA
+DOC-001,Web,Documentação,S1 Alto,Alta,.env.example ausente - segredos não documentados,Arquivo não existe no repositório,Criar .env.example com template de segredos obrigat
+
+órios,Imediato
+SEC-001,Web,Segurança Headers,S1 Alto,Alta,CSP desabilitada - vulnerável a XSS,server/index.ts:23 contentSecurityPolicy: false,Habilitar CSP com directives apropriadas,24h
+SEC-002,Web,Segurança Headers,S1 Alto,Média,HSTS não configurado - vulnerável a MITM,Nenhuma configuração HSTS encontrada,Configurar HSTS com maxAge 1 ano,24h
+SEC-003,Web,Segurança Headers,S1 Alto,Média,X-Frame-Options não explícito - clickjacking,Não configurado explicitamente,frameguard: { action: 'deny' },24h
+SEC-004,Web,Segurança Auth,S1 Alto,Alta,Falta CSRF protection,Nenhum middleware CSRF encontrado,Implementar csurf package,48h
+SEC-005,Web,Segurança Auth,S2 Médio,Média,JWT_SECRET validação fraca,server/auth.ts:9 não valida força,Validar mínimo 32 chars + complexidade,1 semana
+SEC-006,Web,Segurança Auth,S2 Médio,Baixa,Cookie inseguro em dev (secure:false),server/auth.ts:156 secure baseado em NODE_ENV,Forçar HTTPS também em dev,1 semana
+SEC-007,Web,Segurança Auth,S2 Médio,Média,RefreshToken exposto no JSON,server/auth.ts:166 retorna no body,Remover do JSON - apenas httpOnly cookie,1 semana
+SEC-008,Web,Segurança Input,S2 Médio,Média,Validação de folder em upload ausente,server/routes.ts:224 folder não validado,Whitelist de folders permitidos,1 semana
+SEC-009,Web,Segurança Input,S2 Médio,Baixa,Validação parcial de inputs,Algumas rotas sem Zod validation,Adicionar validation a todas rotas API,2 semanas
+SEC-010,Web,Segurança Auth,S3 Baixo,Baixa,Bcrypt salt rounds baixo (10),server/auth.ts:32 bcrypt.hash com 10 rounds,Aumentar para 12 rounds,1 mês
+SEC-011,Web,Segurança Rate Limit,S3 Baixo,Baixa,Account lockout em memória,server/middleware/rate-limit.ts:53 Map em memória,Migrar para Redis ou DB,1 mês
+P-001,Web,Performance Bundle,S0 Crítico,Alta,Bundle 3.6MB excede 7x o limite (500KB),vite build output: 3687 KB,Implementar code splitting + lazy loading,Imediato
+P-002,Web,Performance Config,S0 Crítico,Alta,Zero code splitting configurado,vite.config.ts sem manualChunks,Adicionar manualChunks no rollupOptions,Imediato
+P-003,Web,Performance Code,S0 Crítico,Alta,Zero componentes usando React.lazy,Nenhum lazy() encontrado em App.tsx,Lazy load módulos Produção/Financeiro/Relatórios,24h
+P-004,Web,Performance Deps,S1 Alto,Alta,Recharts (~200KB) sempre carregado,package.json + análise de bundle,Dynamic import apenas quando usar charts,48h
+P-005,Web,Performance Deps,S1 Alto,Média,Múltiplas libs PDF no bundle (~300KB),jspdf + pdfkit + html2canvas carregados,Consolidar em 1 lib + dynamic import,48h
+P-006,Web,Performance Deps,S1 Alto,Média,ExcelJS (~150KB) sempre no bundle,Carregado mesmo sem export,Dynamic import ao clicar Export,1 semana
+P-007,Web,Performance Deps,S1 Alto,Baixa,Lucide-react importando todos ícones (~100KB),Todos ícones no bundle,Tree-shaking ou bundle customizado,1 semana
+P-008,Web,Performance Deps,S1 Alto,Média,24+ componentes Radix carregados (~300KB),Análise de imports,Remover componentes não utilizados,1 semana
+P-009,Web,Performance React,S2 Médio,Alta,Zero uso de React.memo - re-renders,Nenhum memo encontrado,Adicionar memo em listas (ClientCard etc),1 semana
+P-010,Web,Performance Deps,S2 Médio,Média,Canvas/Sharp no bundle frontend (~200KB),Dependencies server-side no cliente,Mover para server-only ou external,1 semana
+P-011,Web,Performance Assets,S2 Médio,Baixa,Imagem 1.8MB em attached_assets,Imagem grande detectada,Otimizar para <200KB ou CDN,2 semanas
+P-012,Web,Performance React,S2 Médio,Média,useMemo inconsistente,Uso esporádico,Adicionar em filtros complexos,2 semanas
+P-013,Web,Performance React,S2 Médio,Média,Nenhum useCallback - callbacks recriados,Não encontrado,Adicionar em handlers de listas,2 semanas
+P-014,Web,Performance i18n,S3 Baixo,Baixa,Date-fns locale sempre carregado (~30KB),ptBR + de carregados,Dynamic import baseado em idioma ativo,1 mês
+P-015,Web,Performance i18n,S3 Baixo,Baixa,Todos locales i18n carregados (~50KB),Traduções upfront,Lazy load idiomas não ativos,1 mês
+FL-S1,Flutter,Segurança API,S0 Crítico,Alta,URL base da API hardcoded,api_service.dart:17 baseUrl hardcoded,Migrar para flutter_dotenv + env vars,Imediato
+FL-I1,Flutter,Internacionalização,S0 Crítico,Alta,Todas traduções hardcoded (1866 linhas),app_localizations.dart arquivo monolítico,Migrar para arquivos JSON separados,Imediato
+FL-I2,Flutter,Internacionalização,S0 Crítico,Alta,Diretório assets/translations/ vazio,Apenas .gitkeep no diretório,Popular com pt_BR.json/de_DE.json/es_ES.json,24h
+FL-A2,Flutter,Arquitetura Singleton,S1 Alto,Média,Singleton pattern incompleto em ApiService,Métodos estáticos sem construtor privado,Implementar singleton correto + factory,48h
+FL-S2,Flutter,Segurança HTTPS,S1 Alto,Média,Falta certificate pinning,Nenhuma implementação de pinning,Adicionar http_certificate_pinning package,1 semana
+FL-P1,Flutter,Performance Cache,S1 Alto,Alta,Falta cache de imagens de rede,cached_network_image não usado,Implementar cached_network_image em todas imagens,1 semana
+FL-P2,Flutter,Performance Const,S1 Alto,Média,Const constructors não usados,analysis_options.yaml desabilitado,Habilitar prefer_const_constructors + aplicar,1 semana
+FL-I3,Flutter,Internacionalização,S1 Alto,Baixa,Locale hardcoded em vez de detectar sistema,main.dart usa 'pt' fixo,Usar Localizations.localeOf(context),1 semana
+FL-A1,Flutter,Arquitetura DI,S2 Médio,Média,Injeção de dependências ausente,Providers instanciados diretamente,Implementar GetIt ou similar,2 semanas
+FL-A3,Flutter,Arquitetura Layers,S2 Médio,Média,Falta camada de Repository,Providers fazem chamadas diretas à API,Criar repository layer pattern,2 semanas
+FL-S3,Flutter,Segurança Logs,S2 Médio,Média,debugPrint pode vazar PII,Múltiplos debugPrint encontrados,Remover ou usar logger com níveis,2 semanas
+FL-S4,Flutter,Segurança Permissions,S2 Médio,Baixa,Permissões de câmera/storage não declaradas,AndroidManifest.xml sem permissions,Adicionar CAMERA + WRITE_EXTERNAL_STORAGE,2 semanas
+FL-P3,Flutter,Performance List,S2 Médio,Baixa,ListView sem separatorBuilder otimizado,ListView.builder básico,Usar separatorBuilder quando apropriado,1 mês
+FL-P4,Flutter,Performance Cold Start,S2 Médio,Média,Cold start não medido,Sem benchmark,Medir e otimizar para <2.5s,1 mês
+FL-M1,Flutter,Manifests Android,S2 Médio,Baixa,targetSdk 35 sem descrição de uso de features,AndroidManifest.xml básico,Adicionar descrições de permissões,1 mês
+FL-A4,Flutter,Arquitetura Error,S3 Baixo,Baixa,Error handling inconsistente,Alguns catch apenas rethrow,Implementar error handling padronizado,2 meses
+FL-P5,Flutter,Performance Memory,S3 Baixo,Baixa,Dispose não consistente,Alguns controllers podem vazar,Audit all dispose methods,2 meses
+FL-P6,Flutter,Performance Build,S3 Baixo,Baixa,Múltiplos rebuilds desnecessários,Falta const e Consumer otimizado,Otimizar com const + Selector,2 meses
+FL-M2,Flutter,Manifests iOS,S3 Baixo,Baixa,Pasta ios/ ausente - sem suporte iOS,Diretório não existe,Adicionar suporte iOS ou documentar limitação,Backlog
+FL-LI1,Flutter,Lint Config,S2 Médio,Baixa,analysis_options.yaml permite print em produção,avoid_print: false,Habilitar avoid_print: true,1 semana

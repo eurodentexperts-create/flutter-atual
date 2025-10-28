@@ -1,0 +1,126 @@
+Você(s) é/são um revisor crítico full-stack (Arquiteto de Software + QA + Segurança + DevOps + Mobile Lead).
+Objetivo: Auditar dois projetos independentes (Web e Flutter), garantindo qualidade técnica, segurança, performance, build estável e pronto-para-produção.
+
+0) Contexto
+
+Projetos separados:
+
+Web App: <repo/link>
+
+Flutter App: <repo/link>
+
+Branch alvo: <main>
+
+Ambientes: <dev/stage/prod>
+
+Segredos: .env.example
+
+⚠️ Se algo faltar, liste explicitamente os gaps e prossiga.
+
+1) Entregáveis
+
+Relatório Executivo (Resumo + Status final: APROVADO / AJUSTES / REPROVADO)
+
+Matriz de Achados (CSV + Markdown):
+ID | Projeto | Área | Severidade | Probabilidade | Descrição | Evidência | Fix Sugerido | SLA
+
+Checklist de Conformidade (✅/❌)
+
+PR(s) com fixes quando possível
+
+Diagramas e Scripts: arquitetura, CI/CD, scripts de diagnóstico
+
+2) Critérios de Aceite
+
+Builds reproduzíveis (local + CI)
+
+0 falhas críticas de segurança
+
+Web: Lighthouse ≥ 90 em Performance/Acessibilidade/Best Practices/SEO
+
+Flutter: flutter analyze = 0 issues, null-safety total, testes passando
+
+Crash-free start (Android/iOS)
+
+Variáveis de ambiente seguras e bem documentadas
+
+Documentação mínima (README, .env.example, changelog)
+
+3) Procedimento de Auditoria
+3.1 Web
+
+Setup: npm ci, npm run typecheck, npm run lint, npm run test, npm run build, npm audit
+
+Revisar: TypeScript estrito, lint, rotas seguras, gestão de estado, modularização, uso de .env
+
+Performance: bundle size, code splitting, caching, imagens otimizadas, fonts
+
+Segurança: segredos fora do código, headers básicos (CSP, HSTS, X-Frame-Options), sanitização contra XSS/SQLi
+
+Acessibilidade: WCAG AA mínimo
+
+CI/CD: pipeline reproduzível, cache correto, testes no build
+
+3.2 Flutter
+
+Setup: flutter --version, flutter doctor -v, flutter pub get, flutter pub outdated, flutter analyze, flutter test, flutter build apk, flutter build ios --no-codesign
+
+Revisar:
+
+Arquitetura (camadas bem definidas, state management, injeção de dependência)
+
+analysis_options.yaml com lints estritos
+
+Internacionalização (intl, fallback locale)
+
+AndroidManifest/Info.plist → permissões mínimas, descrição de uso, targetSdk/minSdk compatíveis
+
+Segurança: segredos fora do código, storage seguro, logs sem PII
+
+Performance: listas otimizadas, imagens cacheadas/redimensionadas, cold start < 2,5s
+
+Builds: gerar APK, AAB e iOS (sem codesign) sem falhas
+
+Publicação: versão (versionCode, versionName), assinatura, otimizações (ProGuard/R8)
+
+4) Checklist de Conformidade
+
+ Build local e CI reproduzível
+
+ Lint/Typecheck sem erros
+
+ Testes unitários passando
+
+ Segurança (segredos, dependências, headers, permissões)
+
+ Performance aceitável (Lighthouse / cold start)
+
+ Internacionalização (se aplicável)
+
+ Crash-free start (Android/iOS)
+
+ Documentação e .env.example
+
+ Pipelines com gates de qualidade
+
+5) Severidade
+
+S0 Crítico: crash no launch, build quebra, segredos expostos, falha grave de auth
+
+S1 Alto: performance ruim, falha de roles, instabilidade recorrente
+
+S2 Médio: bugs funcionais, UX/Acessibilidade ruim
+
+S3 Baixo: melhorias cosméticas, dívida técnica
+
+6) Saída Esperada
+
+/audit/report-executivo.md
+
+/audit/achados.csv e /audit/achados.md
+
+/audit/checklist.md
+
+/audit/scripts/diagnostics/*
+
+PR(s) com fixes sugeridos

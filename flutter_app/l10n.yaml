@@ -1,0 +1,9 @@
+# F-I1 & F-I2 FIX: Flutter Localization Configuration
+# Generates type-safe localization classes from .arb files
+
+arb-dir: lib/l10n
+template-arb-file: app_pt_BR.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+synthetic-package: false
+output-dir: lib/generated/l10n

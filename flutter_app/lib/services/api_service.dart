@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 // Custom exception for warm-up/HTML responses
 class _WarmupException implements Exception {
@@ -14,7 +15,8 @@ class _WarmupException implements Exception {
 }
 
 class ApiService {
-  static const String baseUrl = 'https://gsa-app-flutter-eurodentexpert1.replit.app';
+  // F-S1 FIX: API URL now loaded from environment variables instead of hardcoded
+  static String get baseUrl => dotenv.env['API_BASE_URL'] ?? 'https://gsa-app-flutter-eurodentexpert1.replit.app';
   static const Duration _timeout = Duration(seconds: 15);
   static const int _maxRetries = 3;
   static const Duration _retryDelay = Duration(seconds: 2);

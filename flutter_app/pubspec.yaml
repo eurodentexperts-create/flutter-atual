@@ -20,6 +20,9 @@ dependencies:
   # HTTP & API
   http: ^1.1.2
   
+  # Environment Variables
+  flutter_dotenv: ^5.1.0
+  
   # Local Storage
   flutter_secure_storage: ^9.0.0
   shared_preferences: ^2.2.2
@@ -54,6 +57,8 @@ dependency_overrides:
 
 flutter:
   uses-material-design: true
+  generate: true  # F-I1 & F-I2 FIX: Enable code generation for localizations
   
   assets:
     - assets/images/
+    - .env

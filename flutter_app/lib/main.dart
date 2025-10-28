@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'providers/auth_provider.dart';
 import 'providers/client_provider.dart';
 import 'providers/service_order_provider.dart';
@@ -13,8 +14,12 @@ import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_localizations.dart';
 
-void main() {
+// F-S1 FIX: Load environment variables before app initialization
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Load environment variables from .env file
+  await dotenv.load(fileName: ".env");
   
   runZonedGuarded(() {
     FlutterError.onError = (FlutterErrorDetails details) {

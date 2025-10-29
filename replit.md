@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
     - HSTS (HTTP Strict Transport Security) - forces HTTPS, maxAge 1 year
     - X-Frame-Options: DENY - prevents clickjacking
   - **CSRF Protection** (Active): csurf middleware protecting POST/PUT/PATCH/DELETE routes, HttpOnly cookies, SameSite strict, auto-token attachment on frontend.
+  - **Flutter CSRF**: Custom cookie management in ApiService - extracts, persists and replays `_csrf` cookie alongside `X-CSRF-Token` header for all protected requests.
 - **Bundle Optimization**: React.lazy + Suspense for code splitting (-58% bundle size), lazy loading on 6 modules (Reports, Financial, Clients, Budgets, ServiceOrders, Scheduling).
 
 ### Feature Specifications

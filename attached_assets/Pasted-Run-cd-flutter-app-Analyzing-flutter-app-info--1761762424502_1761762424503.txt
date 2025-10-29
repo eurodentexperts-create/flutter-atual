@@ -1,0 +1,126 @@
+Run cd flutter_app
+  
+Analyzing flutter_app...                                        
+   info • Unnecessary use of double quotes • lib/main.dart:23:33 • prefer_single_quotes
+   info • The private field _itemsPerPage could be 'final' • lib/providers/invoice_provider.dart:15:7 • prefer_final_fields
+   info • The private field _vehicleDamageData could be 'final' • lib/screens/add_budget_screen.dart:23:37 • prefer_final_fields
+   info • The private field _budgetImages could be 'final' • lib/screens/add_budget_screen.dart:25:14 • prefer_final_fields
+   info • Unnecessary use of 'toList' in a spread • lib/screens/add_budget_screen.dart:392:14 • unnecessary_to_list_in_spreads
+   info • The private field _selectedImages could be 'final' • lib/screens/add_service_order_screen.dart:31:14 • prefer_final_fields
+   info • Convert 'key' to a super parameter • lib/screens/audit_trail_screen.dart:15:9 • use_super_parameters
+   info • The private field _expandedCards could be 'final' • lib/screens/audit_trail_screen.dart:47:12 • prefer_final_fields
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:231:34 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:237:34 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:250:57 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:269:55 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:277:21 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:294:45 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:346:51 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:352:59 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:370:42 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:377:42 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:384:41 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:391:48 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:477:39 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:488:51 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:498:64 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:503:57 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:508:57 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:513:55 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:518:66 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:523:67 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:528:57 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:537:51 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:545:88 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:546:88 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:547:88 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:548:95 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:549:89 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:550:89 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:551:86 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:552:87 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:559:51 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:566:55 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:573:59 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:590:70 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:608:71 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:620:71 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:677:51 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:683:59 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:705:53 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:721:46 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:883:74 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:930:71 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:940:60 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1008:46 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1012:44 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1021:41 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1047:42 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1098:56 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1103:43 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1103:98 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/audit_trail_screen.dart:1111:52 • dead_null_aware_expression
+   info • Unnecessary use of 'toList' in a spread • lib/screens/budget_details_screen.dart:764:32 • unnecessary_to_list_in_spreads
+   info • The declaration '_buildSortChip' isn't referenced • lib/screens/budgets_screen.dart:392:10 • unused_element
+   info • Unnecessary use of 'toList' in a spread • lib/screens/dashboard_screen.dart:1059:16 • unnecessary_to_list_in_spreads
+   info • Unnecessary use of 'toList' in a spread • lib/screens/dashboard_screen.dart:1180:18 • unnecessary_to_list_in_spreads
+   info • Convert 'key' to a super parameter • lib/screens/detailed_reports_screen.dart:21:9 • use_super_parameters
+   info • The private field _selectedTechnicianIds could be 'final' • lib/screens/detailed_reports_screen.dart:37:13 • prefer_final_fields
+   info • The private field _selectedClientIds could be 'final' • lib/screens/detailed_reports_screen.dart:38:13 • prefer_final_fields
+   info • The private field _selectedServiceTypes could be 'final' • lib/screens/detailed_reports_screen.dart:39:16 • prefer_final_fields
+   info • The private field _selectedStatuses could be 'final' • lib/screens/detailed_reports_screen.dart:40:16 • prefer_final_fields
+warning • The value of the field '_clientsMap' isn't used • lib/screens/detailed_reports_screen.dart:49:20 • unused_field
+   info • The private field _clientOrderCount could be 'final' • lib/screens/detailed_reports_screen.dart:50:17 • prefer_final_fields
+   info • The private field _clientTotalValue could be 'final' • lib/screens/detailed_reports_screen.dart:51:20 • prefer_final_fields
+   info • The private field _clientLastOrder could be 'final' • lib/screens/detailed_reports_screen.dart:52:23 • prefer_final_fields
+   info • Unnecessary use of double quotes • lib/screens/detailed_reports_screen.dart:1307:35 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/screens/detailed_reports_screen.dart:1307:47 • prefer_single_quotes
+warning • The receiver can't be null because of short-circuiting, so the null-aware operator '?.' can't be used • lib/screens/detailed_reports_screen.dart:1577:63 • invalid_null_aware_operator
+   info • The private field _filterPeriod could be 'final' • lib/screens/financial_records_screen.dart:40:10 • prefer_final_fields
+   info • The private field _filterCategory could be 'final' • lib/screens/financial_records_screen.dart:41:10 • prefer_final_fields
+   info • The private field _filterStatus could be 'final' • lib/screens/payment_management_screen.dart:27:10 • prefer_final_fields
+warning • The value of the local variable 'loc' isn't used • lib/screens/payment_management_screen.dart:761:11 • unused_local_variable
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/reports_module_screen.dart:65:58 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/reports_module_screen.dart:74:47 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/reports_module_screen.dart:93:59 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/reports_module_screen.dart:108:58 • dead_null_aware_expression
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/reports_module_screen.dart:124:57 • dead_null_aware_expression
+   info • The private field _updatingSchedules could be 'final' • lib/screens/scheduling_screen.dart:26:12 • prefer_final_fields
+   info • Unnecessary use of 'toList' in a spread • lib/screens/scheduling_screen.dart:244:30 • unnecessary_to_list_in_spreads
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:255:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:255:12 • deprecated_member_use
+   info • The private field _newImages could be 'final' • lib/screens/service_order_details_screen.dart:722:14 • prefer_final_fields
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+  error • Undefined name 'Logger' • lib/services/api_service.dart:73:7 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:79:7 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:85:9 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:89:7 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:185:9 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:188:9 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:196:9 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:200:11 • undefined_identifier
+  error • Undefined name 'Logger' • lib/services/api_service.dart:226:9 • undefined_identifier
+   info • Use interpolation to compose strings and values • lib/services/api_service.dart:415:90 • prefer_interpolation_to_compose_strings
+   info • The parameter name 'num' matches a visible type name • lib/utils/budget_calculations.dart:102:49 • avoid_types_as_parameter_names
+   info • Function literals shouldn't be passed to 'forEach' • lib/utils/budget_calculations.dart:131:20 • avoid_function_literals_in_foreach_calls
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:20:10 • prefer_const_declarations
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:24 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:29:32 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:21 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:30:29 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:27 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:31:31 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:26 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:32:42 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:33:6 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:33:22 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/utils/budget_pdf_generator.dart:33:38 • prefer_single_quotes
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:356:5 • prefer_const_declarations
+   info • Unnecessary braces in a string interpolation • lib/utils/budget_pdf_generator.dart:406:49 • unnecessary_brace_in_string_interps
+   info • Convert 'key' to a super parameter • lib/widgets/loading_widget.dart:6:9 • use_super_parameters
+122 issues found. (ran in 18.7s)

@@ -755,19 +755,35 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 ),
               ),
             ),
-            AppSpacing.vGapLg,
-
-            // Submit Button
-            ElevatedButton.icon(
-              onPressed: _isSaving ? null : _saveServiceOrder,
-              icon: const Icon(Icons.check),
-              label: Text(_isSaving ? 'Criando...' : 'Criar Ordem de Serviço'),
-              style: ElevatedButton.styleFrom(
-                padding: AppSpacing.paddingMd,
-                minimumSize: const Size(double.infinity, 50),
-              ),
+            const SizedBox(height: 80),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          bottom: MediaQuery.of(context).padding.bottom + 16,
+          top: 16,
+        ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
             ),
           ],
+        ),
+        child: ElevatedButton.icon(
+          onPressed: _isSaving ? null : _saveServiceOrder,
+          icon: const Icon(Icons.check),
+          label: Text(_isSaving ? 'Criando...' : 'Criar Ordem de Serviço'),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            minimumSize: const Size(double.infinity, 50),
+          ),
         ),
       ),
     );

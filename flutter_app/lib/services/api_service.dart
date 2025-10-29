@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../utils/logger.dart';
 
 // Custom exception for warm-up/HTML responses
 class _WarmupException implements Exception {
@@ -70,19 +71,19 @@ class ApiService {
   
   static Future<String> _fetchCsrfToken() async {
     try {
-      Logger.debug('Fetching CSRF token from $baseUrl/api/csrf-token', tag: 'API');
+      Logger.log('Fetching CSRF token from $baseUrl/api/csrf-token', tag: 'API');
       final response = await http.get(
         Uri.parse('$baseUrl/api/csrf-token'),
         headers: await getHeaders(includeAuth: false),
       ).timeout(_timeout);
       
-      Logger.debug('CSRF token response: ${response.statusCode}', tag: 'API');
+      Logger.log('CSRF token response: ${response.statusCode}', tag: 'API');
       
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final token = data['csrfToken'];
         await saveCsrfToken(token);
-        Logger.debug('CSRF token saved successfully', tag: 'API');
+        Logger.log('CSRF token saved successfully', tag: 'API');
         return token;
       }
     } catch (e) {
@@ -182,10 +183,10 @@ class ApiService {
     return _retryRequest(() async {
       try {
         final needsCsrf = includeAuth && !endpoint.contains('/login') && !endpoint.contains('/auth/');
-        Logger.debug('POST $endpoint - needsCsrf: $needsCsrf', tag: 'API');
+        Logger.log('POST $endpoint - needsCsrf: $needsCsrf', tag: 'API');
         
         final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-        Logger.debug('POST $endpoint - headers ready, making request', tag: 'API');
+        Logger.log('POST $endpoint - headers ready, making request', tag: 'API');
         
         var response = await http.post(
           Uri.parse('$baseUrl$endpoint'),
@@ -193,11 +194,11 @@ class ApiService {
           body: jsonEncode(body),
         ).timeout(_timeout);
         
-        Logger.debug('POST $endpoint - response: ${response.statusCode}', tag: 'API');
+        Logger.log('POST $endpoint - response: ${response.statusCode}', tag: 'API');
         
         // Retry with new CSRF token if invalid
         if (response.statusCode == 403 && response.body.contains('csrf')) {
-          Logger.debug('POST $endpoint - 403 CSRF error, retrying', tag: 'API');
+          Logger.log('POST $endpoint - 403 CSRF error, retrying', tag: 'API');
           final newCsrfToken = await _fetchCsrfToken();
           if (newCsrfToken.isNotEmpty) {
             final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);

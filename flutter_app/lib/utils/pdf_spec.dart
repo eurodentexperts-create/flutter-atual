@@ -12,7 +12,7 @@ import 'package:pdf/pdf.dart';
 // ============================================================================
 // CORES (PDF Color)
 // ============================================================================
-class PdfColors {
+class BudgetPdfColors {
   // Cores principais
   static final PdfColor headerBg = PdfColor.fromInt(0xFF192337);
   static final PdfColor headerBgLight = PdfColor.fromInt(0xFF1E2D46);
@@ -21,7 +21,7 @@ class PdfColors {
   // Cores de fundo
   static final PdfColor containerBg = PdfColor.fromInt(0xFFF8FAFC);
   static final PdfColor legendBg = PdfColor.fromInt(0xFFFCFDFF);
-  static final PdfColor cellBg = PdfColors.white;
+  static final PdfColor cellBg = PdfColor.fromInt(0xFFFFFFFF);
   static final PdfColor cellHeaderBg = PdfColor.fromInt(0xFFF8FAFC);
   
   // Bordas
@@ -147,11 +147,11 @@ class PdfMeasurements {
 /// String vazia ("") indica posição da imagem do veículo
 class VehiclePartsGrid {
   static const List<List<String>> grid = [
-    ["pLamaE", "capo", "pLamaD"],
-    ["colunaE", "teto", "colunaD"],
-    ["pDiantE", "", "pDiantD"],
-    ["pTrasE", "pMalasS", "pTrasD"],
-    ["lateralE", "pMalasI", "lateralD"]
+    ['pLamaE', 'capo', 'pLamaD'],
+    ['colunaE', 'teto', 'colunaD'],
+    ['pDiantE', '', 'pDiantD'],
+    ['pTrasE', 'pMalasS', 'pTrasD'],
+    ['lateralE', 'pMalasI', 'lateralD']
   ];
 }
 
@@ -164,9 +164,9 @@ class DamageType {
   const DamageType(this.value, this.label, this.color);
   
   static final List<DamageType> all = [
-    DamageType(20, "20", PdfColors.damageLow),
-    DamageType(30, "30", PdfColors.damageMedium),
-    DamageType(40, "40", PdfColors.damageHigh),
+    DamageType(20, '20', BudgetPdfColors.damageLow),
+    DamageType(30, '30', BudgetPdfColors.damageMedium),
+    DamageType(40, '40', BudgetPdfColors.damageHigh),
   ];
 }
 
@@ -179,9 +179,9 @@ class SpecialMaterial {
   const SpecialMaterial(this.key, this.translationKey, this.percentage);
   
   static const List<SpecialMaterial> all = [
-    SpecialMaterial("A", "aluminum", "+25%"),
-    SpecialMaterial("K", "glue", "+30%"),
-    SpecialMaterial("P", "paint", ""),
+    SpecialMaterial('A', 'aluminum', '+25%'),
+    SpecialMaterial('K', 'glue', '+30%'),
+    SpecialMaterial('P', 'paint', ''),
   ];
 }
 

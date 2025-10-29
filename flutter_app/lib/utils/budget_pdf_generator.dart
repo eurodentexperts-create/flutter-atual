@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:pdf/pdf.dart' as pdf_lib;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -13,6 +14,19 @@ import 'logger.dart';
 import 'pdf_spec.dart';
 
 class BudgetPdfGenerator {
+  // Aliases para facilitar acesso às especificações
+  static const margin = PdfMeasurements.margin;
+  static final headerBg = BudgetPdfColors.headerBg;
+  static final goldAccent = BudgetPdfColors.goldAccent;
+  static final cellBg = BudgetPdfColors.cellBg;
+  static final borderColor = BudgetPdfColors.borderLight;
+  static final legendBg = BudgetPdfColors.legendBg;
+  static final vehiclePartsGrid = VehiclePartsGrid.grid;
+  static final damageTypes = DamageType.all;
+  static final specialMaterials = SpecialMaterial.all;
+  static final damageBlue = BudgetPdfColors.damageLow;
+  static final damageOrange = BudgetPdfColors.damageMedium;
+  static final damageRed = BudgetPdfColors.damageHigh;
   
   static Future<Uint8List?> _loadImageFromUrl(String url) async {
     try {
@@ -117,7 +131,7 @@ class BudgetPdfGenerator {
               pw.Text(
                 'EURO DENT',
                 style: pw.TextStyle(
-                  color: PdfColors.white,
+                  color: pdf_lib.PdfColors.white,
                   fontSize: 18,
                   fontWeight: pw.FontWeight.bold,
                 ),
@@ -134,7 +148,7 @@ class BudgetPdfGenerator {
           pw.Text(
             'ORÇAMENTO',
             style: pw.TextStyle(
-              color: PdfColors.white,
+              color: pdf_lib.PdfColors.white,
               fontSize: 16,
               fontWeight: pw.FontWeight.bold,
             ),
@@ -357,7 +371,7 @@ class BudgetPdfGenerator {
           child: pw.Text(
             'MAPA DE DANOS DO VEÍCULO',
             style: pw.TextStyle(
-              color: PdfColors.white,
+              color: pdf_lib.PdfColors.white,
               fontSize: 9,
               fontWeight: pw.FontWeight.bold,
             ),
@@ -442,16 +456,12 @@ class BudgetPdfGenerator {
               child: pw.Column(
                 children: damageTypes.map((damage) {
                   // Convert to int safely (handles both int and String from JSON)
-                  final rawValue = partData[damage['value'].toString()];
+                  final rawValue = partData[damage.value.toString()];
                   final value = (rawValue is int) 
                       ? rawValue 
                       : (rawValue is String ? (int.tryParse(rawValue) ?? 0) : 0);
                   
-                  final PdfColor damageColor = damage['color'] == 'blue' 
-                      ? damageBlue 
-                      : damage['color'] == 'orange' 
-                        ? damageOrange 
-                        : damageRed;
+                  final damageColor = damage.color;
                   
                   return pw.Padding(
                     padding: const pw.EdgeInsets.only(bottom: 2),
@@ -470,7 +480,7 @@ class BudgetPdfGenerator {
                             ),
                             pw.SizedBox(width: 2),
                             pw.Text(
-                              '${damage['label']}mm:',
+                              '${damage.label}mm:',
                               style: pw.TextStyle(
                                 fontSize: 6.5,
                                 color: PdfColor.fromHex('#4B5563'),
@@ -516,7 +526,7 @@ class BudgetPdfGenerator {
                   final materials = rawMaterials != null 
                       ? Map<String, dynamic>.from(rawMaterials as Map) 
                       : <String, dynamic>{};
-                  final isSelected = materials[material['key']] == true;
+                  final isSelected = materials[material.key] == true;
                   
                   return pw.Container(
                     width: 10,
@@ -531,7 +541,7 @@ class BudgetPdfGenerator {
                     ),
                     child: pw.Center(
                       child: pw.Text(
-                        material['key']!,
+                        material.key,
                         style: pw.TextStyle(
                           fontSize: isSelected ? 6 : 5.5,
                           fontWeight: isSelected ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -633,7 +643,7 @@ class BudgetPdfGenerator {
                       ),
                       child: pw.Center(
                         child: pw.Text(
-                          material['key']!,
+                          material.key,
                           style: pw.TextStyle(
                             fontSize: 6.5,
                             fontWeight: pw.FontWeight.bold,
@@ -644,7 +654,7 @@ class BudgetPdfGenerator {
                     ),
                     pw.SizedBox(width: 4),
                     pw.Text(
-                      '= ${material['label']}',
+                      '= ${material.translationKey}',
                       style: pw.TextStyle(
                         fontSize: 7.5,
                         color: PdfColor.fromHex('#374151'),

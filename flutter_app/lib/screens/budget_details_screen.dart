@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/budget.dart';
@@ -229,9 +230,35 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
         final data = jsonDecode(response.body);
         final publicUrl = data['publicUrl'] ?? '';
         
-        // Get base URL from environment or use default
-        const baseUrl = String.fromEnvironment('API_URL', defaultValue: 'https://gsaautomotive.replit.app');
-        final fullUrl = '$baseUrl$publicUrl';
+        // Construct frontend web URL with proper validation
+        String? webBaseUrl;
+        
+        // 1. Try explicit env var (preferred)
+        try {
+          if (dotenv.isInitialized && dotenv.env['WEB_BASE_URL'] != null && dotenv.env['WEB_BASE_URL']!.isNotEmpty) {
+            webBaseUrl = dotenv.env['WEB_BASE_URL']!;
+          }
+        } catch (e) {
+          // Continue to fallback
+        }
+        
+        // 2. Derive from API URL if Replit pattern detected
+        if (webBaseUrl == null) {
+          final apiBaseUrl = ApiService.baseUrl;
+          if (apiBaseUrl.contains('flutterappgsa') || apiBaseUrl.contains('.replit.app')) {
+            webBaseUrl = apiBaseUrl.replaceAll('flutterappgsa', 'gsaautomotive');
+          }
+        }
+        
+        // 3. Use validated default as last resort
+        webBaseUrl ??= 'https://gsaautomotive.replit.app';
+        
+        // Validate that it's an HTTPS URL
+        if (!webBaseUrl.startsWith('https://')) {
+          throw Exception('Invalid web base URL configuration');
+        }
+        
+        final fullUrl = '$webBaseUrl$publicUrl';
         
         if (mounted) {
           _showPublicLinkDialog(fullUrl);

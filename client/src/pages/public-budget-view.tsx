@@ -359,17 +359,21 @@ export default function PublicBudgetView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {vehiclePartsKeys.flat().filter(key => key).map((partKey) => {
-                    const partData = damageData[partKey];
-                    const hasDamage = partData && (partData['20'] || partData['30'] || partData['40'] || partData.materials);
-                    
-                    if (!hasDamage) return null;
-                    
-                    return (
-                      <tr key={partKey} className="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                          {t(`parts.${partKey}`)}
-                        </td>
+                  {vehiclePartsKeys.flatMap((row, rowIndex) => 
+                    row.map((partKey, colIndex) => {
+                      if (!partKey) return null; // Skip empty cells (vehicle image position)
+                      
+                      const damageKey = `part_${rowIndex}_${colIndex}`;
+                      const partData = damageData[damageKey];
+                      const hasDamage = partData && (partData['20'] || partData['30'] || partData['40'] || partData.materials);
+                      
+                      if (!hasDamage) return null;
+                      
+                      return (
+                        <tr key={damageKey} className="hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                          <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                            {t(`parts.${partKey}`)}
+                          </td>
                         <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
                           {partData['20'] ? (
                             <span className="inline-flex items-center px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded font-medium">
@@ -419,9 +423,10 @@ export default function PublicBudgetView() {
                             )}
                           </div>
                         </td>
-                      </tr>
-                    );
-                  })}
+                        </tr>
+                      );
+                    })
+                  ).filter(Boolean)}
                 </tbody>
               </table>
             </div>

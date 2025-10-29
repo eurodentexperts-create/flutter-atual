@@ -53,6 +53,10 @@ class ApiService {
   static Future<String?> getCsrfToken() async {
     return await _storage.read(key: 'csrfToken');
   }
+  
+  static Future<String?> getCsrfCookie() async {
+    return await _storage.read(key: 'csrfCookie');
+  }
 
   static Future<void> saveTokens(String accessToken, String refreshToken) async {
     await _storage.write(key: 'accessToken', value: accessToken);
@@ -62,11 +66,30 @@ class ApiService {
   static Future<void> saveCsrfToken(String csrfToken) async {
     await _storage.write(key: 'csrfToken', value: csrfToken);
   }
+  
+  static Future<void> saveCsrfCookie(String csrfCookie) async {
+    await _storage.write(key: 'csrfCookie', value: csrfCookie);
+  }
 
   static Future<void> clearTokens() async {
     await _storage.delete(key: 'accessToken');
     await _storage.delete(key: 'refreshToken');
     await _storage.delete(key: 'csrfToken');
+    await _storage.delete(key: 'csrfCookie');
+  }
+  
+  static String? _extractCookieFromResponse(http.Response response, String cookieName) {
+    final cookies = response.headers['set-cookie'];
+    if (cookies == null) return null;
+    
+    final cookieList = cookies.split(',');
+    for (final cookie in cookieList) {
+      if (cookie.trim().startsWith('$cookieName=')) {
+        final cookieValue = cookie.split(';')[0];
+        return cookieValue;
+      }
+    }
+    return null;
   }
   
   static Future<String> _fetchCsrfToken() async {
@@ -74,7 +97,7 @@ class ApiService {
       Logger.log('Fetching CSRF token from $baseUrl/api/csrf-token', tag: 'API');
       final response = await http.get(
         Uri.parse('$baseUrl/api/csrf-token'),
-        headers: await getHeaders(includeAuth: false),
+        headers: await getHeaders(includeAuth: false, includeCsrf: false),
       ).timeout(_timeout);
       
       Logger.log('CSRF token response: ${response.statusCode}', tag: 'API');
@@ -84,6 +107,15 @@ class ApiService {
         final token = data['csrfToken'];
         await saveCsrfToken(token);
         Logger.log('CSRF token saved successfully', tag: 'API');
+        
+        final csrfCookie = _extractCookieFromResponse(response, '_csrf');
+        if (csrfCookie != null) {
+          await saveCsrfCookie(csrfCookie);
+          Logger.log('CSRF cookie saved successfully: $csrfCookie', tag: 'API');
+        } else {
+          Logger.log('No CSRF cookie found in response', tag: 'API');
+        }
+        
         return token;
       }
     } catch (e) {

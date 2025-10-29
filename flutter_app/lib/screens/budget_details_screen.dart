@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/budget.dart';
@@ -216,6 +218,141 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     });
   }
 
+  Future<void> _generatePublicLink() async {
+    try {
+      final response = await ApiService.post(
+        '/api/budgets/${widget.budgetId}/generate-public-link',
+        {},
+      );
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final publicUrl = data['publicUrl'] ?? '';
+        
+        // Get base URL from environment or use default
+        const baseUrl = String.fromEnvironment('API_URL', defaultValue: 'https://gsaautomotive.replit.app');
+        final fullUrl = '$baseUrl$publicUrl';
+        
+        if (mounted) {
+          _showPublicLinkDialog(fullUrl);
+        }
+      } else {
+        throw Exception('Falha ao gerar link público');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao gerar link: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showPublicLinkDialog(String publicLink) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.share, size: 24),
+            SizedBox(width: 8),
+            Text('Link Público'),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Compartilhe este link para visualização sem login. O link não exibe valores financeiros.',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey[300]!),
+                ),
+                child: SelectableText(
+                  publicLink,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                '✅ O que é compartilhado:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                '• Informações do cliente e veículo\n'
+                '• Grid de danos com fotos\n'
+                '• Imagens do orçamento\n'
+                '• Status do orçamento',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '❌ O que NÃO é compartilhado:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                '• Valores totais\n'
+                '• AW (Arbeitswert)\n'
+                '• Informações financeiras',
+                style: TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fechar'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: publicLink));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Link copiado!'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.copy, size: 18),
+            label: const Text('Copiar'),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, 40),
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              await Share.share(
+                publicLink,
+                subject: 'Orçamento #${widget.budgetId}',
+              );
+            },
+            icon: const Icon(Icons.share, size: 18),
+            label: const Text('Compartilhar'),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, 40),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Color _getStatusColor(String status) {
     switch (status) {
       case 'draft':
@@ -247,6 +384,13 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
         appBar: AppBar(
           title: const Text('Detalhes do Orçamento'),
           actions: [
+            if (_budget != null)
+              IconButton(
+                icon: const Icon(Icons.share, size: 24),
+                onPressed: _generatePublicLink,
+                tooltip: 'Compartilhar',
+                padding: const EdgeInsets.all(12),
+              ),
             if (_budget != null && userRole != 'manager')
               IconButton(
                 icon: const Icon(Icons.edit, size: 24),

@@ -111,7 +111,7 @@ class ApiService {
         final csrfCookie = _extractCookieFromResponse(response, '_csrf');
         if (csrfCookie != null) {
           await saveCsrfCookie(csrfCookie);
-          Logger.log('CSRF cookie saved successfully: $csrfCookie', tag: 'API');
+          Logger.log('CSRF cookie saved successfully', tag: 'API');
         } else {
           Logger.log('No CSRF cookie found in response', tag: 'API');
         }
@@ -138,11 +138,19 @@ class ApiService {
     
     if (includeCsrf) {
       var csrfToken = await getCsrfToken();
-      if (csrfToken == null || csrfToken.isEmpty) {
+      var csrfCookie = await getCsrfCookie();
+      
+      if (csrfToken == null || csrfToken.isEmpty || csrfCookie == null || csrfCookie.isEmpty) {
         csrfToken = await _fetchCsrfToken();
+        csrfCookie = await getCsrfCookie();
       }
-      if (csrfToken.isNotEmpty) {
+      
+      if (csrfToken != null && csrfToken.isNotEmpty) {
         headers['X-CSRF-Token'] = csrfToken;
+      }
+      
+      if (csrfCookie != null && csrfCookie.isNotEmpty) {
+        headers['Cookie'] = csrfCookie;
       }
     }
 

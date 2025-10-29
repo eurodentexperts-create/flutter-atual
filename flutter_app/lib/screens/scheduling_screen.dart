@@ -543,7 +543,8 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
       
       if (response.statusCode != 200 && response.statusCode != 201) {
         print('[SCHEDULING] ❌ Step 10: Response status not OK: ${response.statusCode}');
-        throw Exception(loc.translate('scheduling_create_error'));
+        print('[SCHEDULING] ❌ Response body: ${response.body}');
+        throw Exception('Status ${response.statusCode}: ${response.body}');
       }
       print('[SCHEDULING] ✅ Step 10: Response status OK');
 

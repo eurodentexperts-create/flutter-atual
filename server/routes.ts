@@ -2973,45 +2973,66 @@ export function registerRoutes(app: Express): Server {
 
   // Create new schedule
   app.post("/api/schedules", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+    console.log('[SCHEDULING-API] 🔵 POST /api/schedules - Request received');
+    console.log('[SCHEDULING-API] 🔵 Body:', JSON.stringify(req.body, null, 2));
+    
+    if (!req.isAuthenticated()) {
+      console.log('[SCHEDULING-API] ❌ User not authenticated');
+      return res.sendStatus(401);
+    }
+    console.log('[SCHEDULING-API] ✅ User authenticated:', req.user?.username);
     
     try {
+      console.log('[SCHEDULING-API] 🔵 Validating data with Zod schema...');
       const validatedData = insertScheduleSchema.parse({
         ...req.body,
         createdBy: req.user!.id
       });
+      console.log('[SCHEDULING-API] ✅ Data validated:', JSON.stringify(validatedData, null, 2));
       
       // Check if technician is available
+      console.log('[SCHEDULING-API] 🔵 Checking technician availability...');
       const available = await storageFacade.checkTechnicianAvailability(
         validatedData.technicianId,
         validatedData.date,
         validatedData.period
       );
+      console.log('[SCHEDULING-API] 🔵 Technician available:', available);
       
       if (!available) {
+        console.log('[SCHEDULING-API] ❌ Technician not available - conflict detected');
         return res.status(400).json({ 
           message: "Técnico não disponível neste período. Já existe agendamento conflitante." 
         });
       }
       
       // Check if client has conflicting schedule
+      console.log('[SCHEDULING-API] 🔵 Checking client schedule conflicts...');
       const hasClientConflict = await storageFacade.checkClientScheduleConflict(
         validatedData.clientId,
         validatedData.date,
         validatedData.period
       );
+      console.log('[SCHEDULING-API] 🔵 Client has conflict:', hasClientConflict);
       
       if (hasClientConflict) {
+        console.log('[SCHEDULING-API] ❌ Client schedule conflict detected');
         return res.status(400).json({ 
           message: "Cliente já possui agendamento neste período e data." 
         });
       }
       
+      console.log('[SCHEDULING-API] 🔵 Creating schedule...');
       const schedule = await storageFacade.createSchedule(validatedData);
+      console.log('[SCHEDULING-API] ✅ Schedule created successfully:', schedule.id);
       res.status(201).json(schedule);
     } catch (error) {
-      console.error("Error creating schedule:", error);
-      res.status(500).json({ message: "Failed to create schedule" });
+      console.error("[SCHEDULING-API] ❌ Error creating schedule:", error);
+      if (error instanceof Error) {
+        console.error("[SCHEDULING-API] ❌ Error message:", error.message);
+        console.error("[SCHEDULING-API] ❌ Error stack:", error.stack);
+      }
+      res.status(500).json({ message: "Failed to create schedule", error: String(error) });
     }
   });
 

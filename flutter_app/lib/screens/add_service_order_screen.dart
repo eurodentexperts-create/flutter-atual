@@ -22,6 +22,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   final _awCountController = TextEditingController();
   final _serviceValueController = TextEditingController();
   final _adminValueController = TextEditingController();
+  final _notesController = TextEditingController();
   
   int? _selectedClientId;
   int? _selectedTechnicianId;
@@ -70,6 +71,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     _awCountController.dispose();
     _serviceValueController.dispose();
     _adminValueController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -347,6 +349,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         if (awCount != null) 'awCount': awCount,
         'images': jsonEncode(imageUrls),
         if (_selectedParts.isNotEmpty) 'workedParts': jsonEncode(_selectedParts),
+        if (_notesController.text.trim().isNotEmpty) 'notes': _notesController.text.trim(),
       };
 
       final response = await ApiService.post('/api/service-orders', data);
@@ -646,6 +649,19 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               ),
               const SizedBox(height: 12),
             ],
+
+            // Notes/Observations
+            TextFormField(
+              controller: _notesController,
+              decoration: const InputDecoration(
+                labelText: 'Observações',
+                border: OutlineInputBorder(),
+                hintText: 'Notas adicionais sobre esta ordem de serviço',
+              ),
+              maxLines: 3,
+              keyboardType: TextInputType.multiline,
+            ),
+            const SizedBox(height: 12),
 
             // Images Section
             Card(

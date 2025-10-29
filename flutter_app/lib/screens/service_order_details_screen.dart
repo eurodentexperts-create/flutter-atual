@@ -715,7 +715,11 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
   
   String? _selectedServiceType;
   String? _selectedStatus;
+  int? _selectedTechnicianId;
+  int? _selectedClientId;
   bool _isSaving = false;
+  List<Map<String, dynamic>> _technicians = [];
+  List<Map<String, dynamic>> _clients = [];
   
   // Images and worked parts
   List<String> _editImages = []; // Existing images
@@ -758,6 +762,13 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
     _notesController = TextEditingController(text: widget.serviceOrder.notes ?? '');
     _selectedServiceType = widget.serviceOrder.serviceType;
     _selectedStatus = widget.serviceOrder.status;
+    _selectedTechnicianId = widget.serviceOrder.technicianId;
+    _selectedClientId = widget.serviceOrder.clientId;
+    
+    // Load technicians and clients if admin
+    if (widget.user.role == 'administrator') {
+      _loadTechniciansAndClients();
+    }
     
     // Load existing images
     if (widget.serviceOrder.images != null) {
@@ -843,9 +854,39 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
       _newImages.removeAt(index);
     });
   }
+  
+  Future<void> _loadTechniciansAndClients() async {
+    try {
+      // Load technicians
+      final usersResponse = await ApiService.get('/api/users');
+      final usersData = jsonDecode(usersResponse.body);
+      final usersList = ApiService.extractList(usersData);
+      
+      // Load clients
+      final clientsResponse = await ApiService.get('/api/clients');
+      final clientsData = jsonDecode(clientsResponse.body);
+      final clientsList = ApiService.extractList(clientsData);
+      
+      setState(() {
+        _technicians = usersList
+            .where((u) => u['role'] == 'technician' || u['role'] == 'administrator')
+            .map((u) => u as Map<String, dynamic>)
+            .toList();
+        _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
+      });
+    } catch (e) {
+      print('Error loading technicians and clients: $e');
+    }
+  }
 
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
+    
+    // Validate plate or chassis required
+    if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
+      ToastUtils.showError('Preencha placa OU chassi');
+      return;
+    }
     
     // Validate workedParts for amassado
     if (_selectedServiceType == 'amassado' && _selectedParts.isEmpty) {
@@ -880,6 +921,8 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
             ? null
             : double.tryParse(_awCountController.text.trim()),
         'notes': _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+        'technicianId': _selectedTechnicianId,
+        'clientId': _selectedClientId,
         'images': jsonEncode(allImages),
         'workedParts': _selectedParts.isEmpty ? null : jsonEncode(_selectedParts),
       };
@@ -928,6 +971,44 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                   child: ListView(
                     padding: AppSpacing.paddingMd,
                     children: [
+                      // Client dropdown (admin only)
+                      if (widget.user.role == 'administrator') ...[
+                        DropdownButtonFormField<int>(
+                          value: _selectedClientId,
+                          decoration: const InputDecoration(
+                            labelText: 'Cliente *',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: _clients.map((client) {
+                            return DropdownMenuItem<int>(
+                              value: client['id'],
+                              child: Text('${client['name']} - ${client['location']}'),
+                            );
+                          }).toList(),
+                          onChanged: (value) => setState(() => _selectedClientId = value),
+                          validator: (value) => value == null ? 'Selecione um cliente' : null,
+                        ),
+                        AppSpacing.vGapMd,
+                        
+                        // Technician dropdown (admin only)
+                        DropdownButtonFormField<int>(
+                          value: _selectedTechnicianId,
+                          decoration: const InputDecoration(
+                            labelText: 'Técnico Responsável *',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: _technicians.map((tech) {
+                            return DropdownMenuItem<int>(
+                              value: tech['id'],
+                              child: Text(tech['name']),
+                            );
+                          }).toList(),
+                          onChanged: (value) => setState(() => _selectedTechnicianId = value),
+                          validator: (value) => value == null ? 'Selecione um técnico' : null,
+                        ),
+                        AppSpacing.vGapMd,
+                      ],
+                      
                       TextFormField(
                         controller: _vehicleController,
                         decoration: const InputDecoration(

@@ -487,28 +487,40 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
   }
 
   Future<void> _saveSchedule() async {
-    if (!_formKey.currentState!.validate()) return;
+    print('[SCHEDULING] 🔵 Step 1: Starting _saveSchedule');
+    
+    if (!_formKey.currentState!.validate()) {
+      print('[SCHEDULING] ❌ Step 2: Form validation failed');
+      return;
+    }
+    print('[SCHEDULING] ✅ Step 2: Form validation passed');
 
     final loc = AppLocalizations.of(context)!;
 
     if (_technicianId == null) {
+      print('[SCHEDULING] ❌ Step 3: No technician selected');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(loc.translate('scheduling_select_technician')), backgroundColor: Colors.orange),
       );
       return;
     }
+    print('[SCHEDULING] ✅ Step 3: Technician selected: $_technicianId');
 
     if (_clientId == null) {
+      print('[SCHEDULING] ❌ Step 4: No client selected');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(loc.translate('scheduling_select_client')), backgroundColor: Colors.orange),
       );
       return;
     }
+    print('[SCHEDULING] ✅ Step 4: Client selected: $_clientId');
 
     setState(() => _isSaving = true);
+    print('[SCHEDULING] 🔵 Step 5: isSaving set to true');
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      print('[SCHEDULING] 🔵 Step 6: AuthProvider obtained, user: ${authProvider.user?.id}');
 
       final scheduleData = {
         'date': _selectedDate.toIso8601String(),
@@ -523,21 +535,29 @@ class _ScheduleFormDialogState extends State<_ScheduleFormDialog> {
         'status': 'scheduled',
         'createdBy': authProvider.user!.id,
       };
+      print('[SCHEDULING] 🔵 Step 7: Schedule data prepared: $scheduleData');
 
+      print('[SCHEDULING] 🔵 Step 8: Calling ApiService.post("/api/schedules")...');
       final response = await ApiService.post('/api/schedules', scheduleData);
+      print('[SCHEDULING] 🔵 Step 9: Response received - Status: ${response.statusCode}, Body: ${response.body}');
       
       if (response.statusCode != 200 && response.statusCode != 201) {
+        print('[SCHEDULING] ❌ Step 10: Response status not OK: ${response.statusCode}');
         throw Exception(loc.translate('scheduling_create_error'));
       }
+      print('[SCHEDULING] ✅ Step 10: Response status OK');
 
       if (mounted) {
+        print('[SCHEDULING] ✅ Step 11: Widget still mounted, showing success message');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(loc.translate('scheduling_created_success'))),
         );
         Navigator.pop(context);
         widget.onScheduleCreated();
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('[SCHEDULING] ❌ ERROR in _saveSchedule: $e');
+      print('[SCHEDULING] ❌ StackTrace: $stackTrace');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('${loc.translate('scheduling_create_error')}: $e'), backgroundColor: Colors.red),

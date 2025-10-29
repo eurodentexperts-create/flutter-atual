@@ -321,13 +321,13 @@ export default function PublicBudgetView() {
 
         {/* Vehicle Damage Grid */}
         {Object.keys(damageData).length > 0 && (
-          <Card className="p-6 mb-6 bg-white dark:bg-slate-800 shadow-lg">
+          <Card className="p-6 mb-6 bg-white dark:bg-slate-800 shadow-lg overflow-x-auto">
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
               {t('damage.title')}
             </h3>
 
             {/* Legend */}
-            <div className="flex flex-wrap gap-4 mb-4">
+            <div className="flex flex-wrap gap-4 mb-6">
               {damageTypes.map((type) => (
                 <div key={type.value} className="flex items-center gap-2">
                   <div className={`w-4 h-4 rounded ${type.color}`}></div>
@@ -336,75 +336,115 @@ export default function PublicBudgetView() {
               ))}
             </div>
 
-            {/* Vehicle Grid */}
-            <div className="grid gap-2">
-              {vehiclePartsKeys.map((row, rowIndex) => (
-                <div key={rowIndex} className="grid grid-cols-3 gap-2">
-                  {row.map((partKey, colIndex) => {
-                    if (!partKey) {
-                      return <div key={colIndex} className="h-20" />;
-                    }
-
+            {/* Vehicle Damage Table */}
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse border border-slate-300 dark:border-slate-600">
+                <thead>
+                  <tr className="bg-slate-100 dark:bg-slate-700">
+                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-left text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      {/* Empty header for part names */}
+                    </th>
+                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      20mm
+                    </th>
+                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      30mm
+                    </th>
+                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      40mm
+                    </th>
+                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      {t('damage.specialMaterials')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vehiclePartsKeys.flat().filter(key => key).map((partKey) => {
                     const partData = damageData[partKey];
-                    const hasDamage = partData && (partData['20'] || partData['30'] || partData['40']);
-
+                    const hasDamage = partData && (partData['20'] || partData['30'] || partData['40'] || partData.materials);
+                    
+                    if (!hasDamage) return null;
+                    
                     return (
-                      <div
-                        key={colIndex}
-                        className={`p-3 rounded border-2 transition-all ${
-                          hasDamage
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900'
-                        }`}
-                      >
-                        <div className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+                      <tr key={partKey} className="hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                           {t(`parts.${partKey}`)}
-                        </div>
-                        {hasDamage && (
-                          <div className="flex gap-1 flex-wrap">
-                            {partData['20'] && (
-                              <span className="px-2 py-0.5 bg-blue-500 text-white text-xs rounded">
-                                20: {partData['20']}
-                              </span>
-                            )}
-                            {partData['30'] && (
-                              <span className="px-2 py-0.5 bg-orange-500 text-white text-xs rounded">
-                                30: {partData['30']}
-                              </span>
-                            )}
-                            {partData['40'] && (
-                              <span className="px-2 py-0.5 bg-red-500 text-white text-xs rounded">
-                                40: {partData['40']}
-                              </span>
-                            )}
+                        </td>
+                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
+                          {partData['20'] ? (
+                            <span className="inline-flex items-center px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded font-medium">
+                              {partData['20']}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                          )}
+                        </td>
+                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
+                          {partData['30'] ? (
+                            <span className="inline-flex items-center px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded font-medium">
+                              {partData['30']}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                          )}
+                        </td>
+                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
+                          {partData['40'] ? (
+                            <span className="inline-flex items-center px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded font-medium">
+                              {partData['40']}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                          )}
+                        </td>
+                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm">
+                          <div className="flex gap-1 justify-center flex-wrap">
                             {partData.materials?.A && (
-                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">A</span>
+                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
+                                A
+                              </span>
                             )}
                             {partData.materials?.K && (
-                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">K</span>
+                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
+                                K
+                              </span>
                             )}
                             {partData.materials?.P && (
-                              <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded">P</span>
+                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
+                                P
+                              </span>
+                            )}
+                            {(!partData.materials || (!partData.materials.A && !partData.materials.K && !partData.materials.P)) && (
+                              <span className="text-slate-400 dark:text-slate-600">-</span>
                             )}
                           </div>
-                        )}
-                      </div>
+                        </td>
+                      </tr>
                     );
                   })}
-                </div>
-              ))}
+                </tbody>
+              </table>
             </div>
 
             {/* Special Materials Legend */}
             {Object.values(damageData).some(part => part.materials) && (
-              <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                  {t('damage.specialMaterials')}
+              <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 uppercase">
+                  {t('damage.specialMaterials')}:
                 </p>
-                <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
-                  <span><strong>A</strong> = {t('damage.aluminum')} (+25%)</span>
-                  <span><strong>K</strong> = {t('damage.glue')} (+30%)</span>
-                  <span><strong>P</strong> = {t('damage.paint')}</span>
+                <div className="flex flex-wrap gap-4 text-sm text-slate-600 dark:text-slate-400">
+                  <span className="flex items-center gap-2">
+                    <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">A</span>
+                    = {t('damage.aluminum')} (+25%)
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">K</span>
+                    = {t('damage.glue')} (+30%)
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">P</span>
+                    = {t('damage.paint')}
+                  </span>
                 </div>
               </div>
             )}

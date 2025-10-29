@@ -336,99 +336,93 @@ export default function PublicBudgetView() {
               ))}
             </div>
 
-            {/* Vehicle Damage Table */}
-            <div className="overflow-x-auto">
-              <table className="min-w-full border-collapse border border-slate-300 dark:border-slate-600">
-                <thead>
-                  <tr className="bg-slate-100 dark:bg-slate-700">
-                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-left text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      {/* Empty header for part names */}
-                    </th>
-                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      20mm
-                    </th>
-                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      30mm
-                    </th>
-                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      40mm
-                    </th>
-                    <th className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      {t('damage.specialMaterials')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {vehiclePartsKeys.flatMap((row, rowIndex) => 
-                    row.map((partKey, colIndex) => {
-                      if (!partKey) return null; // Skip empty cells (vehicle image position)
-                      
-                      const damageKey = `part_${rowIndex}_${colIndex}`;
-                      const partData = damageData[damageKey];
-                      const hasDamage = partData && (partData['20'] || partData['30'] || partData['40'] || partData.materials);
-                      
-                      if (!hasDamage) return null;
-                      
+            {/* Vehicle Grid 3x5 */}
+            <div className="grid gap-2">
+              {vehiclePartsKeys.map((row, rowIndex) => (
+                <div key={rowIndex} className="grid grid-cols-3 gap-2">
+                  {row.map((partKey, colIndex) => {
+                    const damageKey = `part_${rowIndex}_${colIndex}`;
+                    const partData = damageData[damageKey];
+                    const hasDamage = partData && (partData['20'] || partData['30'] || partData['40'] || partData.materials);
+
+                    if (!partKey) {
+                      // Empty cell for vehicle image
                       return (
-                        <tr key={damageKey} className="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                          <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                            {t(`parts.${partKey}`)}
-                          </td>
-                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
-                          {partData['20'] ? (
-                            <span className="inline-flex items-center px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded font-medium">
-                              {partData['20']}
-                            </span>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                        <div key={colIndex} className="h-32 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-center">
+                          {budget.vehicleImage && (
+                            <img 
+                              src={budget.vehicleImage} 
+                              alt="Veículo"
+                              className="w-full h-full object-cover rounded-lg"
+                            />
                           )}
-                        </td>
-                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
-                          {partData['30'] ? (
-                            <span className="inline-flex items-center px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded font-medium">
-                              {partData['30']}
+                          {!budget.vehicleImage && (
+                            <span className="text-slate-400 dark:text-slate-600 text-sm">
+                              {t('images.title')}
                             </span>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-600">-</span>
                           )}
-                        </td>
-                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm text-slate-600 dark:text-slate-400">
-                          {partData['40'] ? (
-                            <span className="inline-flex items-center px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded font-medium">
-                              {partData['40']}
-                            </span>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-600">-</span>
-                          )}
-                        </td>
-                        <td className="border border-slate-300 dark:border-slate-600 px-4 py-2 text-center text-sm">
-                          <div className="flex gap-1 justify-center flex-wrap">
-                            {partData.materials?.A && (
-                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
-                                A
-                              </span>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={colIndex}
+                        className={`p-3 rounded-lg border-2 transition-all ${
+                          hasDamage
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 min-h-[2rem] flex items-center">
+                          {t(`parts.${partKey}`)}
+                        </div>
+                        {hasDamage && (
+                          <div className="space-y-1">
+                            {partData['20'] && (
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-slate-600 dark:text-slate-400">20mm:</span>
+                                <span className="px-2 py-0.5 bg-blue-500 text-white rounded font-medium">
+                                  {partData['20']}
+                                </span>
+                              </div>
                             )}
-                            {partData.materials?.K && (
-                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
-                                K
-                              </span>
+                            {partData['30'] && (
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-slate-600 dark:text-slate-400">30mm:</span>
+                                <span className="px-2 py-0.5 bg-orange-500 text-white rounded font-medium">
+                                  {partData['30']}
+                                </span>
+                              </div>
                             )}
-                            {partData.materials?.P && (
-                              <span className="inline-flex items-center px-2 py-1 bg-slate-600 text-white text-xs rounded font-medium">
-                                P
-                              </span>
+                            {partData['40'] && (
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-slate-600 dark:text-slate-400">40mm:</span>
+                                <span className="px-2 py-0.5 bg-red-500 text-white rounded font-medium">
+                                  {partData['40']}
+                                </span>
+                              </div>
                             )}
-                            {(!partData.materials || (!partData.materials.A && !partData.materials.K && !partData.materials.P)) && (
-                              <span className="text-slate-400 dark:text-slate-600">-</span>
+                            {partData.materials && (
+                              <div className="flex gap-1 mt-2 flex-wrap">
+                                {partData.materials.A && (
+                                  <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded font-medium">A</span>
+                                )}
+                                {partData.materials.K && (
+                                  <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded font-medium">K</span>
+                                )}
+                                {partData.materials.P && (
+                                  <span className="px-1.5 py-0.5 bg-slate-600 text-white text-xs rounded font-medium">P</span>
+                                )}
+                              </div>
                             )}
                           </div>
-                        </td>
-                        </tr>
-                      );
-                    })
-                  ).filter(Boolean)}
-                </tbody>
-              </table>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
 
             {/* Special Materials Legend */}

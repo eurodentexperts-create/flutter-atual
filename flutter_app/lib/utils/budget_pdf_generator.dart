@@ -10,42 +10,9 @@ import '../models/budget.dart';
 import '../models/client.dart';
 import 'dart:convert';
 import 'logger.dart';
+import 'pdf_spec.dart';
 
 class BudgetPdfGenerator {
-  static const double margin = 20.0;
-  
-  // Colors matching Web PDF
-  static final PdfColor headerBg = PdfColor.fromHex('#192337');
-  static final PdfColor goldAccent = PdfColor.fromHex('#FFC107');
-  static final PdfColor cellBg = PdfColors.white;
-  static final PdfColor legendBg = PdfColor.fromHex('#FCFDFF');
-  static final PdfColor borderColor = PdfColor.fromHex('#E6EAF2');
-  static final PdfColor damageBlue = PdfColor.fromInt(0xFF4682B4);  // SteelBlue
-  static final PdfColor damageOrange = PdfColor.fromInt(0xFFFF8C00); // DarkOrange
-  static final PdfColor damageRed = PdfColor.fromInt(0xFFDC143C);   // Crimson
-
-  // Vehicle parts grid (3x5) - hardcoded in Portuguese
-  static const List<List<String>> vehiclePartsGrid = [
-    ["Para-lama Esq.", "Capô", "Para-lama Dir."],
-    ["Coluna Esq.", "Teto", "Coluna Dir."],
-    ["Porta Diant. Esq.", "", "Porta Diant. Dir."],  // Center empty = vehicle image
-    ["Porta Tras. Esq.", "Tampa Mala S", "Porta Tras. Dir."],
-    ["Lateral Esq.", "Tampa Mala I", "Lateral Dir."]
-  ];
-
-  // Damage types
-  static const List<Map<String, dynamic>> damageTypes = [
-    {'value': 20, 'label': '20', 'color': 'blue'},
-    {'value': 30, 'label': '30', 'color': 'orange'},
-    {'value': 40, 'label': '40', 'color': 'red'},
-  ];
-
-  // Special materials
-  static const List<Map<String, String>> specialMaterials = [
-    {'key': 'A', 'label': 'Alumínio (+25%)'},
-    {'key': 'K', 'label': 'Cola (+30%)'},
-    {'key': 'P', 'label': 'Pintura'},
-  ];
   
   static Future<Uint8List?> _loadImageFromUrl(String url) async {
     try {

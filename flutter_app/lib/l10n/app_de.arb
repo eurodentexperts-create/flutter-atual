@@ -562,5 +562,24 @@
   "dashboardTechnicianUpcoming": "Bevorstehend",
   "dashboardTechnicianUpcomingTomorrow": "Morgen",
   "dashboardManagerInProgress": "In Bearbeitung",
-  "dashboardManagerServiceTypes": "Servicetypen"
+  "dashboardManagerServiceTypes": "Servicetypen",
+  "appName": "Euro Dent Experts",
+  "appNameUppercase": "EURO DENT EXPERTS",
+  "appTagline": "Automobilservice-Management",
+  "loginUsername": "Benutzer",
+  "loginPassword": "Passwort",
+  "loginUsernameFieldSemantic": "Benutzername-Feld",
+  "loginPasswordFieldSemantic": "Passwort-Feld",
+  "loginButtonSemantic": "Anmelde-Schaltfläche",
+  "loginUsernameRequired": "Bitte geben Sie Ihren Benutzernamen ein",
+  "loginPasswordRequired": "Bitte geben Sie Ihr Passwort ein",
+  "loginErrorWithMessage": "Fehler bei der Anmeldung: {message}",
+  "@loginErrorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "loginSubmitButton": "Anmelden"
 }

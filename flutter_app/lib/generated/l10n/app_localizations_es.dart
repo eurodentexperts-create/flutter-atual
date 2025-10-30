@@ -71,7 +71,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusPaid => 'Pagado';
 
   @override
-  String get serviceTypeAmassado => 'Abolladuras';
+  String get serviceTypeAmassado => 'Abolladura';
 
   @override
   String get serviceTypeGranizo => 'Granizo';
@@ -203,10 +203,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get schedulingSubtitle => 'Gestionar horarios de técnicos';
 
   @override
-  String get schedulingNewSchedule => 'Nueva Programación';
+  String get schedulingNewSchedule => 'Nueva Cita';
 
   @override
-  String get schedulingNoSchedules => 'Sin programación';
+  String get schedulingNoSchedules => 'Sin citas';
 
   @override
   String get settingsTitle => 'Configuración';
@@ -1575,4 +1575,109 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get last6Months => 'últimos 6 meses';
+
+  @override
+  String get actionCancelSchedule => 'Cancelar';
+
+  @override
+  String get actionConfirm => 'Confirmar';
+
+  @override
+  String get actionMarkCompleted => 'Marcar como Completado';
+
+  @override
+  String get actions => 'Acciones';
+
+  @override
+  String get currentStatus => 'Estado Actual';
+
+  @override
+  String get formClient => 'Cliente';
+
+  @override
+  String get formDate => 'Fecha';
+
+  @override
+  String get formLocation => 'Lugar del Servicio';
+
+  @override
+  String get formLocationPlaceholder => 'Lugar del servicio';
+
+  @override
+  String get formNotes => 'Observaciones';
+
+  @override
+  String get formNotesPlaceholder => 'Observaciones adicionales';
+
+  @override
+  String get formPeriod => 'Período';
+
+  @override
+  String get formPlate => 'Matrícula';
+
+  @override
+  String get formPlatePlaceholder => 'Ej: ABC-1234';
+
+  @override
+  String get formServiceType => 'Tipo de Servicio';
+
+  @override
+  String get formTechnician => 'Técnico';
+
+  @override
+  String get formVehicle => 'Vehículo';
+
+  @override
+  String get formVehiclePlaceholder => 'Ej: VW Golf';
+
+  @override
+  String get locationClient => 'Ubicación del Cliente';
+
+  @override
+  String get notAvailable => 'N/D';
+
+  @override
+  String get periodAfternoon => 'Tarde';
+
+  @override
+  String get periodFullDay => 'Día Completo';
+
+  @override
+  String get periodMorning => 'Mañana';
+
+  @override
+  String get scheduleDetails => 'Detalles de la Cita';
+
+  @override
+  String get schedulingCancelSchedule => 'Cancelar Cita';
+
+  @override
+  String get schedulingConfirmSchedule => 'Confirmar Cita';
+
+  @override
+  String get schedulingCreatedSuccess => '¡Cita creada con éxito!';
+
+  @override
+  String get schedulingCreateError => 'Error al crear cita';
+
+  @override
+  String get schedulingCreateSchedule => 'Crear Cita';
+
+  @override
+  String get schedulingLoadError => 'Error al cargar datos';
+
+  @override
+  String get schedulingSelectClient => 'Seleccione el cliente';
+
+  @override
+  String get schedulingSelectTechnician => 'Seleccione el técnico';
+
+  @override
+  String get schedulingStatusUpdatedSuccess => '¡Estado actualizado con éxito!';
+
+  @override
+  String get schedulingUpdateError => 'Error al actualizar estado';
+
+  @override
+  String get serviceLocation => 'Lugar del Servicio';
 }

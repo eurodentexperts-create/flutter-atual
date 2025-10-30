@@ -3202,6 +3202,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'últimos 6 meses'**
   String get last6Months;
+
+  /// No description provided for @actionCancelSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get actionCancelSchedule;
+
+  /// No description provided for @actionConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get actionConfirm;
+
+  /// No description provided for @actionMarkCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar como Concluído'**
+  String get actionMarkCompleted;
+
+  /// No description provided for @actions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações'**
+  String get actions;
+
+  /// No description provided for @currentStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status Atual'**
+  String get currentStatus;
+
+  /// No description provided for @formClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get formClient;
+
+  /// No description provided for @formDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get formDate;
+
+  /// No description provided for @formLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local do Atendimento'**
+  String get formLocation;
+
+  /// No description provided for @formLocationPlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local do atendimento'**
+  String get formLocationPlaceholder;
+
+  /// No description provided for @formNotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observações'**
+  String get formNotes;
+
+  /// No description provided for @formNotesPlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observações adicionais'**
+  String get formNotesPlaceholder;
+
+  /// No description provided for @formPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período'**
+  String get formPeriod;
+
+  /// No description provided for @formPlate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Placa'**
+  String get formPlate;
+
+  /// No description provided for @formPlatePlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex: ABC-1234'**
+  String get formPlatePlaceholder;
+
+  /// No description provided for @formServiceType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Serviço'**
+  String get formServiceType;
+
+  /// No description provided for @formTechnician.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico'**
+  String get formTechnician;
+
+  /// No description provided for @formVehicle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veículo'**
+  String get formVehicle;
+
+  /// No description provided for @formVehiclePlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex: VW Golf'**
+  String get formVehiclePlaceholder;
+
+  /// No description provided for @locationClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localização do Cliente'**
+  String get locationClient;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'N/D'**
+  String get notAvailable;
+
+  /// No description provided for @periodAfternoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarde'**
+  String get periodAfternoon;
+
+  /// No description provided for @periodFullDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia Inteiro'**
+  String get periodFullDay;
+
+  /// No description provided for @periodMorning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manhã'**
+  String get periodMorning;
+
+  /// No description provided for @scheduleDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes do Agendamento'**
+  String get scheduleDetails;
+
+  /// No description provided for @schedulingCancelSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar Agendamento'**
+  String get schedulingCancelSchedule;
+
+  /// No description provided for @schedulingConfirmSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Agendamento'**
+  String get schedulingConfirmSchedule;
+
+  /// No description provided for @schedulingCreatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendamento criado com sucesso!'**
+  String get schedulingCreatedSuccess;
+
+  /// No description provided for @schedulingCreateError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao criar agendamento'**
+  String get schedulingCreateError;
+
+  /// No description provided for @schedulingCreateSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Agendamento'**
+  String get schedulingCreateSchedule;
+
+  /// No description provided for @schedulingLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar dados'**
+  String get schedulingLoadError;
+
+  /// No description provided for @schedulingSelectClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione o cliente'**
+  String get schedulingSelectClient;
+
+  /// No description provided for @schedulingSelectTechnician.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione o técnico'**
+  String get schedulingSelectTechnician;
+
+  /// No description provided for @schedulingStatusUpdatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status atualizado com sucesso!'**
+  String get schedulingStatusUpdatedSuccess;
+
+  /// No description provided for @schedulingUpdateError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar status'**
+  String get schedulingUpdateError;
+
+  /// No description provided for @serviceLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local do Atendimento'**
+  String get serviceLocation;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

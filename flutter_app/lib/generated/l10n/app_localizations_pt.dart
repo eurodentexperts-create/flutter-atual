@@ -1575,4 +1575,109 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get last6Months => 'últimos 6 meses';
+
+  @override
+  String get actionCancelSchedule => 'Cancelar';
+
+  @override
+  String get actionConfirm => 'Confirmar';
+
+  @override
+  String get actionMarkCompleted => 'Marcar como Concluído';
+
+  @override
+  String get actions => 'Ações';
+
+  @override
+  String get currentStatus => 'Status Atual';
+
+  @override
+  String get formClient => 'Cliente';
+
+  @override
+  String get formDate => 'Data';
+
+  @override
+  String get formLocation => 'Local do Atendimento';
+
+  @override
+  String get formLocationPlaceholder => 'Local do atendimento';
+
+  @override
+  String get formNotes => 'Observações';
+
+  @override
+  String get formNotesPlaceholder => 'Observações adicionais';
+
+  @override
+  String get formPeriod => 'Período';
+
+  @override
+  String get formPlate => 'Placa';
+
+  @override
+  String get formPlatePlaceholder => 'Ex: ABC-1234';
+
+  @override
+  String get formServiceType => 'Tipo de Serviço';
+
+  @override
+  String get formTechnician => 'Técnico';
+
+  @override
+  String get formVehicle => 'Veículo';
+
+  @override
+  String get formVehiclePlaceholder => 'Ex: VW Golf';
+
+  @override
+  String get locationClient => 'Localização do Cliente';
+
+  @override
+  String get notAvailable => 'N/D';
+
+  @override
+  String get periodAfternoon => 'Tarde';
+
+  @override
+  String get periodFullDay => 'Dia Inteiro';
+
+  @override
+  String get periodMorning => 'Manhã';
+
+  @override
+  String get scheduleDetails => 'Detalhes do Agendamento';
+
+  @override
+  String get schedulingCancelSchedule => 'Cancelar Agendamento';
+
+  @override
+  String get schedulingConfirmSchedule => 'Confirmar Agendamento';
+
+  @override
+  String get schedulingCreatedSuccess => 'Agendamento criado com sucesso!';
+
+  @override
+  String get schedulingCreateError => 'Erro ao criar agendamento';
+
+  @override
+  String get schedulingCreateSchedule => 'Criar Agendamento';
+
+  @override
+  String get schedulingLoadError => 'Erro ao carregar dados';
+
+  @override
+  String get schedulingSelectClient => 'Selecione o cliente';
+
+  @override
+  String get schedulingSelectTechnician => 'Selecione o técnico';
+
+  @override
+  String get schedulingStatusUpdatedSuccess => 'Status atualizado com sucesso!';
+
+  @override
+  String get schedulingUpdateError => 'Erro ao atualizar status';
+
+  @override
+  String get serviceLocation => 'Local do Atendimento';
 }

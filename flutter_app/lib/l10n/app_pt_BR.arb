@@ -254,5 +254,28 @@
   "statusCompleted": "Concluído",
   "statusApproved": "Aprovado",
   "statusInvoiced": "Faturado",
-  "statusPaid": "Pago"
+  "statusPaid": "Pago",
+  
+  "appName": "Euro Dent Experts",
+  "appNameUppercase": "EURO DENT EXPERTS",
+  "appTagline": "Gestão de Serviços Automotivos",
+  "loginUsername": "Usuário",
+  "loginPassword": "Senha",
+  "loginUsernameFieldSemantic": "Campo de nome de usuário",
+  "loginPasswordFieldSemantic": "Campo de senha",
+  "loginButtonSemantic": "Botão de login",
+  "loginUsernameRequired": "Por favor, insira seu usuário",
+  "loginPasswordRequired": "Por favor, insira sua senha",
+  "loginErrorWithMessage": "Erro ao fazer login: {message}",
+  "@loginErrorWithMessage": {
+    "description": "Login error message",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Credenciais inválidas"
+      }
+    }
+  },
+  "loginSubmitButton": "Entrar",
+  "loadingMessage": "Carregando..."
 }

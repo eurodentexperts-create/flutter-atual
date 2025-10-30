@@ -681,6 +681,21 @@ class AppLocalizations {
       
       // Dashboard - Status
       'dashboard_status_pending_approval': 'Aguardando',
+      
+      // Login & Splash
+      'app_name': 'Euro Dent Experts',
+      'app_name_uppercase': 'EURO DENT EXPERTS',
+      'app_tagline': 'Gestão de Serviços Automotivos',
+      'login_username': 'Usuário',
+      'login_password': 'Senha',
+      'login_username_field_semantic': 'Campo de nome de usuário',
+      'login_password_field_semantic': 'Campo de senha',
+      'login_button_semantic': 'Botão de login',
+      'login_username_required': 'Por favor, insira seu usuário',
+      'login_password_required': 'Por favor, insira sua senha',
+      'login_error_with_message': 'Erro ao fazer login: {message}',
+      'login_submit_button': 'Entrar',
+      'loading_message': 'Carregando...',
     },
     'de_DE': {
       // Navigation
@@ -1349,6 +1364,21 @@ class AppLocalizations {
       
       // Dashboard - Status
       'dashboard_status_pending_approval': 'Wartend',
+      
+      // Login & Splash
+      'app_name': 'Euro Dent Experts',
+      'app_name_uppercase': 'EURO DENT EXPERTS',
+      'app_tagline': 'Automotive Service Management',
+      'login_username': 'Benutzer',
+      'login_password': 'Passwort',
+      'login_username_field_semantic': 'Benutzername-Feld',
+      'login_password_field_semantic': 'Passwort-Feld',
+      'login_button_semantic': 'Anmelde-Schaltfläche',
+      'login_username_required': 'Bitte geben Sie Ihren Benutzernamen ein',
+      'login_password_required': 'Bitte geben Sie Ihr Passwort ein',
+      'login_error_with_message': 'Fehler bei der Anmeldung: {message}',
+      'login_submit_button': 'Anmelden',
+      'loading_message': 'Lädt...',
     },
     'es_ES': {
       // Navigation
@@ -2017,6 +2047,21 @@ class AppLocalizations {
       
       // Dashboard - Status
       'dashboard_status_pending_approval': 'Esperando',
+      
+      // Login & Splash
+      'app_name': 'Euro Dent Experts',
+      'app_name_uppercase': 'EURO DENT EXPERTS',
+      'app_tagline': 'Gestión de Servicios Automotrices',
+      'login_username': 'Usuario',
+      'login_password': 'Contraseña',
+      'login_username_field_semantic': 'Campo de nombre de usuario',
+      'login_password_field_semantic': 'Campo de contraseña',
+      'login_button_semantic': 'Botón de inicio de sesión',
+      'login_username_required': 'Por favor, ingrese su usuario',
+      'login_password_required': 'Por favor, ingrese su contraseña',
+      'login_error_with_message': 'Error al iniciar sesión: {message}',
+      'login_submit_button': 'Iniciar sesión',
+      'loading_message': 'Cargando...',
     },
   };
 
@@ -2118,6 +2163,25 @@ class AppLocalizations {
   String get serviceTypeAmassado => translate('service_type_amassado');
   String get serviceTypeGranizo => translate('service_type_granizo');
   String get serviceTypeOutros => translate('service_type_outros');
+  
+  // Login & Splash - Simple getters
+  String get appName => translate('app_name');
+  String get appNameUppercase => translate('app_name_uppercase');
+  String get appTagline => translate('app_tagline');
+  String get loginUsername => translate('login_username');
+  String get loginPassword => translate('login_password');
+  String get loginUsernameFieldSemantic => translate('login_username_field_semantic');
+  String get loginPasswordFieldSemantic => translate('login_password_field_semantic');
+  String get loginButtonSemantic => translate('login_button_semantic');
+  String get loginUsernameRequired => translate('login_username_required');
+  String get loginPasswordRequired => translate('login_password_required');
+  String get loginSubmitButton => translate('login_submit_button');
+  String get loadingMessage => translate('loading_message');
+  
+  // Login & Splash - Parameterized methods
+  String loginErrorWithMessage(String message) {
+    return translate('login_error_with_message').replaceAll('{message}', message);
+  }
 }
 
 class _AppLocalizationsDelegate

@@ -251,5 +251,28 @@
   "statusCompleted": "Abgeschlossen",
   "statusApproved": "Genehmigt",
   "statusInvoiced": "Berechnet",
-  "statusPaid": "Bezahlt"
+  "statusPaid": "Bezahlt",
+  
+  "appName": "Euro Dent Experts",
+  "appNameUppercase": "EURO DENT EXPERTS",
+  "appTagline": "Automotive Service Management",
+  "loginUsername": "Benutzer",
+  "loginPassword": "Passwort",
+  "loginUsernameFieldSemantic": "Benutzername-Feld",
+  "loginPasswordFieldSemantic": "Passwort-Feld",
+  "loginButtonSemantic": "Anmelde-Schaltfläche",
+  "loginUsernameRequired": "Bitte geben Sie Ihren Benutzernamen ein",
+  "loginPasswordRequired": "Bitte geben Sie Ihr Passwort ein",
+  "loginErrorWithMessage": "Fehler bei der Anmeldung: {message}",
+  "@loginErrorWithMessage": {
+    "description": "Login error message",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Ungültige Anmeldedaten"
+      }
+    }
+  },
+  "loginSubmitButton": "Anmelden",
+  "loadingMessage": "Lädt..."
 }

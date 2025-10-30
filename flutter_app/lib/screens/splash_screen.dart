@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/page_transitions.dart';
+import '../utils/app_localizations.dart';
 import 'login_screen.dart';
 import 'home_screen.dart';
 
@@ -165,6 +166,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -278,9 +281,9 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                           opacity: _textOpacity.value,
                           child: Column(
                             children: [
-                              const Text(
-                                'EURO DENT EXPERTS',
-                                style: TextStyle(
+                              Text(
+                                l.appNameUppercase,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -322,9 +325,9 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                                     ),
                                   ],
                                 ),
-                                child: const Text(
-                                  'Gestão de Serviços Automotivos',
-                                  style: TextStyle(
+                                child: Text(
+                                  l.appTagline,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w400,
@@ -357,7 +360,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'Carregando...',
+                              l.loadingMessage,
                               style: TextStyle(
                                 color: Colors.white.withOpacity(0.8),
                                 fontSize: 13,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_spacing.dart';
 import '../utils/page_transitions.dart';
+import '../utils/app_localizations.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -48,9 +49,10 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (!mounted) return;
       
+      final l = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao fazer login: ${e.toString()}'),
+          content: Text(l.loginErrorWithMessage(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -63,6 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -98,27 +102,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         AppSpacing.vGapMd,
                         Text(
-                          'Euro Dent Experts',
+                          l.appName,
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         AppSpacing.vGapSm,
                         Text(
-                          'Gestão de Serviços Automotivos',
+                          l.appTagline,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.grey[600],
                           ),
                         ),
                         AppSpacing.vGapXl,
                         Semantics(
-                          label: 'Campo de nome de usuário',
+                          label: l.loginUsernameFieldSemantic,
                           child: TextFormField(
                             controller: _usernameController,
                             autofillHints: const [AutofillHints.username],
                             keyboardType: TextInputType.text,
                             decoration: InputDecoration(
-                              labelText: 'Usuário',
+                              labelText: l.loginUsername,
                               prefixIcon: const Icon(Icons.person),
                               border: OutlineInputBorder(
                                 borderRadius: AppSpacing.borderRadiusMd,
@@ -126,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Por favor, insira seu usuário';
+                                return l.loginUsernameRequired;
                               }
                               return null;
                             },
@@ -135,14 +139,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         AppSpacing.vGapMd,
                         Semantics(
-                          label: 'Campo de senha',
+                          label: l.loginPasswordFieldSemantic,
                           child: TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             autofillHints: const [AutofillHints.password],
                             keyboardType: TextInputType.visiblePassword,
                             decoration: InputDecoration(
-                              labelText: 'Senha',
+                              labelText: l.loginPassword,
                               prefixIcon: const Icon(Icons.lock),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -162,7 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Por favor, insira sua senha';
+                                return l.loginPasswordRequired;
                               }
                               return null;
                             },
@@ -171,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         AppSpacing.vGapLg,
                         Semantics(
-                          label: 'Botão de login',
+                          label: l.loginButtonSemantic,
                           button: true,
                           child: SizedBox(
                             width: double.infinity,
@@ -191,9 +195,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Text(
-                                      'Entrar',
-                                      style: TextStyle(
+                                  : Text(
+                                      l.loginSubmitButton,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                       ),

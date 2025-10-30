@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/budget.dart';
+import '../utils/budget_utils.dart';
 
 class BudgetDetailsScreen extends StatefulWidget {
   final int budgetId;
@@ -72,26 +74,27 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Erro ao carregar dados: $e';
+        _errorMessage = '${AppLocalizations.of(context)!.budgetDetailsErrorLoading}: $e';
       });
     }
   }
 
   Future<void> _deleteBudget() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar Exclusão'),
-        content: const Text('Tem certeza que deseja excluir este orçamento? Esta ação não pode ser desfeita.'),
+        title: Text(l10n.budgetDetailsDeleteConfirmTitle),
+        content: Text(l10n.budgetDetailsDeleteConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -103,19 +106,20 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
       final response = await ApiService.delete('/api/budgets/${widget.budgetId}');
       
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Falha ao excluir orçamento');
+        throw Exception(l10n.budgetDetailsDeleteFailed);
       }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Orçamento excluído com sucesso')),
+          SnackBar(content: Text(l10n.budgetDetailsDeleteSuccess)),
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao excluir: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l10n.budgetDetailsDeleteError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -128,43 +132,45 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
       });
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar status');
+        throw Exception(AppLocalizations.of(context)!.budgetDetailsStatusUpdateFailed);
       }
       
       if (mounted) {
         setState(() => _hasChanges = true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Status atualizado com sucesso')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.budgetDetailsStatusUpdateSuccess)),
         );
         _loadData();
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao atualizar status: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l10n.budgetDetailsStatusUpdateError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
   void _showStatusDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Alterar Status'),
+        title: Text(l10n.budgetDetailsChangeStatusTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildStatusOption('draft', 'Rascunho'),
-            _buildStatusOption('sent', 'Enviado'),
-            _buildStatusOption('approved', 'Aprovado'),
-            _buildStatusOption('rejected', 'Rejeitado'),
+            _buildStatusOption('draft', BudgetUtils.getStatusName(context, 'draft')),
+            _buildStatusOption('sent', BudgetUtils.getStatusName(context, 'sent')),
+            _buildStatusOption('approved', BudgetUtils.getStatusName(context, 'approved')),
+            _buildStatusOption('rejected', BudgetUtils.getStatusName(context, 'rejected')),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
         ],
       ),
@@ -264,13 +270,14 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
           _showPublicLinkDialog(fullUrl);
         }
       } else {
-        throw Exception('Falha ao gerar link público');
+        throw Exception(AppLocalizations.of(context)!.budgetDetailsLinkGenerateFailed);
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao gerar link: $e'),
+            content: Text('${l10n.budgetDetailsLinkGenerateError}: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -279,14 +286,15 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
   }
 
   void _showPublicLinkDialog(String publicLink) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.share, size: 24),
-            SizedBox(width: 8),
-            Text('Link Público'),
+            const Icon(Icons.share, size: 24),
+            const SizedBox(width: 8),
+            Text(l10n.budgetDetailsLinkTitle),
           ],
         ),
         content: SingleChildScrollView(
@@ -294,9 +302,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Compartilhe este link para visualização sem login. O link não exibe valores financeiros.',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+              Text(
+                l10n.budgetDetailsLinkDescription,
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 16),
               Container(
@@ -312,29 +320,24 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '✅ O que é compartilhado:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Text(
+                l10n.budgetDetailsLinkSharedTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               const SizedBox(height: 4),
-              const Text(
-                '• Informações do cliente e veículo\n'
-                '• Grid de danos com fotos\n'
-                '• Imagens do orçamento\n'
-                '• Status do orçamento',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.budgetDetailsLinkSharedItems,
+                style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
-              const Text(
-                '❌ O que NÃO é compartilhado:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Text(
+                l10n.budgetDetailsLinkNotSharedTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               const SizedBox(height: 4),
-              const Text(
-                '• Valores totais\n'
-                '• AW (Arbeitswert)\n'
-                '• Informações financeiras',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.budgetDetailsLinkNotSharedItems,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           ),
@@ -342,22 +345,22 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Fechar'),
+            child: Text(l10n.close),
           ),
           ElevatedButton.icon(
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: publicLink));
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Link copiado!'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(l10n.budgetDetailsLinkCopied),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               }
             },
             icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copiar'),
+            label: Text(l10n.copy),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(0, 40),
             ),
@@ -366,11 +369,11 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
             onPressed: () async {
               await Share.share(
                 publicLink,
-                subject: 'Orçamento #${widget.budgetId}',
+                subject: '${l10n.budgetDetailsLinkShareSubject} #${widget.budgetId}',
               );
             },
             icon: const Icon(Icons.share, size: 18),
-            label: const Text('Compartilhar'),
+            label: Text(l10n.share),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(0, 40),
             ),
@@ -397,6 +400,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final userRole = authProvider.user?.role;
 
@@ -409,27 +413,27 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Detalhes do Orçamento'),
+          title: Text(l10n.budgetDetailsTitle),
           actions: [
             if (_budget != null)
               IconButton(
                 icon: const Icon(Icons.share, size: 24),
                 onPressed: _generatePublicLink,
-                tooltip: 'Compartilhar',
+                tooltip: l10n.share,
                 padding: const EdgeInsets.all(12),
               ),
             if (_budget != null && userRole != 'manager')
               IconButton(
                 icon: const Icon(Icons.edit, size: 24),
                 onPressed: _showEditDialog,
-                tooltip: 'Editar',
+                tooltip: l10n.edit,
                 padding: const EdgeInsets.all(12),
               ),
             if (_budget != null && userRole == 'administrator')
               IconButton(
                 icon: const Icon(Icons.delete, color: Colors.red, size: 24),
                 onPressed: _deleteBudget,
-                tooltip: 'Excluir',
+                tooltip: l10n.delete,
                 padding: const EdgeInsets.all(12),
               ),
           ],
@@ -452,7 +456,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                         ElevatedButton.icon(
                           onPressed: _loadData,
                           icon: const Icon(Icons.refresh, size: 24),
-                          label: const Text('Tentar Novamente'),
+                          label: Text(l10n.budgetDetailsTryAgain),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(0, 48),
                           ),
@@ -461,7 +465,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                     ),
                   )
                 : _budget == null
-                    ? const Center(child: Text('Orçamento não encontrado'))
+                    ? Center(child: Text(l10n.budgetDetailsNotFound))
                     : RefreshIndicator(
                         onRefresh: _loadData,
                         child: SingleChildScrollView(
@@ -481,16 +485,16 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
-                                              'Status Atual',
-                                              style: TextStyle(
+                                            Text(
+                                              l10n.budgetDetailsCurrentStatus,
+                                              style: const TextStyle(
                                                 fontSize: 12,
                                                 color: Colors.grey,
                                               ),
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              _budget!.statusDisplayName,
+                                              BudgetUtils.getStatusName(context, _budget!.status),
                                               style: TextStyle(
                                                 fontSize: 20,
                                                 fontWeight: FontWeight.bold,
@@ -504,7 +508,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                         ElevatedButton.icon(
                                           onPressed: _showStatusDialog,
                                           icon: const Icon(Icons.swap_horiz, size: 24),
-                                          label: const Text('Alterar'),
+                                          label: Text(l10n.budgetDetailsChangeStatusButton),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: _getStatusColor(_budget!.status),
                                             minimumSize: const Size(48, 48),
@@ -527,9 +531,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                         children: [
                                           const Icon(Icons.directions_car, size: 20),
                                           const SizedBox(width: 8),
-                                          const Text(
-                                            'Informações do Veículo',
-                                            style: TextStyle(
+                                          Text(
+                                            l10n.budgetDetailsVehicleInfoTitle,
+                                            style: const TextStyle(
                                               fontSize: 18,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -537,12 +541,12 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                         ],
                                       ),
                                       const SizedBox(height: 16),
-                                      _buildInfoRow('Veículo', _budget!.vehicle),
+                                      _buildInfoRow(l10n.budgetDetailsVehicle, _budget!.vehicle),
                                       if (_budget!.plate != null)
-                                        _buildInfoRow('Placa', _budget!.plate!),
+                                        _buildInfoRow(l10n.budgetDetailsPlate, _budget!.plate!),
                                       if (_budget!.chassis != null)
-                                        _buildInfoRow('Chassis', _budget!.chassis!),
-                                      _buildInfoRow('Data', DateFormat('dd/MM/yyyy').format(_budget!.date)),
+                                        _buildInfoRow(l10n.budgetDetailsChassis, _budget!.chassis!),
+                                      _buildInfoRow(l10n.budgetDetailsDate, DateFormat('dd/MM/yyyy').format(_budget!.date)),
                                     ],
                                   ),
                                 ),
@@ -567,9 +571,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                           children: [
                                             const Icon(Icons.euro, size: 20),
                                             const SizedBox(width: 8),
-                                            const Text(
-                                              'Valores',
-                                              style: TextStyle(
+                                            Text(
+                                              l10n.budgetDetailsValuesTitle,
+                                              style: const TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -578,9 +582,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                         ),
                                         const SizedBox(height: 16),
                                         if (_budget!.totalValue != null)
-                                          _buildInfoRow('Valor Total', '€ ${_budget!.totalValue!.toStringAsFixed(2)}'),
+                                          _buildInfoRow(l10n.budgetDetailsTotalValue, '€ ${_budget!.totalValue!.toStringAsFixed(2)}'),
                                         if (_budget!.totalAW != null)
-                                          _buildInfoRow('Total AW', _budget!.totalAW!.toStringAsFixed(2)),
+                                          _buildInfoRow(l10n.budgetDetailsTotalAw, _budget!.totalAW!.toStringAsFixed(2)),
                                       ],
                                     ),
                                   ),
@@ -599,9 +603,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                           children: [
                                             const Icon(Icons.person, size: 20),
                                             const SizedBox(width: 8),
-                                            const Text(
-                                              'Cliente',
-                                              style: TextStyle(
+                                            Text(
+                                              l10n.budgetDetailsClientTitle,
+                                              style: const TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -609,7 +613,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 16),
-                                        _buildInfoRow('Nome', _budget!.clientName!),
+                                        _buildInfoRow(l10n.budgetDetailsClientName, _budget!.clientName!),
                                       ],
                                     ),
                                   ),
@@ -629,7 +633,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                                             const Icon(Icons.photo_library, size: 20),
                                             const SizedBox(width: 8),
                                             Text(
-                                              'Imagens (${_images.length})',
+                                              l10n.budgetDetailsImagesTitle(_images.length),
                                               style: const TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
@@ -790,15 +794,8 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
   }
 
   Widget _buildVehicleDamageCard() {
-    // Grid de peças do veículo (3x5) - compatível com web
-    final List<List<String>> vehiclePartsGrid = [
-      ['Para-lama Esq.', 'Capô', 'Para-lama Dir.'],
-      ['Coluna Esq.', 'Teto', 'Coluna Dir.'],
-      ['Porta Diant. Esq.', '', 'Porta Diant. Dir.'],
-      ['Porta Tras. Esq.', 'P. Malas Sup.', 'Porta Tras. Dir.'],
-      ['Lateral Esq.', 'P. Malas Inf.', 'Lateral Dir.']
-    ];
-
+    final l10n = AppLocalizations.of(context)!;
+    
     // Gera chave compatível com web: part_rowIndex_colIndex
     String getPartKey(int rowIndex, int colIndex) {
       return 'part_${rowIndex}_$colIndex';
@@ -820,9 +817,9 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
               children: [
                 const Icon(Icons.directions_car, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Danos do Veículo',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.budgetDetailsDamageTitle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -840,7 +837,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
               itemBuilder: (context, index) {
                 final rowIndex = index ~/ 3;
                 final colIndex = index % 3;
-                final partLabel = vehiclePartsGrid[rowIndex][colIndex];
+                final partLabel = BudgetUtils.getVehiclePartName(context, rowIndex, colIndex);
                 final partKey = getPartKey(rowIndex, colIndex);
 
                 // Center cell (vehicle image or placeholder)
@@ -975,7 +972,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Legenda:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  Text(l10n.budgetDetailsLegendTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -993,7 +990,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  const Text('Materiais: (A) Alumínio (+25%), (K) Cola (+30%), (P) Pintura', style: TextStyle(fontSize: 11)),
+                  Text(l10n.budgetDetailsLegendMaterials, style: const TextStyle(fontSize: 11)),
                 ],
               ),
             ),
@@ -1133,8 +1130,8 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
     // At least plate or chassis must be filled
     if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preencha pelo menos a Placa ou o Chassis'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.budgetEditPlateOrChassis),
           backgroundColor: Colors.orange,
         ),
       );
@@ -1159,19 +1156,20 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
       final response = await ApiService.put('/api/budgets/${widget.budget.id}', updateData);
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar orçamento');
+        throw Exception(AppLocalizations.of(context)!.budgetEditUpdateFailed);
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Orçamento atualizado com sucesso')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.budgetEditUpdateSuccess)),
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l10n.budgetEditUpdateError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -1183,15 +1181,17 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Editar Orçamento'),
+        title: Text(l10n.budgetEditTitle),
         actions: [
           if (!_isSaving)
             IconButton(
               icon: const Icon(Icons.check),
               onPressed: _saveChanges,
-              tooltip: 'Salvar',
+              tooltip: l10n.save,
             ),
         ],
       ),
@@ -1204,13 +1204,13 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
                 children: [
                   TextFormField(
                     controller: _vehicleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Veículo *',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: '${l10n.budgetEditVehicle} *',
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
+                        return l10n.budgetEditRequired;
                       }
                       return null;
                     },
@@ -1218,34 +1218,34 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _plateController,
-                    decoration: const InputDecoration(
-                      labelText: 'Placa',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetEditPlate,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _chassisController,
-                    decoration: const InputDecoration(
-                      labelText: 'Chassis',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetEditChassis,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _totalValueController,
-                    decoration: const InputDecoration(
-                      labelText: 'Valor Total (€)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetEditTotalValue,
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _totalAWController,
-                    decoration: const InputDecoration(
-                      labelText: 'Total AW',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetEditTotalAw,
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
                   ),
@@ -1253,7 +1253,7 @@ class _BudgetEditScreenState extends State<BudgetEditScreen> {
                   ElevatedButton.icon(
                     onPressed: _saveChanges,
                     icon: const Icon(Icons.save),
-                    label: const Text('Salvar Alterações'),
+                    label: Text(l10n.budgetEditSaveButton),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                     ),

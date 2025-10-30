@@ -7,6 +7,11 @@ The GSA (Gestão de Serviços Automotivos) is a full-stack web application desig
 - **Flutter i18n 100% Complete**: ALL 22 screens fully internationalized (PT, DE, ES)
 - **Total i18n Coverage**: 797 translation keys across all modules
 - **Migration Status**: Complete migration from legacy utils/app_localizations.dart to flutter gen-l10n
+- **Deploy Configuration Fixed**: 
+  - Fixed l10n.yaml synthetic-package configuration to use flutter_gen
+  - Created build.sh script for automated deploy process
+  - Added DEPLOY.md with comprehensive deploy instructions
+  - URL configuration updated to https://eurodentexperts.replit.app
 - **Modules Translated**:
   - Core: Dashboard, Home, Splash, Login (20 keys)
   - Production: Service Orders, Budgets, Clients, Scheduling (200 keys)
@@ -59,6 +64,8 @@ Preferred communication style: Simple, everyday language.
 - **Deployment**: Replit Deployments with auto-scaling.
 - **Database Strategy**: Turso (LibSQL) for production with global replication; local SQLite for development.
 - **Platform**: Web application and Flutter mobile app.
+- **Flutter Build Process**: Requires `flutter gen-l10n` before deploy/analyze (automated in build.sh script).
+- **Production URL**: https://eurodentexperts.replit.app (configured in .env files)
 
 ## External Dependencies
 

@@ -1,0 +1,426 @@
+20s
+Run cd flutter_app
+Analyzing flutter_app...                                        
+
+   info • Unnecessary use of double quotes • lib/main.dart:24:33 • prefer_single_quotes
+   info • The private field _itemsPerPage could be 'final' • lib/providers/invoice_provider.dart:15:7 • prefer_final_fields
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/add_budget_screen.dart:4:8 • uri_does_not_exist
+   info • The private field _vehicleDamageData could be 'final' • lib/screens/add_budget_screen.dart:25:37 • prefer_final_fields
+   info • The private field _budgetImages could be 'final' • lib/screens/add_budget_screen.dart:27:14 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:47:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:88:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:139:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:158:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:167:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:191:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:208:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:262:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:270:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:318:24 • undefined_identifier
+   info • Unnecessary use of 'toList' in a spread • lib/screens/add_budget_screen.dart:397:14 • unnecessary_to_list_in_spreads
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:436:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_budget_screen.dart:511:55 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/add_service_order_screen.dart:6:8 • uri_does_not_exist
+   info • The private field _selectedImages could be 'final' • lib/screens/add_service_order_screen.dart:33:14 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:42:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:116:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:149:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:174:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:182:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:201:20 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:215:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:274:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:374:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:382:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/add_service_order_screen.dart:398:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/analytics_dashboard_screen.dart:12:8 • uri_does_not_exist
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:61:32 • undefined_class
+  error • Undefined name 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:81:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:211:17 • undefined_identifier
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:309:31 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:362:24 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:491:29 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:598:41 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/analytics_dashboard_screen.dart:712:43 • undefined_class
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/audit_trail_screen.dart:11:8 • uri_does_not_exist
+   info • Convert 'key' to a super parameter • lib/screens/audit_trail_screen.dart:15:9 • use_super_parameters
+   info • The private field _expandedCards could be 'final' • lib/screens/audit_trail_screen.dart:47:12 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/audit_trail_screen.dart:229:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/audit_trail_screen.dart:244:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/audit_trail_screen.dart:263:17 • undefined_identifier
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:351:54 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:491:53 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:682:54 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:760:5 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:1018:5 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/audit_trail_screen.dart:1101:49 • undefined_class
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/budget_details_screen.dart:8:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:77:28 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:83:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:120:22 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps • lib/screens/budget_details_screen.dart:135:25 • use_build_context_synchronously
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:135:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:141:34 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:147:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:156:18 • undefined_identifier
+   info • The 'if' statement could be replaced by a null-aware assignment • lib/screens/budget_details_screen.dart:252:9 • prefer_conditional_assignment
+warning • The left operand can't be null, so the right operand is never executed • lib/screens/budget_details_screen.dart:257:24 • dead_null_aware_expression
+   info • Don't use 'BuildContext's across async gaps • lib/screens/budget_details_screen.dart:270:25 • use_build_context_synchronously
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:270:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:274:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:286:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:400:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:794:18 • undefined_identifier
+   info • Unnecessary use of 'toList' in a spread • lib/screens/budget_details_screen.dart:929:32 • unnecessary_to_list_in_spreads
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:1131:25 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps • lib/screens/budget_details_screen.dart:1156:25 • use_build_context_synchronously
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:1156:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:1161:34 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:1167:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budget_details_screen.dart:1181:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/budgets_screen.dart:4:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/budgets_screen.dart:158:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/budgets_screen.dart:192:18 • undefined_identifier
+   info • The declaration '_buildSortChip' isn't referenced • lib/screens/budgets_screen.dart:395:10 • unused_element
+  error • Undefined name 'AppLocalizations' • lib/screens/budgets_screen.dart:428:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/client_details_screen.dart:5:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/client_details_screen.dart:241:40 • undefined_identifier
+  error • The argument type 'String' can't be assigned to the parameter type 'BuildContext' • lib/screens/client_details_screen.dart:274:58 • argument_type_not_assignable
+  error • 2 positional arguments expected by 'getServiceTypeName', but 1 found • lib/screens/client_details_screen.dart:274:75 • not_enough_positional_arguments
+  error • The argument type 'String' can't be assigned to the parameter type 'BuildContext' • lib/screens/client_details_screen.dart:293:53 • argument_type_not_assignable
+  error • 2 positional arguments expected by 'getStatusName', but 1 found • lib/screens/client_details_screen.dart:293:65 • not_enough_positional_arguments
+  error • Undefined name 'AppLocalizations' • lib/screens/client_details_screen.dart:314:36 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/client_details_screen.dart:333:32 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/client_details_screen.dart:350:32 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/client_details_screen.dart:369:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/clients_screen.dart:4:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/clients_screen.dart:62:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/clients_screen.dart:166:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/clients_screen.dart:221:18 • undefined_identifier
+  error • Undefined class 'AppLocalizations' • lib/screens/clients_screen.dart:395:42 • undefined_class
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/dashboard_screen.dart:4:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:124:22 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:198:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:221:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:299:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:390:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:461:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:557:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:615:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:756:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:872:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:1019:18 • undefined_identifier
+   info • Unnecessary use of 'toList' in a spread • lib/screens/dashboard_screen.dart:1072:16 • unnecessary_to_list_in_spreads
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:1080:18 • undefined_identifier
+   info • Unnecessary use of 'toList' in a spread • lib/screens/dashboard_screen.dart:1194:18 • unnecessary_to_list_in_spreads
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:1272:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/dashboard_screen.dart:1286:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/detailed_reports_screen.dart:17:8 • uri_does_not_exist
+   info • Convert 'key' to a super parameter • lib/screens/detailed_reports_screen.dart:21:9 • use_super_parameters
+   info • The private field _selectedTechnicianIds could be 'final' • lib/screens/detailed_reports_screen.dart:37:13 • prefer_final_fields
+   info • The private field _selectedClientIds could be 'final' • lib/screens/detailed_reports_screen.dart:38:13 • prefer_final_fields
+   info • The private field _selectedServiceTypes could be 'final' • lib/screens/detailed_reports_screen.dart:39:16 • prefer_final_fields
+   info • The private field _selectedStatuses could be 'final' • lib/screens/detailed_reports_screen.dart:40:16 • prefer_final_fields
+warning • The value of the field '_clientsMap' isn't used • lib/screens/detailed_reports_screen.dart:49:20 • unused_field
+   info • The private field _clientOrderCount could be 'final' • lib/screens/detailed_reports_screen.dart:50:17 • prefer_final_fields
+   info • The private field _clientTotalValue could be 'final' • lib/screens/detailed_reports_screen.dart:51:20 • prefer_final_fields
+   info • The private field _clientLastOrder could be 'final' • lib/screens/detailed_reports_screen.dart:52:23 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:58:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:63:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:75:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:83:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:296:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:429:16 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:437:14 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:459:23 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:483:14 • undefined_identifier
+  error • Undefined class 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:496:38 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:567:40 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:637:37 • undefined_class
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:796:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:905:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:983:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1020:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1057:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1094:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1131:17 • undefined_identifier
+   info • Unnecessary use of double quotes • lib/screens/detailed_reports_screen.dart:1337:35 • prefer_single_quotes
+   info • Unnecessary use of double quotes • lib/screens/detailed_reports_screen.dart:1337:47 • prefer_single_quotes
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1607:13 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1628:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/detailed_reports_screen.dart:1682:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/financial_module_screen.dart:2:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_module_screen.dart:21:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/financial_records_screen.dart:5:8 • uri_does_not_exist
+   info • The private field _filterPeriod could be 'final' • lib/screens/financial_records_screen.dart:40:10 • prefer_final_fields
+   info • The private field _filterCategory could be 'final' • lib/screens/financial_records_screen.dart:41:10 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:98:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:321:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:360:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:397:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:551:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:606:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:678:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:758:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:838:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:921:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:962:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:997:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:1082:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/financial_records_screen.dart:1237:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/home_screen.dart:3:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/home_screen.dart:40:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/home_screen.dart:73:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/home_screen.dart:162:15 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/invoices_screen.dart:4:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:41:17 • undefined_identifier
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:117:48 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:146:52 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:166:49 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:180:49 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:203:67 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:299:24 • undefined_class
+  error • Undefined class 'AppLocalizations' • lib/screens/invoices_screen.dart:320:83 • undefined_class
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:360:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:377:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:498:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:547:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:705:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:735:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:845:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/invoices_screen.dart:882:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/login_screen.dart:3:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/login_screen.dart:52:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/login_screen.dart:68:15 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/payment_management_screen.dart:3:8 • uri_does_not_exist
+   info • The private field _filterStatus could be 'final' • lib/screens/payment_management_screen.dart:27:10 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:153:28 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:156:33 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:162:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:371:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:399:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:414:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:440:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:455:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:471:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:654:17 • undefined_identifier
+warning • The value of the local variable 'loc' isn't used • lib/screens/payment_management_screen.dart:761:11 • unused_local_variable
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:761:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:845:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:1037:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:1055:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:1086:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:1129:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/payment_management_screen.dart:1360:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/reports_module_screen.dart:3:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/reports_module_screen.dart:44:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/reports_module_screen.dart:143:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/scheduling_screen.dart:5:8 • uri_does_not_exist
+   info • The private field _updatingSchedules could be 'final' • lib/screens/scheduling_screen.dart:26:12 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:78:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:124:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:139:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:212:33 • undefined_identifier
+   info • Unnecessary use of 'toList' in a spread • lib/screens/scheduling_screen.dart:244:30 • unnecessary_to_list_in_spreads
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:312:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:341:23 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:498:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:578:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:782:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:798:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/scheduling_screen.dart:821:17 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/service_order_details_screen.dart:7:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:81:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:90:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:91:23 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:95:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:103:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:119:32 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:124:30 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:141:32 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:146:30 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:158:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:173:25 • undefined_identifier
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:256:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen.dart:256:12 • deprecated_member_use
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:263:23 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:269:26 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:275:26 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:297:39 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:303:42 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:366:21 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:385:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:410:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:472:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:478:27 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:480:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:482:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:483:27 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:484:27 • undefined_identifier
+  error • The argument type 'String' can't be assigned to the parameter type 'BuildContext' • lib/screens/service_order_details_screen.dart:492:66 • argument_type_not_assignable
+  error • 2 positional arguments expected by 'getServiceTypeName', but 1 found • lib/screens/service_order_details_screen.dart:492:92 • not_enough_positional_arguments
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:505:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:511:27 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:513:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:515:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:517:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:536:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:543:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:545:29 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:597:19 • undefined_identifier
+  error • The method 'getVehiclePartLabel' isn't defined for the type 'ServiceOrderUtils' • lib/screens/service_order_details_screen.dart:607:49 • undefined_method
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:633:19 • undefined_identifier
+   info • The private field _newImages could be 'final' • lib/screens/service_order_details_screen.dart:709:14 • prefer_final_fields
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:920:32 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:925:30 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:941:25 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:1265:43 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:1308:33 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_order_details_screen.dart:1323:33 • undefined_identifier
+   info • 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+   info • 'WillPopScope.new' is deprecated and shouldn't be used. Use PopScope instead. This feature was deprecated after v3.12.0-1.0.pre • lib/screens/service_order_details_screen_old.dart:250:12 • deprecated_member_use
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/service_orders_screen.dart:5:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/service_orders_screen.dart:340:43 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_orders_screen.dart:341:43 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_orders_screen.dart:374:45 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/service_orders_screen.dart:440:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/settings_screen.dart:6:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:55:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:222:17 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:243:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:257:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:367:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:398:19 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:412:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:532:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:583:15 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:638:32 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:638:59 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:646:32 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:654:32 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:663:41 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:663:74 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:671:32 • undefined_identifier
+  error • Invalid constant value • lib/screens/settings_screen.dart:675:74 • invalid_constant
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:675:74 • undefined_identifier
+  error • Invalid constant value • lib/screens/settings_screen.dart:676:71 • invalid_constant
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:676:71 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:690:27 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:710:37 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:723:49 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:728:36 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:728:55 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:738:15 • undefined_identifier
+  error • Invalid constant value • lib/screens/settings_screen.dart:765:46 • invalid_constant
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:841:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:908:15 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:986:50 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:994:24 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1023:24 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1100:24 • undefined_identifier
+  error • Invalid constant value • lib/screens/settings_screen.dart:1110:52 • invalid_constant
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1110:52 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1123:90 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1145:27 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1174:37 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1187:49 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1192:36 • undefined_identifier
+  error • Undefined name 'l' • lib/screens/settings_screen.dart:1192:55 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1202:15 • undefined_identifier
+  error • Invalid constant value • lib/screens/settings_screen.dart:1229:46 • invalid_constant
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1417:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1459:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1518:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1876:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1900:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1928:15 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/screens/settings_screen.dart:1980:15 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/screens/splash_screen.dart:3:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/screens/splash_screen.dart:169:15 • undefined_identifier
+warning • The operand can't be null, so the condition is always 'true' • lib/services/api_service.dart:148:21 • unnecessary_null_comparison
+   info • Use interpolation to compose strings and values • lib/services/api_service.dart:456:90 • prefer_interpolation_to_compose_strings
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:71:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:72:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:97:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:98:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:103:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:734:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:735:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:736:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:739:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:740:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:741:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:742:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:745:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:746:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:747:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:750:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:753:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:756:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:757:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:758:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:761:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:960:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:961:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:986:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:987:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:992:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1623:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1624:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1625:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1628:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1629:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1630:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1631:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1634:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1635:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1636:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1639:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1642:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1645:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1646:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1647:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1650:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1849:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1850:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1875:7 • equal_keys_in_map
+419 issues found. (ran in 19.2s)
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1876:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:1881:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2512:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2513:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2514:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2517:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2518:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2519:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2520:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2523:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2524:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2525:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2528:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2531:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2534:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2535:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2536:7 • equal_keys_in_map
+warning • Two keys in a map literal shouldn't be equal • lib/utils/app_localizations.dart:2539:7 • equal_keys_in_map
+   info • Use interpolation to compose strings and values • lib/utils/app_localizations.dart:2693:12 • prefer_interpolation_to_compose_strings
+   info • The parameter name 'num' matches a visible type name • lib/utils/budget_calculations.dart:102:49 • avoid_types_as_parameter_names
+   info • Function literals shouldn't be passed to 'forEach' • lib/utils/budget_calculations.dart:131:20 • avoid_function_literals_in_foreach_calls
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:24:10 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:26:10 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value • lib/utils/budget_pdf_generator.dart:337:5 • prefer_const_declarations
+   info • Unnecessary braces in a string interpolation • lib/utils/budget_pdf_generator.dart:387:49 • unnecessary_brace_in_string_interps
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/utils/budget_utils.dart:2:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/utils/budget_utils.dart:22:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/utils/budget_utils.dart:46:18 • undefined_identifier
+   info • Dangling library doc comment • lib/utils/pdf_spec.dart:1:1 • dangling_library_doc_comments
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/utils/service_order_utils.dart:2:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/utils/service_order_utils.dart:20:18 • undefined_identifier
+  error • Undefined name 'AppLocalizations' • lib/utils/service_order_utils.dart:51:18 • undefined_identifier
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/widgets/budget_filters.dart:2:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/widgets/budget_filters.dart:87:18 • undefined_identifier
+   info • Convert 'key' to a super parameter • lib/widgets/loading_widget.dart:6:9 • use_super_parameters
+  error • Target of URI doesn't exist: 'package:flutter_gen/gen_l10n/app_localizations.dart' • lib/widgets/service_order_filters.dart:2:8 • uri_does_not_exist
+  error • Undefined name 'AppLocalizations' • lib/widgets/service_order_filters.dart:85:18 • undefined_identifier
+
+Error: Process completed with exit code 1.

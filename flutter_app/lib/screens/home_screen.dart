@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
-import '../utils/app_localizations.dart';
 import 'dashboard_screen.dart';
 import 'clients_screen.dart';
 import 'service_orders_screen.dart';

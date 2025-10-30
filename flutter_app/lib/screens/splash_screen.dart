@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../utils/page_transitions.dart';
-import '../utils/app_localizations.dart';
 import 'login_screen.dart';
 import 'home_screen.dart';
 

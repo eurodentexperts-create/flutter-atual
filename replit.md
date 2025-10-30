@@ -4,9 +4,15 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
 ## Recent Updates (October 30, 2025)
-- **Flutter i18n Completion**: Settings module fully internationalized with 140 translation keys (PT, DE, ES)
-- **Total i18n Coverage**: 702 keys across 8 modules (Financial, Scheduling, Reports, Settings + 4 core modules)
-- **Migration Status**: All modules migrated from legacy utils/app_localizations.dart to flutter gen-l10n
+- **Flutter i18n 100% Complete**: ALL 22 screens fully internationalized (PT, DE, ES)
+- **Total i18n Coverage**: 797 translation keys across all modules
+- **Migration Status**: Complete migration from legacy utils/app_localizations.dart to flutter gen-l10n
+- **Modules Translated**:
+  - Core: Dashboard, Home, Splash, Login (20 keys)
+  - Production: Service Orders, Budgets, Clients, Scheduling (200 keys)
+  - Financial: Payments, Invoices, Records (197 keys)
+  - Reports: Analytics, Detailed Reports, Audit Trail (245 keys)
+  - Settings: Profile, Password, Users, Managers, Company, Backup (140 keys)
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

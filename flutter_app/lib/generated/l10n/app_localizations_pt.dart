@@ -1916,17 +1916,404 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weekLogs => 'Logs da Semana';
 
   @override
-  String get settingsLanguageAuto => 'Automático (Sistema)';
+  String get settingsTabProfile => 'Perfil';
 
   @override
-  String get settingsLanguagePt => 'Português';
+  String get settingsTabPassword => 'Senha';
 
   @override
-  String get settingsLanguageDe => 'Deutsch (Alemão)';
+  String get settingsTabUsers => 'Usuários';
 
   @override
-  String get settingsLanguageEs => 'Español (Espanhol)';
+  String get settingsTabManagers => 'Gestores';
 
   @override
-  String get settingsDarkMode => 'Modo Escuro';
+  String get settingsTabCompany => 'Empresa';
+
+  @override
+  String get settingsTabBackup => 'Backup';
+
+  @override
+  String get settingsProfileTitle => 'Meu Perfil';
+
+  @override
+  String get settingsProfileRole => 'Função';
+
+  @override
+  String get settingsProfileName => 'Nome';
+
+  @override
+  String get settingsProfileUsername => 'Usuário';
+
+  @override
+  String get settingsProfileNameRequired => 'Nome é obrigatório';
+
+  @override
+  String get settingsProfileUsernameRequired => 'Usuário é obrigatório';
+
+  @override
+  String get settingsProfileSaveButton => 'Salvar Perfil';
+
+  @override
+  String get settingsProfileSaving => 'Salvando...';
+
+  @override
+  String get settingsProfileSuccess => 'Perfil atualizado com sucesso';
+
+  @override
+  String get settingsProfileError => 'Erro ao atualizar perfil';
+
+  @override
+  String get settingsPasswordTitle => 'Alterar Senha';
+
+  @override
+  String get settingsPasswordCurrent => 'Senha Atual';
+
+  @override
+  String get settingsPasswordNew => 'Nova Senha';
+
+  @override
+  String get settingsPasswordConfirm => 'Confirmar Nova Senha';
+
+  @override
+  String get settingsPasswordFieldRequired => 'Campo obrigatório';
+
+  @override
+  String get settingsPasswordMinLength => 'A senha deve ter no mínimo 6 caracteres';
+
+  @override
+  String get settingsPasswordMismatch => 'As senhas não conferem';
+
+  @override
+  String get settingsPasswordChangeButton => 'Alterar Senha';
+
+  @override
+  String get settingsPasswordChanging => 'Alterando...';
+
+  @override
+  String get settingsPasswordSuccess => 'Senha alterada com sucesso';
+
+  @override
+  String get settingsPasswordError => 'Erro ao alterar senha';
+
+  @override
+  String get settingsUsersConfirmDelete => 'Confirmar Exclusão';
+
+  @override
+  String get settingsUsersConfirmMessage => 'Tem certeza que deseja excluir este usuário?';
+
+  @override
+  String get settingsUsersCancel => 'Cancelar';
+
+  @override
+  String get settingsUsersDelete => 'Excluir';
+
+  @override
+  String get settingsUsersDeleteSuccess => 'Usuário excluído com sucesso';
+
+  @override
+  String get settingsUsersDeleteError => 'Erro ao excluir usuário';
+
+  @override
+  String get settingsUsersLoadError => 'Erro ao carregar usuários';
+
+  @override
+  String get settingsUsersEditTitle => 'Editar Usuário';
+
+  @override
+  String get settingsUsersNewTitle => 'Novo Usuário';
+
+  @override
+  String get settingsUsersName => 'Nome';
+
+  @override
+  String get settingsUsersUsername => 'Usuário';
+
+  @override
+  String get settingsUsersPassword => 'Senha';
+
+  @override
+  String get settingsUsersRole => 'Função';
+
+  @override
+  String get settingsUsersRoleAdmin => 'Administrador';
+
+  @override
+  String get settingsUsersRoleTech => 'Técnico';
+
+  @override
+  String get settingsUsersNoUsers => 'Nenhum usuário encontrado';
+
+  @override
+  String get settingsManagersEdit => 'Editar';
+
+  @override
+  String get settingsManagersNew => 'Novo Gestor';
+
+  @override
+  String get settingsManagersDelete => 'Excluir';
+
+  @override
+  String get settingsManagersConfirmDelete => 'Confirmar Exclusão';
+
+  @override
+  String get settingsManagersConfirmMessage => 'Tem certeza que deseja excluir este gestor?';
+
+  @override
+  String get settingsManagersDeleteSuccess => 'Gestor excluído com sucesso';
+
+  @override
+  String get settingsManagersDeleteError => 'Erro ao excluir gestor';
+
+  @override
+  String get settingsManagersLoadError => 'Erro ao carregar gestores';
+
+  @override
+  String get settingsManagersName => 'Razão Social';
+
+  @override
+  String get settingsManagersEmail => 'Email Faturas';
+
+  @override
+  String get settingsManagersPhone => 'Telefone';
+
+  @override
+  String get settingsManagersNIF => 'NIF';
+
+  @override
+  String get settingsManagersAddress => 'Morada';
+
+  @override
+  String get settingsManagersCity => 'Cidade';
+
+  @override
+  String get settingsManagersPostalCode => 'Código Postal';
+
+  @override
+  String get settingsManagersClientAccess => 'Acesso aos Clientes';
+
+  @override
+  String get settingsManagersNoClients => 'Nenhum cliente disponível';
+
+  @override
+  String get settingsManagersNoManagers => 'Nenhum gestor encontrado';
+
+  @override
+  String get settingsCompanyTitle => 'Dados da Empresa';
+
+  @override
+  String get settingsCompanyName => 'Nome';
+
+  @override
+  String get settingsCompanyNIF => 'NIF';
+
+  @override
+  String get settingsCompanyAddress => 'Morada';
+
+  @override
+  String get settingsCompanyCity => 'Cidade';
+
+  @override
+  String get settingsCompanyPostalCode => 'Código Postal';
+
+  @override
+  String get settingsCompanyPhone => 'Telefone';
+
+  @override
+  String get settingsCompanyEmail => 'Email';
+
+  @override
+  String get settingsCompanyVatRate => 'Taxa de IVA Padrão';
+
+  @override
+  String get settingsCompanyBankData => 'Dados Bancários';
+
+  @override
+  String get settingsCompanyBankName => 'Banco';
+
+  @override
+  String get settingsCompanyBankAccount => 'Conta';
+
+  @override
+  String get settingsCompanyIBAN => 'IBAN';
+
+  @override
+  String get settingsCompanySWIFT => 'SWIFT/BIC';
+
+  @override
+  String get settingsCompanyFiscalTitle => 'Dados Fiscais';
+
+  @override
+  String get settingsCompanyFiscalReason => 'Art.º 40º do CIVA';
+
+  @override
+  String get settingsCompanyFiscalActive => 'Ativo';
+
+  @override
+  String get settingsCompanyAtcudTitle => 'Configurações ATCUD';
+
+  @override
+  String get settingsCompanyAtcudSeriesFT => 'Série FT';
+
+  @override
+  String get settingsCompanyAtcudSeriesFR => 'Série FR';
+
+  @override
+  String get settingsCompanyAtcudSeriesNC => 'Série NC';
+
+  @override
+  String get settingsCompanyAtcudSeriesND => 'Série ND';
+
+  @override
+  String get settingsCompanyAtcudValidationFT => 'Código de Validação FT';
+
+  @override
+  String get settingsCompanyAtcudValidationFR => 'Código de Validação FR';
+
+  @override
+  String get settingsCompanyAtcudValidationNC => 'Código de Validação NC';
+
+  @override
+  String get settingsCompanyAtcudValidationND => 'Código de Validação ND';
+
+  @override
+  String get settingsCompanySaveButton => 'Salvar Configurações';
+
+  @override
+  String get settingsCompanySaving => 'Salvando...';
+
+  @override
+  String get settingsCompanySaveSuccess => 'Configurações salvas com sucesso';
+
+  @override
+  String get settingsCompanySaveError => 'Erro ao salvar';
+
+  @override
+  String get settingsBackupTitle => 'Backup';
+
+  @override
+  String get settingsBackupManualTitle => 'Criar Backup Manual';
+
+  @override
+  String get settingsBackupCreateButton => 'Criar';
+
+  @override
+  String get settingsBackupCreating => 'Criando...';
+
+  @override
+  String get settingsBackupCreateSuccess => 'Backup criado com sucesso';
+
+  @override
+  String get settingsBackupSaveSuccess => 'Backup salvo em';
+
+  @override
+  String get settingsBackupCreateError => 'Erro ao criar backup';
+
+  @override
+  String get settingsBackupDownloadError => 'Erro ao baixar backup';
+
+  @override
+  String get settingsBackupLoadError => 'Erro ao carregar backups';
+
+  @override
+  String get settingsBackupDeleteError => 'Erro ao excluir backup';
+
+  @override
+  String get settingsBackupAvailable => 'Backups Disponíveis';
+
+  @override
+  String get settingsBackupNoBackups => 'Nenhum backup disponível';
+
+  @override
+  String get settingsBackupFirstCreate => 'Crie seu primeiro backup manual';
+
+  @override
+  String get settingsBackupAutoTitle => 'Backup Automático';
+
+  @override
+  String get settingsBackupAutoDaily => 'Backup Diário Automático';
+
+  @override
+  String get settingsBackupAutoActive => 'Ativo';
+
+  @override
+  String get settingsBackupDownloadStart => 'Download iniciado...';
+
+  @override
+  String get settingsEdit => 'Editar';
+
+  @override
+  String get settingsNew => 'Novo';
+
+  @override
+  String get settingsCancel => 'Cancelar';
+
+  @override
+  String get settingsSave => 'Salvar';
+
+  @override
+  String get settingsFieldRequired => 'Campo obrigatório';
+
+  @override
+  String get settingsCreate => 'Criar';
+
+  @override
+  String get settingsUpdate => 'Atualizar';
+
+  @override
+  String get settingsSaving => 'Salvando...';
+
+  @override
+  String get settingsCredentials => 'Credenciais';
+
+  @override
+  String get settingsProfileUpdateFailed => 'Falha ao atualizar perfil';
+
+  @override
+  String get settingsProfileUpdateError => 'Erro ao atualizar perfil';
+
+  @override
+  String get settingsPasswordChangeFailed => 'Falha ao alterar senha';
+
+  @override
+  String get settingsPasswordChangeError => 'Erro ao alterar senha';
+
+  @override
+  String get settingsUsersDeleteFailed => 'Falha ao excluir usuário';
+
+  @override
+  String get settingsUsersSaveFailed => 'Falha ao salvar usuário';
+
+  @override
+  String get settingsUsersSaveError => 'Erro ao salvar usuário';
+
+  @override
+  String get settingsUsersNewPasswordHint => 'Nova Senha (deixe em branco para manter)';
+
+  @override
+  String get settingsUsersNA => 'N/A';
+
+  @override
+  String get settingsManagersDeleteFailed => 'Falha ao excluir gestor';
+
+  @override
+  String get settingsManagersSaveFailed => 'Falha ao salvar gestor';
+
+  @override
+  String get settingsManagersSaveError => 'Erro ao salvar gestor';
+
+  @override
+  String get settingsManagersSaveSuccess => 'Gestor salvo com sucesso';
+
+  @override
+  String get settingsCompanySaveFailed => 'Falha ao salvar configurações';
+
+  @override
+  String get settingsCompanyLoadError => 'Erro ao carregar configurações';
+
+  @override
+  String get settingsBackupCreateFailed => 'Falha ao criar backup';
+
+  @override
+  String get settingsBackupDeleteFailed => 'Falha ao excluir backup';
 }

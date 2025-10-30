@@ -1916,17 +1916,404 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weekLogs => 'Wochenlogs';
 
   @override
-  String get settingsLanguageAuto => 'Automatisch (System)';
+  String get settingsTabProfile => 'Profil';
 
   @override
-  String get settingsLanguagePt => 'Português (Portugiesisch)';
+  String get settingsTabPassword => 'Passwort';
 
   @override
-  String get settingsLanguageDe => 'Deutsch';
+  String get settingsTabUsers => 'Benutzer';
 
   @override
-  String get settingsLanguageEs => 'Español (Spanisch)';
+  String get settingsTabManagers => 'Manager';
 
   @override
-  String get settingsDarkMode => 'Dunkler Modus';
+  String get settingsTabCompany => 'Unternehmen';
+
+  @override
+  String get settingsTabBackup => 'Sicherung';
+
+  @override
+  String get settingsProfileTitle => 'Mein Profil';
+
+  @override
+  String get settingsProfileRole => 'Rolle';
+
+  @override
+  String get settingsProfileName => 'Name';
+
+  @override
+  String get settingsProfileUsername => 'Benutzername';
+
+  @override
+  String get settingsProfileNameRequired => 'Name ist erforderlich';
+
+  @override
+  String get settingsProfileUsernameRequired => 'Benutzername ist erforderlich';
+
+  @override
+  String get settingsProfileSaveButton => 'Profil speichern';
+
+  @override
+  String get settingsProfileSaving => 'Speichern...';
+
+  @override
+  String get settingsProfileSuccess => 'Profil erfolgreich aktualisiert';
+
+  @override
+  String get settingsProfileError => 'Fehler beim Aktualisieren des Profils';
+
+  @override
+  String get settingsPasswordTitle => 'Passwort ändern';
+
+  @override
+  String get settingsPasswordCurrent => 'Aktuelles Passwort';
+
+  @override
+  String get settingsPasswordNew => 'Neues Passwort';
+
+  @override
+  String get settingsPasswordConfirm => 'Neues Passwort bestätigen';
+
+  @override
+  String get settingsPasswordFieldRequired => 'Pflichtfeld';
+
+  @override
+  String get settingsPasswordMinLength => 'Das Passwort muss mindestens 6 Zeichen lang sein';
+
+  @override
+  String get settingsPasswordMismatch => 'Die Passwörter stimmen nicht überein';
+
+  @override
+  String get settingsPasswordChangeButton => 'Passwort ändern';
+
+  @override
+  String get settingsPasswordChanging => 'Ändern...';
+
+  @override
+  String get settingsPasswordSuccess => 'Passwort erfolgreich geändert';
+
+  @override
+  String get settingsPasswordError => 'Fehler beim Ändern des Passworts';
+
+  @override
+  String get settingsUsersConfirmDelete => 'Löschen bestätigen';
+
+  @override
+  String get settingsUsersConfirmMessage => 'Möchten Sie diesen Benutzer wirklich löschen?';
+
+  @override
+  String get settingsUsersCancel => 'Abbrechen';
+
+  @override
+  String get settingsUsersDelete => 'Löschen';
+
+  @override
+  String get settingsUsersDeleteSuccess => 'Benutzer erfolgreich gelöscht';
+
+  @override
+  String get settingsUsersDeleteError => 'Fehler beim Löschen des Benutzers';
+
+  @override
+  String get settingsUsersLoadError => 'Fehler beim Laden der Benutzer';
+
+  @override
+  String get settingsUsersEditTitle => 'Benutzer bearbeiten';
+
+  @override
+  String get settingsUsersNewTitle => 'Neuer Benutzer';
+
+  @override
+  String get settingsUsersName => 'Name';
+
+  @override
+  String get settingsUsersUsername => 'Benutzername';
+
+  @override
+  String get settingsUsersPassword => 'Passwort';
+
+  @override
+  String get settingsUsersRole => 'Rolle';
+
+  @override
+  String get settingsUsersRoleAdmin => 'Administrator';
+
+  @override
+  String get settingsUsersRoleTech => 'Techniker';
+
+  @override
+  String get settingsUsersNoUsers => 'Keine Benutzer gefunden';
+
+  @override
+  String get settingsManagersEdit => 'Bearbeiten';
+
+  @override
+  String get settingsManagersNew => 'Neuer Manager';
+
+  @override
+  String get settingsManagersDelete => 'Löschen';
+
+  @override
+  String get settingsManagersConfirmDelete => 'Löschen bestätigen';
+
+  @override
+  String get settingsManagersConfirmMessage => 'Möchten Sie diesen Manager wirklich löschen?';
+
+  @override
+  String get settingsManagersDeleteSuccess => 'Manager erfolgreich gelöscht';
+
+  @override
+  String get settingsManagersDeleteError => 'Fehler beim Löschen des Managers';
+
+  @override
+  String get settingsManagersLoadError => 'Fehler beim Laden der Manager';
+
+  @override
+  String get settingsManagersName => 'Firmenname';
+
+  @override
+  String get settingsManagersEmail => 'Rechnungs-E-Mail';
+
+  @override
+  String get settingsManagersPhone => 'Telefon';
+
+  @override
+  String get settingsManagersNIF => 'Steuernummer';
+
+  @override
+  String get settingsManagersAddress => 'Adresse';
+
+  @override
+  String get settingsManagersCity => 'Stadt';
+
+  @override
+  String get settingsManagersPostalCode => 'Postleitzahl';
+
+  @override
+  String get settingsManagersClientAccess => 'Kundenzugriff';
+
+  @override
+  String get settingsManagersNoClients => 'Keine Kunden verfügbar';
+
+  @override
+  String get settingsManagersNoManagers => 'Keine Manager gefunden';
+
+  @override
+  String get settingsCompanyTitle => 'Unternehmensdaten';
+
+  @override
+  String get settingsCompanyName => 'Name';
+
+  @override
+  String get settingsCompanyNIF => 'Steuernummer';
+
+  @override
+  String get settingsCompanyAddress => 'Adresse';
+
+  @override
+  String get settingsCompanyCity => 'Stadt';
+
+  @override
+  String get settingsCompanyPostalCode => 'Postleitzahl';
+
+  @override
+  String get settingsCompanyPhone => 'Telefon';
+
+  @override
+  String get settingsCompanyEmail => 'E-Mail';
+
+  @override
+  String get settingsCompanyVatRate => 'Standard-MwSt.-Satz';
+
+  @override
+  String get settingsCompanyBankData => 'Bankdaten';
+
+  @override
+  String get settingsCompanyBankName => 'Bank';
+
+  @override
+  String get settingsCompanyBankAccount => 'Konto';
+
+  @override
+  String get settingsCompanyIBAN => 'IBAN';
+
+  @override
+  String get settingsCompanySWIFT => 'SWIFT/BIC';
+
+  @override
+  String get settingsCompanyFiscalTitle => 'Steuerdaten';
+
+  @override
+  String get settingsCompanyFiscalReason => 'Art. 40 CIVA';
+
+  @override
+  String get settingsCompanyFiscalActive => 'Aktiv';
+
+  @override
+  String get settingsCompanyAtcudTitle => 'ATCUD-Einstellungen';
+
+  @override
+  String get settingsCompanyAtcudSeriesFT => 'Serie FT';
+
+  @override
+  String get settingsCompanyAtcudSeriesFR => 'Serie FR';
+
+  @override
+  String get settingsCompanyAtcudSeriesNC => 'Serie NC';
+
+  @override
+  String get settingsCompanyAtcudSeriesND => 'Serie ND';
+
+  @override
+  String get settingsCompanyAtcudValidationFT => 'Validierungscode FT';
+
+  @override
+  String get settingsCompanyAtcudValidationFR => 'Validierungscode FR';
+
+  @override
+  String get settingsCompanyAtcudValidationNC => 'Validierungscode NC';
+
+  @override
+  String get settingsCompanyAtcudValidationND => 'Validierungscode ND';
+
+  @override
+  String get settingsCompanySaveButton => 'Einstellungen speichern';
+
+  @override
+  String get settingsCompanySaving => 'Speichern...';
+
+  @override
+  String get settingsCompanySaveSuccess => 'Einstellungen erfolgreich gespeichert';
+
+  @override
+  String get settingsCompanySaveError => 'Fehler beim Speichern';
+
+  @override
+  String get settingsBackupTitle => 'Sicherung';
+
+  @override
+  String get settingsBackupManualTitle => 'Manuelle Sicherung erstellen';
+
+  @override
+  String get settingsBackupCreateButton => 'Erstellen';
+
+  @override
+  String get settingsBackupCreating => 'Erstellen...';
+
+  @override
+  String get settingsBackupCreateSuccess => 'Sicherung erfolgreich erstellt';
+
+  @override
+  String get settingsBackupSaveSuccess => 'Sicherung gespeichert in';
+
+  @override
+  String get settingsBackupCreateError => 'Fehler beim Erstellen der Sicherung';
+
+  @override
+  String get settingsBackupDownloadError => 'Fehler beim Herunterladen der Sicherung';
+
+  @override
+  String get settingsBackupLoadError => 'Fehler beim Laden der Sicherungen';
+
+  @override
+  String get settingsBackupDeleteError => 'Fehler beim Löschen der Sicherung';
+
+  @override
+  String get settingsBackupAvailable => 'Verfügbare Sicherungen';
+
+  @override
+  String get settingsBackupNoBackups => 'Keine Sicherungen verfügbar';
+
+  @override
+  String get settingsBackupFirstCreate => 'Erstellen Sie Ihre erste manuelle Sicherung';
+
+  @override
+  String get settingsBackupAutoTitle => 'Automatische Sicherung';
+
+  @override
+  String get settingsBackupAutoDaily => 'Tägliche automatische Sicherung';
+
+  @override
+  String get settingsBackupAutoActive => 'Aktiv';
+
+  @override
+  String get settingsBackupDownloadStart => 'Download gestartet...';
+
+  @override
+  String get settingsEdit => 'Bearbeiten';
+
+  @override
+  String get settingsNew => 'Neu';
+
+  @override
+  String get settingsCancel => 'Abbrechen';
+
+  @override
+  String get settingsSave => 'Speichern';
+
+  @override
+  String get settingsFieldRequired => 'Pflichtfeld';
+
+  @override
+  String get settingsCreate => 'Erstellen';
+
+  @override
+  String get settingsUpdate => 'Aktualisieren';
+
+  @override
+  String get settingsSaving => 'Speichern...';
+
+  @override
+  String get settingsCredentials => 'Anmeldedaten';
+
+  @override
+  String get settingsProfileUpdateFailed => 'Profil konnte nicht aktualisiert werden';
+
+  @override
+  String get settingsProfileUpdateError => 'Fehler beim Aktualisieren des Profils';
+
+  @override
+  String get settingsPasswordChangeFailed => 'Passwort konnte nicht geändert werden';
+
+  @override
+  String get settingsPasswordChangeError => 'Fehler beim Ändern des Passworts';
+
+  @override
+  String get settingsUsersDeleteFailed => 'Benutzer konnte nicht gelöscht werden';
+
+  @override
+  String get settingsUsersSaveFailed => 'Benutzer konnte nicht gespeichert werden';
+
+  @override
+  String get settingsUsersSaveError => 'Fehler beim Speichern des Benutzers';
+
+  @override
+  String get settingsUsersNewPasswordHint => 'Neues Passwort (leer lassen, um zu behalten)';
+
+  @override
+  String get settingsUsersNA => 'N/A';
+
+  @override
+  String get settingsManagersDeleteFailed => 'Manager konnte nicht gelöscht werden';
+
+  @override
+  String get settingsManagersSaveFailed => 'Manager konnte nicht gespeichert werden';
+
+  @override
+  String get settingsManagersSaveError => 'Fehler beim Speichern des Managers';
+
+  @override
+  String get settingsManagersSaveSuccess => 'Manager erfolgreich gespeichert';
+
+  @override
+  String get settingsCompanySaveFailed => 'Einstellungen konnten nicht gespeichert werden';
+
+  @override
+  String get settingsCompanyLoadError => 'Fehler beim Laden der Einstellungen';
+
+  @override
+  String get settingsBackupCreateFailed => 'Sicherung konnte nicht erstellt werden';
+
+  @override
+  String get settingsBackupDeleteFailed => 'Sicherung konnte nicht gelöscht werden';
 }

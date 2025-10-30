@@ -106,7 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                       value: 'pt_BR',
                       child: Row(
                         children: [
-                          const Text('🇧🇷', style: TextStyle(fontSize: 20)),
+                          Text('🇧🇷', style: TextStyle(fontSize: 20)),
                           const SizedBox(width: 8),
                           Text(l.settingsLanguagePt),
                         ],
@@ -116,7 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                       value: 'de_DE',
                       child: Row(
                         children: [
-                          const Text('🇩🇪', style: TextStyle(fontSize: 20)),
+                          Text('🇩🇪', style: TextStyle(fontSize: 20)),
                           const SizedBox(width: 8),
                           Text(l.settingsLanguageDe),
                         ],
@@ -126,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                       value: 'es_ES',
                       child: Row(
                         children: [
-                          const Text('🇪🇸', style: TextStyle(fontSize: 20)),
+                          Text('🇪🇸', style: TextStyle(fontSize: 20)),
                           const SizedBox(width: 8),
                           Text(l.settingsLanguageEs),
                         ],
@@ -154,13 +154,13 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             isScrollable: true,
             labelColor: Theme.of(context).colorScheme.primary,
             tabs: [
-              const Tab(icon: Icon(Icons.person), text: 'Perfil'),
-              const Tab(icon: Icon(Icons.lock), text: 'Senha'),
+              Tab(icon: Icon(Icons.person), text: l.settingsTabProfile),
+              Tab(icon: Icon(Icons.lock), text: l.settingsTabPassword),
               if (isAdmin) ...[
-                const Tab(icon: Icon(Icons.people), text: 'Usuários'),
-                const Tab(icon: Icon(Icons.account_box), text: 'Gestores'),
-                const Tab(icon: Icon(Icons.business), text: 'Empresa'),
-                const Tab(icon: Icon(Icons.backup), text: 'Backup'),
+                Tab(icon: Icon(Icons.people), text: l.settingsTabUsers),
+                Tab(icon: Icon(Icons.account_box), text: l.settingsTabManagers),
+                Tab(icon: Icon(Icons.business), text: l.settingsTabCompany),
+                Tab(icon: Icon(Icons.backup), text: l.settingsTabBackup),
               ],
             ],
           ),
@@ -227,14 +227,14 @@ class _ProfileTabState extends State<ProfileTab> {
       });
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar perfil');
+        throw Exception(l.settingsProfileUpdateFailed);
       }
 
       await authProvider.fetchCurrentUser();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Perfil atualizado com sucesso')),
+          SnackBar(content: Text(l.settingsProfileSuccess)),
         );
       }
     } catch (e) {
@@ -252,6 +252,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
 
@@ -270,8 +271,8 @@ class _ProfileTabState extends State<ProfileTab> {
                     children: [
                       const Icon(Icons.person, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Meu Perfil',
+                      Text(
+                        l.settingsProfileTitle,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -279,21 +280,21 @@ class _ProfileTabState extends State<ProfileTab> {
                   const SizedBox(height: 16),
                   ListTile(
                     leading: const Icon(Icons.badge),
-                    title: const Text('Função'),
-                    subtitle: Text(user?.role ?? 'N/A'),
+                    title: Text(l.settingsProfileRole),
+                    subtitle: Text(user?.role ?? l.settingsUsersNA),
                   ),
                   const Divider(),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome',
+                    decoration: InputDecoration(
+                      labelText: l.settingsProfileName,
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Nome é obrigatório';
+                        return l.settingsProfileNameRequired;
                       }
                       return null;
                     },
@@ -301,14 +302,14 @@ class _ProfileTabState extends State<ProfileTab> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _usernameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Usuário',
+                    decoration: InputDecoration(
+                      labelText: l.settingsProfileUsername,
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.account_circle),
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Usuário é obrigatório';
+                        return l.settingsProfileUsernameRequired;
                       }
                       return null;
                     },
@@ -317,7 +318,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   ElevatedButton.icon(
                     onPressed: _isSaving ? null : _saveProfile,
                     icon: const Icon(Icons.save),
-                    label: Text(_isSaving ? 'Salvando...' : 'Salvar Perfil'),
+                    label: Text(_isSaving ? l.settingsProfileSaving : l.settingsProfileSaveButton),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                       minimumSize: const Size(double.infinity, 50),
@@ -363,7 +364,7 @@ class _PasswordTabState extends State<PasswordTab> {
 
     if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('As senhas não conferem'), backgroundColor: Colors.red),
+        SnackBar(content: Text(l.settingsPasswordMismatch), backgroundColor: Colors.red),
       );
       return;
     }
@@ -377,7 +378,7 @@ class _PasswordTabState extends State<PasswordTab> {
       });
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao alterar senha');
+        throw Exception(l.settingsPasswordChangeFailed);
       }
 
       if (mounted) {
@@ -386,7 +387,7 @@ class _PasswordTabState extends State<PasswordTab> {
         _confirmPasswordController.clear();
         
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Senha alterada com sucesso')),
+          SnackBar(content: Text(l.settingsPasswordSuccess)),
         );
       }
     } catch (e) {
@@ -404,6 +405,7 @@ class _PasswordTabState extends State<PasswordTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Form(
       key: _formKey,
       child: ListView(
@@ -419,8 +421,8 @@ class _PasswordTabState extends State<PasswordTab> {
                     children: [
                       const Icon(Icons.lock, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Alterar Senha',
+                      Text(
+                        l.settingsPasswordTitle,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -430,7 +432,7 @@ class _PasswordTabState extends State<PasswordTab> {
                     controller: _currentPasswordController,
                     obscureText: !_showCurrentPassword,
                     decoration: InputDecoration(
-                      labelText: 'Senha Atual',
+                      labelText: l.settingsPasswordCurrent,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(_showCurrentPassword ? Icons.visibility_off : Icons.visibility),
@@ -439,7 +441,7 @@ class _PasswordTabState extends State<PasswordTab> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Campo obrigatório';
+                        return l.settingsPasswordFieldRequired;
                       }
                       return null;
                     },
@@ -449,7 +451,7 @@ class _PasswordTabState extends State<PasswordTab> {
                     controller: _newPasswordController,
                     obscureText: !_showNewPassword,
                     decoration: InputDecoration(
-                      labelText: 'Nova Senha',
+                      labelText: l.settingsPasswordNew,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(_showNewPassword ? Icons.visibility_off : Icons.visibility),
@@ -458,10 +460,10 @@ class _PasswordTabState extends State<PasswordTab> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Campo obrigatório';
+                        return l.settingsPasswordFieldRequired;
                       }
                       if (value.length < 6) {
-                        return 'A senha deve ter no mínimo 6 caracteres';
+                        return l.settingsPasswordMinLength;
                       }
                       return null;
                     },
@@ -471,7 +473,7 @@ class _PasswordTabState extends State<PasswordTab> {
                     controller: _confirmPasswordController,
                     obscureText: !_showConfirmPassword,
                     decoration: InputDecoration(
-                      labelText: 'Confirmar Nova Senha',
+                      labelText: l.settingsPasswordConfirm,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(_showConfirmPassword ? Icons.visibility_off : Icons.visibility),
@@ -480,7 +482,7 @@ class _PasswordTabState extends State<PasswordTab> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Campo obrigatório';
+                        return l.settingsPasswordFieldRequired;
                       }
                       return null;
                     },
@@ -489,7 +491,7 @@ class _PasswordTabState extends State<PasswordTab> {
                   ElevatedButton.icon(
                     onPressed: _isSaving ? null : _changePassword,
                     icon: const Icon(Icons.check),
-                    label: Text(_isSaving ? 'Alterando...' : 'Alterar Senha'),
+                    label: Text(_isSaving ? l.settingsPasswordChanging : l.settingsPasswordTitle),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.all(16),
                       minimumSize: const Size(double.infinity, 50),
@@ -576,17 +578,17 @@ class _UsersTabState extends State<UsersTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar Exclusão'),
-        content: const Text('Tem certeza que deseja excluir este usuário?'),
+        title: Text(l.settingsUsersConfirmDelete),
+        content: Text(l.settingsUsersConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l.settingsUsersCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(l.settingsUsersDelete),
           ),
         ],
       ),
@@ -598,12 +600,12 @@ class _UsersTabState extends State<UsersTab> {
       final response = await ApiService.delete('/api/users/$userId');
       
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Falha ao excluir usuário');
+        throw Exception(l.settingsUsersDeleteFailed);
       }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Usuário excluído com sucesso')),
+          SnackBar(content: Text(l.settingsUsersDeleteSuccess)),
         );
         _loadUsers();
       }
@@ -627,23 +629,23 @@ class _UsersTabState extends State<UsersTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: Text(isEdit ? 'Editar Usuário' : 'Novo Usuário'),
+          title: Text(isEdit ? l.settingsUsersEditTitle : l.settingsUsersNewTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nome',
+                  decoration: InputDecoration(
+                    labelText: l.settingsProfileName,
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: usernameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Usuário',
+                  decoration: InputDecoration(
+                    labelText: l.settingsProfileUsername,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -652,20 +654,20 @@ class _UsersTabState extends State<UsersTab> {
                   controller: passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
-                    labelText: isEdit ? 'Nova Senha (deixe em branco para manter)' : 'Senha',
+                    labelText: isEdit ? l.settingsUsersNewPasswordHint : l.settingsTabPassword,
                     border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   value: selectedRole,
-                  decoration: const InputDecoration(
-                    labelText: 'Função',
+                  decoration: InputDecoration(
+                    labelText: l.settingsProfileRole,
                     border: OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'administrator', child: Text('Administrador')),
-                    DropdownMenuItem(value: 'technician', child: Text('Técnico')),
+                    DropdownMenuItem(value: 'administrator', child: Text(l.settingsUsersRoleAdmin)),
+                    DropdownMenuItem(value: 'technician', child: Text(l.settingsUsersRoleTech)),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -679,7 +681,7 @@ class _UsersTabState extends State<UsersTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(l.settingsUsersCancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -699,7 +701,7 @@ class _UsersTabState extends State<UsersTab> {
                       : await ApiService.post('/api/users', data);
                   
                   if (response.statusCode != 200 && response.statusCode != 201) {
-                    throw Exception('Falha ao salvar usuário');
+                    throw Exception(l.settingsUsersSaveFailed);
                   }
 
                   if (context.mounted) {
@@ -717,7 +719,7 @@ class _UsersTabState extends State<UsersTab> {
                   }
                 }
               },
-              child: Text(isEdit ? 'Atualizar' : 'Criar'),
+              child: Text(isEdit ? l.settingsUpdate : l.settingsBackupCreateButton),
             ),
           ],
         ),
@@ -727,21 +729,22 @@ class _UsersTabState extends State<UsersTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Text(
-                'Usuários',
+              Text(
+                l.settingsTabUsers,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: () => _showUserForm(),
                 icon: const Icon(Icons.add, size: 20),
-                label: const Text('Novo'),
+                label: Text('Novo'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
@@ -753,7 +756,7 @@ class _UsersTabState extends State<UsersTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _users.isEmpty
-                  ? const Center(child: Text('Nenhum usuário encontrado'))
+                  ? const Center(child: Text(l.settingsUsersNoUsers))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: _users.length,
@@ -898,17 +901,17 @@ class _ManagersTabState extends State<ManagersTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar Exclusão'),
-        content: const Text('Tem certeza que deseja excluir este gestor?'),
+        title: Text(l.settingsUsersConfirmDelete),
+        content: Text(l.settingsManagersConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l.settingsUsersCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Excluir'),
+            child: Text(l.settingsUsersDelete),
           ),
         ],
       ),
@@ -920,12 +923,12 @@ class _ManagersTabState extends State<ManagersTab> {
       final response = await ApiService.delete('/api/users/$managerId');
       
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Falha ao excluir gestor');
+        throw Exception(l.settingsManagersDeleteFailed);
       }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gestor excluído com sucesso')),
+          SnackBar(content: Text(l.settingsManagersDeleteSuccess)),
         );
         _loadManagers();
       }
@@ -972,7 +975,7 @@ class _ManagersTabState extends State<ManagersTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(isEdit ? 'Editar Gestor' : 'Novo Gestor'),
+          title: Text(isEdit ? 'Editar Gestor' : l.settingsManagersNew),
           content: SizedBox(
             width: double.maxFinite,
             child: SingleChildScrollView(
@@ -980,11 +983,11 @@ class _ManagersTabState extends State<ManagersTab> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Credenciais', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(l.settingsCredentials, style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: nameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Nome *',
                       border: OutlineInputBorder(),
                     ),
@@ -992,7 +995,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: usernameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Usuário *',
                       border: OutlineInputBorder(),
                     ),
@@ -1009,11 +1012,11 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 12),
-                  const Text('Dados Fiscais', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(l.settingsCompanyFiscalTitle, style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: fiscalNameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Razão Social / Nome Fiscal *',
                       border: OutlineInputBorder(),
                     ),
@@ -1021,7 +1024,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: nifController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'NIF / VAT *',
                       border: OutlineInputBorder(),
                     ),
@@ -1029,7 +1032,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: fiscalAddressController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Morada Fiscal *',
                       border: OutlineInputBorder(),
                     ),
@@ -1040,7 +1043,7 @@ class _ManagersTabState extends State<ManagersTab> {
                       Expanded(
                         child: TextField(
                           controller: postalCodeController,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Código Postal *',
                             border: OutlineInputBorder(),
                           ),
@@ -1050,7 +1053,7 @@ class _ManagersTabState extends State<ManagersTab> {
                       Expanded(
                         child: TextField(
                           controller: cityController,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Cidade *',
                             border: OutlineInputBorder(),
                           ),
@@ -1061,7 +1064,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: countryController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'País *',
                       border: OutlineInputBorder(),
                     ),
@@ -1069,7 +1072,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: phoneController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Telefone *',
                       border: OutlineInputBorder(),
                     ),
@@ -1077,7 +1080,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: invoiceEmailController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Email para Faturas *',
                       border: OutlineInputBorder(),
                     ),
@@ -1086,7 +1089,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 12),
-                  const Text('Acesso aos Clientes', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(l.settingsManagersClientAccess, style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
@@ -1096,7 +1099,7 @@ class _ManagersTabState extends State<ManagersTab> {
                     padding: const EdgeInsets.all(8),
                     constraints: const BoxConstraints(maxHeight: 200),
                     child: _clients.isEmpty
-                        ? const Center(child: Text('Nenhum cliente disponível'))
+                        ? const Center(child: Text(l.settingsManagersNoClients))
                         : ListView.builder(
                             shrinkWrap: true,
                             itemCount: _clients.length,
@@ -1109,7 +1112,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
                                 value: isSelected,
-                                title: Text('${client['name']} - ${client['location'] ?? 'N/A'}', 
+                                title: Text('${client['name']} - ${client['location'] ?? l.settingsUsersNA}', 
                                   style: const TextStyle(fontSize: 14)),
                                 onChanged: (checked) {
                                   setDialogState(() {
@@ -1131,7 +1134,7 @@ class _ManagersTabState extends State<ManagersTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(l.settingsUsersCancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -1160,7 +1163,7 @@ class _ManagersTabState extends State<ManagersTab> {
                       : await ApiService.post('/api/users', data);
                   
                   if (response.statusCode != 200 && response.statusCode != 201) {
-                    throw Exception('Falha ao salvar gestor');
+                    throw Exception(l.settingsManagersSaveFailed);
                   }
 
                   if (context.mounted) {
@@ -1178,7 +1181,7 @@ class _ManagersTabState extends State<ManagersTab> {
                   }
                 }
               },
-              child: Text(isEdit ? 'Atualizar' : 'Criar'),
+              child: Text(isEdit ? l.settingsUpdate : l.settingsBackupCreateButton),
             ),
           ],
         ),
@@ -1188,21 +1191,22 @@ class _ManagersTabState extends State<ManagersTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Text(
-                'Gestores',
+              Text(
+                l.settingsTabManagers,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: () => _showManagerForm(),
                 icon: const Icon(Icons.add, size: 20),
-                label: const Text('Novo Gestor'),
+                label: Text(l.settingsManagersNew),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
@@ -1214,7 +1218,7 @@ class _ManagersTabState extends State<ManagersTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _managers.isEmpty
-                  ? const Center(child: Text('Nenhum gestor encontrado'))
+                  ? const Center(child: Text(l.settingsManagersNoManagers))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: _managers.length,
@@ -1236,16 +1240,16 @@ class _ManagersTabState extends State<ManagersTab> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('NIF: ${manager['nif'] ?? 'N/A'}'),
-                                    Text('Razão Social: ${manager['fiscalName'] ?? 'N/A'}'),
-                                    Text('Morada: ${manager['fiscalAddress'] ?? 'N/A'}'),
-                                    Text('Cidade: ${manager['city'] ?? 'N/A'}'),
-                                    Text('Email Faturas: ${manager['invoiceEmail'] ?? 'N/A'}'),
-                                    Text('Telefone: ${manager['phone'] ?? 'N/A'}'),
+                                    Text('NIF: ${manager['nif'] ?? l.settingsUsersNA}'),
+                                    Text('Razão Social: ${manager['fiscalName'] ?? l.settingsUsersNA}'),
+                                    Text('Morada: ${manager['fiscalAddress'] ?? l.settingsUsersNA}'),
+                                    Text('Cidade: ${manager['city'] ?? l.settingsUsersNA}'),
+                                    Text('Email Faturas: ${manager['invoiceEmail'] ?? l.settingsUsersNA}'),
+                                    Text('Telefone: ${manager['phone'] ?? l.settingsUsersNA}'),
                                     
                                     if (clientAccess.isNotEmpty) ...[
                                       const SizedBox(height: 12),
-                                      const Text('Acesso aos clientes:', 
+                                      Text('Acesso aos clientes:', 
                                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 4),
                                       Wrap(
@@ -1257,7 +1261,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                             orElse: () => {'name': 'Cliente #$clientId'},
                                           );
                                           return Chip(
-                                            label: Text(client['name'] ?? 'N/A',
+                                            label: Text(client['name'] ?? l.settingsUsersNA,
                                               style: const TextStyle(fontSize: 11)),
                                             visualDensity: VisualDensity.compact,
                                             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1288,7 +1292,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                               children: [
                                                 Icon(Icons.edit, size: 18, color: Colors.blue),
                                                 SizedBox(width: 4),
-                                                Text('Editar', style: TextStyle(color: Colors.blue)),
+                                                Text(l.settingsManagersEdit, style: TextStyle(color: Colors.blue)),
                                               ],
                                             ),
                                           ),
@@ -1311,7 +1315,7 @@ class _ManagersTabState extends State<ManagersTab> {
                                               children: [
                                                 Icon(Icons.delete, size: 18, color: Colors.red),
                                                 SizedBox(width: 4),
-                                                Text('Excluir', style: TextStyle(color: Colors.red)),
+                                                Text(l.settingsUsersDelete, style: TextStyle(color: Colors.red)),
                                               ],
                                             ),
                                           ),
@@ -1422,7 +1426,7 @@ class _CompanyTabState extends State<CompanyTab> {
           _websiteController.text = responseData['website'] ?? '';
           _invoicePrefixController.text = responseData['invoicePrefix'] ?? '';
           _defaultVatRateController.text = (responseData['defaultVatRate'] ?? 0).toString();
-          _vatExemptionReasonController.text = responseData['vatExemptionReason'] ?? 'Art.º 40º do CIVA';
+          _vatExemptionReasonController.text = responseData['vatExemptionReason'] ?? l.settingsCompanyFiscalReason;
           _atcudValidationCodeFTController.text = responseData['atcudValidationCodeFT'] ?? '';
           _atcudSeriesFTController.text = responseData['atcudSeriesFT'] ?? 'GSA-FT2025';
           _atcudValidationCodeFRController.text = responseData['atcudValidationCodeFR'] ?? '';
@@ -1477,12 +1481,12 @@ class _CompanyTabState extends State<CompanyTab> {
       final response = await ApiService.post('/api/company-settings', data);
       
       if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception('Falha ao salvar configurações');
+        throw Exception(l.settingsCompanySaveFailed);
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Configurações salvas com sucesso')),
+          SnackBar(content: Text(l.settingsCompanySaveSuccess)),
         );
         _loadCompanySettings();
       }
@@ -1501,6 +1505,7 @@ class _CompanyTabState extends State<CompanyTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -1520,8 +1525,8 @@ class _CompanyTabState extends State<CompanyTab> {
                     children: [
                       const Icon(Icons.business, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Dados da Empresa',
+                      Text(
+                        l.settingsCompanyTitle,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1529,13 +1534,13 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _companyNameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Nome da Empresa (Razão Social) *',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
+                        return l.settingsPasswordFieldRequired;
                       }
                       return null;
                     },
@@ -1543,7 +1548,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _tradeNameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Nome Comercial',
                       border: OutlineInputBorder(),
                     ),
@@ -1551,13 +1556,13 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _nifController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'NIF *',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Campo obrigatório';
+                        return l.settingsPasswordFieldRequired;
                       }
                       return null;
                     },
@@ -1565,7 +1570,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _addressController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Morada Fiscal',
                       border: OutlineInputBorder(),
                     ),
@@ -1577,8 +1582,8 @@ class _CompanyTabState extends State<CompanyTab> {
                       Expanded(
                         child: TextFormField(
                           controller: _postalCodeController,
-                          decoration: const InputDecoration(
-                            labelText: 'Código Postal',
+                          decoration: InputDecoration(
+                            labelText: l.settingsManagersPostalCode,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1587,8 +1592,8 @@ class _CompanyTabState extends State<CompanyTab> {
                       Expanded(
                         child: TextFormField(
                           controller: _cityController,
-                          decoration: const InputDecoration(
-                            labelText: 'Cidade',
+                          decoration: InputDecoration(
+                            labelText: l.settingsManagersCity,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1598,7 +1603,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _countryController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'País',
                       border: OutlineInputBorder(),
                     ),
@@ -1606,7 +1611,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _emailController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Email',
                       border: OutlineInputBorder(),
                     ),
@@ -1615,8 +1620,8 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _phoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'Telefone',
+                    decoration: InputDecoration(
+                      labelText: l.settingsManagersPhone,
                       border: OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.phone,
@@ -1624,7 +1629,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _websiteController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Website',
                       border: OutlineInputBorder(),
                     ),
@@ -1645,7 +1650,7 @@ class _CompanyTabState extends State<CompanyTab> {
                     children: [
                       const Icon(Icons.receipt_long, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Configurações Fiscais',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
@@ -1654,7 +1659,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _invoicePrefixController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Prefixo da Fatura',
                       border: OutlineInputBorder(),
                     ),
@@ -1662,7 +1667,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _defaultVatRateController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Taxa de IVA Padrão (%)',
                       border: OutlineInputBorder(),
                     ),
@@ -1671,7 +1676,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _vatExemptionReasonController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Motivo de Isenção de IVA',
                       border: OutlineInputBorder(),
                     ),
@@ -1692,93 +1697,93 @@ class _CompanyTabState extends State<CompanyTab> {
                     children: [
                       const Icon(Icons.verified_user, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Configurações ATCUD',
+                      Text(
+                        l.settingsCompanyAtcudTitle,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Fatura (FT)',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _atcudValidationCodeFTController,
-                    decoration: const InputDecoration(
-                      labelText: 'Código de Validação FT',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudValidationFT,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _atcudSeriesFTController,
-                    decoration: const InputDecoration(
-                      labelText: 'Série FT',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudSeriesFT,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Fatura Recibo (FR)',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _atcudValidationCodeFRController,
-                    decoration: const InputDecoration(
-                      labelText: 'Código de Validação FR',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudValidationFR,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _atcudSeriesFRController,
-                    decoration: const InputDecoration(
-                      labelText: 'Série FR',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudSeriesFR,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Nota de Crédito (NC)',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _atcudValidationCodeNCController,
-                    decoration: const InputDecoration(
-                      labelText: 'Código de Validação NC',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudValidationNC,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _atcudSeriesNCController,
-                    decoration: const InputDecoration(
-                      labelText: 'Série NC',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudSeriesNC,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Nota de Débito (ND)',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _atcudValidationCodeNDController,
-                    decoration: const InputDecoration(
-                      labelText: 'Código de Validação ND',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudValidationND,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _atcudSeriesNDController,
-                    decoration: const InputDecoration(
-                      labelText: 'Série ND',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyAtcudSeriesND,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1797,8 +1802,8 @@ class _CompanyTabState extends State<CompanyTab> {
                     children: [
                       const Icon(Icons.account_balance, size: 20),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Dados Bancários',
+                      Text(
+                        l.settingsCompanyBankData,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1806,7 +1811,7 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _bankNameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Nome do Banco',
                       border: OutlineInputBorder(),
                     ),
@@ -1814,8 +1819,8 @@ class _CompanyTabState extends State<CompanyTab> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _ibanController,
-                    decoration: const InputDecoration(
-                      labelText: 'IBAN',
+                    decoration: InputDecoration(
+                      labelText: l.settingsCompanyIBAN,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1827,7 +1832,7 @@ class _CompanyTabState extends State<CompanyTab> {
           ElevatedButton.icon(
             onPressed: _isSaving ? null : _saveSettings,
             icon: const Icon(Icons.save),
-            label: Text(_isSaving ? 'Salvando...' : 'Salvar Configurações'),
+            label: Text(_isSaving ? l.settingsProfileSaving : l.settingsCompanySaveButton),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.all(16),
               minimumSize: const Size(double.infinity, 50),
@@ -1887,12 +1892,12 @@ class _BackupTabState extends State<BackupTab> {
       final response = await ApiService.post('/api/backups', {});
       
       if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception('Falha ao criar backup');
+        throw Exception(l.settingsBackupCreateFailed);
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Backup criado com sucesso')),
+          SnackBar(content: Text(l.settingsBackupCreateSuccess)),
         );
         _loadBackups();
       }
@@ -1910,7 +1915,7 @@ class _BackupTabState extends State<BackupTab> {
   Future<void> _downloadBackup(String filename) async {
     try {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Download iniciado...')),
+        SnackBar(content: Text(l.settingsBackupDownloadStart)),
       );
 
       // Get backup file from API
@@ -1959,6 +1964,7 @@ class _BackupTabState extends State<BackupTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -1972,8 +1978,8 @@ class _BackupTabState extends State<BackupTab> {
                   children: [
                     const Icon(Icons.backup, size: 20),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Backup Automático',
+                    Text(
+                      l.settingsBackupAutoTitle,
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -1985,7 +1991,7 @@ class _BackupTabState extends State<BackupTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Backup Diário Automático', style: TextStyle(fontWeight: FontWeight.w500)),
+                          Text(l.settingsBackupAutoDaily, style: TextStyle(fontWeight: FontWeight.w500)),
                           const SizedBox(height: 4),
                           Text(
                             'Próximo backup: 23:00',
@@ -2001,8 +2007,8 @@ class _BackupTabState extends State<BackupTab> {
                         border: Border.all(color: Colors.green),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
-                        'Ativo',
+                      child: Text(
+                        l.settingsCompanyFiscalActive,
                         style: TextStyle(color: Colors.green, fontSize: 12),
                       ),
                     ),
@@ -2012,7 +2018,7 @@ class _BackupTabState extends State<BackupTab> {
                 ElevatedButton.icon(
                   onPressed: _isCreating ? null : _createBackup,
                   icon: const Icon(Icons.add),
-                  label: Text(_isCreating ? 'Criando...' : 'Criar Backup Manual'),
+                  label: Text(_isCreating ? l.settingsBackupCreating : l.settingsBackupManualTitle),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.all(16),
                     minimumSize: const Size(double.infinity, 50),
@@ -2029,8 +2035,8 @@ class _BackupTabState extends State<BackupTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Backups Disponíveis',
+                Text(
+                  l.settingsBackupAvailable,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -2044,10 +2050,10 @@ class _BackupTabState extends State<BackupTab> {
                         children: [
                           Icon(Icons.backup, size: 48, color: Colors.grey[400]),
                           const SizedBox(height: 16),
-                          const Text('Nenhum backup disponível'),
+                          Text(l.settingsBackupNoBackups),
                           const SizedBox(height: 8),
                           Text(
-                            'Crie seu primeiro backup manual',
+                            l.settingsBackupFirstCreate,
                             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                           ),
                         ],

@@ -3881,35 +3881,809 @@ abstract class AppLocalizations {
   /// **'Logs da Semana'**
   String get weekLogs;
 
-  /// No description provided for @settingsLanguageAuto.
+  /// No description provided for @settingsTabProfile.
   ///
   /// In pt, this message translates to:
-  /// **'Automático (Sistema)'**
-  String get settingsLanguageAuto;
+  /// **'Perfil'**
+  String get settingsTabProfile;
 
-  /// No description provided for @settingsLanguagePt.
+  /// No description provided for @settingsTabPassword.
   ///
   /// In pt, this message translates to:
-  /// **'Português'**
-  String get settingsLanguagePt;
+  /// **'Senha'**
+  String get settingsTabPassword;
 
-  /// No description provided for @settingsLanguageDe.
+  /// No description provided for @settingsTabUsers.
   ///
   /// In pt, this message translates to:
-  /// **'Deutsch (Alemão)'**
-  String get settingsLanguageDe;
+  /// **'Usuários'**
+  String get settingsTabUsers;
 
-  /// No description provided for @settingsLanguageEs.
+  /// No description provided for @settingsTabManagers.
   ///
   /// In pt, this message translates to:
-  /// **'Español (Espanhol)'**
-  String get settingsLanguageEs;
+  /// **'Gestores'**
+  String get settingsTabManagers;
 
-  /// No description provided for @settingsDarkMode.
+  /// No description provided for @settingsTabCompany.
   ///
   /// In pt, this message translates to:
-  /// **'Modo Escuro'**
-  String get settingsDarkMode;
+  /// **'Empresa'**
+  String get settingsTabCompany;
+
+  /// No description provided for @settingsTabBackup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup'**
+  String get settingsTabBackup;
+
+  /// No description provided for @settingsProfileTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu Perfil'**
+  String get settingsProfileTitle;
+
+  /// No description provided for @settingsProfileRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Função'**
+  String get settingsProfileRole;
+
+  /// No description provided for @settingsProfileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get settingsProfileName;
+
+  /// No description provided for @settingsProfileUsername.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário'**
+  String get settingsProfileUsername;
+
+  /// No description provided for @settingsProfileNameRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome é obrigatório'**
+  String get settingsProfileNameRequired;
+
+  /// No description provided for @settingsProfileUsernameRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário é obrigatório'**
+  String get settingsProfileUsernameRequired;
+
+  /// No description provided for @settingsProfileSaveButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar Perfil'**
+  String get settingsProfileSaveButton;
+
+  /// No description provided for @settingsProfileSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando...'**
+  String get settingsProfileSaving;
+
+  /// No description provided for @settingsProfileSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil atualizado com sucesso'**
+  String get settingsProfileSuccess;
+
+  /// No description provided for @settingsProfileError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar perfil'**
+  String get settingsProfileError;
+
+  /// No description provided for @settingsPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar Senha'**
+  String get settingsPasswordTitle;
+
+  /// No description provided for @settingsPasswordCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha Atual'**
+  String get settingsPasswordCurrent;
+
+  /// No description provided for @settingsPasswordNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova Senha'**
+  String get settingsPasswordNew;
+
+  /// No description provided for @settingsPasswordConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Nova Senha'**
+  String get settingsPasswordConfirm;
+
+  /// No description provided for @settingsPasswordFieldRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Campo obrigatório'**
+  String get settingsPasswordFieldRequired;
+
+  /// No description provided for @settingsPasswordMinLength.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha deve ter no mínimo 6 caracteres'**
+  String get settingsPasswordMinLength;
+
+  /// No description provided for @settingsPasswordMismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'As senhas não conferem'**
+  String get settingsPasswordMismatch;
+
+  /// No description provided for @settingsPasswordChangeButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar Senha'**
+  String get settingsPasswordChangeButton;
+
+  /// No description provided for @settingsPasswordChanging.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterando...'**
+  String get settingsPasswordChanging;
+
+  /// No description provided for @settingsPasswordSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha alterada com sucesso'**
+  String get settingsPasswordSuccess;
+
+  /// No description provided for @settingsPasswordError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao alterar senha'**
+  String get settingsPasswordError;
+
+  /// No description provided for @settingsUsersConfirmDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Exclusão'**
+  String get settingsUsersConfirmDelete;
+
+  /// No description provided for @settingsUsersConfirmMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza que deseja excluir este usuário?'**
+  String get settingsUsersConfirmMessage;
+
+  /// No description provided for @settingsUsersCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get settingsUsersCancel;
+
+  /// No description provided for @settingsUsersDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get settingsUsersDelete;
+
+  /// No description provided for @settingsUsersDeleteSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário excluído com sucesso'**
+  String get settingsUsersDeleteSuccess;
+
+  /// No description provided for @settingsUsersDeleteError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao excluir usuário'**
+  String get settingsUsersDeleteError;
+
+  /// No description provided for @settingsUsersLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar usuários'**
+  String get settingsUsersLoadError;
+
+  /// No description provided for @settingsUsersEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar Usuário'**
+  String get settingsUsersEditTitle;
+
+  /// No description provided for @settingsUsersNewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo Usuário'**
+  String get settingsUsersNewTitle;
+
+  /// No description provided for @settingsUsersName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get settingsUsersName;
+
+  /// No description provided for @settingsUsersUsername.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário'**
+  String get settingsUsersUsername;
+
+  /// No description provided for @settingsUsersPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha'**
+  String get settingsUsersPassword;
+
+  /// No description provided for @settingsUsersRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Função'**
+  String get settingsUsersRole;
+
+  /// No description provided for @settingsUsersRoleAdmin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Administrador'**
+  String get settingsUsersRoleAdmin;
+
+  /// No description provided for @settingsUsersRoleTech.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico'**
+  String get settingsUsersRoleTech;
+
+  /// No description provided for @settingsUsersNoUsers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum usuário encontrado'**
+  String get settingsUsersNoUsers;
+
+  /// No description provided for @settingsManagersEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get settingsManagersEdit;
+
+  /// No description provided for @settingsManagersNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo Gestor'**
+  String get settingsManagersNew;
+
+  /// No description provided for @settingsManagersDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get settingsManagersDelete;
+
+  /// No description provided for @settingsManagersConfirmDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Exclusão'**
+  String get settingsManagersConfirmDelete;
+
+  /// No description provided for @settingsManagersConfirmMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza que deseja excluir este gestor?'**
+  String get settingsManagersConfirmMessage;
+
+  /// No description provided for @settingsManagersDeleteSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestor excluído com sucesso'**
+  String get settingsManagersDeleteSuccess;
+
+  /// No description provided for @settingsManagersDeleteError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao excluir gestor'**
+  String get settingsManagersDeleteError;
+
+  /// No description provided for @settingsManagersLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar gestores'**
+  String get settingsManagersLoadError;
+
+  /// No description provided for @settingsManagersName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Razão Social'**
+  String get settingsManagersName;
+
+  /// No description provided for @settingsManagersEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email Faturas'**
+  String get settingsManagersEmail;
+
+  /// No description provided for @settingsManagersPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone'**
+  String get settingsManagersPhone;
+
+  /// No description provided for @settingsManagersNIF.
+  ///
+  /// In pt, this message translates to:
+  /// **'NIF'**
+  String get settingsManagersNIF;
+
+  /// No description provided for @settingsManagersAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morada'**
+  String get settingsManagersAddress;
+
+  /// No description provided for @settingsManagersCity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cidade'**
+  String get settingsManagersCity;
+
+  /// No description provided for @settingsManagersPostalCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código Postal'**
+  String get settingsManagersPostalCode;
+
+  /// No description provided for @settingsManagersClientAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso aos Clientes'**
+  String get settingsManagersClientAccess;
+
+  /// No description provided for @settingsManagersNoClients.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum cliente disponível'**
+  String get settingsManagersNoClients;
+
+  /// No description provided for @settingsManagersNoManagers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum gestor encontrado'**
+  String get settingsManagersNoManagers;
+
+  /// No description provided for @settingsCompanyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados da Empresa'**
+  String get settingsCompanyTitle;
+
+  /// No description provided for @settingsCompanyName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get settingsCompanyName;
+
+  /// No description provided for @settingsCompanyNIF.
+  ///
+  /// In pt, this message translates to:
+  /// **'NIF'**
+  String get settingsCompanyNIF;
+
+  /// No description provided for @settingsCompanyAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morada'**
+  String get settingsCompanyAddress;
+
+  /// No description provided for @settingsCompanyCity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cidade'**
+  String get settingsCompanyCity;
+
+  /// No description provided for @settingsCompanyPostalCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código Postal'**
+  String get settingsCompanyPostalCode;
+
+  /// No description provided for @settingsCompanyPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone'**
+  String get settingsCompanyPhone;
+
+  /// No description provided for @settingsCompanyEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email'**
+  String get settingsCompanyEmail;
+
+  /// No description provided for @settingsCompanyVatRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa de IVA Padrão'**
+  String get settingsCompanyVatRate;
+
+  /// No description provided for @settingsCompanyBankData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados Bancários'**
+  String get settingsCompanyBankData;
+
+  /// No description provided for @settingsCompanyBankName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Banco'**
+  String get settingsCompanyBankName;
+
+  /// No description provided for @settingsCompanyBankAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get settingsCompanyBankAccount;
+
+  /// No description provided for @settingsCompanyIBAN.
+  ///
+  /// In pt, this message translates to:
+  /// **'IBAN'**
+  String get settingsCompanyIBAN;
+
+  /// No description provided for @settingsCompanySWIFT.
+  ///
+  /// In pt, this message translates to:
+  /// **'SWIFT/BIC'**
+  String get settingsCompanySWIFT;
+
+  /// No description provided for @settingsCompanyFiscalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados Fiscais'**
+  String get settingsCompanyFiscalTitle;
+
+  /// No description provided for @settingsCompanyFiscalReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Art.º 40º do CIVA'**
+  String get settingsCompanyFiscalReason;
+
+  /// No description provided for @settingsCompanyFiscalActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo'**
+  String get settingsCompanyFiscalActive;
+
+  /// No description provided for @settingsCompanyAtcudTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações ATCUD'**
+  String get settingsCompanyAtcudTitle;
+
+  /// No description provided for @settingsCompanyAtcudSeriesFT.
+  ///
+  /// In pt, this message translates to:
+  /// **'Série FT'**
+  String get settingsCompanyAtcudSeriesFT;
+
+  /// No description provided for @settingsCompanyAtcudSeriesFR.
+  ///
+  /// In pt, this message translates to:
+  /// **'Série FR'**
+  String get settingsCompanyAtcudSeriesFR;
+
+  /// No description provided for @settingsCompanyAtcudSeriesNC.
+  ///
+  /// In pt, this message translates to:
+  /// **'Série NC'**
+  String get settingsCompanyAtcudSeriesNC;
+
+  /// No description provided for @settingsCompanyAtcudSeriesND.
+  ///
+  /// In pt, this message translates to:
+  /// **'Série ND'**
+  String get settingsCompanyAtcudSeriesND;
+
+  /// No description provided for @settingsCompanyAtcudValidationFT.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de Validação FT'**
+  String get settingsCompanyAtcudValidationFT;
+
+  /// No description provided for @settingsCompanyAtcudValidationFR.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de Validação FR'**
+  String get settingsCompanyAtcudValidationFR;
+
+  /// No description provided for @settingsCompanyAtcudValidationNC.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de Validação NC'**
+  String get settingsCompanyAtcudValidationNC;
+
+  /// No description provided for @settingsCompanyAtcudValidationND.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de Validação ND'**
+  String get settingsCompanyAtcudValidationND;
+
+  /// No description provided for @settingsCompanySaveButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar Configurações'**
+  String get settingsCompanySaveButton;
+
+  /// No description provided for @settingsCompanySaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando...'**
+  String get settingsCompanySaving;
+
+  /// No description provided for @settingsCompanySaveSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações salvas com sucesso'**
+  String get settingsCompanySaveSuccess;
+
+  /// No description provided for @settingsCompanySaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao salvar'**
+  String get settingsCompanySaveError;
+
+  /// No description provided for @settingsBackupTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup'**
+  String get settingsBackupTitle;
+
+  /// No description provided for @settingsBackupManualTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Backup Manual'**
+  String get settingsBackupManualTitle;
+
+  /// No description provided for @settingsBackupCreateButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get settingsBackupCreateButton;
+
+  /// No description provided for @settingsBackupCreating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criando...'**
+  String get settingsBackupCreating;
+
+  /// No description provided for @settingsBackupCreateSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup criado com sucesso'**
+  String get settingsBackupCreateSuccess;
+
+  /// No description provided for @settingsBackupSaveSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup salvo em'**
+  String get settingsBackupSaveSuccess;
+
+  /// No description provided for @settingsBackupCreateError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao criar backup'**
+  String get settingsBackupCreateError;
+
+  /// No description provided for @settingsBackupDownloadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao baixar backup'**
+  String get settingsBackupDownloadError;
+
+  /// No description provided for @settingsBackupLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar backups'**
+  String get settingsBackupLoadError;
+
+  /// No description provided for @settingsBackupDeleteError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao excluir backup'**
+  String get settingsBackupDeleteError;
+
+  /// No description provided for @settingsBackupAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backups Disponíveis'**
+  String get settingsBackupAvailable;
+
+  /// No description provided for @settingsBackupNoBackups.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum backup disponível'**
+  String get settingsBackupNoBackups;
+
+  /// No description provided for @settingsBackupFirstCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie seu primeiro backup manual'**
+  String get settingsBackupFirstCreate;
+
+  /// No description provided for @settingsBackupAutoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup Automático'**
+  String get settingsBackupAutoTitle;
+
+  /// No description provided for @settingsBackupAutoDaily.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup Diário Automático'**
+  String get settingsBackupAutoDaily;
+
+  /// No description provided for @settingsBackupAutoActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo'**
+  String get settingsBackupAutoActive;
+
+  /// No description provided for @settingsBackupDownloadStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Download iniciado...'**
+  String get settingsBackupDownloadStart;
+
+  /// No description provided for @settingsEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get settingsEdit;
+
+  /// No description provided for @settingsNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo'**
+  String get settingsNew;
+
+  /// No description provided for @settingsCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get settingsCancel;
+
+  /// No description provided for @settingsSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get settingsSave;
+
+  /// No description provided for @settingsFieldRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Campo obrigatório'**
+  String get settingsFieldRequired;
+
+  /// No description provided for @settingsCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get settingsCreate;
+
+  /// No description provided for @settingsUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get settingsUpdate;
+
+  /// No description provided for @settingsSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvando...'**
+  String get settingsSaving;
+
+  /// No description provided for @settingsCredentials.
+  ///
+  /// In pt, this message translates to:
+  /// **'Credenciais'**
+  String get settingsCredentials;
+
+  /// No description provided for @settingsProfileUpdateFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao atualizar perfil'**
+  String get settingsProfileUpdateFailed;
+
+  /// No description provided for @settingsProfileUpdateError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar perfil'**
+  String get settingsProfileUpdateError;
+
+  /// No description provided for @settingsPasswordChangeFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao alterar senha'**
+  String get settingsPasswordChangeFailed;
+
+  /// No description provided for @settingsPasswordChangeError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao alterar senha'**
+  String get settingsPasswordChangeError;
+
+  /// No description provided for @settingsUsersDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao excluir usuário'**
+  String get settingsUsersDeleteFailed;
+
+  /// No description provided for @settingsUsersSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao salvar usuário'**
+  String get settingsUsersSaveFailed;
+
+  /// No description provided for @settingsUsersSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao salvar usuário'**
+  String get settingsUsersSaveError;
+
+  /// No description provided for @settingsUsersNewPasswordHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova Senha (deixe em branco para manter)'**
+  String get settingsUsersNewPasswordHint;
+
+  /// No description provided for @settingsUsersNA.
+  ///
+  /// In pt, this message translates to:
+  /// **'N/A'**
+  String get settingsUsersNA;
+
+  /// No description provided for @settingsManagersDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao excluir gestor'**
+  String get settingsManagersDeleteFailed;
+
+  /// No description provided for @settingsManagersSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao salvar gestor'**
+  String get settingsManagersSaveFailed;
+
+  /// No description provided for @settingsManagersSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao salvar gestor'**
+  String get settingsManagersSaveError;
+
+  /// No description provided for @settingsManagersSaveSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestor salvo com sucesso'**
+  String get settingsManagersSaveSuccess;
+
+  /// No description provided for @settingsCompanySaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao salvar configurações'**
+  String get settingsCompanySaveFailed;
+
+  /// No description provided for @settingsCompanyLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar configurações'**
+  String get settingsCompanyLoadError;
+
+  /// No description provided for @settingsBackupCreateFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao criar backup'**
+  String get settingsBackupCreateFailed;
+
+  /// No description provided for @settingsBackupDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao excluir backup'**
+  String get settingsBackupDeleteFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

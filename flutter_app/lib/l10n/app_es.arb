@@ -503,5 +503,64 @@
   "dashboardWeekdayThuShort": "Jue",
   "dashboardWeekdayFriShort": "Vie",
   "dashboardWeekdaySatShort": "Sáb",
-  "dashboardStatusPendingApproval": "Esperando"
+  "dashboardStatusPendingApproval": "Esperando",
+  "showValues": "Mostrar Valores",
+  "hideValues": "Ocultar Valores",
+  "refresh": "Actualizar",
+  "noData": "Sin datos",
+  "roleNotRecognized": "Rol no reconocido",
+  "serverTemporarilyUnavailable": "Servidor temporalmente no disponible",
+  "hiddenValue": "•••",
+  "dashboardLoadError": "Error al cargar: {error}",
+  "@dashboardLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTotalOrders": "Total de Órdenes",
+  "dashboardCompletedOrders": "Órdenes Completadas",
+  "dashboardCompletionRate": "{rate} completadas",
+  "@dashboardCompletionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAdminAvgTicket": "Ticket Promedio",
+  "dashboardAdminRevenuePeriod7d": "Últimos 7 días",
+  "dashboardAdminRevenuePeriod15d": "Últimos 15 días",
+  "dashboardAdminRevenuePeriod30d": "Últimos 30 días",
+  "dashboardServiceDistributionSubtitle": "Por tipo de servicio",
+  "dashboardStatusDistributionSubtitle": "Por estado",
+  "dashboardTechnicianGreeting": "¡Hola, {name}!",
+  "@dashboardTechnicianGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTechnicianActivitiesToday": "Sus actividades hoy",
+  "dashboardTechnicianSummary": "{orders} citas hoy • {value} completados esta semana",
+  "@dashboardTechnicianSummary": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTechnicianMyServices": "Mis Servicios",
+  "dashboardTechnicianMyRevenue": "Mis Ingresos",
+  "dashboardTechnicianThisWeek": "Esta Semana",
+  "dashboardTechnicianThisWeekCompleted": "completados",
+  "dashboardTechnicianUpcoming": "Próximos",
+  "dashboardTechnicianUpcomingTomorrow": "Mañana",
+  "dashboardManagerInProgress": "En Progreso",
+  "dashboardManagerServiceTypes": "Tipos de Servicio"
 }

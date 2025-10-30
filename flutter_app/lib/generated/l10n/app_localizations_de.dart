@@ -293,971 +293,984 @@ class AppLocalizationsDe extends AppLocalizations {
   String get roleManager => 'Manager';
 
   @override
-  String get showValues => 'Mostrar valores';
+  String get budgetScreenTitle => 'Angebote';
 
   @override
-  String get hideValues => 'Ocultar valores';
+  String get budgetNewBudget => 'Neues Angebot';
 
   @override
-  String get refresh => 'Atualizar';
+  String get budgetViewDetails => 'Details anzeigen';
 
   @override
-  String get noData => 'Nenhum dado disponível';
+  String get budgetDownloadPdf => 'PDF herunterladen';
 
   @override
-  String get noRevenueData => 'Sem dados de receita';
+  String get budgetGeneratingPdf => 'PDF wird generiert...';
 
   @override
-  String get roleNotRecognized => 'Role não reconhecido';
+  String get budgetPdfSuccess => 'PDF erfolgreich generiert!';
 
   @override
-  String get serverTemporarilyUnavailable => 'Servidor temporariamente indisponível';
+  String get budgetPdfError => 'Fehler beim Generieren der PDF';
 
   @override
-  String dashboardLoadError(String error) {
-    return 'Erro ao carregar dados: $error';
+  String get budgetNoBudgets => 'Keine Angebote';
+
+  @override
+  String get budgetNoBudgetsFiltered => 'Keine Angebote mit den angewendeten Filtern gefunden';
+
+  @override
+  String get budgetClientNotFound => 'Kunde nicht gefunden';
+
+  @override
+  String get budgetChassisLabel => 'Fahrgestellnummer';
+
+  @override
+  String get budgetCreatedLabel => 'Erstellt';
+
+  @override
+  String budgetPageInfo(int page, int total, int count) {
+    return 'Seite $page von $total ($count Einträge)';
   }
 
   @override
-  String get hiddenValue => '•••••';
+  String get budgetAddTitle => 'Neues Angebot';
 
   @override
-  String get dashboardTotalOrders => 'Total de Ordens';
+  String get budgetAddDate => 'Datum';
 
   @override
-  String get dashboardCompletedOrders => 'Concluídas';
+  String get budgetAddClient => 'Kunde';
 
   @override
-  String dashboardCompletionRate(int percentage) {
-    return '$percentage% de conclusão';
+  String get budgetAddVehicle => 'Fahrzeug';
+
+  @override
+  String get budgetAddPlate => 'Kennzeichen';
+
+  @override
+  String get budgetAddChassis => 'Fahrgestellnummer';
+
+  @override
+  String get budgetAddRequired => 'Erforderlich';
+
+  @override
+  String get budgetAddVehicleHint => 'z.B.: BMW X5 2020';
+
+  @override
+  String get budgetAddDamageTitle => 'Fahrzeugschäden';
+
+  @override
+  String get budgetAddMaterialsTitle => 'Spezialmaterialien:';
+
+  @override
+  String get budgetAddMaterialAluminum => '(A) = Aluminium (+25%)';
+
+  @override
+  String get budgetAddMaterialGlue => '(K) = Kleber (+30%)';
+
+  @override
+  String get budgetAddMaterialPaint => '(P) = Lackierung';
+
+  @override
+  String budgetAddImagesTitle(int count) {
+    return 'Angebotsbilder ($count/30)';
   }
 
   @override
-  String get dashboardAdminTotalRevenue => 'Receita Total';
+  String get budgetAddNoImages => 'Keine Bilder hinzugefügt';
 
   @override
-  String get dashboardAdminAvgTicket => 'Ticket Médio';
+  String get budgetAddMaxImages => 'Maximal 30 Bilder';
 
   @override
-  String get dashboardAdminRevenueChart => 'Evolução da Receita';
+  String get budgetAddTotalsTitle => 'Berechnete Summen';
 
   @override
-  String get dashboardAdminRevenueChartSubtitle => 'Análise temporal';
+  String get budgetAddTotalAw => 'Gesamt AW:';
 
   @override
-  String get dashboardAdminRevenuePeriod7d => '7d';
+  String get budgetAddTotalCost => 'Gesamtkosten (€):';
 
   @override
-  String get dashboardAdminRevenuePeriod15d => '15d';
+  String get budgetAddSaveButton => 'Angebot speichern';
 
   @override
-  String get dashboardAdminRevenuePeriod30d => '30d';
+  String get budgetAddSelectClient => 'Wählen Sie einen Kunden';
 
   @override
-  String get dashboardServiceDistribution => 'Distribuição de Serviços';
+  String get budgetAddPlateOrChassis => 'Kennzeichen ODER Fahrgestellnummer ausfüllen';
 
   @override
-  String get dashboardServiceDistributionSubtitle => 'Por tipo de serviço';
+  String get budgetAddSuccess => 'Angebot erfolgreich erstellt';
 
   @override
-  String get dashboardStatusDistribution => 'Distribuição por Status';
+  String get budgetAddError => 'Fehler beim Erstellen des Angebots';
 
   @override
-  String get dashboardStatusDistributionSubtitle => 'Status das ordens';
+  String get budgetAddVehicleImage => 'Fahrzeugbild';
 
   @override
-  String get dashboardStatusPendingApproval => 'Pend. Aprovação';
+  String get budgetAddLoadingClients => 'Kunden werden geladen...';
 
   @override
-  String dashboardTechnicianGreeting(String name) {
-    return 'Olá, $name!';
+  String get budgetAddErrorLoadingClients => 'Fehler beim Laden der Kunden';
+
+  @override
+  String get budgetAddErrorSelectingImage => 'Fehler beim Auswählen des Bildes';
+
+  @override
+  String get budgetAddErrorCapturingPhoto => 'Fehler beim Aufnehmen des Fotos';
+
+  @override
+  String get budgetDetailsTitle => 'Kostenvoranschlag Details';
+
+  @override
+  String get budgetDetailsShare => 'Teilen';
+
+  @override
+  String get budgetDetailsEdit => 'Bearbeiten';
+
+  @override
+  String get budgetDetailsDelete => 'Löschen';
+
+  @override
+  String get budgetDetailsConfirmDelete => 'Löschen bestätigen';
+
+  @override
+  String get budgetDetailsConfirmDeleteMessage => 'Sind Sie sicher, dass Sie dieses Angebot löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get budgetDetailsDeleteSuccess => 'Kostenvoranschlag erfolgreich gelöscht';
+
+  @override
+  String get budgetDetailsDeleteError => 'Fehler beim Löschen';
+
+  @override
+  String get budgetDetailsStatusUpdated => 'Status erfolgreich aktualisiert';
+
+  @override
+  String get budgetDetailsStatusError => 'Fehler beim Aktualisieren des Status';
+
+  @override
+  String get budgetDetailsChangeStatus => 'Status ändern';
+
+  @override
+  String get budgetDetailsCurrentStatus => 'Aktueller Status';
+
+  @override
+  String get budgetDetailsChangeButton => 'Ändern';
+
+  @override
+  String get budgetDetailsVehicleInfo => 'Fahrzeuginformationen';
+
+  @override
+  String get budgetDetailsValues => 'Werte';
+
+  @override
+  String get budgetDetailsTotalValue => 'Gesamtwert';
+
+  @override
+  String get budgetDetailsTotalAw => 'Gesamt AW';
+
+  @override
+  String get budgetDetailsClientInfo => 'Kunde';
+
+  @override
+  String get budgetDetailsPublicLink => 'Öffentlicher Link';
+
+  @override
+  String get budgetDetailsPublicLinkDescription => 'Teilen Sie diesen Link zur Ansicht ohne Anmeldung. Der Link zeigt keine finanziellen Werte an.';
+
+  @override
+  String get budgetDetailsWhatIsShared => '✅ Was geteilt wird:';
+
+  @override
+  String get budgetDetailsWhatIsNotShared => '❌ Was NICHT geteilt wird:';
+
+  @override
+  String get budgetDetailsSharedItems => '• Kunden- und Fahrzeuginformationen\n• Schadensraster mit Fotos\n• Angebotsbilder\n• Angebotsstatus';
+
+  @override
+  String get budgetDetailsNotSharedItems => '• Gesamtwerte\n• AW (Arbeitswert)\n• Finanzinformationen';
+
+  @override
+  String get budgetDetailsClose => 'Schließen';
+
+  @override
+  String get budgetDetailsCopy => 'Kopieren';
+
+  @override
+  String get budgetDetailsLinkCopied => 'Link kopiert!';
+
+  @override
+  String get budgetDetailsNotFound => 'Angebot nicht gefunden';
+
+  @override
+  String get budgetDetailsErrorLoading => 'Fehler beim Laden der Daten';
+
+  @override
+  String get budgetDetailsGenerateLinkError => 'Fehler beim Generieren des Links';
+
+  @override
+  String get budgetFilterSearchHint => 'Suchen nach Kunde, Fahrzeug, Kennzeichen, Fahrgestellnummer...';
+
+  @override
+  String get budgetFilterStatus => 'Status';
+
+  @override
+  String get budgetFilterAllStatuses => 'Alle Status';
+
+  @override
+  String get budgetFilterClient => 'Kunde';
+
+  @override
+  String get budgetFilterAllClients => 'Alle Kunden';
+
+  @override
+  String get budgetFilterPeriod => 'Zeitraum';
+
+  @override
+  String get budgetFilterFrom => 'Von';
+
+  @override
+  String get budgetFilterTo => 'Bis';
+
+  @override
+  String get budgetFilterValue => 'Wert (€)';
+
+  @override
+  String get budgetFilterMinimum => 'Minimum';
+
+  @override
+  String get budgetFilterMaximum => 'Maximum';
+
+  @override
+  String get budgetFilterClearFilters => 'Filter löschen';
+
+  @override
+  String get budgetStatusDraft => 'Entwurf';
+
+  @override
+  String get budgetStatusSent => 'Gesendet';
+
+  @override
+  String get budgetStatusApproved => 'Genehmigt';
+
+  @override
+  String get budgetStatusRejected => 'Abgelehnt';
+
+  @override
+  String get budgetPartFrontFenderLeft => 'Kotflügel vorne links';
+
+  @override
+  String get budgetPartHood => 'Motorhaube';
+
+  @override
+  String get budgetPartFrontFenderRight => 'Kotflügel vorne rechts';
+
+  @override
+  String get budgetPartPillarLeft => 'Säule links';
+
+  @override
+  String get budgetPartRoof => 'Dach';
+
+  @override
+  String get budgetPartPillarRight => 'Säule rechts';
+
+  @override
+  String get budgetPartFrontDoorLeft => 'Vordertür links';
+
+  @override
+  String get budgetPartFrontDoorRight => 'Vordertür rechts';
+
+  @override
+  String get budgetPartRearDoorLeft => 'Hintertür links';
+
+  @override
+  String get budgetPartTrunkUpper => 'Kofferraumdeckel oben';
+
+  @override
+  String get budgetPartRearDoorRight => 'Hintertür rechts';
+
+  @override
+  String get budgetPartSideLeft => 'Seitenwand links';
+
+  @override
+  String get budgetPartTrunkLower => 'Kofferraumdeckel unten';
+
+  @override
+  String get budgetPartSideRight => 'Seitenwand rechts';
+
+  @override
+  String get budgetAddLoadClientsError => 'Fehler beim Laden der Kunden';
+
+  @override
+  String get budgetAddSelectImageError => 'Fehler beim Auswählen des Bildes';
+
+  @override
+  String get budgetAddTakePhotoError => 'Fehler beim Aufnehmen des Fotos';
+
+  @override
+  String get budgetAddSelectImagesError => 'Fehler beim Auswählen der Bilder';
+
+  @override
+  String get budgetAddClientFallback => 'Kunde';
+
+  @override
+  String get budgetDetailsDeleteConfirmTitle => 'Löschen bestätigen';
+
+  @override
+  String get budgetDetailsDeleteConfirmMessage => 'Möchten Sie diesen Kostenvoranschlag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get budgetDetailsDeleteFailed => 'Fehler beim Löschen des Kostenvoranschlags';
+
+  @override
+  String get budgetDetailsStatusUpdateFailed => 'Fehler beim Aktualisieren des Status';
+
+  @override
+  String get budgetDetailsStatusUpdateSuccess => 'Status erfolgreich aktualisiert';
+
+  @override
+  String get budgetDetailsStatusUpdateError => 'Fehler beim Aktualisieren des Status';
+
+  @override
+  String get budgetDetailsChangeStatusTitle => 'Status ändern';
+
+  @override
+  String get budgetDetailsLinkGenerateFailed => 'Fehler beim Generieren des öffentlichen Links';
+
+  @override
+  String get budgetDetailsLinkGenerateError => 'Fehler beim Generieren des Links';
+
+  @override
+  String get budgetDetailsLinkTitle => 'Öffentlicher Link';
+
+  @override
+  String get budgetDetailsLinkDescription => 'Teilen Sie diesen Link zur Ansicht ohne Anmeldung. Der Link zeigt keine finanziellen Werte an.';
+
+  @override
+  String get budgetDetailsLinkSharedTitle => '✅ Was geteilt wird:';
+
+  @override
+  String get budgetDetailsLinkSharedItems => '• Kunden- und Fahrzeuginformationen\n• Schadensraster mit Fotos\n• Kostenvoranschlagsbilder\n• Kostenvoranschlagsstatus';
+
+  @override
+  String get budgetDetailsLinkNotSharedTitle => '❌ Was NICHT geteilt wird:';
+
+  @override
+  String get budgetDetailsLinkNotSharedItems => '• Gesamtbeträge\n• AW (Arbeitswert)\n• Finanzielle Informationen';
+
+  @override
+  String get budgetDetailsLinkShareSubject => 'Kostenvoranschlag';
+
+  @override
+  String get budgetDetailsTryAgain => 'Erneut versuchen';
+
+  @override
+  String get budgetDetailsChangeStatusButton => 'Ändern';
+
+  @override
+  String get budgetDetailsVehicleInfoTitle => 'Fahrzeuginformationen';
+
+  @override
+  String get budgetDetailsVehicle => 'Fahrzeug';
+
+  @override
+  String get budgetDetailsPlate => 'Kennzeichen';
+
+  @override
+  String get budgetDetailsChassis => 'Fahrgestellnummer';
+
+  @override
+  String get budgetDetailsDate => 'Datum';
+
+  @override
+  String get budgetDetailsValuesTitle => 'Werte';
+
+  @override
+  String get budgetDetailsClientTitle => 'Kunde';
+
+  @override
+  String get budgetDetailsClientName => 'Name';
+
+  @override
+  String budgetDetailsImagesTitle(int count) {
+    return 'Bilder ($count)';
   }
 
   @override
-  String get dashboardTechnicianActivitiesToday => 'Suas atividades hoje';
+  String get budgetDetailsDamageTitle => 'Fahrzeugschäden';
 
   @override
-  String dashboardTechnicianSummary(int schedules, int completed) {
-    return '$schedules agendamentos • $completed concluídos esta semana';
+  String get budgetDetailsLegendTitle => 'Legende:';
+
+  @override
+  String get budgetDetailsLegendMaterials => 'Materialien: (A) Aluminium (+25%), (K) Kleber (+30%), (P) Lackierung';
+
+  @override
+  String get budgetEditTitle => 'Kostenvoranschlag bearbeiten';
+
+  @override
+  String get budgetEditPlateOrChassis => 'Füllen Sie mindestens das Kennzeichen oder die Fahrgestellnummer aus';
+
+  @override
+  String get budgetEditUpdateFailed => 'Fehler beim Aktualisieren des Kostenvoranschlags';
+
+  @override
+  String get budgetEditUpdateSuccess => 'Kostenvoranschlag erfolgreich aktualisiert';
+
+  @override
+  String get budgetEditUpdateError => 'Fehler beim Speichern';
+
+  @override
+  String get budgetEditVehicle => 'Fahrzeug';
+
+  @override
+  String get budgetEditRequired => 'Pflichtfeld';
+
+  @override
+  String get budgetEditPlate => 'Kennzeichen';
+
+  @override
+  String get budgetEditChassis => 'Fahrgestellnummer';
+
+  @override
+  String get budgetEditTotalValue => 'Gesamtwert (€)';
+
+  @override
+  String get budgetEditTotalAw => 'Gesamt AW';
+
+  @override
+  String get budgetEditSaveButton => 'Änderungen speichern';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get share => 'Teilen';
+
+  @override
+  String get clientsNewClient => 'Neuer Kunde';
+
+  @override
+  String get clientsEditClient => 'Kunde bearbeiten';
+
+  @override
+  String get clientsName => 'Name';
+
+  @override
+  String get clientsPleaseEnterName => 'Bitte Namen eingeben';
+
+  @override
+  String get clientsLocation => 'Standort';
+
+  @override
+  String get clientsPleaseEnterLocation => 'Bitte Standort eingeben';
+
+  @override
+  String get clientsCreatedSuccess => 'Kunde erfolgreich erstellt';
+
+  @override
+  String get clientsUpdatedSuccess => 'Kunde erfolgreich aktualisiert';
+
+  @override
+  String get clientsDeleteClient => 'Kunde löschen';
+
+  @override
+  String get clientsConfirmDelete => 'Möchten Sie wirklich löschen';
+
+  @override
+  String get clientsDeletedSuccess => 'Kunde erfolgreich gelöscht';
+
+  @override
+  String get clientsSearchPlaceholder => 'Nach Name, Standort suchen...';
+
+  @override
+  String get clientsNoClientsFound => 'Keine Kunden gefunden';
+
+  @override
+  String get clientsNoClientsRegistered => 'Keine Kunden registriert';
+
+  @override
+  String get clientsAddFirstClient => 'Ersten Kunden hinzufügen';
+
+  @override
+  String get clientsClientSince => 'Kunde seit';
+
+  @override
+  String get clientDetailsTitle => 'Kundendetails';
+
+  @override
+  String get clientDetailsErrorLoading => 'Fehler beim Laden der Daten';
+
+  @override
+  String get clientDetailsTryAgain => 'Erneut versuchen';
+
+  @override
+  String get clientDetailsNotFound => 'Kunde nicht gefunden';
+
+  @override
+  String get clientDetailsClientSince => 'Kunde seit';
+
+  @override
+  String get clientDetailsTotalOrders => 'Gesamtaufträge';
+
+  @override
+  String get clientDetailsTotalRevenue => 'Gesamtumsatz';
+
+  @override
+  String get clientDetailsCompletedOrders => 'Abgeschlossen';
+
+  @override
+  String get clientDetailsPendingOrders => 'Ausstehend';
+
+  @override
+  String get clientDetailsServiceHistory => 'Servicehistorie';
+
+  @override
+  String get clientDetailsNoServices => 'Keine Services gefunden';
+
+  @override
+  String get clientDetailsBaseValue => 'Basiswert';
+
+  @override
+  String get clientDetailsTechnician => 'Techniker';
+
+  @override
+  String get clientDetailsChassis => 'Fahrgestellnummer';
+
+  @override
+  String get clientDetailsAdminValue => 'Verwaltungswert';
+
+  @override
+  String get soStatusInProgress => 'In Bearbeitung';
+
+  @override
+  String get soStatusCompleted => 'Abgeschlossen';
+
+  @override
+  String get soStatusPendingApproval => 'Wartet auf Genehmigung';
+
+  @override
+  String get soStatusApproved => 'Genehmigt';
+
+  @override
+  String get soStatusInvoiced => 'In Rechnung gestellt';
+
+  @override
+  String get soStatusPaid => 'Bezahlt';
+
+  @override
+  String get soStatusAll => 'Alle';
+
+  @override
+  String get soTypeAmassado => 'Delle';
+
+  @override
+  String get soTypeGranizo => 'Hagel';
+
+  @override
+  String get soTypeOutros => 'Andere';
+
+  @override
+  String get soPartLeftMudguard => 'Linker Kotflügel';
+
+  @override
+  String get soPartHood => 'Motorhaube';
+
+  @override
+  String get soPartRightMudguard => 'Rechter Kotflügel';
+
+  @override
+  String get soPartLeftColumn => 'Linke Säule';
+
+  @override
+  String get soPartRoof => 'Dach';
+
+  @override
+  String get soPartRightColumn => 'Rechte Säule';
+
+  @override
+  String get soPartLeftFrontDoor => 'Linke Vordertür';
+
+  @override
+  String get soPartRightFrontDoor => 'Rechte Vordertür';
+
+  @override
+  String get soPartLeftRearDoor => 'Linke Hintertür';
+
+  @override
+  String get soPartUpperTrunk => 'Oberer Kofferraumdeckel';
+
+  @override
+  String get soPartRightRearDoor => 'Rechte Hintertür';
+
+  @override
+  String get soPartLeftSide => 'Linke Seite';
+
+  @override
+  String get soPartLowerTrunk => 'Unterer Kofferraumdeckel';
+
+  @override
+  String get soPartRightSide => 'Rechte Seite';
+
+  @override
+  String get soNoOrdersFilters => 'Keine Aufträge mit den angewendeten Filtern gefunden';
+
+  @override
+  String get soNoOrders => 'Keine Serviceaufträge';
+
+  @override
+  String get soClientNotFound => 'Kunde nicht gefunden';
+
+  @override
+  String get soBaseValue => 'Basis';
+
+  @override
+  String get soSearchPlaceholder => 'Suchen (Kennzeichen, Fahrgestellnummer, Kunde, Fahrzeug)...';
+
+  @override
+  String get soFilters => 'Filter';
+
+  @override
+  String get soClearFilters => 'Filter löschen';
+
+  @override
+  String get soAdvancedFilters => 'Erweiterte Filter';
+
+  @override
+  String get soFilterStatus => 'Status';
+
+  @override
+  String get soFilterClient => 'Kunde';
+
+  @override
+  String get soFilterTechnician => 'Techniker';
+
+  @override
+  String get soFilterServiceType => 'Servicetyp';
+
+  @override
+  String get soFilterDateFrom => 'Datum Von';
+
+  @override
+  String get soFilterDateTo => 'Datum Bis';
+
+  @override
+  String get soFilterValueMin => 'Mindestwert (€)';
+
+  @override
+  String get soFilterValueMax => 'Höchstwert (€)';
+
+  @override
+  String get soSorting => 'Sortierung';
+
+  @override
+  String get soSortDate => 'Datum';
+
+  @override
+  String get soSortClient => 'Kunde';
+
+  @override
+  String get soSortTechnician => 'Techniker';
+
+  @override
+  String get soSortStatus => 'Status';
+
+  @override
+  String get soSortValue => 'Wert';
+
+  @override
+  String get soSortVehicle => 'Fahrzeug';
+
+  @override
+  String get soNewOrder => 'Neuer Serviceauftrag';
+
+  @override
+  String get soClientLabel => 'Kunde *';
+
+  @override
+  String get soVehicleLabel => 'Fahrzeug *';
+
+  @override
+  String get soVehicleHint => 'Z.B.: BMW X5 2020';
+
+  @override
+  String get soPlateLabel => 'Kennzeichen';
+
+  @override
+  String get soPlateHint => 'AA-00-BB';
+
+  @override
+  String get soChassisLabel => 'Fahrgestellnummer';
+
+  @override
+  String get soChassisHint => 'VIN';
+
+  @override
+  String get soDateLabel => 'Datum';
+
+  @override
+  String get soServiceTypeLabel => 'Servicetyp *';
+
+  @override
+  String get soWorkedPartsLabel => 'Bearbeitete Teile *';
+
+  @override
+  String get soPartsSelect => 'Teile auswählen...';
+
+  @override
+  String get soPartsSelected => 'Teile ausgewählt';
+
+  @override
+  String get soPartsDialogTitle => 'Bearbeitete Teile auswählen';
+
+  @override
+  String get soPartsConfirm => 'Bestätigen';
+
+  @override
+  String get soAwCountLabel => 'AW (Hagel)';
+
+  @override
+  String get soAwCountHint => 'Anzahl AW';
+
+  @override
+  String get soAwHelperText => 'Der Preis wird automatisch berechnet: Adm = AW × 3,5 | Techniker = (Adm - 27%) × 40%';
+
+  @override
+  String get soTechnicianLabel => 'Verantwortlicher Techniker *';
+
+  @override
+  String get soCurrentUserSuffix => '(Sie)';
+
+  @override
+  String get soServiceValueLabel => 'Servicewert (€) *';
+
+  @override
+  String get soServiceValueHint => '0,00';
+
+  @override
+  String get soAdminValueLabel => 'Admin-Wert (€)';
+
+  @override
+  String get soNotesLabel => 'Anmerkungen';
+
+  @override
+  String get soNotesHint => 'Zusätzliche Notizen zu diesem Serviceauftrag';
+
+  @override
+  String get soImagesLabel => 'Bilder';
+
+  @override
+  String soImagesCount(Object count) {
+    return 'Bilder ($count/15) *';
   }
 
   @override
-  String get dashboardTechnicianMyServices => 'Meus Serviços';
+  String get soTakePhoto => 'Foto aufnehmen';
 
   @override
-  String get dashboardTechnicianMyRevenue => 'Minha Receita';
+  String get soGallery => 'Galerie';
 
   @override
-  String get dashboardTechnicianThisWeek => 'Esta Semana';
+  String get soNoImages => 'Keine Bilder hinzugefügt';
 
   @override
-  String get dashboardTechnicianThisWeekCompleted => 'Concluídos';
+  String get soCreateButton => 'Serviceauftrag erstellen';
 
   @override
-  String get dashboardTechnicianUpcoming => 'Próximos';
+  String get soCreatingButton => 'Wird erstellt...';
 
   @override
-  String get dashboardTechnicianUpcomingTomorrow => 'Amanhã';
+  String get soSelectClient => 'Bitte wählen Sie einen Kunden aus';
 
   @override
-  String get dashboardTechnicianTodaySchedules => 'Agendamentos de Hoje';
+  String get soFillRequired => 'Füllen Sie die Pflichtfelder aus';
 
   @override
-  String get dashboardTechnicianWeeklySchedule => 'Minha Agenda Semanal';
+  String get soFillPlateOrChassis => 'Kennzeichen oder Fahrgestellnummer ausfüllen';
 
   @override
-  String get dashboardTechnicianNoSchedules => 'Nenhum agendamento esta semana';
+  String get soSelectParts => 'Wählen Sie die bearbeiteten Teile aus';
 
   @override
-  String get dashboardTechnicianClientFallback => 'Cliente';
+  String get soAddImage => 'Fügen Sie mindestens ein Bild hinzu';
 
   @override
-  String get dashboardTechnicianLocationFallback => 'Local';
+  String get soInvalidServiceValue => 'Bitte geben Sie einen gültigen Servicewert ein (Zahl größer oder gleich 0)';
 
   @override
-  String get dashboardTechnicianServiceFallback => 'Serviço';
+  String get soInvalidAdminValue => 'Bitte geben Sie einen gültigen Admin-Wert ein (Zahl größer oder gleich 0)';
 
   @override
-  String get dashboardTechnicianClientUndefined => 'Cliente não definido';
+  String get soMaxImages => 'Maximal 15 Bilder';
 
   @override
-  String get dashboardManagerInProgress => 'Em Andamento';
+  String get soErrorSelectImages => 'Fehler beim Auswählen der Bilder';
 
   @override
-  String get dashboardManagerServiceTypes => 'Tipos de Serviço';
+  String get soErrorCapturePhoto => 'Fehler beim Aufnehmen des Fotos';
 
   @override
-  String get weekdaySunShort => 'Dom';
+  String get soErrorCreate => 'Fehler beim Erstellen des Auftrags';
 
   @override
-  String get weekdayMonShort => 'Seg';
+  String get soErrorLoadData => 'Fehler beim Laden der Daten';
 
   @override
-  String get weekdayTueShort => 'Ter';
+  String get soCreateFailed => 'Fehler beim Erstellen des Serviceauftrags';
 
   @override
-  String get weekdayWedShort => 'Qua';
+  String get soSelectTechnician => 'Wählen Sie einen Techniker aus';
 
   @override
-  String get weekdayThuShort => 'Qui';
+  String get soCreatedSuccess => 'Auftrag erfolgreich erstellt';
 
   @override
-  String get weekdayFriShort => 'Sex';
+  String get soOrderNumber => 'SA';
 
   @override
-  String get weekdaySatShort => 'Sáb';
+  String get soEdit => 'Bearbeiten';
 
   @override
-  String get periodMorning => 'Manhã';
+  String get soDelete => 'Löschen';
 
   @override
-  String get periodAfternoon => 'Tarde';
+  String get soCurrentStatus => 'Aktueller Status';
 
   @override
-  String get periodFullDay => 'Dia Inteiro';
+  String get soChangeStatus => 'Ändern';
 
   @override
-  String get dashboardAdminTotalOrders => 'Total de Ordens';
+  String get soChangeStatusDialog => 'Status ändern';
 
   @override
-  String get dashboardAdminTotalClients => 'Total de Clientes';
+  String get soSectionImages => 'Bilder';
 
   @override
-  String get dashboardAdminAvgServiceTime => 'Tempo Médio';
+  String get soSectionVehicleInfo => 'Fahrzeuginformationen';
 
   @override
-  String get dashboardAdminTopTechnician => 'Melhor Técnico';
+  String get soSectionServiceInfo => 'Serviceinformationen';
 
   @override
-  String get dashboardAdminTopService => 'Serviço Principal';
+  String get soSectionWorkedParts => 'Bearbeitete Teile';
 
   @override
-  String get dashboardTechnicianMyStats => 'Minhas Estatísticas';
+  String get soSectionPeople => 'Personen';
 
   @override
-  String get dashboardTechnicianOrdersCompleted => 'Ordens Concluídas';
+  String get soSectionNotes => 'Anmerkungen';
 
   @override
-  String get dashboardTechnicianTotalEarned => 'Total Ganho';
+  String get soInfoVehicle => 'Fahrzeug';
 
   @override
-  String get dashboardTechnicianPendingPayment => 'Pagamento Pendente';
+  String get soInfoPlate => 'Kennzeichen';
 
   @override
-  String get dashboardRoleAdmin => 'Administrador';
+  String get soInfoChassis => 'Fahrgestellnummer';
 
   @override
-  String get dashboardRoleTechnician => 'Técnico';
+  String get soInfoDate => 'Datum';
 
   @override
-  String get dashboardRoleManager => 'Gerente';
+  String get soInfoCreatedAt => 'Erstellt am';
 
   @override
-  String get dashboardManagerOverview => 'Visão Geral';
+  String get soInfoServiceType => 'Servicetyp';
 
   @override
-  String get dashboardManagerTotalTechnicians => 'Total de Técnicos';
+  String get soInfoBaseValue => 'Basiswert';
 
   @override
-  String get periodToday => 'Hoje';
+  String get soInfoAdminValue => 'Admin-Wert';
 
   @override
-  String get periodThisWeek => 'Esta Semana';
+  String get soInfoAwCount => 'AW-Anzahl';
 
   @override
-  String get periodThisMonth => 'Este Mês';
+  String get soInfoClient => 'Kunde';
 
   @override
-  String get periodThisYear => 'Este Ano';
+  String get soInfoTechnician => 'Techniker';
 
   @override
-  String get appName => 'Euro Dent Experts';
+  String get soDeleteDialogTitle => 'Serviceauftrag löschen';
 
   @override
-  String get appNameUppercase => 'EURO DENT EXPERTS';
+  String get soDeleteDialogMessage => 'Sind Sie sicher, dass Sie diesen Serviceauftrag löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
-  String get appTagline => 'Gestão de Serviços Automotivos';
+  String get soDeletedSuccess => 'Serviceauftrag erfolgreich gelöscht';
 
   @override
-  String get loginUsername => 'Usuário';
+  String get soErrorDelete => 'Fehler beim Löschen';
 
   @override
-  String get loginPassword => 'Senha';
+  String get soStatusUpdated => 'Status erfolgreich aktualisiert';
 
   @override
-  String get loginUsernameFieldSemantic => 'Campo de nome de usuário';
+  String get soErrorStatusUpdate => 'Fehler beim Aktualisieren des Status';
 
   @override
-  String get loginPasswordFieldSemantic => 'Campo de senha';
+  String get soErrorLoad => 'Fehler beim Laden der Daten';
 
   @override
-  String get loginButtonSemantic => 'Botão de login';
+  String get soTryAgain => 'Erneut versuchen';
 
   @override
-  String get loginUsernameRequired => 'Por favor, insira seu usuário';
+  String get soNotFound => 'Serviceauftrag nicht gefunden';
 
   @override
-  String get loginPasswordRequired => 'Por favor, insira sua senha';
+  String get soMaxImagesEdit => 'Maximal 15 Bilder erlaubt';
 
   @override
-  String loginErrorWithMessage(String message) {
-    return 'Erro ao fazer login: $message';
-  }
+  String get dashboardLoadErrorBase => 'Fehler beim Laden';
 
   @override
-  String get loginSubmitButton => 'Entrar';
+  String get dashboardNoData => 'Keine Daten verfügbar';
 
   @override
-  String get loadingMessage => 'Carregando...';
+  String get dashboardNoRevenueData => 'Keine Umsatzdaten';
 
   @override
-  String get settingsLanguageAuto => 'Automático (Sistema)';
+  String get dashboardServiceDistribution => 'Verteilung der Dienstleistungen';
 
   @override
-  String get settingsLanguagePt => 'Português';
+  String get dashboardStatusDistribution => 'Auftragsstatus';
 
   @override
-  String get settingsLanguageDe => 'Deutsch (Alemão)';
+  String get dashboardRoleAdmin => 'Administrator';
 
   @override
-  String get settingsLanguageEs => 'Español (Espanhol)';
+  String get dashboardRoleTechnician => 'Techniker';
 
   @override
-  String get navHome => 'Início';
+  String get dashboardRoleManager => 'Manager';
 
   @override
-  String get navProduction => 'Produção';
-
-  @override
-  String get navFinancial => 'Financeiro';
-
-  @override
-  String get navReports => 'Relatórios';
-
-  @override
-  String get navSettings => 'Configurações';
-
-  @override
-  String get navProductionClients => 'Clientes';
-
-  @override
-  String get navProductionServices => 'Serviços';
-
-  @override
-  String get navProductionBudgets => 'Orçamentos';
-
-  @override
-  String get navProductionScheduling => 'Agenda';
-
-  @override
-  String get logoutDialogTitle => 'Sair';
-
-  @override
-  String get logoutDialogMessage => 'Tem certeza que deseja sair?';
-
-  @override
-  String get logoutDialogCancel => 'Cancelar';
-
-  @override
-  String get logoutDialogConfirm => 'Sair';
-
-  @override
-  String get clients_new_client => 'Novo Cliente';
-
-  @override
-  String get clients_edit_client => 'Editar Cliente';
-
-  @override
-  String get clients_delete_client => 'Excluir Cliente';
-
-  @override
-  String get clients_name => 'Nome';
-
-  @override
-  String get clients_location => 'Localização';
-
-  @override
-  String get clients_please_enter_name => 'Por favor, insira o nome';
-
-  @override
-  String get clients_please_enter_location => 'Por favor, insira a localização';
-
-  @override
-  String get clients_created_success => 'Cliente criado com sucesso';
-
-  @override
-  String get clients_updated_success => 'Cliente atualizado com sucesso';
-
-  @override
-  String get clients_deleted_success => 'Cliente excluído com sucesso';
-
-  @override
-  String get clients_confirm_delete => 'Tem certeza que deseja excluir';
-
-  @override
-  String get clients_search_placeholder => 'Buscar por nome ou localização...';
-
-  @override
-  String get clients_no_clients_found => 'Nenhum cliente encontrado';
-
-  @override
-  String get clients_no_clients_registered => 'Nenhum cliente cadastrado';
-
-  @override
-  String get clients_add_first_client => 'Adicionar Primeiro Cliente';
-
-  @override
-  String get clients_client_since => 'Cliente desde';
-
-  @override
-  String get so_add_title => 'Nova Ordem de Serviço';
-
-  @override
-  String get so_add_client_label => 'Cliente *';
-
-  @override
-  String get so_add_client_default => 'Cliente';
-
-  @override
-  String get so_add_vehicle_label => 'Veículo *';
-
-  @override
-  String get so_add_vehicle_hint => 'Ex: BMW X5 2020';
-
-  @override
-  String get so_add_plate_label => 'Placa';
-
-  @override
-  String get so_add_plate_hint => 'AA-00-BB';
-
-  @override
-  String get so_add_chassis_label => 'Chassi';
-
-  @override
-  String get so_add_chassis_hint => 'VIN';
-
-  @override
-  String get so_add_date_label => 'Data';
-
-  @override
-  String get so_add_service_type_label => 'Tipo de Serviço *';
-
-  @override
-  String get so_add_parts_label => 'Peças Trabalhadas *';
-
-  @override
-  String get so_add_parts_placeholder => 'Selecionar peças...';
-
-  @override
-  String so_add_parts_selected(int count) {
-    return '$count peças selecionadas';
-  }
-
-  @override
-  String get so_add_aw_label => 'AW (Granizo)';
-
-  @override
-  String get so_add_aw_hint => 'Número de AW';
-
-  @override
-  String get so_add_aw_helper => 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%';
-
-  @override
-  String get so_add_technician_label => 'Técnico Responsável *';
-
-  @override
-  String get so_add_technician_you => ' (Você)';
-
-  @override
-  String get so_add_technician_required => 'Selecione um técnico';
-
-  @override
-  String get so_add_value_label => 'Valor do Serviço (€) *';
-
-  @override
-  String get so_add_value_hint => '0.00';
-
-  @override
-  String get so_add_admin_value_label => 'Valor Admin (€)';
-
-  @override
-  String get so_add_notes_label => 'Observações';
-
-  @override
-  String get so_add_notes_hint => 'Notas adicionais sobre esta ordem de serviço';
-
-  @override
-  String so_add_images_title(int current) {
-    return 'Imagens ($current/15) *';
-  }
-
-  @override
-  String get so_add_photo_tooltip => 'Tirar foto';
-
-  @override
-  String get so_add_gallery_tooltip => 'Galeria';
-
-  @override
-  String get so_add_images_empty => 'Nenhuma imagem adicionada';
-
-  @override
-  String get so_add_button_create => 'Criar Ordem de Serviço';
-
-  @override
-  String get so_add_button_creating => 'Criando...';
-
-  @override
-  String so_add_error_load_data(String error) {
-    return 'Erro ao carregar dados: $error';
-  }
-
-  @override
-  String get so_add_error_select_client => 'Por favor, selecione um cliente';
-
-  @override
-  String get so_add_error_required_fields => 'Preencha os campos obrigatórios';
-
-  @override
-  String get so_add_error_plate_or_chassis => 'Preencha placa ou chassi';
-
-  @override
-  String get so_add_error_select_parts => 'Selecione as peças trabalhadas';
-
-  @override
-  String get so_add_error_add_image => 'Adicione pelo menos uma imagem';
-
-  @override
-  String get so_add_error_invalid_value => 'Por favor, insira um valor de serviço válido (número maior ou igual a 0)';
-
-  @override
-  String get so_add_error_invalid_admin_value => 'Por favor, insira um valor administrativo válido (número maior ou igual a 0)';
-
-  @override
-  String get so_add_error_images_max => 'Máximo de 15 imagens';
-
-  @override
-  String so_add_error_select_images(String error) {
-    return 'Erro ao selecionar imagens: $error';
-  }
-
-  @override
-  String so_add_error_capture_photo(String error) {
-    return 'Erro ao capturar foto: $error';
-  }
-
-  @override
-  String get so_add_error_create_failed => 'Falha ao criar ordem de serviço';
-
-  @override
-  String so_add_error_create_os(String error) {
-    return 'Erro ao criar OS: $error';
-  }
-
-  @override
-  String get so_add_success_created => 'Ordem criada com sucesso';
-
-  @override
-  String so_details_title(String number) {
-    return 'OS #$number';
-  }
-
-  @override
-  String get so_details_edit_tooltip => 'Editar';
-
-  @override
-  String get so_details_delete_tooltip => 'Excluir';
-
-  @override
-  String get so_details_current_status => 'Status Atual';
-
-  @override
-  String get so_details_change_button => 'Alterar';
-
-  @override
-  String get so_details_change_dialog => 'Alterar Status';
-
-  @override
-  String so_details_section_images(int count) {
-    return 'Imagens ($count)';
-  }
-
-  @override
-  String get so_details_section_vehicle => 'Informações do Veículo';
-
-  @override
-  String get so_details_section_service => 'Informações do Serviço';
-
-  @override
-  String get so_details_section_parts => 'Peças Trabalhadas';
-
-  @override
-  String get so_details_section_people => 'Pessoas';
-
-  @override
-  String get so_details_section_notes => 'Observações';
-
-  @override
-  String get so_details_vehicle => 'Veículo';
-
-  @override
-  String get so_details_plate => 'Placa';
-
-  @override
-  String get so_details_chassis => 'Chassis';
-
-  @override
-  String get so_details_date => 'Data';
-
-  @override
-  String get so_details_created_at => 'Criado em';
-
-  @override
-  String get so_details_service_type => 'Tipo de Serviço';
-
-  @override
-  String get so_details_base_value => 'Valor Base';
-
-  @override
-  String get so_details_admin_value => 'Valor Admin';
-
-  @override
-  String get so_details_aw_count => 'AW Count';
-
-  @override
-  String get so_details_client => 'Cliente';
-
-  @override
-  String get so_details_technician => 'Técnico';
-
-  @override
-  String get so_details_delete_title => 'Excluir Ordem de Serviço';
-
-  @override
-  String get so_details_delete_message => 'Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.';
-
-  @override
-  String get so_details_deleted_success => 'Ordem de serviço excluída com sucesso';
-
-  @override
-  String so_details_error_delete(String error) {
-    return 'Erro ao excluir: $error';
-  }
-
-  @override
-  String get so_details_status_updated => 'Status atualizado com sucesso';
-
-  @override
-  String so_details_error_status(String error) {
-    return 'Erro ao atualizar status: $error';
-  }
-
-  @override
-  String so_details_error_load(String error) {
-    return 'Erro ao carregar dados: $error';
-  }
-
-  @override
-  String get so_details_try_again => 'Tentar Novamente';
-
-  @override
-  String get so_details_not_found => 'Ordem de serviço não encontrada';
-
-  @override
-  String get so_details_edit_title => 'Editar Ordem de Serviço';
-
-  @override
-  String get so_details_add_images => 'Adicionar Imagens';
-
-  @override
-  String get so_details_save_changes => 'Salvar Alterações';
-
-  @override
-  String get so_details_updated_success => 'Ordem de serviço atualizada com sucesso';
-
-  @override
-  String so_details_error_update(String error) {
-    return 'Erro ao atualizar: $error';
-  }
-}
-
-/// The translations for German, as used in Germany (`de_DE`).
-class AppLocalizationsDeDe extends AppLocalizationsDe {
-  AppLocalizationsDeDe(): super('de_DE');
-
-  @override
-  String get title => 'Euro Dent Experts';
-
-  @override
-  String get dashboard => 'Dashboard';
-
-  @override
-  String get clients => 'Kunden';
-
-  @override
-  String get serviceOrders => 'Aufträge';
-
-  @override
-  String get budgets => 'Angebote';
-
-  @override
-  String get invoices => 'Rechnungen';
-
-  @override
-  String get financial => 'Finanzen';
-
-  @override
-  String get scheduling => 'Terminplanung';
-
-  @override
-  String get settings => 'Einstellungen';
-
-  @override
-  String get reports => 'Berichte';
-
-  @override
-  String get searchPlaceholder => 'Suchen (Kennzeichen, Fahrgestellnummer, Kunde, Fahrzeug)...';
-
-  @override
-  String get filters => 'Filter';
-
-  @override
-  String get clearFilters => 'Filter löschen';
-
-  @override
-  String get advancedFilters => 'Erweiterte Filter';
-
-  @override
-  String get sorting => 'Sortierung';
-
-  @override
-  String get all => 'Alle';
-
-  @override
-  String get statusInProgress => 'In Bearbeitung';
-
-  @override
-  String get statusCompleted => 'Abgeschlossen';
-
-  @override
-  String get statusPendingApproval => 'Wartet auf Genehmigung';
-
-  @override
-  String get statusApproved => 'Genehmigt';
-
-  @override
-  String get statusInvoiced => 'Berechnet';
-
-  @override
-  String get statusPaid => 'Bezahlt';
-
-  @override
-  String get serviceTypeAmassado => 'Delle';
-
-  @override
-  String get serviceTypeGranizo => 'Hagel';
-
-  @override
-  String get serviceTypeOutros => 'Andere';
-
-  @override
-  String get edit => 'Bearbeiten';
-
-  @override
-  String get delete => 'Löschen';
-
-  @override
-  String get save => 'Speichern';
-
-  @override
-  String get cancel => 'Abbrechen';
-
-  @override
-  String get saveChanges => 'Änderungen speichern';
-
-  @override
-  String get success => 'Erfolg';
-
-  @override
-  String get error => 'Fehler';
-
-  @override
-  String get loading => 'Laden...';
-
-  @override
-  String get tryAgain => 'Erneut versuchen';
-
-  @override
-  String get requiredField => 'Pflichtfeld';
-
-  @override
-  String get invalidValue => 'Ungültiger Wert';
-
-  @override
-  String get confirmDelete => 'Löschen bestätigen';
-
-  @override
-  String get deleteConfirmationMessage => 'Sind Sie sicher, dass Sie löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.';
-
-  @override
-  String get vehicle => 'Fahrzeug';
-
-  @override
-  String get plate => 'Kennzeichen';
-
-  @override
-  String get chassis => 'Fahrgestellnummer';
-
-  @override
-  String get date => 'Datum';
-
-  @override
-  String get serviceType => 'Servicetyp';
-
-  @override
-  String get baseValue => 'Basiswert';
-
-  @override
-  String get adminValue => 'Admin-Wert';
-
-  @override
-  String get awCount => 'AW Anzahl';
-
-  @override
-  String get client => 'Kunde';
-
-  @override
-  String get technician => 'Techniker';
-
-  @override
-  String get budgetTitle => 'Angebot';
-
-  @override
-  String get budgetStatus => 'Angebotsstatus';
-
-  @override
-  String get budgetDate => 'Angebotsdatum';
-
-  @override
-  String get budgetTotal => 'Gesamt';
-
-  @override
-  String get budgetApproved => 'Genehmigt';
-
-  @override
-  String get budgetPending => 'Ausstehend';
-
-  @override
-  String get budgetRejected => 'Abgelehnt';
-
-  @override
-  String get invoiceNumber => 'Rechnungsnummer';
-
-  @override
-  String get invoiceDate => 'Rechnungsdatum';
-
-  @override
-  String get invoiceTotal => 'Rechnungssumme';
-
-  @override
-  String get invoicePaid => 'Bezahlt';
-
-  @override
-  String get invoiceUnpaid => 'Unbezahlt';
-
-  @override
-  String get financialSummary => 'Finanzübersicht';
-
-  @override
-  String get totalRevenue => 'Gesamtumsatz';
-
-  @override
-  String get totalExpenses => 'Gesamtausgaben';
-
-  @override
-  String get netProfit => 'Nettogewinn';
-
-  @override
-  String get schedulingTitle => 'Terminsystem';
-
-  @override
-  String get schedulingSubtitle => 'Techniker-Termine verwalten';
-
-  @override
-  String get schedulingNewSchedule => 'Neuer Termin';
-
-  @override
-  String get schedulingNoSchedules => 'Keine Termine';
-
-  @override
-  String get settingsTitle => 'Einstellungen';
-
-  @override
-  String get settingsProfile => 'Profil';
-
-  @override
-  String get settingsLanguage => 'Sprache';
-
-  @override
-  String get settingsTheme => 'Thema';
-
-  @override
-  String get settingsNotifications => 'Benachrichtigungen';
-
-  @override
-  String get reportsAnalytics => 'Analysen';
-
-  @override
-  String get reportsDetailed => 'Detaillierte Berichte';
-
-  @override
-  String get reportsAudit => 'Audit-Trail';
-
-  @override
-  String get reportsExport => 'Exportieren';
-
-  @override
-  String get exportPdf => 'PDF exportieren';
-
-  @override
-  String get exportExcel => 'Excel exportieren';
-
-  @override
-  String get exportSuccess => 'Export erfolgreich abgeschlossen';
-
-  @override
-  String get exportError => 'Fehler beim Exportieren';
-
-  @override
-  String get logout => 'Abmelden';
-
-  @override
-  String get login => 'Anmelden';
-
-  @override
-  String get username => 'Benutzername';
-
-  @override
-  String get password => 'Passwort';
-
-  @override
-  String get forgotPassword => 'Passwort vergessen?';
-
-  @override
-  String get welcomeBack => 'Willkommen zurück';
-
-  @override
-  String get loginToContinue => 'Melden Sie sich an, um fortzufahren';
-
-  @override
-  String get profileInfo => 'Profilinformationen';
-
-  @override
-  String get name => 'Name';
-
-  @override
-  String get email => 'E-Mail';
-
-  @override
-  String get phone => 'Telefon';
-
-  @override
-  String get role => 'Rolle';
-
-  @override
-  String get roleAdministrator => 'Administrator';
-
-  @override
-  String get roleTechnician => 'Techniker';
-
-  @override
-  String get roleManager => 'Manager';
-
-  @override
-  String get showValues => 'Werte anzeigen';
-
-  @override
-  String get hideValues => 'Werte ausblenden';
-
-  @override
-  String get refresh => 'Aktualisieren';
-
-  @override
-  String get noData => 'Keine Daten verfügbar';
-
-  @override
-  String get noRevenueData => 'Keine Umsatzdaten';
-
-  @override
-  String get roleNotRecognized => 'Rolle nicht erkannt';
-
-  @override
-  String get serverTemporarilyUnavailable => 'Server vorübergehend nicht verfügbar';
-
-  @override
-  String dashboardLoadError(String error) {
-    return 'Fehler beim Laden der Daten: $error';
-  }
-
-  @override
-  String get hiddenValue => '•••••';
-
-  @override
-  String get dashboardTotalOrders => 'Gesamtaufträge';
-
-  @override
-  String get dashboardCompletedOrders => 'Abgeschlossen';
-
-  @override
-  String dashboardCompletionRate(int percentage) {
-    return '$percentage% abgeschlossen';
-  }
+  String get dashboardAdminTotalOrders => 'Aufträge Gesamt';
 
   @override
   String get dashboardAdminTotalRevenue => 'Gesamtumsatz';
 
   @override
-  String get dashboardAdminAvgTicket => 'Durchschnittlicher Auftragswert';
+  String get dashboardAdminTotalClients => 'Kunden Gesamt';
+
+  @override
+  String get dashboardAdminAvgServiceTime => 'Durchschn. Zeit';
+
+  @override
+  String get dashboardAdminTopTechnician => 'Bester Techniker';
+
+  @override
+  String get dashboardAdminTopService => 'Hauptservice';
 
   @override
   String get dashboardAdminRevenueChart => 'Umsatzentwicklung';
@@ -1266,65 +1279,22 @@ class AppLocalizationsDeDe extends AppLocalizationsDe {
   String get dashboardAdminRevenueChartSubtitle => 'Zeitliche Analyse';
 
   @override
-  String get dashboardAdminRevenuePeriod7d => '7T';
+  String get dashboardTechnicianMyStats => 'Meine Statistiken';
 
   @override
-  String get dashboardAdminRevenuePeriod15d => '15T';
+  String get dashboardTechnicianOrdersCompleted => 'Abgeschlossene Aufträge';
 
   @override
-  String get dashboardAdminRevenuePeriod30d => '30T';
+  String get dashboardTechnicianTotalEarned => 'Gesamt Verdient';
 
   @override
-  String get dashboardServiceDistribution => 'Serviceverteilung';
-
-  @override
-  String get dashboardServiceDistributionSubtitle => 'Nach Servicetyp';
-
-  @override
-  String get dashboardStatusDistribution => 'Verteilung nach Status';
-
-  @override
-  String get dashboardStatusDistributionSubtitle => 'Status der Aufträge';
-
-  @override
-  String get dashboardStatusPendingApproval => 'Warten auf Genehmigung';
-
-  @override
-  String dashboardTechnicianGreeting(String name) {
-    return 'Hallo, $name!';
-  }
-
-  @override
-  String get dashboardTechnicianActivitiesToday => 'Ihre Aktivitäten heute';
-
-  @override
-  String dashboardTechnicianSummary(int schedules, int completed) {
-    return '$schedules Termine • $completed diese Woche abgeschlossen';
-  }
-
-  @override
-  String get dashboardTechnicianMyServices => 'Meine Aufträge';
-
-  @override
-  String get dashboardTechnicianMyRevenue => 'Mein Umsatz';
-
-  @override
-  String get dashboardTechnicianThisWeek => 'Diese Woche';
-
-  @override
-  String get dashboardTechnicianThisWeekCompleted => 'Abgeschlossen';
-
-  @override
-  String get dashboardTechnicianUpcoming => 'Anstehend';
-
-  @override
-  String get dashboardTechnicianUpcomingTomorrow => 'Morgen';
+  String get dashboardTechnicianPendingPayment => 'Ausstehende Zahlung';
 
   @override
   String get dashboardTechnicianTodaySchedules => 'Heutige Termine';
 
   @override
-  String get dashboardTechnicianWeeklySchedule => 'Meine Wochenplanung';
+  String get dashboardTechnicianWeeklySchedule => 'Mein Wochenplan';
 
   @override
   String get dashboardTechnicianNoSchedules => 'Keine Termine diese Woche';
@@ -1342,502 +1312,136 @@ class AppLocalizationsDeDe extends AppLocalizationsDe {
   String get dashboardTechnicianClientUndefined => 'Kunde nicht definiert';
 
   @override
-  String get dashboardManagerInProgress => 'In Bearbeitung';
-
-  @override
-  String get dashboardManagerServiceTypes => 'Servicetypen';
-
-  @override
-  String get weekdaySunShort => 'So';
-
-  @override
-  String get weekdayMonShort => 'Mo';
-
-  @override
-  String get weekdayTueShort => 'Di';
-
-  @override
-  String get weekdayWedShort => 'Mi';
-
-  @override
-  String get weekdayThuShort => 'Do';
-
-  @override
-  String get weekdayFriShort => 'Fr';
-
-  @override
-  String get weekdaySatShort => 'Sa';
-
-  @override
-  String get periodMorning => 'Morgen';
-
-  @override
-  String get periodAfternoon => 'Nachmittag';
-
-  @override
-  String get periodFullDay => 'Ganztägig';
-
-  @override
-  String get dashboardAdminTotalOrders => 'Aufträge Gesamt';
-
-  @override
-  String get dashboardAdminTotalClients => 'Kunden Gesamt';
-
-  @override
-  String get dashboardAdminAvgServiceTime => 'Durchschn. Zeit';
-
-  @override
-  String get dashboardAdminTopTechnician => 'Bester Techniker';
-
-  @override
-  String get dashboardAdminTopService => 'Hauptservice';
-
-  @override
-  String get dashboardTechnicianMyStats => 'Meine Statistiken';
-
-  @override
-  String get dashboardTechnicianOrdersCompleted => 'Abgeschlossene Aufträge';
-
-  @override
-  String get dashboardTechnicianTotalEarned => 'Gesamt Verdient';
-
-  @override
-  String get dashboardTechnicianPendingPayment => 'Ausstehende Zahlung';
-
-  @override
-  String get dashboardRoleAdmin => 'Administrator';
-
-  @override
-  String get dashboardRoleTechnician => 'Techniker';
-
-  @override
-  String get dashboardRoleManager => 'Manager';
-
-  @override
   String get dashboardManagerOverview => 'Übersicht';
 
   @override
   String get dashboardManagerTotalTechnicians => 'Techniker Gesamt';
 
   @override
-  String get periodToday => 'Heute';
+  String get dashboardPeriodToday => 'Heute';
 
   @override
-  String get periodThisWeek => 'Diese Woche';
+  String get dashboardPeriodThisWeek => 'Diese Woche';
 
   @override
-  String get periodThisMonth => 'Dieser Monat';
+  String get dashboardPeriodThisMonth => 'Dieser Monat';
 
   @override
-  String get periodThisYear => 'Dieses Jahr';
+  String get dashboardPeriodThisYear => 'Dieses Jahr';
 
   @override
-  String get appName => 'Euro Dent Experts';
+  String get dashboardWeekdaySunShort => 'So';
 
   @override
-  String get appNameUppercase => 'EURO DENT EXPERTS';
+  String get dashboardWeekdayMonShort => 'Mo';
 
   @override
-  String get appTagline => 'Automotive Service Management';
+  String get dashboardWeekdayTueShort => 'Di';
 
   @override
-  String get loginUsername => 'Benutzer';
+  String get dashboardWeekdayWedShort => 'Mi';
 
   @override
-  String get loginPassword => 'Passwort';
+  String get dashboardWeekdayThuShort => 'Do';
 
   @override
-  String get loginUsernameFieldSemantic => 'Benutzername-Feld';
+  String get dashboardWeekdayFriShort => 'Fr';
 
   @override
-  String get loginPasswordFieldSemantic => 'Passwort-Feld';
+  String get dashboardWeekdaySatShort => 'Sa';
 
   @override
-  String get loginButtonSemantic => 'Anmelde-Schaltfläche';
+  String get dashboardStatusPendingApproval => 'Wartend';
 
   @override
-  String get loginUsernameRequired => 'Bitte geben Sie Ihren Benutzernamen ein';
+  String get showValues => 'Werte anzeigen';
 
   @override
-  String get loginPasswordRequired => 'Bitte geben Sie Ihr Passwort ein';
+  String get hideValues => 'Werte ausblenden';
 
   @override
-  String loginErrorWithMessage(String message) {
-    return 'Fehler bei der Anmeldung: $message';
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get noData => 'Keine Daten';
+
+  @override
+  String get roleNotRecognized => 'Rolle nicht erkannt';
+
+  @override
+  String get serverTemporarilyUnavailable => 'Server vorübergehend nicht verfügbar';
+
+  @override
+  String get hiddenValue => '•••';
+
+  @override
+  String dashboardLoadError(String error) {
+    return 'Fehler beim Laden: $error';
   }
 
   @override
-  String get loginSubmitButton => 'Anmelden';
+  String get dashboardTotalOrders => 'Aufträge gesamt';
 
   @override
-  String get loadingMessage => 'Lädt...';
+  String get dashboardCompletedOrders => 'Abgeschlossene Aufträge';
 
   @override
-  String get settingsLanguageAuto => 'Automatisch (System)';
-
-  @override
-  String get settingsLanguagePt => 'Português (Portugiesisch)';
-
-  @override
-  String get settingsLanguageDe => 'Deutsch';
-
-  @override
-  String get settingsLanguageEs => 'Español (Spanisch)';
-
-  @override
-  String get navHome => 'Startseite';
-
-  @override
-  String get navProduction => 'Produktion';
-
-  @override
-  String get navFinancial => 'Finanzen';
-
-  @override
-  String get navReports => 'Berichte';
-
-  @override
-  String get navSettings => 'Einstellungen';
-
-  @override
-  String get navProductionClients => 'Kunden';
-
-  @override
-  String get navProductionServices => 'Aufträge';
-
-  @override
-  String get navProductionBudgets => 'Angebote';
-
-  @override
-  String get navProductionScheduling => 'Terminplan';
-
-  @override
-  String get logoutDialogTitle => 'Abmelden';
-
-  @override
-  String get logoutDialogMessage => 'Sind Sie sicher, dass Sie sich abmelden möchten?';
-
-  @override
-  String get logoutDialogCancel => 'Abbrechen';
-
-  @override
-  String get logoutDialogConfirm => 'Abmelden';
-
-  @override
-  String get clients_new_client => 'Neuer Kunde';
-
-  @override
-  String get clients_edit_client => 'Kunde bearbeiten';
-
-  @override
-  String get clients_delete_client => 'Kunde löschen';
-
-  @override
-  String get clients_name => 'Name';
-
-  @override
-  String get clients_location => 'Standort';
-
-  @override
-  String get clients_please_enter_name => 'Bitte geben Sie den Namen ein';
-
-  @override
-  String get clients_please_enter_location => 'Bitte geben Sie den Standort ein';
-
-  @override
-  String get clients_created_success => 'Kunde erfolgreich erstellt';
-
-  @override
-  String get clients_updated_success => 'Kunde erfolgreich aktualisiert';
-
-  @override
-  String get clients_deleted_success => 'Kunde erfolgreich gelöscht';
-
-  @override
-  String get clients_confirm_delete => 'Sind Sie sicher, dass Sie löschen möchten';
-
-  @override
-  String get clients_search_placeholder => 'Suche nach Name oder Standort...';
-
-  @override
-  String get clients_no_clients_found => 'Keine Kunden gefunden';
-
-  @override
-  String get clients_no_clients_registered => 'Keine Kunden registriert';
-
-  @override
-  String get clients_add_first_client => 'Ersten Kunden hinzufügen';
-
-  @override
-  String get clients_client_since => 'Kunde seit';
-
-  @override
-  String get so_add_title => 'Neuer Serviceauftrag';
-
-  @override
-  String get so_add_client_label => 'Kunde *';
-
-  @override
-  String get so_add_client_default => 'Kunde';
-
-  @override
-  String get so_add_vehicle_label => 'Fahrzeug *';
-
-  @override
-  String get so_add_vehicle_hint => 'z.B.: BMW X5 2020';
-
-  @override
-  String get so_add_plate_label => 'Kennzeichen';
-
-  @override
-  String get so_add_plate_hint => 'AA-00-BB';
-
-  @override
-  String get so_add_chassis_label => 'Fahrgestellnummer';
-
-  @override
-  String get so_add_chassis_hint => 'VIN';
-
-  @override
-  String get so_add_date_label => 'Datum';
-
-  @override
-  String get so_add_service_type_label => 'Servicetyp *';
-
-  @override
-  String get so_add_parts_label => 'Bearbeitete Teile *';
-
-  @override
-  String get so_add_parts_placeholder => 'Teile auswählen...';
-
-  @override
-  String so_add_parts_selected(int count) {
-    return '$count Teile ausgewählt';
+  String dashboardCompletionRate(String rate) {
+    return '$rate abgeschlossen';
   }
 
   @override
-  String get so_add_aw_label => 'AW (Hagel)';
+  String get dashboardAdminAvgTicket => 'Durchschn. Ticket';
 
   @override
-  String get so_add_aw_hint => 'AW-Nummer';
+  String get dashboardAdminRevenuePeriod7d => 'Letzte 7 Tage';
 
   @override
-  String get so_add_aw_helper => 'Der Preis wird automatisch berechnet: Adm = AW × 3.5 | Techniker = (Adm - 27%) × 40%';
+  String get dashboardAdminRevenuePeriod15d => 'Letzte 15 Tage';
 
   @override
-  String get so_add_technician_label => 'Verantwortlicher Techniker *';
+  String get dashboardAdminRevenuePeriod30d => 'Letzte 30 Tage';
 
   @override
-  String get so_add_technician_you => ' (Sie)';
+  String get dashboardServiceDistributionSubtitle => 'Nach Servicetyp';
 
   @override
-  String get so_add_technician_required => 'Wählen Sie einen Techniker';
+  String get dashboardStatusDistributionSubtitle => 'Nach Status';
 
   @override
-  String get so_add_value_label => 'Servicewert (€) *';
-
-  @override
-  String get so_add_value_hint => '0.00';
-
-  @override
-  String get so_add_admin_value_label => 'Admin-Wert (€)';
-
-  @override
-  String get so_add_notes_label => 'Bemerkungen';
-
-  @override
-  String get so_add_notes_hint => 'Zusätzliche Notizen zu diesem Serviceauftrag';
-
-  @override
-  String so_add_images_title(int current) {
-    return 'Bilder ($current/15) *';
+  String dashboardTechnicianGreeting(String name) {
+    return 'Hallo, $name!';
   }
 
   @override
-  String get so_add_photo_tooltip => 'Foto aufnehmen';
+  String get dashboardTechnicianActivitiesToday => 'Ihre Aktivitäten heute';
 
   @override
-  String get so_add_gallery_tooltip => 'Galerie';
-
-  @override
-  String get so_add_images_empty => 'Keine Bilder hinzugefügt';
-
-  @override
-  String get so_add_button_create => 'Serviceauftrag erstellen';
-
-  @override
-  String get so_add_button_creating => 'Erstelle...';
-
-  @override
-  String so_add_error_load_data(String error) {
-    return 'Fehler beim Laden der Daten: $error';
+  String dashboardTechnicianSummary(int orders, int value) {
+    return '$orders Termine heute • $value diese Woche abgeschlossen';
   }
 
   @override
-  String get so_add_error_select_client => 'Bitte wählen Sie einen Kunden';
+  String get dashboardTechnicianMyServices => 'Meine Dienste';
 
   @override
-  String get so_add_error_required_fields => 'Füllen Sie die Pflichtfelder aus';
+  String get dashboardTechnicianMyRevenue => 'Mein Umsatz';
 
   @override
-  String get so_add_error_plate_or_chassis => 'Füllen Sie Kennzeichen oder Fahrgestellnummer aus';
+  String get dashboardTechnicianThisWeek => 'Diese Woche';
 
   @override
-  String get so_add_error_select_parts => 'Wählen Sie die bearbeiteten Teile';
+  String get dashboardTechnicianThisWeekCompleted => 'abgeschlossen';
 
   @override
-  String get so_add_error_add_image => 'Fügen Sie mindestens ein Bild hinzu';
+  String get dashboardTechnicianUpcoming => 'Bevorstehend';
 
   @override
-  String get so_add_error_invalid_value => 'Bitte geben Sie einen gültigen Servicewert ein (Zahl größer oder gleich 0)';
+  String get dashboardTechnicianUpcomingTomorrow => 'Morgen';
 
   @override
-  String get so_add_error_invalid_admin_value => 'Bitte geben Sie einen gültigen Admin-Wert ein (Zahl größer oder gleich 0)';
+  String get dashboardManagerInProgress => 'In Bearbeitung';
 
   @override
-  String get so_add_error_images_max => 'Maximal 15 Bilder';
-
-  @override
-  String so_add_error_select_images(String error) {
-    return 'Fehler beim Auswählen der Bilder: $error';
-  }
-
-  @override
-  String so_add_error_capture_photo(String error) {
-    return 'Fehler beim Aufnehmen des Fotos: $error';
-  }
-
-  @override
-  String get so_add_error_create_failed => 'Fehler beim Erstellen des Serviceauftrags';
-
-  @override
-  String so_add_error_create_os(String error) {
-    return 'Fehler beim Erstellen des SA: $error';
-  }
-
-  @override
-  String get so_add_success_created => 'Auftrag erfolgreich erstellt';
-
-  @override
-  String so_details_title(String number) {
-    return 'SA #$number';
-  }
-
-  @override
-  String get so_details_edit_tooltip => 'Bearbeiten';
-
-  @override
-  String get so_details_delete_tooltip => 'Löschen';
-
-  @override
-  String get so_details_current_status => 'Aktueller Status';
-
-  @override
-  String get so_details_change_button => 'Ändern';
-
-  @override
-  String get so_details_change_dialog => 'Status ändern';
-
-  @override
-  String so_details_section_images(int count) {
-    return 'Bilder ($count)';
-  }
-
-  @override
-  String get so_details_section_vehicle => 'Fahrzeuginformationen';
-
-  @override
-  String get so_details_section_service => 'Serviceinformationen';
-
-  @override
-  String get so_details_section_parts => 'Bearbeitete Teile';
-
-  @override
-  String get so_details_section_people => 'Personen';
-
-  @override
-  String get so_details_section_notes => 'Bemerkungen';
-
-  @override
-  String get so_details_vehicle => 'Fahrzeug';
-
-  @override
-  String get so_details_plate => 'Kennzeichen';
-
-  @override
-  String get so_details_chassis => 'Fahrgestellnummer';
-
-  @override
-  String get so_details_date => 'Datum';
-
-  @override
-  String get so_details_created_at => 'Erstellt am';
-
-  @override
-  String get so_details_service_type => 'Servicetyp';
-
-  @override
-  String get so_details_base_value => 'Basiswert';
-
-  @override
-  String get so_details_admin_value => 'Admin-Wert';
-
-  @override
-  String get so_details_aw_count => 'AW-Anzahl';
-
-  @override
-  String get so_details_client => 'Kunde';
-
-  @override
-  String get so_details_technician => 'Techniker';
-
-  @override
-  String get so_details_delete_title => 'Serviceauftrag löschen';
-
-  @override
-  String get so_details_delete_message => 'Sind Sie sicher, dass Sie diesen Serviceauftrag löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.';
-
-  @override
-  String get so_details_deleted_success => 'Serviceauftrag erfolgreich gelöscht';
-
-  @override
-  String so_details_error_delete(String error) {
-    return 'Fehler beim Löschen: $error';
-  }
-
-  @override
-  String get so_details_status_updated => 'Status erfolgreich aktualisiert';
-
-  @override
-  String so_details_error_status(String error) {
-    return 'Fehler beim Aktualisieren des Status: $error';
-  }
-
-  @override
-  String so_details_error_load(String error) {
-    return 'Fehler beim Laden der Daten: $error';
-  }
-
-  @override
-  String get so_details_try_again => 'Erneut versuchen';
-
-  @override
-  String get so_details_not_found => 'Serviceauftrag nicht gefunden';
-
-  @override
-  String get so_details_edit_title => 'Serviceauftrag bearbeiten';
-
-  @override
-  String get so_details_add_images => 'Bilder hinzufügen';
-
-  @override
-  String get so_details_save_changes => 'Änderungen speichern';
-
-  @override
-  String get so_details_updated_success => 'Serviceauftrag erfolgreich aktualisiert';
-
-  @override
-  String so_details_error_update(String error) {
-    return 'Fehler beim Aktualisieren: $error';
-  }
+  String get dashboardManagerServiceTypes => 'Servicetypen';
 }

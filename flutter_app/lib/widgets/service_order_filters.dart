@@ -82,7 +82,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     
     return Column(
       children: [

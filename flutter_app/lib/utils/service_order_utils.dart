@@ -17,7 +17,7 @@ class ServiceOrderUtils {
   };
 
   static String getServiceTypeName(BuildContext context, String serviceType) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     switch (serviceType) {
       case 'amassado':
         return l10n.soTypeAmassado;
@@ -48,7 +48,7 @@ class ServiceOrderUtils {
   };
 
   static String getStatusName(BuildContext context, String status) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     switch (status) {
       case 'in_progress':
         return l10n.soStatusInProgress;

@@ -176,7 +176,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get invoiceDate => 'Rechnungsdatum';
 
   @override
-  String get invoiceTotal => 'Rechnungssumme';
+  String get invoiceTotal => 'Gesamt';
 
   @override
   String get invoicePaid => 'Bezahlt';
@@ -1482,4 +1482,97 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loginSubmitButton => 'Anmelden';
+
+  @override
+  String get financialRecordsTitle => 'Finanzdatensätze';
+
+  @override
+  String get paymentManagementTitle => 'Zahlungsverwaltung';
+
+  @override
+  String get financialOverview => 'Übersicht';
+
+  @override
+  String get financialHistory => 'Verlauf';
+
+  @override
+  String get financialAnalytics => 'Analyse';
+
+  @override
+  String get invoicePayment => 'Abrechnen';
+
+  @override
+  String get paymentProcessed => 'Zahlung verarbeitet';
+
+  @override
+  String get paymentProcessedDesc => 'Die Zahlung wurde verarbeitet und die Finanzdatensätze wurden erstellt';
+
+  @override
+  String get invoiceIssuedSuccess => 'Rechnung erfolgreich ausgestellt';
+
+  @override
+  String get paymentManagement => 'Zahlungsverwaltung';
+
+  @override
+  String get paymentRequests => 'Zahlungsanfragen';
+
+  @override
+  String get paymentRequest => 'Zahlungsanfrage';
+
+  @override
+  String get invoicedRequests => 'Fakturierte Anfragen';
+
+  @override
+  String get invoiceRequest => 'Anfrage fakturieren';
+
+  @override
+  String get invoicesTitle => 'Rechnungen';
+
+  @override
+  String get invoicesSubtitle => 'Verwalten Sie Ihre Steuerrechnungen';
+
+  @override
+  String get invoiceDetails => 'Rechnungsdetails';
+
+  @override
+  String get invoiceStatusDraft => 'Entwurf';
+
+  @override
+  String get invoiceStatusIssued => 'Ausgestellt';
+
+  @override
+  String get invoiceStatusPaid => 'Bezahlt';
+
+  @override
+  String get invoiceStatusCancelled => 'Storniert';
+
+  @override
+  String get invoiceSerie => 'Serie';
+
+  @override
+  String get invoiceSubtotal => 'Zwischensumme';
+
+  @override
+  String get invoiceVat => 'MwSt.';
+
+  @override
+  String get invoiceNotes => 'Anmerkungen';
+
+  @override
+  String get paymentDate => 'Zahlungsdatum';
+
+  @override
+  String get invoiceCreatedSuccess => 'Rechnung erfolgreich erstellt';
+
+  @override
+  String get invoiceUpdatedSuccess => 'Rechnung erfolgreich aktualisiert';
+
+  @override
+  String get invoiceCancelledSuccess => 'Rechnung erfolgreich storniert';
+
+  @override
+  String get invoiceCreatedAt => 'Erstellt am';
+
+  @override
+  String get last6Months => 'letzten 6 Monate';
 }

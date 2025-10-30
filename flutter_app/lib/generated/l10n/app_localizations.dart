@@ -440,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @invoiceTotal.
   ///
   /// In pt, this message translates to:
-  /// **'Total da Fatura'**
+  /// **'Total'**
   String get invoiceTotal;
 
   /// No description provided for @invoicePaid.
@@ -3016,6 +3016,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entrar'**
   String get loginSubmitButton;
+
+  /// No description provided for @financialRecordsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registros Financeiros'**
+  String get financialRecordsTitle;
+
+  /// No description provided for @paymentManagementTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão de Pagamentos'**
+  String get paymentManagementTitle;
+
+  /// No description provided for @financialOverview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visão Geral'**
+  String get financialOverview;
+
+  /// No description provided for @financialHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get financialHistory;
+
+  /// No description provided for @financialAnalytics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise'**
+  String get financialAnalytics;
+
+  /// No description provided for @invoicePayment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faturar'**
+  String get invoicePayment;
+
+  /// No description provided for @paymentProcessed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagamento processado'**
+  String get paymentProcessed;
+
+  /// No description provided for @paymentProcessedDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pagamento foi processado e os registros financeiros foram criados'**
+  String get paymentProcessedDesc;
+
+  /// No description provided for @invoiceIssuedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura emitida com sucesso'**
+  String get invoiceIssuedSuccess;
+
+  /// No description provided for @paymentManagement.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão de Pagamentos'**
+  String get paymentManagement;
+
+  /// No description provided for @paymentRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações de Pagamento'**
+  String get paymentRequests;
+
+  /// No description provided for @paymentRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação de Pagamento'**
+  String get paymentRequest;
+
+  /// No description provided for @invoicedRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações Faturadas'**
+  String get invoicedRequests;
+
+  /// No description provided for @invoiceRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faturar Solicitação'**
+  String get invoiceRequest;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faturas'**
+  String get invoicesTitle;
+
+  /// No description provided for @invoicesSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerencie suas faturas fiscais'**
+  String get invoicesSubtitle;
+
+  /// No description provided for @invoiceDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes da Fatura'**
+  String get invoiceDetails;
+
+  /// No description provided for @invoiceStatusDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rascunho'**
+  String get invoiceStatusDraft;
+
+  /// No description provided for @invoiceStatusIssued.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emitida'**
+  String get invoiceStatusIssued;
+
+  /// No description provided for @invoiceStatusPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paga'**
+  String get invoiceStatusPaid;
+
+  /// No description provided for @invoiceStatusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelada'**
+  String get invoiceStatusCancelled;
+
+  /// No description provided for @invoiceSerie.
+  ///
+  /// In pt, this message translates to:
+  /// **'Série'**
+  String get invoiceSerie;
+
+  /// No description provided for @invoiceSubtotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Subtotal'**
+  String get invoiceSubtotal;
+
+  /// No description provided for @invoiceVat.
+  ///
+  /// In pt, this message translates to:
+  /// **'IVA'**
+  String get invoiceVat;
+
+  /// No description provided for @invoiceNotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observações'**
+  String get invoiceNotes;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data de Pagamento'**
+  String get paymentDate;
+
+  /// No description provided for @invoiceCreatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura criada com sucesso'**
+  String get invoiceCreatedSuccess;
+
+  /// No description provided for @invoiceUpdatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura atualizada com sucesso'**
+  String get invoiceUpdatedSuccess;
+
+  /// No description provided for @invoiceCancelledSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura cancelada com sucesso'**
+  String get invoiceCancelledSuccess;
+
+  /// No description provided for @invoiceCreatedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criada em'**
+  String get invoiceCreatedAt;
+
+  /// No description provided for @last6Months.
+  ///
+  /// In pt, this message translates to:
+  /// **'últimos 6 meses'**
+  String get last6Months;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

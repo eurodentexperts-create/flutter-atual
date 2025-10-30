@@ -615,5 +615,6 @@
   "invoiceCreatedSuccess": "Rechnung erfolgreich erstellt",
   "invoiceUpdatedSuccess": "Rechnung erfolgreich aktualisiert",
   "invoiceCancelledSuccess": "Rechnung erfolgreich storniert",
-  "invoiceCreatedAt": "Erstellt am"
+  "invoiceCreatedAt": "Erstellt am",
+  "last6Months": "letzten 6 Monate"
 }

@@ -45,9 +45,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(loc.translate('invoices_title')),
+            Text(loc.invoicesTitle),
             Text(
-              loc.translate('invoices_subtitle'),
+              loc.invoicesSubtitle,
               style: const TextStyle(fontSize: 12),
             ),
           ],
@@ -55,13 +55,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.download, size: 24),
-            tooltip: loc.translate('export_saft_action'),
+            tooltip: loc.exportSaftAction,
             onPressed: () => _showExportSaftDialog(context),
             padding: const EdgeInsets.all(12),
           ),
           IconButton(
             icon: const Icon(Icons.refresh, size: 24),
-            tooltip: loc.translate('refreshing'),
+            tooltip: loc.refreshing,
             onPressed: _handleRefresh,
             padding: const EdgeInsets.all(12),
           ),
@@ -109,7 +109,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateInvoiceDialog(context),
         icon: const Icon(Icons.add),
-        label: Text(loc.translate('create_invoice')),
+        label: Text(loc.createInvoice),
       ),
     );
   }
@@ -120,7 +120,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: loc.translate('filter_by_search'),
+          hintText: loc.filterBySearch,
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
             borderRadius: AppSpacing.borderRadiusMd,
@@ -149,15 +149,15 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       padding: AppSpacing.horizontalMd,
       child: Row(
         children: [
-          _buildFilterChip(context, loc, 'all', loc.translate('all_invoices')),
+          _buildFilterChip(context, loc, 'all', loc.allInvoices),
           AppSpacing.hGapSm,
-          _buildFilterChip(context, loc, 'draft', loc.translate('invoice_status_draft')),
+          _buildFilterChip(context, loc, 'draft', loc.invoiceStatusDraft),
           AppSpacing.hGapSm,
-          _buildFilterChip(context, loc, 'issued', loc.translate('invoice_status_issued')),
+          _buildFilterChip(context, loc, 'issued', loc.invoiceStatusIssued),
           AppSpacing.hGapSm,
-          _buildFilterChip(context, loc, 'paid', loc.translate('invoice_status_paid')),
+          _buildFilterChip(context, loc, 'paid', loc.invoiceStatusPaid),
           AppSpacing.hGapSm,
-          _buildFilterChip(context, loc, 'cancelled', loc.translate('invoice_status_cancelled')),
+          _buildFilterChip(context, loc, 'cancelled', loc.invoiceStatusCancelled),
         ],
       ),
     );
@@ -189,7 +189,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            loc.translate('no_invoices_found'),
+            loc.noInvoicesFound,
             style: TextStyle(
               fontSize: 18,
               color: Colors.grey[600],
@@ -222,7 +222,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               style: const TextStyle(fontSize: 12),
             ),
             Text(
-              '${loc.translate('invoice_total')}: € ${invoice.total.toStringAsFixed(2)}',
+              '${loc.invoiceTotal}: € ${invoice.total.toStringAsFixed(2)}',
               style: const TextStyle(
                 fontWeight: FontWeight.w500,
                 fontSize: 13,
@@ -243,12 +243,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildInfoRow(loc, loc.translate('invoice_serie'), invoice.serie),
-                _buildInfoRow(loc, loc.translate('manager_nif'), invoice.managerNif),
-                _buildInfoRow(loc, loc.translate('invoice_subtotal'), '€ ${invoice.subtotal.toStringAsFixed(2)}'),
-                _buildInfoRow(loc, loc.translate('invoice_vat'), '€ ${invoice.vatAmount.toStringAsFixed(2)}'),
+                _buildInfoRow(loc, loc.invoiceSerie, invoice.serie),
+                _buildInfoRow(loc, loc.managerNif, invoice.managerNif),
+                _buildInfoRow(loc, loc.invoiceSubtotal, '€ ${invoice.subtotal.toStringAsFixed(2)}'),
+                _buildInfoRow(loc, loc.invoiceVat, '€ ${invoice.vatAmount.toStringAsFixed(2)}'),
                 if (invoice.notes != null && invoice.notes!.isNotEmpty)
-                  _buildInfoRow(loc, loc.translate('invoice_notes'), invoice.notes!),
+                  _buildInfoRow(loc, loc.invoiceNotes, invoice.notes!),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -258,7 +258,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       ElevatedButton.icon(
                         onPressed: () => _showEditInvoiceDialog(context, invoice),
                         icon: const Icon(Icons.edit, size: 24),
-                        label: Text(loc.translate('edit')),
+                        label: Text(loc.edit),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
@@ -268,7 +268,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     ElevatedButton.icon(
                       onPressed: () => _handleDownloadPdf(context, invoice),
                       icon: const Icon(Icons.download, size: 24),
-                      label: Text(loc.translate('download_pdf_action')),
+                      label: Text(loc.downloadPdfAction),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
@@ -279,7 +279,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       ElevatedButton.icon(
                         onPressed: () => _handleCancelInvoice(context, invoice),
                         icon: const Icon(Icons.cancel, size: 24),
-                        label: Text(loc.translate('cancel_invoice_action')),
+                        label: Text(loc.cancelInvoiceAction),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
@@ -341,7 +341,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             padding: const EdgeInsets.all(12),
           ),
           Text(
-            '${loc.translate('page')} ${provider.currentPage} / ${provider.totalPages}',
+            '${loc.page} ${provider.currentPage} / ${provider.totalPages}',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           IconButton(
@@ -364,11 +364,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       final filePath = await provider.downloadInvoicePdf(invoice.id, 'pt');
       if (context.mounted) {
         final fileName = filePath.split('/').last;
-        ToastUtils.showSuccess('${loc.translate('pdf_download_success')}: $fileName');
+        ToastUtils.showSuccess('${loc.pdfDownloadSuccess}: $fileName');
       }
     } catch (e) {
       if (context.mounted) {
-        ToastUtils.showError('${loc.translate('error_loading')}: $e');
+        ToastUtils.showError('${loc.errorLoading}: $e');
       }
     }
   }
@@ -379,17 +379,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(loc.translate('confirm_cancel_invoice')),
-        content: Text(loc.translate('cancel_invoice_warning')),
+        title: Text(loc.confirmCancelInvoice),
+        content: Text(loc.cancelInvoiceWarning),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(loc.translate('cancel')),
+            child: Text(loc.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(loc.translate('cancel_invoice_action')),
+            child: Text(loc.cancelInvoiceAction),
           ),
         ],
       ),
@@ -399,11 +399,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       try {
         await context.read<InvoiceProvider>().cancelInvoice(invoice.id);
         if (context.mounted) {
-          ToastUtils.showSuccess(loc.translate('invoice_cancelled_success'));
+          ToastUtils.showSuccess(loc.invoiceCancelledSuccess);
         }
       } catch (e) {
         if (context.mounted) {
-          ToastUtils.showError(loc.translate('error_updating'));
+          ToastUtils.showError(loc.errorUpdating);
         }
       }
     }
@@ -498,12 +498,12 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
     final loc = AppLocalizations.of(context)!;
     
     if (_selectedServiceOrders.isEmpty) {
-      ToastUtils.showError(loc.translate('select_at_least_one_order_invoice'));
+      ToastUtils.showError(loc.selectAtLeastOneOrderInvoice);
       return;
     }
 
     if (!_validateSameManager()) {
-      ToastUtils.showError(loc.translate('same_manager_required'));
+      ToastUtils.showError(loc.sameManagerRequired);
       return;
     }
 
@@ -527,13 +527,13 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
         Navigator.of(context).pop();
         ToastUtils.showSuccess(
           status == 'draft'
-              ? loc.translate('draft_saved_success')
-              : loc.translate('invoice_created_success')
+              ? loc.draftSavedSuccess
+              : loc.invoiceCreatedSuccess
         );
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError(loc.translate('error_create'));
+        ToastUtils.showError(loc.errorCreate);
       }
     } finally {
       if (mounted) {
@@ -555,21 +555,21 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              loc.translate('create_invoice_dialog_title'),
+              loc.createInvoiceDialogTitle,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: _documentType,
               decoration: InputDecoration(
-                labelText: loc.translate('document_type'),
+                labelText: loc.documentType,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'FT', child: Text(loc.translate('document_type_ft'))),
-                DropdownMenuItem(value: 'FR', child: Text(loc.translate('document_type_fr'))),
-                DropdownMenuItem(value: 'NC', child: Text(loc.translate('document_type_nc'))),
-                DropdownMenuItem(value: 'ND', child: Text(loc.translate('document_type_nd'))),
+                DropdownMenuItem(value: 'FT', child: Text(loc.documentTypeFt)),
+                DropdownMenuItem(value: 'FR', child: Text(loc.documentTypeFr)),
+                DropdownMenuItem(value: 'NC', child: Text(loc.documentTypeNc)),
+                DropdownMenuItem(value: 'ND', child: Text(loc.documentTypeNd)),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -579,7 +579,7 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
             ),
             const SizedBox(height: 16),
             Text(
-              loc.translate('select_service_orders_action'),
+              loc.selectServiceOrdersAction,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -588,7 +588,7 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
                 builder: (context, provider, child) {
                   if (provider.approvedServiceOrders.isEmpty) {
                     return Center(
-                      child: Text(loc.translate('no_service_orders_available')),
+                      child: Text(loc.noServiceOrdersAvailable),
                     );
                   }
 
@@ -631,15 +631,15 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
             TextField(
               controller: _notesController,
               decoration: InputDecoration(
-                labelText: loc.translate('invoice_notes'),
+                labelText: loc.invoiceNotes,
                 border: const OutlineInputBorder(),
-                hintText: loc.translate('notes_optional'),
+                hintText: loc.notesOptional,
               ),
               maxLines: 2,
             ),
             const SizedBox(height: 8),
             Text(
-              '${loc.translate('invoice_total')}: € ${_calculateTotal().toStringAsFixed(2)}',
+              '${loc.invoiceTotal}: € ${_calculateTotal().toStringAsFixed(2)}',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 16),
@@ -648,12 +648,12 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
               children: [
                 TextButton(
                   onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                  child: Text(loc.translate('cancel')),
+                  child: Text(loc.cancel),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _isLoading ? null : () => _handleCreate('draft'),
-                  child: Text(loc.translate('create_draft')),
+                  child: Text(loc.createDraft),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
@@ -662,7 +662,7 @@ class _CreateInvoiceDialogState extends State<_CreateInvoiceDialog> {
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                   ),
-                  child: Text(loc.translate('issue_invoice_action')),
+                  child: Text(loc.issueInvoiceAction),
                 ),
               ],
             ),
@@ -717,11 +717,11 @@ class _EditInvoiceDialogState extends State<_EditInvoiceDialog> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        ToastUtils.showSuccess(loc.translate('invoice_updated_success'));
+        ToastUtils.showSuccess(loc.invoiceUpdatedSuccess);
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError(loc.translate('error_updating'));
+        ToastUtils.showError(loc.errorUpdating);
       }
     } finally {
       if (mounted) {
@@ -743,24 +743,24 @@ class _EditInvoiceDialogState extends State<_EditInvoiceDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              loc.translate('edit_invoice_dialog_title'),
+              loc.editInvoiceDialogTitle,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Text(
-              '${loc.translate('invoice_number')}: ${widget.invoice.invoiceNumber}',
+              '${loc.invoiceNumber}: ${widget.invoice.invoiceNumber}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: _status,
               decoration: InputDecoration(
-                labelText: loc.translate('filter_status'),
+                labelText: loc.filterStatus,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'draft', child: Text(loc.translate('invoice_status_draft'))),
-                DropdownMenuItem(value: 'issued', child: Text(loc.translate('invoice_status_issued'))),
+                DropdownMenuItem(value: 'draft', child: Text(loc.invoiceStatusDraft)),
+                DropdownMenuItem(value: 'issued', child: Text(loc.invoiceStatusIssued)),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -772,7 +772,7 @@ class _EditInvoiceDialogState extends State<_EditInvoiceDialog> {
             TextField(
               controller: _notesController,
               decoration: InputDecoration(
-                labelText: loc.translate('invoice_notes'),
+                labelText: loc.invoiceNotes,
                 border: const OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -783,12 +783,12 @@ class _EditInvoiceDialogState extends State<_EditInvoiceDialog> {
               children: [
                 TextButton(
                   onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                  child: Text(loc.translate('cancel')),
+                  child: Text(loc.cancel),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleUpdate,
-                  child: Text(loc.translate('save')),
+                  child: Text(loc.save),
                 ),
               ],
             ),
@@ -845,7 +845,7 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
     final loc = AppLocalizations.of(context)!;
     
     if (_startDate == null || _endDate == null) {
-      ToastUtils.showError('${loc.translate('saft_start_date')} and ${loc.translate('saft_end_date')} are required');
+      ToastUtils.showError('${loc.saftStartDate} and ${loc.saftEndDate} are required');
       return;
     }
 
@@ -864,11 +864,11 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
       if (mounted) {
         Navigator.of(context).pop();
         final fileName = filePath.split('/').last;
-        ToastUtils.showSuccess('${loc.translate('saft_exported_success')}: $fileName');
+        ToastUtils.showSuccess('${loc.saftExportedSuccess}: $fileName');
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError('${loc.translate('error_loading')}: $e');
+        ToastUtils.showError('${loc.errorLoading}: $e');
       }
     } finally {
       if (mounted) {
@@ -890,26 +890,26 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              loc.translate('export_saft_dialog_title'),
+              loc.exportSaftDialogTitle,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListTile(
-              title: Text(loc.translate('saft_start_date')),
+              title: Text(loc.saftStartDate),
               subtitle: Text(
                 _startDate != null
                     ? DateFormat('dd/MM/yyyy').format(_startDate!)
-                    : loc.translate('select_date'),
+                    : loc.selectDate,
               ),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _selectDate(context, true),
             ),
             ListTile(
-              title: Text(loc.translate('saft_end_date')),
+              title: Text(loc.saftEndDate),
               subtitle: Text(
                 _endDate != null
                     ? DateFormat('dd/MM/yyyy').format(_endDate!)
-                    : loc.translate('select_date'),
+                    : loc.selectDate,
               ),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _selectDate(context, false),
@@ -918,14 +918,14 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
             DropdownButtonFormField<String>(
               value: _status,
               decoration: InputDecoration(
-                labelText: loc.translate('saft_select_status'),
+                labelText: loc.saftSelectStatus,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'all', child: Text(loc.translate('all'))),
-                DropdownMenuItem(value: 'draft', child: Text(loc.translate('invoice_status_draft'))),
-                DropdownMenuItem(value: 'issued', child: Text(loc.translate('invoice_status_issued'))),
-                DropdownMenuItem(value: 'paid', child: Text(loc.translate('invoice_status_paid'))),
+                DropdownMenuItem(value: 'all', child: Text(loc.all)),
+                DropdownMenuItem(value: 'draft', child: Text(loc.invoiceStatusDraft)),
+                DropdownMenuItem(value: 'issued', child: Text(loc.invoiceStatusIssued)),
+                DropdownMenuItem(value: 'paid', child: Text(loc.invoiceStatusPaid)),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -939,13 +939,13 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
                 return DropdownButtonFormField<int>(
                   value: _managerId,
                   decoration: InputDecoration(
-                    labelText: loc.translate('saft_select_manager'),
+                    labelText: loc.saftSelectManager,
                     border: const OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem<int>(
                       value: null,
-                      child: Text(loc.translate('all')),
+                      child: Text(loc.all),
                     ),
                     ...provider.managers.map((manager) {
                       return DropdownMenuItem<int>(
@@ -966,13 +966,13 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
               children: [
                 TextButton(
                   onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                  child: Text(loc.translate('cancel')),
+                  child: Text(loc.cancel),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: _isLoading ? null : _handleExport,
                   icon: const Icon(Icons.download),
-                  label: Text(loc.translate('saft_export_button')),
+                  label: Text(loc.saftExportButton),
                 ),
               ],
             ),

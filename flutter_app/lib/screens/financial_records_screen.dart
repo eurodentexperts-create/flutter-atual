@@ -99,8 +99,8 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     ToastUtils.showSuccess(
       _privacyMode 
-          ? loc.translate('privacy_mode_enabled')
-          : loc.translate('privacy_mode_disabled'),
+          ? loc.privacyModeEnabled
+          : loc.privacyModeDisabled,
     );
   }
 
@@ -324,27 +324,27 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     if (_selectedType == 'income') {
       categories = [
-        {'value': 'bonus', 'label': loc.translate('category_bonus')},
-        {'value': 'salary', 'label': loc.translate('category_salary')},
-        {'value': 'service_order', 'label': loc.translate('category_service_order')},
-        {'value': 'other', 'label': loc.translate('category_other')},
+        {'value': 'bonus', 'label': loc.categoryBonus},
+        {'value': 'salary', 'label': loc.categorySalary},
+        {'value': 'service_order', 'label': loc.categoryServiceOrder},
+        {'value': 'other', 'label': loc.categoryOther},
       ];
     } else {
       categories = [
-        {'value': 'fuel', 'label': loc.translate('category_fuel')},
-        {'value': 'travel', 'label': loc.translate('category_travel')},
-        {'value': 'food', 'label': loc.translate('category_food')},
-        {'value': 'transport', 'label': loc.translate('category_transport')},
-        {'value': 'maintenance', 'label': loc.translate('category_maintenance')},
-        {'value': 'rent', 'label': loc.translate('category_rent')},
-        {'value': 'taxes', 'label': loc.translate('category_taxes')},
-        {'value': 'displacement', 'label': loc.translate('category_displacement')},
-        {'value': 'supplies', 'label': loc.translate('category_supplies')},
-        {'value': 'utilities', 'label': loc.translate('category_utilities')},
-        {'value': 'insurance', 'label': loc.translate('category_insurance')},
-        {'value': 'marketing', 'label': loc.translate('category_marketing')},
-        {'value': 'equipment', 'label': loc.translate('category_equipment')},
-        {'value': 'other', 'label': loc.translate('category_other')},
+        {'value': 'fuel', 'label': loc.categoryFuel},
+        {'value': 'travel', 'label': loc.categoryTravel},
+        {'value': 'food', 'label': loc.categoryFood},
+        {'value': 'transport', 'label': loc.categoryTransport},
+        {'value': 'maintenance', 'label': loc.categoryMaintenance},
+        {'value': 'rent', 'label': loc.categoryRent},
+        {'value': 'taxes', 'label': loc.categoryTaxes},
+        {'value': 'displacement', 'label': loc.categoryDisplacement},
+        {'value': 'supplies', 'label': loc.categorySupplies},
+        {'value': 'utilities', 'label': loc.categoryUtilities},
+        {'value': 'insurance', 'label': loc.categoryInsurance},
+        {'value': 'marketing', 'label': loc.categoryMarketing},
+        {'value': 'equipment', 'label': loc.categoryEquipment},
+        {'value': 'other', 'label': loc.categoryOther},
       ];
     }
     
@@ -382,14 +382,14 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
         
         _loadRecords();
         
-        ToastUtils.showSuccess(loc.translate('record_created_desc'));
+        ToastUtils.showSuccess(loc.recordCreatedDesc);
       } else {
-        throw Exception(loc.translate('error'));
+        throw Exception(loc.error);
       }
     } catch (e) {
       setState(() => _isCreating = false);
       
-      ToastUtils.showError('${loc.translate('error')}: $e');
+      ToastUtils.showError('${loc.error}: $e');
     }
   }
 
@@ -406,7 +406,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(loc.translate('create_record')),
+          title: Text(loc.createRecord),
           content: SingleChildScrollView(
             child: Form(
               key: _formKey,
@@ -416,17 +416,17 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   DropdownButtonFormField<String>(
                     value: _selectedType,
                     decoration: InputDecoration(
-                      labelText: loc.translate('filter_type'),
+                      labelText: loc.filterType,
                       border: const OutlineInputBorder(),
                     ),
                     items: [
                       DropdownMenuItem(
                         value: 'income',
-                        child: Text(loc.translate('type_income')),
+                        child: Text(loc.typeIncome),
                       ),
                       DropdownMenuItem(
                         value: 'expense',
-                        child: Text(loc.translate('type_expense')),
+                        child: Text(loc.typeExpense),
                       ),
                     ],
                     onChanged: (value) {
@@ -441,17 +441,17 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   TextFormField(
                     controller: _amountController,
                     decoration: InputDecoration(
-                      labelText: loc.translate('amount'),
+                      labelText: loc.amount,
                       prefixText: '€ ',
                       border: const OutlineInputBorder(),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return loc.translate('required_field');
+                        return loc.requiredField;
                       }
                       if (double.tryParse(value.replaceAll(',', '.')) == null) {
-                        return loc.translate('invalid_value');
+                        return loc.invalidValue;
                       }
                       return null;
                     },
@@ -464,13 +464,13 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   TextFormField(
                     controller: _descriptionController,
                     decoration: InputDecoration(
-                      labelText: loc.translate('description'),
+                      labelText: loc.description,
                       border: const OutlineInputBorder(),
                     ),
                     maxLines: 3,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return loc.translate('required_field');
+                        return loc.requiredField;
                       }
                       return null;
                     },
@@ -481,7 +481,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   DropdownButtonFormField<String>(
                     value: _selectedCategory,
                     decoration: InputDecoration(
-                      labelText: loc.translate('category'),
+                      labelText: loc.category,
                       border: const OutlineInputBorder(),
                     ),
                     items: _getCategoryItems(),
@@ -509,7 +509,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                     },
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: loc.translate('date'),
+                        labelText: loc.date,
                         border: const OutlineInputBorder(),
                       ),
                       child: Row(
@@ -528,7 +528,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(loc.translate('cancel')),
+              child: Text(loc.cancel),
             ),
             ElevatedButton(
               onPressed: _isCreating ? null : () => _createRecord(context),
@@ -538,7 +538,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(loc.translate('save')),
+                  : Text(loc.save),
             ),
           ],
         ),
@@ -552,14 +552,14 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.translate('financial_records_title')),
+        title: Text(loc.financialRecordsTitle),
         actions: [
           IconButton(
             icon: Icon(_privacyMode ? Icons.visibility_off : Icons.visibility),
             onPressed: _togglePrivacyMode,
             tooltip: _privacyMode 
-                ? loc.translate('privacy_mode_hide')
-                : loc.translate('privacy_mode_show'),
+                ? loc.privacyModeHide
+                : loc.privacyModeShow,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -571,15 +571,15 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
           tabs: [
             Tab(
               icon: const Icon(Icons.dashboard),
-              text: loc.translate('financial_overview'),
+              text: loc.financialOverview,
             ),
             Tab(
               icon: const Icon(Icons.list),
-              text: loc.translate('financial_history'),
+              text: loc.financialHistory,
             ),
             Tab(
               icon: const Icon(Icons.bar_chart),
-              text: loc.translate('financial_analytics'),
+              text: loc.financialAnalytics,
             ),
           ],
         ),
@@ -620,7 +620,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${loc.translate('chart_trend')} (${loc.translate('last_6_months')})',
+                    '${loc.chartTrend} (${loc.last6Months})',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   AppSpacing.vGapMd,
@@ -641,7 +641,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    loc.translate('chart_by_category'),
+                    loc.chartByCategory,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   AppSpacing.vGapMd,
@@ -689,12 +689,12 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    loc.translate('revenue_vs_expenses'),
+                    loc.revenueVsExpenses,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    loc.translate('chart_monthly_comparison'),
+                    loc.chartMonthlyComparison,
                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                   AppSpacing.vGapMd,
@@ -715,7 +715,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    loc.translate('chart_by_category'),
+                    loc.chartByCategory,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   AppSpacing.vGapMd,
@@ -736,7 +736,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    loc.translate('general_balance'),
+                    loc.generalBalance,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   AppSpacing.vGapMd,
@@ -759,7 +759,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     final data = _getLast6MonthsData();
     
     if (data.isEmpty || data.every((d) => d['revenue'] == 0 && d['expense'] == 0)) {
-      return Center(child: Text(loc.translate('no_data_available')));
+      return Center(child: Text(loc.noDataAvailable));
     }
     
     final maxValue = data.fold<double>(0, (max, d) {
@@ -841,7 +841,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
       ..sort((a, b) => b.value.compareTo(a.value));
     
     if (categories.isEmpty) {
-      return Center(child: Text(loc.translate('no_data_available')));
+      return Center(child: Text(loc.noDataAvailable));
     }
     
     return BarChart(
@@ -919,7 +919,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     if (totalIncome == 0 && totalExpense == 0) {
       final loc = AppLocalizations.of(context)!;
-      return Center(child: Text(loc.translate('no_data_available')));
+      return Center(child: Text(loc.noDataAvailable));
     }
     
     return PieChart(
@@ -963,7 +963,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     final categoryTotals = _getCategoryTotals();
     
     if (categoryTotals.isEmpty) {
-      return Center(child: Text(loc.translate('no_data_available')));
+      return Center(child: Text(loc.noDataAvailable));
     }
     
     final colors = [
@@ -1014,13 +1014,13 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildSummaryItem(
-                loc.translate('total_revenue'),
+                loc.totalRevenue,
                 totalIncome,
                 Colors.green,
                 Icons.arrow_upward,
               ),
               _buildSummaryItem(
-                loc.translate('total_expenses'),
+                loc.totalExpenses,
                 totalExpenses,
                 Colors.red,
                 Icons.arrow_downward,
@@ -1032,7 +1032,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                '${loc.translate('balance')}: ',
+                '${loc.balance}: ',
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.9),
                   fontSize: 16,
@@ -1094,7 +1094,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   const Icon(Icons.filter_list, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    loc.translate('filters'),
+                    loc.filters,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
@@ -1116,7 +1116,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      labelText: loc.translate('filter_search'),
+                      labelText: loc.filterSearch,
                       prefixIcon: const Icon(Icons.search),
                       border: const OutlineInputBorder(),
                       suffixIcon: _searchText.isNotEmpty
@@ -1141,13 +1141,13 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   ),
                   AppSpacing.vGapMd,
                   
-                  Text(loc.translate('filter_type'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(loc.filterType, style: const TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
                       FilterChip(
-                        label: Text(loc.translate('period_all')),
+                        label: Text(loc.periodAll),
                         selected: _filterType == 'all',
                         onSelected: (selected) {
                           setState(() {
@@ -1157,7 +1157,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                         },
                       ),
                       FilterChip(
-                        label: Text(loc.translate('type_income')),
+                        label: Text(loc.typeIncome),
                         selected: _filterType == 'income',
                         onSelected: (selected) {
                           setState(() {
@@ -1167,7 +1167,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                         },
                       ),
                       FilterChip(
-                        label: Text(loc.translate('type_expense')),
+                        label: Text(loc.typeExpense),
                         selected: _filterType == 'expense',
                         onSelected: (selected) {
                           setState(() {
@@ -1181,7 +1181,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                   AppSpacing.vGapMd,
                   
                   Text(
-                    loc.translate('filter_value'),
+                    loc.filterValue,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -1190,7 +1190,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       Expanded(
                         child: TextFormField(
                           decoration: InputDecoration(
-                            labelText: loc.translate('min_value'),
+                            labelText: loc.minValue,
                             prefixText: '€ ',
                             border: const OutlineInputBorder(),
                           ),
@@ -1209,7 +1209,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
                       Expanded(
                         child: TextFormField(
                           decoration: InputDecoration(
-                            labelText: loc.translate('max_value'),
+                            labelText: loc.maxValue,
                             prefixText: '€ ',
                             border: const OutlineInputBorder(),
                           ),
@@ -1238,7 +1238,7 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     
     if (_paginatedRecords.isEmpty) {
       return Center(
-        child: Text(loc.translate('no_records_found')),
+        child: Text(loc.noRecordsFound),
       );
     }
 

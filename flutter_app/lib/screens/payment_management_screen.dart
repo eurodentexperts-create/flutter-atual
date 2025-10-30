@@ -150,10 +150,10 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = '${AppLocalizations.of(context)!.translate('error_loading')}: $e';
+        _errorMessage = '${AppLocalizations.of(context)!.errorLoading}: $e';
       });
       if (mounted) {
-        ToastUtils.showError('${AppLocalizations.of(context)!.translate('error_loading')}: $e');
+        ToastUtils.showError('${AppLocalizations.of(context)!.errorLoading}: $e');
       }
     }
   }
@@ -162,15 +162,15 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final loc = AppLocalizations.of(context)!;
     switch (status) {
       case 'pending':
-        return loc.translate('status_pending');
+        return loc.statusPending;
       case 'approved':
-        return loc.translate('status_approved');
+        return loc.statusApproved;
       case 'invoiced':
-        return loc.translate('status_invoiced');
+        return loc.statusInvoiced;
       case 'paid':
-        return loc.translate('status_paid');
+        return loc.statusPaid;
       case 'rejected':
-        return loc.translate('status_rejected');
+        return loc.statusRejected;
       default:
         return status;
     }
@@ -371,7 +371,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final loc = AppLocalizations.of(context)!;
     
     if (_selectedServiceOrders.isEmpty) {
-      ToastUtils.showError(loc.translate('select_at_least_one_order'));
+      ToastUtils.showError(loc.selectAtLeastOneOrder);
       return;
     }
     
@@ -382,7 +382,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       });
       
       if (response.statusCode == 200 || response.statusCode == 201) {
-        ToastUtils.showSuccess(loc.translate('request_created_success'));
+        ToastUtils.showSuccess(loc.requestCreatedSuccess);
         setState(() {
           _isCreateRequestOpen = false;
           _selectedServiceOrders.clear();
@@ -391,7 +391,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
         _loadData();
       }
     } catch (e) {
-      ToastUtils.showError('${loc.translate('create_error')}: $e');
+      ToastUtils.showError('${loc.createError}: $e');
     }
   }
   
@@ -402,11 +402,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       final response = await ApiService.put('/api/payment-requests/$requestId/approve', {});
       
       if (response.statusCode == 200) {
-        ToastUtils.showSuccess(loc.translate('request_approved_success'));
+        ToastUtils.showSuccess(loc.requestApprovedSuccess);
         _loadData();
       }
     } catch (e) {
-      ToastUtils.showError('${loc.translate('error')}: $e');
+      ToastUtils.showError('${loc.error}: $e');
     }
   }
   
@@ -414,7 +414,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final loc = AppLocalizations.of(context)!;
     
     if (notes.trim().isEmpty) {
-      ToastUtils.showError(loc.translate('provide_rejection_reason'));
+      ToastUtils.showError(loc.provideRejectionReason);
       return;
     }
     
@@ -424,7 +424,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       });
       
       if (response.statusCode == 200) {
-        ToastUtils.showSuccess(loc.translate('request_rejected_success'));
+        ToastUtils.showSuccess(loc.requestRejectedSuccess);
         setState(() {
           _rejectNotes = '';
           _rejectNotesController.clear();
@@ -432,7 +432,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
         _loadData();
       }
     } catch (e) {
-      ToastUtils.showError('${loc.translate('error')}: $e');
+      ToastUtils.showError('${loc.error}: $e');
     }
   }
   
@@ -443,11 +443,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       final response = await ApiService.put('/api/payment-requests/$requestId/invoice', {});
       
       if (response.statusCode == 200) {
-        ToastUtils.showSuccess(loc.translate('request_invoiced_success'));
+        ToastUtils.showSuccess(loc.requestInvoicedSuccess);
         _loadData();
       }
     } catch (e) {
-      ToastUtils.showError('${loc.translate('error')}: $e');
+      ToastUtils.showError('${loc.error}: $e');
     }
   }
   
@@ -458,11 +458,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       final response = await ApiService.put('/api/payment-requests/$requestId/pay', {});
       
       if (response.statusCode == 200) {
-        ToastUtils.showSuccess(loc.translate('request_paid_success'));
+        ToastUtils.showSuccess(loc.requestPaidSuccess);
         _loadData();
       }
     } catch (e) {
-      ToastUtils.showError('${loc.translate('error')}: $e');
+      ToastUtils.showError('${loc.error}: $e');
     }
   }
   
@@ -473,7 +473,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     if (_hasUserLoadError) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(loc.translate('payment_management')),
+          title: Text(loc.paymentManagement),
         ),
         body: Center(
           child: Padding(
@@ -488,7 +488,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  loc.translate('error_loading'),
+                  loc.errorLoading,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -509,7 +509,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                     _loadCurrentUser();
                   },
                   icon: const Icon(Icons.refresh),
-                  label: Text(loc.translate('try_again')),
+                  label: Text(loc.tryAgain),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 32,
@@ -527,7 +527,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     if (_isLoading || _currentUser == null || _tabController == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(loc.translate('payment_management')),
+          title: Text(loc.paymentManagement),
         ),
         body: SkeletonLoading.list(itemCount: 5),
       );
@@ -540,7 +540,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 controller: _searchController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: loc.translate('search'),
+                  hintText: loc.search,
                   border: InputBorder.none,
                   hintStyle: TextStyle(color: Colors.grey[400]),
                 ),
@@ -552,7 +552,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                   });
                 },
               )
-            : Text(loc.translate('payment_management')),
+            : Text(loc.paymentManagement),
         actions: [
           IconButton(
             icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
@@ -578,11 +578,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 controller: _tabController,
                 isScrollable: true,
                 tabs: [
-                  Tab(text: loc.translate('pending_requests')),
-                  Tab(text: loc.translate('approved_requests')),
-                  Tab(text: loc.translate('invoiced_requests')),
-                  Tab(text: loc.translate('paid_requests')),
-                  Tab(text: loc.translate('rejected_requests')),
+                  Tab(text: loc.pendingRequests),
+                  Tab(text: loc.approvedRequests),
+                  Tab(text: loc.invoicedRequests),
+                  Tab(text: loc.paidRequests),
+                  Tab(text: loc.rejectedRequests),
                 ],
               ),
       ),
@@ -608,7 +608,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           ? FloatingActionButton.extended(
               onPressed: () => setState(() => _isCreateRequestOpen = true),
               icon: const Icon(Icons.add),
-              label: Text(loc.translate('create_payment_request')),
+              label: Text(loc.createPaymentRequest),
             )
           : null,
     );
@@ -678,7 +678,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                       Icon(Icons.filter_list, color: Colors.blue[700], size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        loc.translate('filters'),
+                        loc.filters,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: Colors.blue[700],
@@ -705,15 +705,15 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                       child: DropdownButtonFormField<String>(
                         value: _filterPeriod,
                         decoration: InputDecoration(
-                          labelText: loc.translate('filter_period'),
+                          labelText: loc.filterPeriod,
                           border: const OutlineInputBorder(),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                         items: [
-                          DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
-                          DropdownMenuItem(value: 'today', child: Text(loc.translate('period_today'))),
-                          DropdownMenuItem(value: 'week', child: Text(loc.translate('period_week'))),
-                          DropdownMenuItem(value: 'month', child: Text(loc.translate('period_month'))),
+                          DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
+                          DropdownMenuItem(value: 'today', child: Text(loc.periodToday)),
+                          DropdownMenuItem(value: 'week', child: Text(loc.periodWeek)),
+                          DropdownMenuItem(value: 'month', child: Text(loc.periodMonth)),
                         ],
                         onChanged: (value) {
                           setState(() {
@@ -729,12 +729,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         child: DropdownButtonFormField<String>(
                           value: _filterTechnician,
                           decoration: InputDecoration(
-                            labelText: loc.translate('technician'),
+                            labelText: loc.technician,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                           items: [
-                            DropdownMenuItem(value: 'all', child: Text(loc.translate('period_all'))),
+                            DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
                             ..._technicians.map((tech) => DropdownMenuItem(
                               value: tech.id.toString(),
                               child: Text(tech.name),
@@ -853,8 +853,8 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     
     // Get first client name from orders for display
     final firstClientName = orders.isNotEmpty 
-        ? (orders.first.clientName ?? loc.translate('unknown'))
-        : loc.translate('unknown');
+        ? (orders.first.clientName ?? loc.unknown)
+        : loc.unknown;
     
     return Card(
       elevation: 1,
@@ -951,7 +951,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        request.technicianName ?? loc.translate('unknown'),
+                        request.technicianName ?? loc.unknown,
                         style: TextStyle(
                           fontSize: 13,
                           color: Colors.grey[600],
@@ -973,7 +973,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _approveRequest(request.id),
                             icon: const Icon(Icons.check, size: 24),
-                            label: Text(loc.translate('approve_request')),
+                            label: Text(loc.approveRequest),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                               foregroundColor: Colors.white,
@@ -989,7 +989,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                               _showRejectDialog(request.id);
                             },
                             icon: const Icon(Icons.close, size: 24),
-                            label: Text(loc.translate('reject_request')),
+                            label: Text(loc.rejectRequest),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.red,
                               foregroundColor: Colors.white,
@@ -1002,7 +1002,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _invoiceRequest(request.id),
                             icon: const Icon(Icons.receipt, size: 24),
-                            label: Text(loc.translate('invoice_request')),
+                            label: Text(loc.invoiceRequest),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple,
                               foregroundColor: Colors.white,
@@ -1015,7 +1015,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                           child: ElevatedButton.icon(
                             onPressed: () => _payRequest(request.id),
                             icon: const Icon(Icons.payments, size: 24),
-                            label: Text(loc.translate('pay_request')),
+                            label: Text(loc.payRequest),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue,
                               foregroundColor: Colors.white,
@@ -1043,7 +1043,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           Icon(Icons.payment, size: 80, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            loc.translate('no_payment_requests'),
+            loc.noPaymentRequests,
             style: TextStyle(fontSize: 18, color: Colors.grey[600]),
           ),
         ],
@@ -1067,7 +1067,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
           ),
           const SizedBox(width: 16),
           Text(
-            '${loc.translate('page')} $_currentPage / $totalPages',
+            '${loc.page} $_currentPage / $totalPages',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(width: 16),
@@ -1088,11 +1088,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(loc.translate('reject_request')),
+        title: Text(loc.rejectRequest),
         content: TextField(
           controller: _rejectNotesController,
           decoration: InputDecoration(
-            labelText: loc.translate('rejection_reason'),
+            labelText: loc.rejectionReason,
             border: const OutlineInputBorder(),
           ),
           maxLines: 3,
@@ -1107,7 +1107,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
               });
               Navigator.pop(context);
             },
-            child: Text(loc.translate('cancel')),
+            child: Text(loc.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -1118,7 +1118,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: Text(loc.translate('reject_request')),
+            child: Text(loc.rejectRequest),
           ),
         ],
       ),
@@ -1150,7 +1150,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    loc.translate('create_payment_request'),
+                    loc.createPaymentRequest,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -1177,13 +1177,13 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
               child: DropdownButtonFormField<String>(
                 value: _selectedClientFilter,
                 decoration: InputDecoration(
-                  labelText: loc.translate('filter_client'),
+                  labelText: loc.filterClient,
                   border: const OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'all',
-                    child: Text(loc.translate('all_clients')),
+                    child: Text(loc.allClients),
                   ),
                   ..._getAvailableClients().map((client) => DropdownMenuItem(
                     value: client['id'].toString(),
@@ -1210,12 +1210,12 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                     },
                   ),
                   Text(
-                    loc.translate('select_all'),
+                    loc.selectAll,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
                   Text(
-                    '${_selectedServiceOrders.length} ${loc.translate('selected')}',
+                    '${_selectedServiceOrders.length} ${loc.selected}',
                     style: TextStyle(color: Colors.grey[600]),
                   ),
                 ],
@@ -1229,7 +1229,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                       child: Padding(
                         padding: const EdgeInsets.all(32),
                         child: Text(
-                          loc.translate('no_completed_orders'),
+                          loc.noCompletedOrders,
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey[600]),
                         ),
@@ -1257,7 +1257,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                               });
                             },
                             title: Text(
-                              'OS #${order.id} - ${order.clientName ?? loc.translate('unknown')}',
+                              'OS #${order.id} - ${order.clientName ?? loc.unknown}',
                               style: const TextStyle(fontWeight: FontWeight.bold),
                             ),
                             subtitle: Column(
@@ -1314,7 +1314,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        loc.translate('total_amount'),
+                        loc.totalAmount,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -1338,7 +1338,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                           ? null
                           : _createPaymentRequest,
                       icon: const Icon(Icons.send),
-                      label: Text(loc.translate('submit_request')),
+                      label: Text(loc.submitRequest),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.all(16),
                         backgroundColor: Colors.green,
@@ -1393,7 +1393,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${loc.translate('payment_request')} #${request.id}',
+                          '${loc.paymentRequest} #${request.id}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1426,7 +1426,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                loc.translate('request_information'),
+                                loc.requestInformation,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -1434,26 +1434,26 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                               ),
                               const Divider(),
                               _buildInfoRow(
-                                loc.translate('status'),
+                                loc.status,
                                 _getStatusLabel(request.status),
                               ),
                               _buildInfoRow(
-                                loc.translate('technician'),
-                                request.technicianName ?? loc.translate('unknown'),
+                                loc.technician,
+                                request.technicianName ?? loc.unknown,
                               ),
                               _buildInfoRow(
-                                loc.translate('date'),
+                                loc.date,
                                 DateFormat('dd/MM/yyyy HH:mm').format(request.createdAt),
                               ),
                               _buildInfoRow(
-                                loc.translate('total_amount'),
+                                loc.totalAmount,
                                 '€${request.totalAmount.toStringAsFixed(2)}',
                               ),
                               if (request.notes != null && request.notes!.isNotEmpty)
                                 ...[
                                   const SizedBox(height: 8),
                                   Text(
-                                    loc.translate('notes'),
+                                    loc.notes,
                                     style: const TextStyle(fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 4),
@@ -1465,7 +1465,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        loc.translate('included_orders'),
+                        loc.includedOrders,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -1477,15 +1477,15 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                         child: ListTile(
                           leading: const Icon(Icons.car_repair),
                           title: Text(
-                            '${loc.translate('service_order')} #${order.id}',
+                            '${loc.serviceOrder} #${order.id}',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${loc.translate('client')}: ${order.clientName ?? loc.translate('unknown')}'),
-                              Text('${loc.translate('vehicle')}: ${order.vehicle}'),
-                              Text('${loc.translate('base_value')}: €${order.serviceValue?.toStringAsFixed(2) ?? '0.00'}'),
+                              Text('${loc.client}: ${order.clientName ?? loc.unknown}'),
+                              Text('${loc.vehicle}: ${order.vehicle}'),
+                              Text('${loc.baseValue}: €${order.serviceValue?.toStringAsFixed(2) ?? '0.00'}'),
                             ],
                           ),
                         ),

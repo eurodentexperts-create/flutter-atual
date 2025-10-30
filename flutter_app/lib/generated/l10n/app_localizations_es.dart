@@ -176,7 +176,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoiceDate => 'Fecha de Factura';
 
   @override
-  String get invoiceTotal => 'Total de Factura';
+  String get invoiceTotal => 'Total';
 
   @override
   String get invoicePaid => 'Pagada';
@@ -1482,4 +1482,97 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginSubmitButton => 'Iniciar Sesión';
+
+  @override
+  String get financialRecordsTitle => 'Registros Financieros';
+
+  @override
+  String get paymentManagementTitle => 'Gestión de Pagos';
+
+  @override
+  String get financialOverview => 'Resumen';
+
+  @override
+  String get financialHistory => 'Historial';
+
+  @override
+  String get financialAnalytics => 'Análisis';
+
+  @override
+  String get invoicePayment => 'Facturar';
+
+  @override
+  String get paymentProcessed => 'Pago procesado';
+
+  @override
+  String get paymentProcessedDesc => 'El pago fue procesado y los registros financieros fueron creados';
+
+  @override
+  String get invoiceIssuedSuccess => 'Factura emitida con éxito';
+
+  @override
+  String get paymentManagement => 'Gestión de Pagos';
+
+  @override
+  String get paymentRequests => 'Solicitudes de Pago';
+
+  @override
+  String get paymentRequest => 'Solicitud de Pago';
+
+  @override
+  String get invoicedRequests => 'Solicitudes Facturadas';
+
+  @override
+  String get invoiceRequest => 'Facturar Solicitud';
+
+  @override
+  String get invoicesTitle => 'Facturas';
+
+  @override
+  String get invoicesSubtitle => 'Gestione sus facturas fiscales';
+
+  @override
+  String get invoiceDetails => 'Detalles de la Factura';
+
+  @override
+  String get invoiceStatusDraft => 'Borrador';
+
+  @override
+  String get invoiceStatusIssued => 'Emitida';
+
+  @override
+  String get invoiceStatusPaid => 'Pagada';
+
+  @override
+  String get invoiceStatusCancelled => 'Cancelada';
+
+  @override
+  String get invoiceSerie => 'Serie';
+
+  @override
+  String get invoiceSubtotal => 'Subtotal';
+
+  @override
+  String get invoiceVat => 'IVA';
+
+  @override
+  String get invoiceNotes => 'Observaciones';
+
+  @override
+  String get paymentDate => 'Fecha de Pago';
+
+  @override
+  String get invoiceCreatedSuccess => 'Factura creada con éxito';
+
+  @override
+  String get invoiceUpdatedSuccess => 'Factura actualizada con éxito';
+
+  @override
+  String get invoiceCancelledSuccess => 'Factura cancelada con éxito';
+
+  @override
+  String get invoiceCreatedAt => 'Creada el';
+
+  @override
+  String get last6Months => 'últimos 6 meses';
 }

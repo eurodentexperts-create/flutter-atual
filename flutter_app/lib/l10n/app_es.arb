@@ -615,5 +615,6 @@
   "invoiceCreatedSuccess": "Factura creada con éxito",
   "invoiceUpdatedSuccess": "Factura actualizada con éxito",
   "invoiceCancelledSuccess": "Factura cancelada con éxito",
-  "invoiceCreatedAt": "Creada el"
+  "invoiceCreatedAt": "Creada el",
+  "last6Months": "últimos 6 meses"
 }

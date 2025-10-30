@@ -34,16 +34,16 @@ class _FinancialModuleScreenState extends State<FinancialModuleScreen> {
     final List<BottomNavigationBarItem> navItems = [
       BottomNavigationBarItem(
         icon: const Icon(Icons.account_balance_wallet),
-        label: loc.translate('financial_records_title'),
+        label: loc.financialRecordsTitle,
       ),
       BottomNavigationBarItem(
         icon: const Icon(Icons.payment),
-        label: loc.translate('payment_management_title'),
+        label: loc.paymentManagementTitle,
       ),
       if (isAdmin)
         BottomNavigationBarItem(
           icon: const Icon(Icons.receipt),
-          label: loc.translate('invoices'),
+          label: loc.invoices,
         ),
     ];
 

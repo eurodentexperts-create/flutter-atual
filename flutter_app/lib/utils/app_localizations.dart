@@ -759,6 +759,149 @@ class AppLocalizations {
       
       // Clients - Labels
       'clients_client_since': 'Cliente desde',
+      
+      // Service Orders - Status
+      'so_status_in_progress': 'Em Andamento',
+      'so_status_completed': 'Concluído',
+      'so_status_pending_approval': 'Aguardando Aprovação',
+      'so_status_approved': 'Aprovado',
+      'so_status_invoiced': 'Faturado',
+      'so_status_paid': 'Pago',
+      'so_status_all': 'Todos',
+      
+      // Service Orders - Service Types
+      'so_type_amassado': 'Amassado',
+      'so_type_granizo': 'Granizo',
+      'so_type_outros': 'Outros',
+      
+      // Service Orders - Vehicle Parts
+      'so_part_left_mudguard': 'Para-lama Esquerdo',
+      'so_part_hood': 'Capô',
+      'so_part_right_mudguard': 'Para-lama Direito',
+      'so_part_left_column': 'Coluna Esquerda',
+      'so_part_roof': 'Teto',
+      'so_part_right_column': 'Coluna Direita',
+      'so_part_left_front_door': 'Porta Dianteira Esquerda',
+      'so_part_right_front_door': 'Porta Dianteira Direita',
+      'so_part_left_rear_door': 'Porta Traseira Esquerda',
+      'so_part_upper_trunk': 'Tampa Superior Mala',
+      'so_part_right_rear_door': 'Porta Traseira Direita',
+      'so_part_left_side': 'Lateral Esquerda',
+      'so_part_lower_trunk': 'Tampa Inferior Mala',
+      'so_part_right_side': 'Lateral Direita',
+      
+      // Service Orders - List Screen
+      'so_no_orders_filters': 'Nenhuma ordem encontrada com os filtros aplicados',
+      'so_no_orders': 'Nenhuma ordem de serviço',
+      'so_client_not_found': 'Cliente não encontrado',
+      'so_base_value': 'Base',
+      
+      // Service Orders - Filters
+      'so_search_placeholder': 'Buscar (placa, chassi, cliente, veículo)...',
+      'so_filters': 'Filtros',
+      'so_clear_filters': 'Limpar filtros',
+      'so_advanced_filters': 'Filtros Avançados',
+      'so_filter_status': 'Status',
+      'so_filter_client': 'Cliente',
+      'so_filter_technician': 'Técnico',
+      'so_filter_service_type': 'Tipo de Serviço',
+      'so_filter_date_from': 'Data De',
+      'so_filter_date_to': 'Data Até',
+      'so_filter_value_min': 'Valor Mínimo (€)',
+      'so_filter_value_max': 'Valor Máximo (€)',
+      'so_sorting': 'Ordenação',
+      'so_sort_date': 'Data',
+      'so_sort_client': 'Cliente',
+      'so_sort_technician': 'Técnico',
+      'so_sort_status': 'Status',
+      'so_sort_value': 'Valor',
+      'so_sort_vehicle': 'Veículo',
+      
+      // Service Orders - Add Screen
+      'so_new_order': 'Nova Ordem de Serviço',
+      'so_client_label': 'Cliente *',
+      'so_vehicle_label': 'Veículo *',
+      'so_vehicle_hint': 'Ex: BMW X5 2020',
+      'so_plate_label': 'Placa',
+      'so_plate_hint': 'AA-00-BB',
+      'so_chassis_label': 'Chassi',
+      'so_chassis_hint': 'VIN',
+      'so_date_label': 'Data',
+      'so_service_type_label': 'Tipo de Serviço *',
+      'so_worked_parts_label': 'Peças Trabalhadas *',
+      'so_parts_select': 'Selecionar peças...',
+      'so_parts_selected': 'peças selecionadas',
+      'so_parts_dialog_title': 'Selecionar Peças Trabalhadas',
+      'so_parts_confirm': 'Confirmar',
+      'so_aw_count_label': 'AW (Granizo)',
+      'so_aw_count_hint': 'Número de AW',
+      'so_aw_helper_text': 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
+      'so_technician_label': 'Técnico Responsável *',
+      'so_current_user_suffix': '(Você)',
+      'so_service_value_label': 'Valor do Serviço (€) *',
+      'so_service_value_hint': '0.00',
+      'so_admin_value_label': 'Valor Admin (€)',
+      'so_notes_label': 'Observações',
+      'so_notes_hint': 'Notas adicionais sobre esta ordem de serviço',
+      'so_images_label': 'Imagens',
+      'so_images_count': 'Imagens ({count}/15) *',
+      'so_take_photo': 'Tirar foto',
+      'so_gallery': 'Galeria',
+      'so_no_images': 'Nenhuma imagem adicionada',
+      'so_create_button': 'Criar Ordem de Serviço',
+      'so_creating_button': 'Criando...',
+      
+      // Service Orders - Validation
+      'so_select_client': 'Por favor, selecione um cliente',
+      'so_fill_required': 'Preencha os campos obrigatórios',
+      'so_fill_plate_or_chassis': 'Preencha placa ou chassi',
+      'so_select_parts': 'Selecione as peças trabalhadas',
+      'so_add_image': 'Adicione pelo menos uma imagem',
+      'so_invalid_service_value': 'Por favor, insira um valor de serviço válido (número maior ou igual a 0)',
+      'so_invalid_admin_value': 'Por favor, insira um valor administrativo válido (número maior ou igual a 0)',
+      'so_max_images': 'Máximo de 15 imagens',
+      'so_error_select_images': 'Erro ao selecionar imagens',
+      'so_error_capture_photo': 'Erro ao capturar foto',
+      'so_error_create': 'Erro ao criar OS',
+      'so_error_load_data': 'Erro ao carregar dados',
+      'so_create_failed': 'Falha ao criar ordem de serviço',
+      'so_select_technician': 'Selecione um técnico',
+      'so_created_success': 'Ordem criada com sucesso',
+      
+      // Service Orders - Details Screen
+      'so_order_number': 'OS',
+      'so_edit': 'Editar',
+      'so_delete': 'Excluir',
+      'so_current_status': 'Status Atual',
+      'so_change_status': 'Alterar',
+      'so_change_status_dialog': 'Alterar Status',
+      'so_section_images': 'Imagens',
+      'so_section_vehicle_info': 'Informações do Veículo',
+      'so_section_service_info': 'Informações do Serviço',
+      'so_section_worked_parts': 'Peças Trabalhadas',
+      'so_section_people': 'Pessoas',
+      'so_section_notes': 'Observações',
+      'so_info_vehicle': 'Veículo',
+      'so_info_plate': 'Placa',
+      'so_info_chassis': 'Chassis',
+      'so_info_date': 'Data',
+      'so_info_created_at': 'Criado em',
+      'so_info_service_type': 'Tipo de Serviço',
+      'so_info_base_value': 'Valor Base',
+      'so_info_admin_value': 'Valor Admin',
+      'so_info_aw_count': 'AW Count',
+      'so_info_client': 'Cliente',
+      'so_info_technician': 'Técnico',
+      'so_delete_dialog_title': 'Excluir Ordem de Serviço',
+      'so_delete_dialog_message': 'Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.',
+      'so_deleted_success': 'Ordem de serviço excluída com sucesso',
+      'so_error_delete': 'Erro ao excluir',
+      'so_status_updated': 'Status atualizado com sucesso',
+      'so_error_status_update': 'Erro ao atualizar status',
+      'so_error_load': 'Erro ao carregar dados',
+      'so_try_again': 'Tentar Novamente',
+      'so_not_found': 'Ordem de serviço não encontrada',
+      'so_max_images_edit': 'Máximo de 15 imagens permitido',
     },
     'de_DE': {
       // Generic - Common Actions
@@ -1505,6 +1648,149 @@ class AppLocalizations {
       
       // Clients - Labels
       'clients_client_since': 'Kunde seit',
+      
+      // Service Orders - Status
+      'so_status_in_progress': 'In Bearbeitung',
+      'so_status_completed': 'Abgeschlossen',
+      'so_status_pending_approval': 'Wartet auf Genehmigung',
+      'so_status_approved': 'Genehmigt',
+      'so_status_invoiced': 'In Rechnung gestellt',
+      'so_status_paid': 'Bezahlt',
+      'so_status_all': 'Alle',
+      
+      // Service Orders - Service Types
+      'so_type_amassado': 'Delle',
+      'so_type_granizo': 'Hagel',
+      'so_type_outros': 'Andere',
+      
+      // Service Orders - Vehicle Parts
+      'so_part_left_mudguard': 'Linker Kotflügel',
+      'so_part_hood': 'Motorhaube',
+      'so_part_right_mudguard': 'Rechter Kotflügel',
+      'so_part_left_column': 'Linke Säule',
+      'so_part_roof': 'Dach',
+      'so_part_right_column': 'Rechte Säule',
+      'so_part_left_front_door': 'Linke Vordertür',
+      'so_part_right_front_door': 'Rechte Vordertür',
+      'so_part_left_rear_door': 'Linke Hintertür',
+      'so_part_upper_trunk': 'Oberer Kofferraumdeckel',
+      'so_part_right_rear_door': 'Rechte Hintertür',
+      'so_part_left_side': 'Linke Seite',
+      'so_part_lower_trunk': 'Unterer Kofferraumdeckel',
+      'so_part_right_side': 'Rechte Seite',
+      
+      // Service Orders - List Screen
+      'so_no_orders_filters': 'Keine Aufträge mit den angewendeten Filtern gefunden',
+      'so_no_orders': 'Keine Serviceaufträge',
+      'so_client_not_found': 'Kunde nicht gefunden',
+      'so_base_value': 'Basis',
+      
+      // Service Orders - Filters
+      'so_search_placeholder': 'Suchen (Kennzeichen, Fahrgestellnummer, Kunde, Fahrzeug)...',
+      'so_filters': 'Filter',
+      'so_clear_filters': 'Filter löschen',
+      'so_advanced_filters': 'Erweiterte Filter',
+      'so_filter_status': 'Status',
+      'so_filter_client': 'Kunde',
+      'so_filter_technician': 'Techniker',
+      'so_filter_service_type': 'Servicetyp',
+      'so_filter_date_from': 'Datum Von',
+      'so_filter_date_to': 'Datum Bis',
+      'so_filter_value_min': 'Mindestwert (€)',
+      'so_filter_value_max': 'Höchstwert (€)',
+      'so_sorting': 'Sortierung',
+      'so_sort_date': 'Datum',
+      'so_sort_client': 'Kunde',
+      'so_sort_technician': 'Techniker',
+      'so_sort_status': 'Status',
+      'so_sort_value': 'Wert',
+      'so_sort_vehicle': 'Fahrzeug',
+      
+      // Service Orders - Add Screen
+      'so_new_order': 'Neuer Serviceauftrag',
+      'so_client_label': 'Kunde *',
+      'so_vehicle_label': 'Fahrzeug *',
+      'so_vehicle_hint': 'Z.B.: BMW X5 2020',
+      'so_plate_label': 'Kennzeichen',
+      'so_plate_hint': 'AA-00-BB',
+      'so_chassis_label': 'Fahrgestellnummer',
+      'so_chassis_hint': 'VIN',
+      'so_date_label': 'Datum',
+      'so_service_type_label': 'Servicetyp *',
+      'so_worked_parts_label': 'Bearbeitete Teile *',
+      'so_parts_select': 'Teile auswählen...',
+      'so_parts_selected': 'Teile ausgewählt',
+      'so_parts_dialog_title': 'Bearbeitete Teile auswählen',
+      'so_parts_confirm': 'Bestätigen',
+      'so_aw_count_label': 'AW (Hagel)',
+      'so_aw_count_hint': 'Anzahl AW',
+      'so_aw_helper_text': 'Der Preis wird automatisch berechnet: Adm = AW × 3,5 | Techniker = (Adm - 27%) × 40%',
+      'so_technician_label': 'Verantwortlicher Techniker *',
+      'so_current_user_suffix': '(Sie)',
+      'so_service_value_label': 'Servicewert (€) *',
+      'so_service_value_hint': '0,00',
+      'so_admin_value_label': 'Admin-Wert (€)',
+      'so_notes_label': 'Anmerkungen',
+      'so_notes_hint': 'Zusätzliche Notizen zu diesem Serviceauftrag',
+      'so_images_label': 'Bilder',
+      'so_images_count': 'Bilder ({count}/15) *',
+      'so_take_photo': 'Foto aufnehmen',
+      'so_gallery': 'Galerie',
+      'so_no_images': 'Keine Bilder hinzugefügt',
+      'so_create_button': 'Serviceauftrag erstellen',
+      'so_creating_button': 'Wird erstellt...',
+      
+      // Service Orders - Validation
+      'so_select_client': 'Bitte wählen Sie einen Kunden aus',
+      'so_fill_required': 'Füllen Sie die Pflichtfelder aus',
+      'so_fill_plate_or_chassis': 'Kennzeichen oder Fahrgestellnummer ausfüllen',
+      'so_select_parts': 'Wählen Sie die bearbeiteten Teile aus',
+      'so_add_image': 'Fügen Sie mindestens ein Bild hinzu',
+      'so_invalid_service_value': 'Bitte geben Sie einen gültigen Servicewert ein (Zahl größer oder gleich 0)',
+      'so_invalid_admin_value': 'Bitte geben Sie einen gültigen Admin-Wert ein (Zahl größer oder gleich 0)',
+      'so_max_images': 'Maximal 15 Bilder',
+      'so_error_select_images': 'Fehler beim Auswählen der Bilder',
+      'so_error_capture_photo': 'Fehler beim Aufnehmen des Fotos',
+      'so_error_create': 'Fehler beim Erstellen des Auftrags',
+      'so_error_load_data': 'Fehler beim Laden der Daten',
+      'so_create_failed': 'Fehler beim Erstellen des Serviceauftrags',
+      'so_select_technician': 'Wählen Sie einen Techniker aus',
+      'so_created_success': 'Auftrag erfolgreich erstellt',
+      
+      // Service Orders - Details Screen
+      'so_order_number': 'SA',
+      'so_edit': 'Bearbeiten',
+      'so_delete': 'Löschen',
+      'so_current_status': 'Aktueller Status',
+      'so_change_status': 'Ändern',
+      'so_change_status_dialog': 'Status ändern',
+      'so_section_images': 'Bilder',
+      'so_section_vehicle_info': 'Fahrzeuginformationen',
+      'so_section_service_info': 'Serviceinformationen',
+      'so_section_worked_parts': 'Bearbeitete Teile',
+      'so_section_people': 'Personen',
+      'so_section_notes': 'Anmerkungen',
+      'so_info_vehicle': 'Fahrzeug',
+      'so_info_plate': 'Kennzeichen',
+      'so_info_chassis': 'Fahrgestellnummer',
+      'so_info_date': 'Datum',
+      'so_info_created_at': 'Erstellt am',
+      'so_info_service_type': 'Servicetyp',
+      'so_info_base_value': 'Basiswert',
+      'so_info_admin_value': 'Admin-Wert',
+      'so_info_aw_count': 'AW-Anzahl',
+      'so_info_client': 'Kunde',
+      'so_info_technician': 'Techniker',
+      'so_delete_dialog_title': 'Serviceauftrag löschen',
+      'so_delete_dialog_message': 'Sind Sie sicher, dass Sie diesen Serviceauftrag löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
+      'so_deleted_success': 'Serviceauftrag erfolgreich gelöscht',
+      'so_error_delete': 'Fehler beim Löschen',
+      'so_status_updated': 'Status erfolgreich aktualisiert',
+      'so_error_status_update': 'Fehler beim Aktualisieren des Status',
+      'so_error_load': 'Fehler beim Laden der Daten',
+      'so_try_again': 'Erneut versuchen',
+      'so_not_found': 'Serviceauftrag nicht gefunden',
+      'so_max_images_edit': 'Maximal 15 Bilder erlaubt',
     },
     'es_ES': {
       // Generic - Common Actions
@@ -2251,6 +2537,149 @@ class AppLocalizations {
       
       // Clients - Labels
       'clients_client_since': 'Cliente desde',
+      
+      // Service Orders - Status
+      'so_status_in_progress': 'En Progreso',
+      'so_status_completed': 'Completado',
+      'so_status_pending_approval': 'Esperando Aprobación',
+      'so_status_approved': 'Aprobado',
+      'so_status_invoiced': 'Facturado',
+      'so_status_paid': 'Pagado',
+      'so_status_all': 'Todos',
+      
+      // Service Orders - Service Types
+      'so_type_amassado': 'Abolladura',
+      'so_type_granizo': 'Granizo',
+      'so_type_outros': 'Otros',
+      
+      // Service Orders - Vehicle Parts
+      'so_part_left_mudguard': 'Guardabarros Izquierdo',
+      'so_part_hood': 'Capó',
+      'so_part_right_mudguard': 'Guardabarros Derecho',
+      'so_part_left_column': 'Columna Izquierda',
+      'so_part_roof': 'Techo',
+      'so_part_right_column': 'Columna Derecha',
+      'so_part_left_front_door': 'Puerta Delantera Izquierda',
+      'so_part_right_front_door': 'Puerta Delantera Derecha',
+      'so_part_left_rear_door': 'Puerta Trasera Izquierda',
+      'so_part_upper_trunk': 'Tapa Superior del Maletero',
+      'so_part_right_rear_door': 'Puerta Trasera Derecha',
+      'so_part_left_side': 'Lado Izquierdo',
+      'so_part_lower_trunk': 'Tapa Inferior del Maletero',
+      'so_part_right_side': 'Lado Derecho',
+      
+      // Service Orders - List Screen
+      'so_no_orders_filters': 'No se encontraron órdenes con los filtros aplicados',
+      'so_no_orders': 'Ninguna orden de servicio',
+      'so_client_not_found': 'Cliente no encontrado',
+      'so_base_value': 'Base',
+      
+      // Service Orders - Filters
+      'so_search_placeholder': 'Buscar (matrícula, chasis, cliente, vehículo)...',
+      'so_filters': 'Filtros',
+      'so_clear_filters': 'Limpiar filtros',
+      'so_advanced_filters': 'Filtros Avanzados',
+      'so_filter_status': 'Estado',
+      'so_filter_client': 'Cliente',
+      'so_filter_technician': 'Técnico',
+      'so_filter_service_type': 'Tipo de Servicio',
+      'so_filter_date_from': 'Fecha Desde',
+      'so_filter_date_to': 'Fecha Hasta',
+      'so_filter_value_min': 'Valor Mínimo (€)',
+      'so_filter_value_max': 'Valor Máximo (€)',
+      'so_sorting': 'Ordenación',
+      'so_sort_date': 'Fecha',
+      'so_sort_client': 'Cliente',
+      'so_sort_technician': 'Técnico',
+      'so_sort_status': 'Estado',
+      'so_sort_value': 'Valor',
+      'so_sort_vehicle': 'Vehículo',
+      
+      // Service Orders - Add Screen
+      'so_new_order': 'Nueva Orden de Servicio',
+      'so_client_label': 'Cliente *',
+      'so_vehicle_label': 'Vehículo *',
+      'so_vehicle_hint': 'Ej: BMW X5 2020',
+      'so_plate_label': 'Matrícula',
+      'so_plate_hint': 'AA-00-BB',
+      'so_chassis_label': 'Chasis',
+      'so_chassis_hint': 'VIN',
+      'so_date_label': 'Fecha',
+      'so_service_type_label': 'Tipo de Servicio *',
+      'so_worked_parts_label': 'Piezas Trabajadas *',
+      'so_parts_select': 'Seleccionar piezas...',
+      'so_parts_selected': 'piezas seleccionadas',
+      'so_parts_dialog_title': 'Seleccionar Piezas Trabajadas',
+      'so_parts_confirm': 'Confirmar',
+      'so_aw_count_label': 'AW (Granizo)',
+      'so_aw_count_hint': 'Número de AW',
+      'so_aw_helper_text': 'El precio se calculará automáticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
+      'so_technician_label': 'Técnico Responsable *',
+      'so_current_user_suffix': '(Usted)',
+      'so_service_value_label': 'Valor del Servicio (€) *',
+      'so_service_value_hint': '0.00',
+      'so_admin_value_label': 'Valor Admin (€)',
+      'so_notes_label': 'Observaciones',
+      'so_notes_hint': 'Notas adicionales sobre esta orden de servicio',
+      'so_images_label': 'Imágenes',
+      'so_images_count': 'Imágenes ({count}/15) *',
+      'so_take_photo': 'Tomar foto',
+      'so_gallery': 'Galería',
+      'so_no_images': 'Ninguna imagen agregada',
+      'so_create_button': 'Crear Orden de Servicio',
+      'so_creating_button': 'Creando...',
+      
+      // Service Orders - Validation
+      'so_select_client': 'Por favor, seleccione un cliente',
+      'so_fill_required': 'Complete los campos obligatorios',
+      'so_fill_plate_or_chassis': 'Complete matrícula o chasis',
+      'so_select_parts': 'Seleccione las piezas trabajadas',
+      'so_add_image': 'Agregue al menos una imagen',
+      'so_invalid_service_value': 'Por favor, ingrese un valor de servicio válido (número mayor o igual a 0)',
+      'so_invalid_admin_value': 'Por favor, ingrese un valor administrativo válido (número mayor o igual a 0)',
+      'so_max_images': 'Máximo 15 imágenes',
+      'so_error_select_images': 'Error al seleccionar imágenes',
+      'so_error_capture_photo': 'Error al capturar foto',
+      'so_error_create': 'Error al crear orden',
+      'so_error_load_data': 'Error al cargar datos',
+      'so_create_failed': 'Error al crear orden de servicio',
+      'so_select_technician': 'Seleccione un técnico',
+      'so_created_success': 'Orden creada con éxito',
+      
+      // Service Orders - Details Screen
+      'so_order_number': 'OS',
+      'so_edit': 'Editar',
+      'so_delete': 'Eliminar',
+      'so_current_status': 'Estado Actual',
+      'so_change_status': 'Cambiar',
+      'so_change_status_dialog': 'Cambiar Estado',
+      'so_section_images': 'Imágenes',
+      'so_section_vehicle_info': 'Información del Vehículo',
+      'so_section_service_info': 'Información del Servicio',
+      'so_section_worked_parts': 'Piezas Trabajadas',
+      'so_section_people': 'Personas',
+      'so_section_notes': 'Observaciones',
+      'so_info_vehicle': 'Vehículo',
+      'so_info_plate': 'Matrícula',
+      'so_info_chassis': 'Chasis',
+      'so_info_date': 'Fecha',
+      'so_info_created_at': 'Creado el',
+      'so_info_service_type': 'Tipo de Servicio',
+      'so_info_base_value': 'Valor Base',
+      'so_info_admin_value': 'Valor Admin',
+      'so_info_aw_count': 'Cantidad AW',
+      'so_info_client': 'Cliente',
+      'so_info_technician': 'Técnico',
+      'so_delete_dialog_title': 'Eliminar Orden de Servicio',
+      'so_delete_dialog_message': '¿Está seguro de que desea eliminar esta orden de servicio? Esta acción no se puede deshacer.',
+      'so_deleted_success': 'Orden de servicio eliminada con éxito',
+      'so_error_delete': 'Error al eliminar',
+      'so_status_updated': 'Estado actualizado con éxito',
+      'so_error_status_update': 'Error al actualizar estado',
+      'so_error_load': 'Error al cargar datos',
+      'so_try_again': 'Intentar Nuevamente',
+      'so_not_found': 'Orden de servicio no encontrada',
+      'so_max_images_edit': 'Máximo 15 imágenes permitidas',
     },
   };
 
@@ -2434,6 +2863,163 @@ class AppLocalizations {
   
   // Clients - Labels
   String get clientsClientSince => translate('clients_client_since');
+  
+  // Service Orders - Status
+  String get soStatusInProgress => translate('so_status_in_progress');
+  String get soStatusCompleted => translate('so_status_completed');
+  String get soStatusPendingApproval => translate('so_status_pending_approval');
+  String get soStatusApproved => translate('so_status_approved');
+  String get soStatusInvoiced => translate('so_status_invoiced');
+  String get soStatusPaid => translate('so_status_paid');
+  String get soStatusAll => translate('so_status_all');
+  
+  // Service Orders - Service Types
+  String get soTypeAmassado => translate('so_type_amassado');
+  String get soTypeGranizo => translate('so_type_granizo');
+  String get soTypeOutros => translate('so_type_outros');
+  
+  // Service Orders - Vehicle Parts
+  String get soPartLeftMudguard => translate('so_part_left_mudguard');
+  String get soPartHood => translate('so_part_hood');
+  String get soPartRightMudguard => translate('so_part_right_mudguard');
+  String get soPartLeftColumn => translate('so_part_left_column');
+  String get soPartRoof => translate('so_part_roof');
+  String get soPartRightColumn => translate('so_part_right_column');
+  String get soPartLeftFrontDoor => translate('so_part_left_front_door');
+  String get soPartRightFrontDoor => translate('so_part_right_front_door');
+  String get soPartLeftRearDoor => translate('so_part_left_rear_door');
+  String get soPartUpperTrunk => translate('so_part_upper_trunk');
+  String get soPartRightRearDoor => translate('so_part_right_rear_door');
+  String get soPartLeftSide => translate('so_part_left_side');
+  String get soPartLowerTrunk => translate('so_part_lower_trunk');
+  String get soPartRightSide => translate('so_part_right_side');
+  
+  // Service Orders - List Screen
+  String get soNoOrdersFilters => translate('so_no_orders_filters');
+  String get soNoOrders => translate('so_no_orders');
+  String get soClientNotFound => translate('so_client_not_found');
+  String get soBaseValue => translate('so_base_value');
+  
+  // Service Orders - Filters
+  String get soSearchPlaceholder => translate('so_search_placeholder');
+  String get soFilters => translate('so_filters');
+  String get soClearFilters => translate('so_clear_filters');
+  String get soAdvancedFilters => translate('so_advanced_filters');
+  String get soFilterStatus => translate('so_filter_status');
+  String get soFilterClient => translate('so_filter_client');
+  String get soFilterTechnician => translate('so_filter_technician');
+  String get soFilterServiceType => translate('so_filter_service_type');
+  String get soFilterDateFrom => translate('so_filter_date_from');
+  String get soFilterDateTo => translate('so_filter_date_to');
+  String get soFilterValueMin => translate('so_filter_value_min');
+  String get soFilterValueMax => translate('so_filter_value_max');
+  String get soSorting => translate('so_sorting');
+  String get soSortDate => translate('so_sort_date');
+  String get soSortClient => translate('so_sort_client');
+  String get soSortTechnician => translate('so_sort_technician');
+  String get soSortStatus => translate('so_sort_status');
+  String get soSortValue => translate('so_sort_value');
+  String get soSortVehicle => translate('so_sort_vehicle');
+  
+  // Service Orders - Add Screen
+  String get soNewOrder => translate('so_new_order');
+  String get soClientLabel => translate('so_client_label');
+  String get soVehicleLabel => translate('so_vehicle_label');
+  String get soVehicleHint => translate('so_vehicle_hint');
+  String get soPlateLabel => translate('so_plate_label');
+  String get soPlateHint => translate('so_plate_hint');
+  String get soChassisLabel => translate('so_chassis_label');
+  String get soChassisHint => translate('so_chassis_hint');
+  String get soDateLabel => translate('so_date_label');
+  String get soServiceTypeLabel => translate('so_service_type_label');
+  String get soWorkedPartsLabel => translate('so_worked_parts_label');
+  String get soPartsSelect => translate('so_parts_select');
+  String get soPartsSelected => translate('so_parts_selected');
+  String get soPartsDialogTitle => translate('so_parts_dialog_title');
+  String get soPartsConfirm => translate('so_parts_confirm');
+  String get soAwCountLabel => translate('so_aw_count_label');
+  String get soAwCountHint => translate('so_aw_count_hint');
+  String get soAwHelperText => translate('so_aw_helper_text');
+  String get soTechnicianLabel => translate('so_technician_label');
+  String get soCurrentUserSuffix => translate('so_current_user_suffix');
+  String get soServiceValueLabel => translate('so_service_value_label');
+  String get soServiceValueHint => translate('so_service_value_hint');
+  String get soAdminValueLabel => translate('so_admin_value_label');
+  String get soNotesLabel => translate('so_notes_label');
+  String get soNotesHint => translate('so_notes_hint');
+  String get soImagesLabel => translate('so_images_label');
+  String get soTakePhoto => translate('so_take_photo');
+  String get soGallery => translate('so_gallery');
+  String get soNoImages => translate('so_no_images');
+  String get soCreateButton => translate('so_create_button');
+  String get soCreatingButton => translate('so_creating_button');
+  
+  // Service Orders - Validation
+  String get soSelectClient => translate('so_select_client');
+  String get soFillRequired => translate('so_fill_required');
+  String get soFillPlateOrChassis => translate('so_fill_plate_or_chassis');
+  String get soSelectParts => translate('so_select_parts');
+  String get soAddImage => translate('so_add_image');
+  String get soInvalidServiceValue => translate('so_invalid_service_value');
+  String get soInvalidAdminValue => translate('so_invalid_admin_value');
+  String get soMaxImages => translate('so_max_images');
+  String get soErrorSelectImages => translate('so_error_select_images');
+  String get soErrorCapturePhoto => translate('so_error_capture_photo');
+  String get soErrorCreate => translate('so_error_create');
+  String get soErrorLoadData => translate('so_error_load_data');
+  String get soCreateFailed => translate('so_create_failed');
+  String get soSelectTechnician => translate('so_select_technician');
+  String get soCreatedSuccess => translate('so_created_success');
+  
+  // Service Orders - Details Screen
+  String get soOrderNumber => translate('so_order_number');
+  String get soEdit => translate('so_edit');
+  String get soDelete => translate('so_delete');
+  String get soCurrentStatus => translate('so_current_status');
+  String get soChangeStatus => translate('so_change_status');
+  String get soChangeStatusDialog => translate('so_change_status_dialog');
+  String get soSectionImages => translate('so_section_images');
+  String get soSectionVehicleInfo => translate('so_section_vehicle_info');
+  String get soSectionServiceInfo => translate('so_section_service_info');
+  String get soSectionWorkedParts => translate('so_section_worked_parts');
+  String get soSectionPeople => translate('so_section_people');
+  String get soSectionNotes => translate('so_section_notes');
+  String get soInfoVehicle => translate('so_info_vehicle');
+  String get soInfoPlate => translate('so_info_plate');
+  String get soInfoChassis => translate('so_info_chassis');
+  String get soInfoDate => translate('so_info_date');
+  String get soInfoCreatedAt => translate('so_info_created_at');
+  String get soInfoServiceType => translate('so_info_service_type');
+  String get soInfoBaseValue => translate('so_info_base_value');
+  String get soInfoAdminValue => translate('so_info_admin_value');
+  String get soInfoAwCount => translate('so_info_aw_count');
+  String get soInfoClient => translate('so_info_client');
+  String get soInfoTechnician => translate('so_info_technician');
+  String get soDeleteDialogTitle => translate('so_delete_dialog_title');
+  String get soDeleteDialogMessage => translate('so_delete_dialog_message');
+  String get soDeletedSuccess => translate('so_deleted_success');
+  String get soErrorDelete => translate('so_error_delete');
+  String get soStatusUpdated => translate('so_status_updated');
+  String get soErrorStatusUpdate => translate('so_error_status_update');
+  String get soErrorLoad => translate('so_error_load');
+  String get soTryAgain => translate('so_try_again');
+  String get soNotFound => translate('so_not_found');
+  String get soMaxImagesEdit => translate('so_max_images_edit');
+  
+  // Service Orders - Parameterized methods
+  String soImagesCount(int count) {
+    return translate('so_images_count').replaceAll('{count}', count.toString());
+  }
+  
+  String soPagination(int currentPage, int totalPages, int totalItems) {
+    final label = locale.languageCode == 'pt' ? 'Página' :
+                  locale.languageCode == 'de' ? 'Seite' : 'Página';
+    final ofLabel = locale.languageCode == 'pt' ? 'de' :
+                    locale.languageCode == 'de' ? 'von' : 'de';
+    final itemsLabel = locale.languageCode == 'pt' ? 'itens' :
+                       locale.languageCode == 'de' ? 'Einträge' : 'elementos';
+    return '$label $currentPage $ofLabel $totalPages ($totalItems $itemsLabel)';
+  }
 }
 
 class _AppLocalizationsDelegate

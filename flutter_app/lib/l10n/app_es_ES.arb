@@ -2,22 +2,25 @@
   "@@locale": "es_ES",
   
   "title": "Euro Dent Experts",
+  "@title": {
+    "description": "Application title"
+  },
   
-  "dashboard": "Panel",
+  "dashboard": "Panel de Control",
   "clients": "Clientes",
   "serviceOrders": "Órdenes de Servicio",
   "budgets": "Presupuestos",
   "invoices": "Facturas",
   "financial": "Financiero",
   "scheduling": "Programación",
-  "settings": "Configuración",
+  "settings": "Configuraciones",
   "reports": "Informes",
   
   "searchPlaceholder": "Buscar (matrícula, chasis, cliente, vehículo)...",
   "filters": "Filtros",
   "clearFilters": "Limpiar filtros",
   "advancedFilters": "Filtros Avanzados",
-  "sorting": "Ordenar",
+  "sorting": "Ordenación",
   "all": "Todos",
   
   "statusInProgress": "En Progreso",
@@ -27,7 +30,7 @@
   "statusInvoiced": "Facturado",
   "statusPaid": "Pagado",
   
-  "serviceTypeAmassado": "Abolladuras",
+  "serviceTypeAmassado": "Abolladura",
   "serviceTypeGranizo": "Granizo",
   "serviceTypeOutros": "Otros",
   
@@ -42,7 +45,7 @@
   "loading": "Cargando...",
   "tryAgain": "Intentar de Nuevo",
   
-  "requiredField": "Campo requerido",
+  "requiredField": "Campo obligatorio",
   "invalidValue": "Valor inválido",
   
   "confirmDelete": "Confirmar Eliminación",
@@ -55,7 +58,7 @@
   "serviceType": "Tipo de Servicio",
   "baseValue": "Valor Base",
   "adminValue": "Valor Admin",
-  "awCount": "Cuenta AW",
+  "awCount": "Cantidad AW",
   "client": "Cliente",
   "technician": "Técnico",
   
@@ -79,11 +82,11 @@
   "netProfit": "Beneficio Neto",
   
   "schedulingTitle": "Sistema de Programación",
-  "schedulingSubtitle": "Gestionar horarios de técnicos",
+  "schedulingSubtitle": "Gestionar programación de técnicos",
   "schedulingNewSchedule": "Nueva Programación",
   "schedulingNoSchedules": "Sin programación",
   
-  "settingsTitle": "Configuración",
+  "settingsTitle": "Configuraciones",
   "settingsProfile": "Perfil",
   "settingsLanguage": "Idioma",
   "settingsTheme": "Tema",
@@ -110,7 +113,7 @@
   
   "profileInfo": "Información del Perfil",
   "name": "Nombre",
-  "email": "Correo electrónico",
+  "email": "Correo Electrónico",
   "phone": "Teléfono",
   "role": "Rol",
   

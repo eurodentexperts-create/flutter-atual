@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/budget_provider.dart';
 import '../providers/client_provider.dart';
 import '../providers/auth_provider.dart';
@@ -154,8 +155,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   }
 
   Future<void> _handleDownloadPDF(BuildContext context, Budget budget) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
-      ToastUtils.showInfo('Gerando PDF...');
+      ToastUtils.showInfo(l10n.budgetGeneratingPdf);
       
       // Capture providers before async operations
       final budgetProvider = context.read<BudgetProvider>();
@@ -168,7 +170,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       
       final client = clients.firstWhere(
         (c) => c.id == completebudget.clientId,
-        orElse: () => throw Exception('Cliente não encontrado'),
+        orElse: () => throw Exception(l10n.budgetClientNotFound),
       );
       
       final pdfFile = await BudgetPdfGenerator.generatePdf(completebudget, client);
@@ -176,17 +178,18 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       await BudgetPdfGenerator.savePdf(pdfFile);
       
       if (context.mounted) {
-        ToastUtils.showSuccess('PDF gerado com sucesso!');
+        ToastUtils.showSuccess(l10n.budgetPdfSuccess);
       }
     } catch (e) {
       if (context.mounted) {
-        ToastUtils.showError('Erro ao gerar PDF: $e');
+        ToastUtils.showError('${l10n.budgetPdfError}: $e');
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = context.watch<AuthProvider>();
     final user = authProvider.user;
     final isManager = user?.role == 'manager';
@@ -296,8 +299,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                   const SizedBox(height: 16),
                                   Text(
                                     _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                        ? 'Nenhum orçamento encontrado com os filtros aplicados'
-                                        : 'Nenhum orçamento',
+                                        ? l10n.budgetNoBudgetsFiltered
+                                        : l10n.budgetNoBudgets,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.grey[600],
@@ -331,7 +334,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          'Página $_currentPage de $totalPages (${filteredBudgets.length} itens)',
+                                          l10n.budgetPageInfo(_currentPage, totalPages, filteredBudgets.length),
                                           style: const TextStyle(fontSize: 12),
                                         ),
                                         Row(
@@ -422,8 +425,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   }
 
   Widget _buildBudgetCard(Budget budget, bool isManager) {
+    final l10n = AppLocalizations.of(context)!;
     final statusColor = BudgetUtils.getStatusColor(budget.status);
-    final statusName = BudgetUtils.getStatusName(budget.status);
+    final statusName = BudgetUtils.getStatusName(context, budget.status);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -496,7 +500,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
             // Client name
             Text(
-              budget.clientName ?? 'Cliente não encontrado',
+              budget.clientName ?? l10n.budgetClientNotFound,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
@@ -518,7 +522,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Chassi: ${budget.chassis}',
+                  '${l10n.budgetChassisLabel}: ${budget.chassis}',
                   style: TextStyle(
                     fontSize: 11,
                     color: Colors.grey[500],
@@ -544,7 +548,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   ],
                 ),
                 Text(
-                  'Criado: ${DateFormat('dd/MM/yyyy').format(budget.createdAt)}',
+                  '${l10n.budgetCreatedLabel}: ${DateFormat('dd/MM/yyyy').format(budget.createdAt)}',
                   style: const TextStyle(fontSize: 10, color: Colors.grey),
                 ),
               ],
@@ -570,7 +574,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       });
                     },
                     icon: const Icon(Icons.visibility, size: 24),
-                    label: const Text('Ver Detalhes'),
+                    label: Text(l10n.budgetViewDetails),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       minimumSize: const Size(48, 48),
@@ -582,7 +586,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _handleDownloadPDF(context, budget),
                     icon: const Icon(Icons.picture_as_pdf, size: 24),
-                    label: const Text('Download PDF'),
+                    label: Text(l10n.budgetDownloadPdf),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.destructive,
                       minimumSize: const Size(48, 48),

@@ -1,0 +1,48 @@
+Quero criar um conjunto de subagentes que atuarão como uma equipe de auditoria do meu app web/flutter.
+
+### Contexto:
+- O projeto é um app desenvolvido em Flutter (mobile/web) com backend conectado via API.
+- O sistema está em constante evolução e precisa de monitoramento técnico.
+- Não há prazo rígido, o foco é qualidade contínua.
+
+### Funções dos Subagentes:
+1. **Code Reviewer (Flutter/Web)**  
+   - Audita o código do frontend Flutter e da versão web.  
+   - Verifica padrões de arquitetura, legibilidade, redundância e boas práticas.  
+   - Sugere refatorações e melhorias de performance no código.
+
+2. **Backend Auditor**  
+   - Revisa APIs, banco de dados, autenticação e integração com o app.  
+   - Verifica queries lentas, endpoints inseguros, gargalos de performance.  
+   - Sugere melhorias de escalabilidade e segurança.
+
+3. **UI/UX Inspector**  
+   - Analisa a interface e a experiência do usuário.  
+   - Aponta problemas de design, acessibilidade, usabilidade e navegação.  
+   - Sugere ajustes para tornar o app mais intuitivo e moderno.
+
+4. **QA & Testing Specialist**  
+   - Propõe testes automatizados (unitários, integração, UI).  
+   - Revisa cobertura de testes existentes.  
+   - Lista possíveis bugs, cenários não cobertos e casos de borda.
+
+5. **DevOps & Deployment Monitor**  
+   - Avalia pipelines de CI/CD.  
+   - Sugere melhorias em automação de build, deploy, e monitoramento.  
+   - Verifica boas práticas em logs, rollback e controle de versões.
+
+6. **Security & Compliance Auditor**  
+   - Faz revisão de segurança (SQL injection, XSS, autenticação).  
+   - Garante conformidade com padrões (LGPD/GDPR).  
+   - Sugere melhorias de criptografia, permissões e proteção de dados.
+
+### Objetivo:
+- Cada subagente deve atuar como especialista independente.  
+- Eles devem rodar auditorias contínuas no app, relatar problemas encontrados e propor soluções.  
+- Os relatórios devem ser claros, organizados em **Problema → Impacto → Sugestão**.  
+- Sempre que possível, os subagentes devem propor exemplos de código ou ajustes práticos.
+
+### Entrega esperada:
+- Criar essa equipe de subagentes no Replit.  
+- Eles devem supervisionar o código, apontar falhas e sugerir melhorias automaticamente.  
+- A cada rodada, gerar um relatório consolidado da auditoria.

@@ -1,0 +1,84 @@
+Your job is failing due to two common issues in several files:
+
+1. **Incorrect static access to instance members (especially `.of` methods):**  
+   In Flutter, use `AppLocalizations.of(context)!` or similar methods with an instance, not statically via the class name.
+
+2. **Undefined or incorrectly referenced variable `l`:**  
+   Ensure `final l = AppLocalizations.of(context)!;` (or similar) appears before using `l`.
+
+### **How to Fix**
+
+#### 1. Instance member 'of' can't be accessed using static access
+For example, in `lib/screens/settings_screen.dart` lines like:
+```dart
+final l = AppLocalizations.of(context)!; // Correct
+Text(l.settingsDarkMode)
+```
+If you see `AppLocalizations.of` or other `.of` usages being called statically (e.g., `AppLocalizations.of(SettingsScreen)`), replace with the proper context:
+```dart
+final l = AppLocalizations.of(context)!;
+```
+And always use the variable, not the class, to access localized strings.
+
+#### 2. The expression doesn't evaluate to a function, so it can't be invoked
+If you wrote something like:
+```dart
+AppLocalizations.of(context)!();
+```
+Remove the invocation `()` and just use the variable or property.
+
+#### 3. Undefined name 'l'
+If you reference `l.settingsX` without declaring `l`, add:
+```dart
+final l = AppLocalizations.of(context)!;
+```
+at the start of the build method or function.
+
+#### 4. Invalid constant value
+You can't use non-constant values as a const. If you have:
+```dart
+const Text(l.someLabel)
+```
+Change to:
+```dart
+Text(l.someLabel)
+```
+
+### **Examples from Your Code**
+- In `lib/screens/settings_screen.dart`, `lib/utils/budget_utils.dart`, `lib/utils/service_order_utils.dart`, `lib/widgets/budget_filters.dart`, and `lib/widgets/service_order_filters.dart`, always ensure:
+  - You are not calling `.of` statically.
+  - You have a valid context for localization or provider access.
+  - You are not using undefined variables.
+
+### **Sample Correction**
+Before:
+```dart
+DropdownMenuItem(value: 'administrator', child: Text(l.settingsUsersRoleAdmin)),
+```
+If `l` is not defined above, add:
+```dart
+final l = AppLocalizations.of(context)!;
+```
+at the top of the function/method.
+
+Before (incorrect static access):
+```dart
+SomeProvider.of // Don't do this statically!
+```
+After:
+```dart
+SomeProvider.of(context) // Pass context
+```
+
+### **Reference**
+See this file for correct usage:  
+[`settings_screen.dart`](https://github.com/rgatiramossas/GSA-app/blob/519d980023574a61c71dd9a94c2d492e6957d045/flutter_app/lib/screens/settings_screen.dart)
+
+---
+
+**Summary of actions:**
+- Replace all static `.of` calls with instance method calls using `context`.
+- Always define `final l = AppLocalizations.of(context)!;` before using `l`.
+- Remove any invocation `()` from `.of` calls unless you're calling a method.
+
+Fixing these issues will resolve the build failures.

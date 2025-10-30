@@ -625,6 +625,7 @@ class _UsersTabState extends State<UsersTab> {
   }
 
   void _showUserForm({Map<String, dynamic>? user}) {
+    final l = AppLocalizations.of(context)!;
     final isEdit = user != null;
     final nameController = TextEditingController(text: user?['name'] ?? '');
     final usernameController = TextEditingController(text: user?['username'] ?? '');
@@ -671,7 +672,7 @@ class _UsersTabState extends State<UsersTab> {
                     labelText: l.settingsProfileRole,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(value: 'administrator', child: Text(l.settingsUsersRoleAdmin)),
                     DropdownMenuItem(value: 'technician', child: Text(l.settingsUsersRoleTech)),
                   ],
@@ -762,7 +763,7 @@ class _UsersTabState extends State<UsersTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _users.isEmpty
-                  ? const Center(child: Text(l.settingsUsersNoUsers))
+                  ? Center(child: Text(l.settingsUsersNoUsers))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: _users.length,
@@ -950,6 +951,7 @@ class _ManagersTabState extends State<ManagersTab> {
   }
 
   void _showManagerForm({Map<String, dynamic>? manager}) {
+    final l = AppLocalizations.of(context)!;
     debugPrint('[DEBUG] _showManagerForm called. Manager: ${manager != null ? jsonEncode(manager) : 'NULL'}');
     final isEdit = manager != null;
     final nameController = TextEditingController(text: manager?['name'] ?? '');
@@ -1107,7 +1109,7 @@ class _ManagersTabState extends State<ManagersTab> {
                     padding: const EdgeInsets.all(8),
                     constraints: const BoxConstraints(maxHeight: 200),
                     child: _clients.isEmpty
-                        ? const Center(child: Text(l.settingsManagersNoClients))
+                        ? Center(child: Text(l.settingsManagersNoClients))
                         : ListView.builder(
                             shrinkWrap: true,
                             itemCount: _clients.length,
@@ -1226,7 +1228,7 @@ class _ManagersTabState extends State<ManagersTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _managers.isEmpty
-                  ? const Center(child: Text(l.settingsManagersNoManagers))
+                  ? Center(child: Text(l.settingsManagersNoManagers))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: _managers.length,

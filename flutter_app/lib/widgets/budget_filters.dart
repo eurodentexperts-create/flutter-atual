@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../utils/budget_utils.dart';
 import '../models/client.dart';
@@ -83,6 +84,8 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Column(
       children: [
         // Search bar and filter button
@@ -92,7 +95,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Buscar por cliente, veículo, placa, cha...',
+                  hintText: l10n.budgetFilterSearchHint,
                   prefixIcon: const Icon(Icons.search, size: 20),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -114,7 +117,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
               label: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Filtros'),
+                  Text(l10n.filters),
                   if (_activeFiltersCount > 0) ...[
                     const SizedBox(width: 4),
                     Container(
@@ -149,17 +152,17 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                   // Status filter
                   DropdownButtonFormField<String>(
                     value: widget.statusFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Status',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.check_circle_outline),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetFilterStatus,
+                      border: const OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.check_circle_outline),
                     ),
                     items: [
-                      const DropdownMenuItem(value: 'all', child: Text('Todos os status')),
+                      DropdownMenuItem(value: 'all', child: Text(l10n.budgetFilterAllStatuses)),
                       ...BudgetUtils.getAllStatuses().map((status) {
                         return DropdownMenuItem(
                           value: status,
-                          child: Text(BudgetUtils.getStatusName(status)),
+                          child: Text(BudgetUtils.getStatusName(context, status)),
                         );
                       }),
                     ],
@@ -172,13 +175,13 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                   // Client filter
                   DropdownButtonFormField<String>(
                     value: widget.clientFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Cliente',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person_outline),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetFilterClient,
+                      border: const OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     items: [
-                      const DropdownMenuItem(value: 'all', child: Text('Todos os clientes')),
+                      DropdownMenuItem(value: 'all', child: Text(l10n.budgetFilterAllClients)),
                       ...widget.clients.map((client) {
                         return DropdownMenuItem(
                           value: client.id.toString(),
@@ -193,19 +196,19 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                   const SizedBox(height: 12),
 
                   // Date range
-                  const Text(
-                    'Período',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  Text(
+                    l10n.budgetFilterPeriod,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'De',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.calendar_today),
+                          decoration: InputDecoration(
+                            labelText: l10n.budgetFilterFrom,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.calendar_today),
                           ),
                           readOnly: true,
                           onTap: () async {
@@ -231,10 +234,10 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Até',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.calendar_today),
+                          decoration: InputDecoration(
+                            labelText: l10n.budgetFilterTo,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.calendar_today),
                           ),
                           readOnly: true,
                           onTap: () async {
@@ -262,19 +265,19 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                   const SizedBox(height: 12),
 
                   // Value range
-                  const Text(
-                    'Valor (€)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  Text(
+                    l10n.budgetFilterValue,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Mínimo',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.euro),
+                          decoration: InputDecoration(
+                            labelText: l10n.budgetFilterMinimum,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.euro),
                           ),
                           keyboardType: TextInputType.number,
                           onChanged: widget.onValueFromChanged,
@@ -284,10 +287,10 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Máximo',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.euro),
+                          decoration: InputDecoration(
+                            labelText: l10n.budgetFilterMaximum,
+                            border: const OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.euro),
                           ),
                           keyboardType: TextInputType.number,
                           onChanged: widget.onValueToChanged,
@@ -303,7 +306,7 @@ class _BudgetFiltersWidgetState extends State<BudgetFiltersWidget> {
                     OutlinedButton.icon(
                       onPressed: widget.onClearFilters,
                       icon: const Icon(Icons.clear),
-                      label: const Text('Limpar Filtros'),
+                      label: Text(l10n.budgetFilterClearFilters),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.destructive,
                       ),

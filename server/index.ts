@@ -9,8 +9,13 @@ import { setupVite, serveStatic, log } from "./vite";
 import { initializeBackupScheduler } from "./backup-scheduler";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
-import { apiLimiter } from "./middleware/rate-limit";
+import { apiLimiter, csrfTokenRateLimiter } from "./middleware/rate-limit";
 import { sanitizeForLog } from "./utils/log-sanitizer";
+import { initializeSentry, Sentry } from "./config/sentry";
+import { log as logger } from "./utils/logger";
+
+// MONITORING: Initialize Sentry BEFORE creating Express app (production only)
+initializeSentry();
 
 const app = express();
 
@@ -100,13 +105,13 @@ const csrfProtection = csrf({
   } 
 });
 
-// CSRF token endpoint - must be protected to issue cookie
-app.get('/api/csrf-token', csrfProtection, (req, res) => {
+// CSRF token endpoint - IP-based rate limited (10 req/min) to prevent abuse
+app.get('/api/csrf-token', csrfTokenRateLimiter, csrfProtection, (req, res) => {
   try {
     const token = req.csrfToken();
     res.json({ csrfToken: token });
   } catch (error) {
-    log('CSRF token generation failed:', error);
+    log('CSRF token generation failed:', String(error));
     res.status(500).json({ message: 'Failed to generate CSRF token' });
   }
 });
@@ -204,7 +209,7 @@ async function runATCUDMigration() {
       } catch (error: any) {
         // Ignore "duplicate column" errors
         if (!error.message?.includes('duplicate column') && !error.message?.includes('already exists')) {
-          console.error(`Migration error: ${migration}`, error);
+          logger.error(`Migration error: ${migration}`, { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
         }
       }
     }
@@ -212,7 +217,7 @@ async function runATCUDMigration() {
     
     log('ATCUD migration completed successfully');
   } catch (error) {
-    console.error('ATCUD migration failed (non-fatal):', error);
+    logger.error('ATCUD migration failed (non-fatal)', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
     // Don't throw - allow server to continue even if migration fails
   }
 }
@@ -231,8 +236,8 @@ function verifyEnvironmentVariables() {
   const missingSecrets = requiredSecrets.filter(secret => !process.env[secret]);
   
   if (missingSecrets.length > 0) {
-    console.warn('⚠️  Warning: Missing environment variables:', missingSecrets.join(', '));
-    console.warn('⚠️  Some features may not work correctly without these variables.');
+    logger.warn('⚠️  Warning: Missing environment variables', { missingSecrets: missingSecrets.join(', ') });
+    logger.warn('⚠️  Some features may not work correctly without these variables');
   } else {
     log('✓ All required environment variables are set');
   }
@@ -248,9 +253,15 @@ function verifyEnvironmentVariables() {
     log('Registering routes...');
     const server = await registerRoutes(app);
 
+    // MONITORING: Error handler with Sentry integration
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
+
+      // Log error to Sentry in production (before sending response)
+      if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
+        Sentry.captureException(err);
+      }
 
       res.status(status).json({ message });
       throw err;
@@ -285,29 +296,28 @@ function verifyEnvironmentVariables() {
       
       // Run migrations AFTER server starts (non-blocking for health checks)
       runATCUDMigration().catch(error => {
-        console.error('ATCUD migration failed (non-fatal):', error);
+        logger.error('ATCUD migration failed (non-fatal)', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       });
       
       try {
         initializeBackupScheduler();
         log('✓ Backup scheduler initialized');
       } catch (error) {
-        console.error('Failed to initialize backup scheduler:', error);
+        logger.error('Failed to initialize backup scheduler', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       }
     });
 
     // Handle server errors
     server.on('error', (error: any) => {
-      console.error('❌ Server error:', error);
+      logger.error('❌ Server error', { error: error instanceof Error ? error.message : String(error), code: error.code, stack: error instanceof Error ? error.stack : undefined });
       if (error.code === 'EADDRINUSE') {
-        console.error(`Port ${port} is already in use`);
+        logger.error(`Port ${port} is already in use`, { port });
       }
       process.exit(1);
     });
 
   } catch (error) {
-    console.error('❌ Fatal error during server initialization:', error);
-    console.error('Stack trace:', error instanceof Error ? error.stack : 'No stack trace available');
+    logger.error('❌ Fatal error during server initialization', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : 'No stack trace available' });
     process.exit(1);
   }
 })();

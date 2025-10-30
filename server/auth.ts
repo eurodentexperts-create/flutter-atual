@@ -3,7 +3,8 @@ import jwt from "jsonwebtoken";
 import { Express, Request, Response } from "express";
 import { storageFacade } from "./storage-facade";
 import crypto from "crypto";
-import { authLimiter, checkAccountLockout, recordFailedLogin, resetFailedLogins } from "./middleware/rate-limit";
+import { loginRateLimiter, checkAccountLockout, recordFailedLogin, resetFailedLogins } from "./middleware/rate-limit";
+import { log as logger } from "./utils/logger";
 
 // JWT Configuration
 if (!process.env.JWT_SECRET) {
@@ -94,7 +95,7 @@ setInterval(async () => {
   try {
     await storageFacade.cleanupExpiredRefreshTokens();
   } catch (error) {
-    console.error('[AUTH] Error cleaning up expired tokens:', error);
+    logger.error('[AUTH] Error cleaning up expired tokens', { error: error instanceof Error ? error.message : String(error) });
   }
 }, 60 * 60 * 1000); // 1 hour
 
@@ -103,8 +104,8 @@ export function setupAuth(app: Express) {
   app.use(authMiddleware);
 
   // Login endpoint - generates both access and refresh tokens
-  // SECURITY: Apply rate limiting to prevent brute-force attacks
-  app.post("/api/login", authLimiter, async (req: Request, res: Response) => {
+  // SECURITY: Apply strict IP-based rate limiting to prevent brute-force attacks (3 req/min)
+  app.post("/api/login", loginRateLimiter, async (req: Request, res: Response) => {
     try {
       const { username, password } = req.body;
 
@@ -161,7 +162,7 @@ export function setupAuth(app: Express) {
         path: '/',
       });
 
-      console.log('[AUTH] User logged in successfully:', username);
+      logger.info('[AUTH] User logged in successfully', { username });
 
       return res.status(200).json({
         user: userData,
@@ -170,7 +171,7 @@ export function setupAuth(app: Express) {
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {
-      console.error('[AUTH] Login error:', error);
+      logger.error('[AUTH] Login error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Login failed" });
     }
   });
@@ -244,7 +245,7 @@ export function setupAuth(app: Express) {
         path: '/',
       });
 
-      console.log('[AUTH] Token refreshed and rotated for user:', user.username);
+      logger.info('[AUTH] Token refreshed and rotated for user', { username: user.username });
 
       return res.status(200).json({
         accessToken,
@@ -252,7 +253,7 @@ export function setupAuth(app: Express) {
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {
-      console.error('[AUTH] Refresh token error:', error);
+      logger.error('[AUTH] Refresh token error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Token refresh failed" });
     }
   });
@@ -268,7 +269,7 @@ export function setupAuth(app: Express) {
 
       // If no token provided, still return success (cookie already cleared)
       if (!refreshToken) {
-        console.log('[AUTH] User logged out (no token to revoke)');
+        logger.info('[AUTH] User logged out (no token to revoke)');
         return res.status(200).json({ message: "Logged out successfully" });
       }
 
@@ -276,14 +277,14 @@ export function setupAuth(app: Express) {
       const revoked = await storageFacade.revokeRefreshToken(refreshToken);
       
       if (!revoked) {
-        console.error('[AUTH] Failed to revoke refresh token');
+        logger.error('[AUTH] Failed to revoke refresh token');
         return res.status(500).json({ message: "Logout failed - token not revoked" });
       }
 
-      console.log('[AUTH] User logged out');
+      logger.info('[AUTH] User logged out');
       return res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
-      console.error('[AUTH] Logout error:', error);
+      logger.error('[AUTH] Logout error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Logout failed" });
     }
   });
@@ -300,10 +301,10 @@ export function setupAuth(app: Express) {
       // Clear the httpOnly cookie
       res.clearCookie('refreshToken', { path: '/' });
 
-      console.log('[AUTH] User logged out from all devices:', req.user.username);
+      logger.info('[AUTH] User logged out from all devices', { username: req.user.username });
       return res.status(200).json({ message: "Logged out from all devices" });
     } catch (error) {
-      console.error('[AUTH] Logout all error:', error);
+      logger.error('[AUTH] Logout all error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Logout failed" });
     }
   });

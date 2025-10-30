@@ -53,6 +53,21 @@ jobs:
           flutter clean
           flutter pub get
       
+      - name: Generate localizations (CRITICAL - must run before analyze)
+        run: |
+          cd flutter_app
+          echo "🌐 Gerando arquivos de internacionalização..."
+          flutter gen-l10n
+          
+          # Verificar se os arquivos foram gerados
+          if [ -d .dart_tool/flutter_gen/gen_l10n ]; then
+            echo "✅ Arquivos de localização gerados com sucesso"
+            ls -la .dart_tool/flutter_gen/gen_l10n/
+          else
+            echo "❌ ERRO: Arquivos de localização não foram gerados!"
+            exit 1
+          fi
+      
       - name: Analyze code
         run: |
           cd flutter_app

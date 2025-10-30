@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { log } from './vite';
+import { log as logger } from './utils/logger';
 
 // Configuração da API do Cloudinary
 cloudinary.config({
@@ -19,17 +20,17 @@ export async function uploadImage(base64Image: string, folder: string = 'orcamen
   try {
     // Verificar se a imagem já é uma URL do Cloudinary
     if (base64Image && base64Image.includes('cloudinary.com')) {
-      console.log('[CLOUDINARY-DEBUG] Imagem já é uma URL do Cloudinary');
+      logger.debug('[CLOUDINARY] Imagem já é uma URL do Cloudinary');
       return base64Image; // Retorna a URL existente
     }
 
     // Verificar se a imagem é um base64 válido
     if (!base64Image || !base64Image.startsWith('data:image')) {
-      console.log('[CLOUDINARY-DEBUG] Formato de imagem inválido');
+      logger.warn('[CLOUDINARY] Formato de imagem inválido');
       throw new Error('Formato de imagem inválido');
     }
 
-    console.log('[CLOUDINARY-DEBUG] Iniciando upload para o Cloudinary...');
+    logger.debug('[CLOUDINARY] Iniciando upload para o Cloudinary', { folder });
     
     // Upload para o Cloudinary
     const result = await cloudinary.uploader.upload(base64Image, {
@@ -41,14 +42,12 @@ export async function uploadImage(base64Image: string, folder: string = 'orcamen
       ]
     });
 
-    console.log('[CLOUDINARY-DEBUG] Imagem enviada com sucesso');
-    console.log('[CLOUDINARY-DEBUG] URL segura recebida:', result.secure_url);
-    console.log('[CLOUDINARY-DEBUG] Public ID:', result.public_id);
+    logger.info('[CLOUDINARY] Imagem enviada com sucesso', { publicId: result.public_id, url: result.secure_url });
     
     log(`Imagem enviada com sucesso para o Cloudinary: ${result.public_id}`, 'cloudinary');
     return result.secure_url;
   } catch (error) {
-    console.log('[CLOUDINARY-DEBUG] Erro ao fazer upload da imagem:', error);
+    logger.error('[CLOUDINARY] Erro ao fazer upload da imagem', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
     log(`Erro ao fazer upload da imagem: ${error}`, 'cloudinary');
     throw new Error(`Erro ao fazer upload da imagem: ${error}`);
   }

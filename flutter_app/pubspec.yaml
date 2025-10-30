@@ -47,6 +47,9 @@ dependencies:
   excel: ^2.1.0
   share_plus: ^7.0.0
   
+  # Monitoring & Error Tracking
+  sentry_flutter: ^8.0.0
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -4,12 +4,14 @@ import { setupAuth } from "./auth";
 import { storageFacade } from "./storage-facade";
 import { insertClientSchema, insertServiceOrderSchema, insertBudgetSchema, insertUserSchema, insertScheduleSchema, insertCompanySettingsSchema, insertInvoiceSchema } from "@shared/schema";
 import { registerReportRoutes } from "./routes/reports";
+import { publicRateLimiter } from "./middleware/rate-limit";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { parseClientAccess } from "./utils/parse-client-access";
 import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
 import { existsSync, readFileSync } from "fs";
+import { log as logger } from "./utils/logger";
 
 // Type augmentation now handled in server/types/express.d.ts
 
@@ -27,13 +29,11 @@ export function registerRoutes(app: Express): Server {
 
   // Upload image to Cloudinary
   app.post("/api/upload-image", async (req, res) => {
-    console.log('[UPLOAD] Upload request received');
-    console.log('[UPLOAD] User authenticated:', req.isAuthenticated());
-    console.log('[UPLOAD] Has files:', !!req.files);
+    logger.debug('[UPLOAD] Upload request received', { authenticated: req.isAuthenticated(), hasFiles: !!req.files });
     
     // Authentication required - SECURITY CRITICAL
     if (!req.isAuthenticated()) {
-      console.log('[UPLOAD] Authentication failed - user not logged in');
+      logger.warn('[UPLOAD] Authentication failed - user not logged in');
       return res.status(401).json({ message: "Authentication required" });
     }
     
@@ -42,7 +42,7 @@ export function registerRoutes(app: Express): Server {
       const { uploadImage } = await import('./cloudinary');
       
       if (!req.files || !req.files.image) {
-        console.log('[UPLOAD] No image file in request. Files:', req.files);
+        logger.warn('[UPLOAD] No image file in request', { hasFiles: !!req.files });
         return res.status(400).json({ message: "No image file provided" });
       }
       
@@ -51,18 +51,18 @@ export function registerRoutes(app: Express): Server {
       // Security validations - STEP 1: Check file size BEFORE loading into memory
       const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
       if (imageFile.size > MAX_FILE_SIZE) {
-        console.log('[UPLOAD] File too large:', imageFile.size, 'bytes');
+        logger.warn('[UPLOAD] File too large', { size: imageFile.size, maxSize: MAX_FILE_SIZE });
         return res.status(413).json({ message: "File too large. Maximum size is 10MB" });
       }
       
       const folder = req.body.folder || 'gsa_uploads';
       
-      console.log('Processing image file:', {
+      logger.debug('Processing image file', {
         name: imageFile.name,
         size: imageFile.size,
         mimetype: imageFile.mimetype,
         folder,
-        tempFilePath: imageFile.tempFilePath
+        hasTempFile: !!imageFile.tempFilePath
       });
       
       let fileData: Buffer;
@@ -72,9 +72,9 @@ export function registerRoutes(app: Express): Server {
         const fs = await import('fs/promises');
         try {
           fileData = await fs.readFile(imageFile.tempFilePath);
-          console.log('Read file from temp path, size:', fileData.length);
+          logger.debug('Read file from temp path', { size: fileData.length });
         } catch (error) {
-          console.error('Error reading temp file:', error);
+          logger.error('Error reading temp file', { error: error instanceof Error ? error.message : String(error) });
           return res.status(400).json({ message: "Erro ao ler arquivo temporário" });
         }
       } else {
@@ -95,29 +95,28 @@ export function registerRoutes(app: Express): Server {
       const ALLOWED_FORMATS = ['jpg', 'png', 'webp', 'heic', 'heif', 'avif'];
       
       if (!detectedType || !ALLOWED_FORMATS.includes(detectedType.ext)) {
-        console.log('[UPLOAD] Invalid file type detected by magic bytes:', detectedType?.ext || 'unknown');
+        logger.warn('[UPLOAD] Invalid file type detected by magic bytes', { detectedType: detectedType?.ext || 'unknown' });
         return res.status(400).json({ 
           message: "Invalid file type. Only JPEG, PNG, WebP, and HEIC images are allowed",
           detectedType: detectedType?.ext || 'unknown'
         });
       }
       
-      console.log('[UPLOAD] File validated - Type:', detectedType.ext, 'MIME:', detectedType.mime);
+      logger.debug('[UPLOAD] File validated', { type: detectedType.ext, mime: detectedType.mime });
       
       // Convert buffer to base64 for cloudinary upload
       const base64Data = `data:${imageFile.mimetype};base64,${fileData.toString('base64')}`;
       
-      console.log('Base64 data length:', base64Data.length);
-      console.log('Base64 preview:', base64Data.substring(0, 50) + '...');
+      logger.debug('Base64 data prepared', { length: base64Data.length });
       
       // Upload to Cloudinary
       const imageUrl = await uploadImage(base64Data, folder);
       
-      console.log('Image uploaded successfully:', imageUrl);
+      logger.info('Image uploaded successfully', { url: imageUrl, folder });
       res.json({ url: imageUrl });
       
     } catch (error) {
-      console.error('Image upload error:', error);
+      logger.error('Image upload error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to upload image" 
       });
@@ -150,12 +149,12 @@ export function registerRoutes(app: Express): Server {
       
       const validatedData = validationSchema.parse(req.body);
       
-      console.log("Creating user with validated data:", { ...validatedData, password: '[REDACTED]' });
+      logger.info("Creating user with validated data", { username: validatedData.username, role: validatedData.role });
       
       const user = await storageFacade.createUser(validatedData);
       res.status(201).json(user);
     } catch (error) {
-      console.error("Error creating user:", error);
+      logger.error("Error creating user", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
           message: "Validation failed", 
@@ -182,11 +181,11 @@ export function registerRoutes(app: Express): Server {
       // FIX: Ensure userId is a valid number
       const userId = Number(req.user!.id);
       if (!userId || isNaN(userId)) {
-        console.error('[PROFILE_UPDATE] Invalid user ID:', req.user);
+        logger.error('[PROFILE_UPDATE] Invalid user ID', { userId: req.user?.id });
         return res.status(400).json({ message: "Invalid user session" });
       }
       
-      console.log('[PROFILE_UPDATE] Updating user:', userId, 'with data:', validatedData);
+      logger.info('[PROFILE_UPDATE] Updating user', { userId, data: validatedData });
       const updatedUser = await storageFacade.updateUser(userId, validatedData);
       if (updatedUser) {
         res.json(updatedUser);
@@ -220,7 +219,7 @@ export function registerRoutes(app: Express): Server {
       
       const validatedData = updateSchema.parse(req.body);
       
-      console.log("Updating user:", userId, "with validated data");
+      logger.info("Updating user", { userId });
       
       const updatedUser = await storageFacade.updateUser(userId, validatedData);
       if (updatedUser) {
@@ -229,7 +228,7 @@ export function registerRoutes(app: Express): Server {
         res.status(404).json({ message: "User not found" });
       }
     } catch (error) {
-      console.error("Error updating user:", error);
+      logger.error("Error updating user", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
           message: "Validation failed", 
@@ -299,13 +298,13 @@ export function registerRoutes(app: Express): Server {
       
       // Para gestores, filtrar apenas clientes com acesso
       if (req.user!.role === 'manager') {
-        console.log('Manager user data:', req.user);
+        logger.debug('Manager user data', { userId: req.user.id, role: req.user.role });
         const allowedClientIds = parseClientAccess(req.user!.clientAccess);
-        console.log('Parsed allowed client IDs:', allowedClientIds);
+        logger.debug('Parsed allowed client IDs', { allowedClientIds });
         
-        console.log('All clients:', clients.map(c => ({ id: c.id, name: c.name })));
+        logger.debug('All clients', { clientCount: clients.length });
         const filteredClients = clients.filter(client => allowedClientIds.includes(client.id));
-        console.log('Filtered clients for manager:', filteredClients.map(c => ({ id: c.id, name: c.name })));
+        logger.debug('Filtered clients for manager', { filteredCount: filteredClients.length });
         res.json(filteredClients);
       } else {
         res.json(clients);
@@ -344,7 +343,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         if (!allowedClientIds.includes(client.id)) {
@@ -377,11 +376,11 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         if (!allowedClientIds.includes(client.id)) {
-          console.log(`[SECURITY] Manager ${req.user!.id} attempted to access unauthorized client ${client.id}`);
+          logger.warn('[SECURITY] Manager attempted to access unauthorized client', { managerId: req.user!.id, clientId: client.id });
           return res.status(403).json({ message: "Acesso negado a este cliente" });
         }
       }
@@ -390,10 +389,10 @@ export function registerRoutes(app: Express): Server {
       // This is much faster for clients with 1000+ service orders
       const stats = await storageFacade.getClientStats(id, req.user!.role as 'administrator' | 'manager' | 'technician');
       
-      console.log(`[Client Stats] Client ${id}, User ${req.user!.id} (${req.user!.role}): ${JSON.stringify(stats)}`);
+      logger.debug('[Client Stats] Stats fetched', { clientId: id, userId: req.user!.id, role: req.user!.role });
       res.json(stats);
     } catch (error) {
-      console.error("Error fetching client stats:", error);
+      logger.error("Error fetching client stats", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch client stats" });
     }
   });
@@ -448,12 +447,12 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      console.log('API: Fetching service orders for user:', req.user);
+      logger.debug('API: Fetching service orders for user', { userId: req.user?.id, role: req.user?.role });
       let serviceOrders;
       
       // Role-based access control
       if (req.user!.role === 'technician') {
-        console.log('API: Fetching orders for technician:', req.user!.id);
+        logger.debug('API: Fetching orders for technician', { technicianId: req.user!.id });
         // Technicians can only see their own service orders
         serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
         
@@ -465,14 +464,14 @@ export function registerRoutes(app: Express): Server {
           technicianName: order.technician?.name,
         }));
       } else if (req.user!.role === 'manager') {
-        console.log('API: Fetching orders for manager with client access');
+        logger.debug('API: Fetching orders for manager with client access');
         let allowedClientIds: number[] = [];
         try {
           if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         const allOrders = await storageFacade.getAllServiceOrders();
@@ -487,7 +486,7 @@ export function registerRoutes(app: Express): Server {
           technicianName: order.technician?.name,
         }));
       } else {
-        console.log('API: Fetching all orders for admin');
+        logger.debug('API: Fetching all orders for admin');
         serviceOrders = await storageFacade.getAllServiceOrders();
         
         // Add clientName/technicianName for admins
@@ -498,10 +497,10 @@ export function registerRoutes(app: Express): Server {
         }));
       }
       
-      console.log('API: Service orders fetched successfully:', serviceOrders.length);
+      logger.debug('API: Service orders fetched successfully', { count: serviceOrders.length });
       res.json(serviceOrders);
     } catch (error) {
-      console.error('API: Error fetching service orders:', error);
+      logger.error('API: Error fetching service orders', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch service orders", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -529,7 +528,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         // Check if manager has access to this client
@@ -569,13 +568,12 @@ export function registerRoutes(app: Express): Server {
         date: req.body.date ? new Date(req.body.date) : new Date(),
       };
       
-      console.log("Service order data received:", data);
+      logger.debug("Service order data received", { hasImages: !!data.images });
       
       // Verificar e processar imagens (se existirem)
       const { uploadImage } = await import('./cloudinary');
       if (data.images && typeof data.images === 'string') {
-        console.log("=== ANÁLISE DE IMAGEM DA ORDEM DE SERVIÇO ===");
-        console.log("Imagens recebidas:", data.images.substring(0, 100) + "...");
+        logger.debug("Analyzing service order images", { imageLength: data.images.length });
         
         // Verificar se o campo images contém um JSON de imagens
         try {
@@ -586,61 +584,53 @@ export function registerRoutes(app: Express): Server {
           if (data.images.startsWith('[') && data.images.endsWith(']')) {
             try {
               imagesData = JSON.parse(data.images);
-              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              logger.debug("JSON format detected", { imageCount: imagesData.length });
               
               // Processar cada imagem do array
               for (let i = 0; i < imagesData.length; i++) {
                 const imageData = imagesData[i];
                 if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
-                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
-                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  logger.debug(`Processing image ${i+1}/${imagesData.length}`, { sizeKB: Math.round(imageData.length / 1024) });
                   
                   // Upload da imagem e obtenção da URL
                   const imageUrl = await uploadImage(imageData, 'ordens-servico');
                   imageUrls.push(imageUrl);
                   
-                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
-                  console.log("URL do Cloudinary:", imageUrl);
+                  logger.info(`Image ${i+1} uploaded successfully`, { url: imageUrl });
                 } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
                   // Se já for uma URL do Cloudinary, manter
                   imageUrls.push(imageData);
-                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                  logger.debug(`Image ${i+1} is already a Cloudinary URL`);
                 }
               }
               
               // Substituir o array de imagens base64 por um array de URLs do Cloudinary
               if (imageUrls.length > 0) {
                 data.images = JSON.stringify(imageUrls);
-                console.log("=== RESULTADO FINAL DO UPLOAD ===");
-                console.log("Todas as imagens foram enviadas para o Cloudinary");
-                console.log("Tamanho final do JSON de URLs:", data.images.length, "caracteres");
+                logger.info("All images uploaded to Cloudinary", { urlCount: imageUrls.length, finalSize: data.images.length });
               }
             } catch (parseError) {
-              console.error("Erro ao processar JSON de imagens:", parseError);
+              logger.error("Error processing images JSON", { error: parseError instanceof Error ? parseError.message : String(parseError) });
             }
           } else if (data.images.startsWith('data:image')) {
             // Caso seja apenas uma imagem base64 direta
-            console.log("Formato base64 direto detectado");
-            console.log("Tamanho da imagem base64:", Math.round(data.images.length / 1024), "KB");
+            logger.debug("Direct base64 format detected", { sizeKB: Math.round(data.images.length / 1024) });
             
             // Upload da imagem e substituição da base64 pela URL
             const originalImage = data.images;
             const imageUrl = await uploadImage(data.images, 'ordens-servico');
             data.images = imageUrl;
             
-            console.log("=== RESULTADO DO UPLOAD ===");
-            console.log("Imagem enviada para o Cloudinary com sucesso!");
-            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
-            console.log("URL do Cloudinary:", data.images);
+            logger.info("Image uploaded to Cloudinary successfully", { url: data.images, originalSizeKB: Math.round(originalImage.length / 1024) });
           } else {
-            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+            logger.debug("Unrecognized image format, keeping original value");
           }
         } catch (uploadError) {
-          console.error("Erro no processamento/upload das imagens:", uploadError);
+          logger.error("Error processing/uploading images", { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
           // Continua mesmo com erro no upload das imagens
         }
       } else {
-        console.log("Ordem de serviço sem imagens");
+        logger.debug("Service order without images");
       }
       
       const validatedData = insertServiceOrderSchema.parse(data);
@@ -658,7 +648,7 @@ export function registerRoutes(app: Express): Server {
       
       res.status(201).json(serviceOrder);
     } catch (error) {
-      console.error("Service order validation error:", error);
+      logger.error("Service order validation error", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(400).json({ message: "Invalid service order data", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -691,7 +681,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         // Check if manager has access to this service order's client
@@ -757,8 +747,7 @@ export function registerRoutes(app: Express): Server {
       
       // Processar imagens se houver alterações
       if (processedData.images && typeof processedData.images === 'string') {
-        console.log("=== ATUALIZAÇÃO DE IMAGEM DA ORDEM DE SERVIÇO ===");
-        console.log("Imagens recebidas:", processedData.images.substring(0, 100) + "...");
+        logger.debug("Updating service order images", { imageLength: processedData.images.length });
         
         // Importar funções do Cloudinary
         const { uploadImage, deleteImage } = await import('./cloudinary');
@@ -772,7 +761,7 @@ export function registerRoutes(app: Express): Server {
           if (processedData.images.startsWith('[') && processedData.images.endsWith(']')) {
             try {
               imagesData = JSON.parse(processedData.images);
-              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              logger.debug("JSON format detected", { imageCount: imagesData.length });
               
               // Verificar se as imagens existentes estão no Cloudinary para possível exclusão
               let existingCloudinaryImages = [];
@@ -781,9 +770,9 @@ export function registerRoutes(app: Express): Server {
                   const existingImagesData = JSON.parse(existingOrder.images);
                   existingCloudinaryImages = existingImagesData.filter((url: string) => 
                     typeof url === 'string' && url.includes('cloudinary.com'));
-                  console.log("Imagens existentes no Cloudinary:", existingCloudinaryImages.length);
+                  logger.debug("Existing Cloudinary images", { count: existingCloudinaryImages.length });
                 } catch (parseError) {
-                  console.error("Erro ao processar JSON de imagens existentes:", parseError);
+                  logger.error("Error processing existing images JSON", { error: parseError instanceof Error ? parseError.message : String(parseError) });
                 }
               }
               
@@ -791,19 +780,17 @@ export function registerRoutes(app: Express): Server {
               for (let i = 0; i < imagesData.length; i++) {
                 const imageData = imagesData[i];
                 if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
-                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
-                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  logger.debug(`Processing image ${i+1}/${imagesData.length}`, { sizeKB: Math.round(imageData.length / 1024) });
                   
                   // Upload da imagem e obtenção da URL
                   const imageUrl = await uploadImage(imageData, 'ordens-servico');
                   imageUrls.push(imageUrl);
                   
-                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
-                  console.log("URL do Cloudinary:", imageUrl);
+                  logger.info(`Image ${i+1} uploaded successfully`, { url: imageUrl });
                 } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
                   // Se já for uma URL do Cloudinary, manter
                   imageUrls.push(imageData);
-                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                  logger.debug(`Image ${i+1} is already a Cloudinary URL`);
                   
                   // Remover da lista de imagens a serem excluídas
                   const index = existingCloudinaryImages.indexOf(imageData);
@@ -817,34 +804,31 @@ export function registerRoutes(app: Express): Server {
               for (const oldImageUrl of existingCloudinaryImages) {
                 try {
                   await deleteImage(oldImageUrl);
-                  console.log("Imagem antiga excluída do Cloudinary:", oldImageUrl);
+                  logger.info("Old image deleted from Cloudinary", { url: oldImageUrl });
                 } catch (deleteError) {
-                  console.error("Erro ao excluir imagem antiga:", deleteError);
+                  logger.error("Error deleting old image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
                 }
               }
               
               // Substituir o array de imagens base64 por um array de URLs do Cloudinary
               if (imageUrls.length > 0) {
                 processedData.images = JSON.stringify(imageUrls);
-                console.log("=== RESULTADO FINAL DO UPLOAD ===");
-                console.log("Todas as imagens foram enviadas para o Cloudinary");
-                console.log("Tamanho final do JSON de URLs:", processedData.images.length, "caracteres");
+                logger.info("All images uploaded to Cloudinary", { urlCount: imageUrls.length, finalSize: processedData.images.length });
               }
             } catch (parseError) {
-              console.error("Erro ao processar JSON de imagens:", parseError);
+              logger.error("Error processing images JSON", { error: parseError instanceof Error ? parseError.message : String(parseError) });
             }
           } else if (processedData.images.startsWith('data:image')) {
             // Caso seja apenas uma imagem base64 direta
-            console.log("Formato base64 direto detectado");
-            console.log("Tamanho da imagem base64:", Math.round(processedData.images.length / 1024), "KB");
+            logger.debug("Direct base64 format detected", { sizeKB: Math.round(processedData.images.length / 1024) });
             
             // Se houver uma imagem antiga no Cloudinary, excluí-la
             if (existingOrder.images && existingOrder.images.includes('cloudinary.com')) {
               try {
                 await deleteImage(existingOrder.images);
-                console.log("Imagem anterior excluída do Cloudinary com sucesso");
+                logger.info("Previous image deleted from Cloudinary successfully");
               } catch (deleteError) {
-                console.error("Erro ao excluir imagem anterior do Cloudinary:", deleteError);
+                logger.error("Error deleting previous Cloudinary image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
               }
             }
             
@@ -853,15 +837,12 @@ export function registerRoutes(app: Express): Server {
             const imageUrl = await uploadImage(originalImage, 'ordens-servico');
             processedData.images = imageUrl;
             
-            console.log("=== RESULTADO DO UPLOAD ===");
-            console.log("Imagem enviada para o Cloudinary com sucesso!");
-            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
-            console.log("URL do Cloudinary:", processedData.images);
+            logger.info("Image uploaded to Cloudinary successfully", { url: processedData.images, originalSizeKB: Math.round(originalImage.length / 1024) });
           } else {
-            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+            logger.debug("Unrecognized image format, keeping original value");
           }
         } catch (uploadError) {
-          console.error("Erro no processamento/upload das imagens:", uploadError);
+          logger.error("Error processing/uploading images", { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
           // Continua mesmo com erro no upload das imagens
         }
       } else if (processedData.images === null || processedData.images === '') {
@@ -875,15 +856,15 @@ export function registerRoutes(app: Express): Server {
               for (const imageUrl of existingImagesData) {
                 if (imageUrl && imageUrl.includes('cloudinary.com')) {
                   await deleteImage(imageUrl);
-                  console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço:", imageUrl);
+                  logger.info("Image deleted from Cloudinary after removal from service order", { url: imageUrl });
                 }
               }
             } else if (existingOrder.images.includes('cloudinary.com')) {
               await deleteImage(existingOrder.images);
-              console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço");
+              logger.info("Image deleted from Cloudinary after removal from service order");
             }
           } catch (deleteError) {
-            console.error("Erro ao excluir imagem removida:", deleteError);
+            logger.error("Error deleting removed image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
           }
         }
       }
@@ -904,7 +885,7 @@ export function registerRoutes(app: Express): Server {
       
       // PAGAMENTO MANUAL: Criar registros financeiros quando status muda para 'paid'
       if (validatedData.status === 'paid' && existingOrder.status !== 'paid') {
-        console.log(`Status change detected from ${existingOrder.status} to paid for order #${id}`);
+        logger.info('Status change detected to paid', { orderId: id, previousStatus: existingOrder.status });
         
         // Verificar se já existem registros financeiros para esta OS exatamente
         const allFinancialRecords = await storageFacade.getAllFinancialRecords();
@@ -916,7 +897,7 @@ export function registerRoutes(app: Express): Server {
         });
         
         if (existingRecords.length === 0) {
-          console.log(`Creating financial records for order #${id}...`);
+          logger.info('Creating financial records for order', { orderId: id });
           
           let expenseRecordId: number | null = null;
           
@@ -931,7 +912,7 @@ export function registerRoutes(app: Express): Server {
               userId: req.user!.id
             });
             expenseRecordId = expenseRecord.id;
-            console.log(`Created expense record #${expenseRecordId}: €${serviceOrder.serviceValue}`);
+            logger.info('Created expense record', { recordId: expenseRecordId, amount: serviceOrder.serviceValue });
             
             // Criar receita (valor administrativo)
             const incomeRecord = await storageFacade.createFinancialRecord({
@@ -942,20 +923,20 @@ export function registerRoutes(app: Express): Server {
               date: new Date(),
               userId: req.user!.id
             });
-            console.log(`Created income record #${incomeRecord.id}: €${serviceOrder.adminValue}`);
+            logger.info('Created income record', { recordId: incomeRecord.id, amount: serviceOrder.adminValue, orderId: id });
             
-            console.log(`Financial records created successfully for order #${id}`);
+            logger.info('Financial records created successfully', { orderId: id });
           } catch (error) {
-            console.error(`Error creating financial records for order #${id}:`, error);
+            logger.error('Error creating financial records', { orderId: id, error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
             
             // Rollback: deletar despesa se foi criada
             if (expenseRecordId !== null) {
               try {
                 // Note: storageFacade.deleteFinancialRecord não existe, comentado
                 // await storageFacade.deleteFinancialRecord(expenseRecordId);
-                console.log(`Rolled back expense record #${expenseRecordId}`);
+                logger.debug('Rolled back expense record', { expenseRecordId });
               } catch (deleteError) {
-                console.error(`Failed to rollback expense record #${expenseRecordId}:`, deleteError);
+                logger.error('Failed to rollback expense record', { expenseRecordId, error: deleteError instanceof Error ? deleteError.message : String(deleteError), stack: deleteError instanceof Error ? deleteError.stack : undefined });
               }
             }
             
@@ -966,7 +947,7 @@ export function registerRoutes(app: Express): Server {
             });
           }
         } else {
-          console.log(`Financial records already exist for order #${id}, skipping creation`);
+          logger.debug('Financial records already exist for order, skipping creation', { orderId: id });
         }
       }
       
@@ -982,12 +963,12 @@ export function registerRoutes(app: Express): Server {
       
       // Create audit log in the background without blocking the response
       storageFacade.createAuditLog(logEntry).catch(err => {
-        console.error('Audit log creation failed:', err);
+        logger.error('Audit log creation failed', { error: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined });
       });
       
       res.json(serviceOrder);
     } catch (error) {
-      console.error('Service order update error:', error);
+      logger.error('Service order update error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(400).json({ message: "Invalid service order data" });
     }
   });
@@ -1027,8 +1008,7 @@ export function registerRoutes(app: Express): Server {
       
       // Processar imagens se houver alterações
       if (processedData.images && typeof processedData.images === 'string') {
-        console.log("=== ATUALIZAÇÃO DE IMAGEM DA ORDEM DE SERVIÇO ===");
-        console.log("Imagens recebidas:", processedData.images.substring(0, 100) + "...");
+        logger.debug("Updating service order images", { imageLength: processedData.images.length });
         
         // Importar funções do Cloudinary
         const { uploadImage, deleteImage } = await import('./cloudinary');
@@ -1042,7 +1022,7 @@ export function registerRoutes(app: Express): Server {
           if (processedData.images.startsWith('[') && processedData.images.endsWith(']')) {
             try {
               imagesData = JSON.parse(processedData.images);
-              console.log("Formato JSON detectado com", imagesData.length, "imagens");
+              logger.debug("JSON format detected", { imageCount: imagesData.length });
               
               // Verificar se as imagens existentes estão no Cloudinary para possível exclusão
               let existingCloudinaryImages = [];
@@ -1051,9 +1031,9 @@ export function registerRoutes(app: Express): Server {
                   const existingImagesData = JSON.parse(existingOrder.images);
                   existingCloudinaryImages = existingImagesData.filter((url: string) => 
                     typeof url === 'string' && url.includes('cloudinary.com'));
-                  console.log("Imagens existentes no Cloudinary:", existingCloudinaryImages.length);
+                  logger.debug("Existing Cloudinary images", { count: existingCloudinaryImages.length });
                 } catch (parseError) {
-                  console.error("Erro ao processar JSON de imagens existentes:", parseError);
+                  logger.error("Error processing existing images JSON", { error: parseError instanceof Error ? parseError.message : String(parseError) });
                 }
               }
               
@@ -1061,19 +1041,17 @@ export function registerRoutes(app: Express): Server {
               for (let i = 0; i < imagesData.length; i++) {
                 const imageData = imagesData[i];
                 if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image')) {
-                  console.log(`Processando imagem ${i+1}/${imagesData.length}...`);
-                  console.log("Tamanho da imagem base64:", Math.round(imageData.length / 1024), "KB");
+                  logger.debug(`Processing image ${i+1}/${imagesData.length}`, { sizeKB: Math.round(imageData.length / 1024) });
                   
                   // Upload da imagem e obtenção da URL
                   const imageUrl = await uploadImage(imageData, 'ordens-servico');
                   imageUrls.push(imageUrl);
                   
-                  console.log(`Imagem ${i+1} enviada para o Cloudinary com sucesso!`);
-                  console.log("URL do Cloudinary:", imageUrl);
+                  logger.info(`Image ${i+1} uploaded successfully`, { url: imageUrl });
                 } else if (imageData && typeof imageData === 'string' && imageData.includes('cloudinary.com')) {
                   // Se já for uma URL do Cloudinary, manter
                   imageUrls.push(imageData);
-                  console.log(`Imagem ${i+1} já é uma URL do Cloudinary, mantendo.`);
+                  logger.debug(`Image ${i+1} is already a Cloudinary URL`);
                   
                   // Remover da lista de imagens a serem excluídas
                   const index = existingCloudinaryImages.indexOf(imageData);
@@ -1087,34 +1065,31 @@ export function registerRoutes(app: Express): Server {
               for (const oldImageUrl of existingCloudinaryImages) {
                 try {
                   await deleteImage(oldImageUrl);
-                  console.log("Imagem antiga excluída do Cloudinary:", oldImageUrl);
+                  logger.info("Old image deleted from Cloudinary", { url: oldImageUrl });
                 } catch (deleteError) {
-                  console.error("Erro ao excluir imagem antiga:", deleteError);
+                  logger.error("Error deleting old image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
                 }
               }
               
               // Substituir o array de imagens base64 por um array de URLs do Cloudinary
               if (imageUrls.length > 0) {
                 processedData.images = JSON.stringify(imageUrls);
-                console.log("=== RESULTADO FINAL DO UPLOAD ===");
-                console.log("Todas as imagens foram enviadas para o Cloudinary");
-                console.log("Tamanho final do JSON de URLs:", processedData.images.length, "caracteres");
+                logger.info("All images uploaded to Cloudinary", { urlCount: imageUrls.length, finalSize: processedData.images.length });
               }
             } catch (parseError) {
-              console.error("Erro ao processar JSON de imagens:", parseError);
+              logger.error("Error processing images JSON", { error: parseError instanceof Error ? parseError.message : String(parseError) });
             }
           } else if (processedData.images.startsWith('data:image')) {
             // Caso seja apenas uma imagem base64 direta
-            console.log("Formato base64 direto detectado");
-            console.log("Tamanho da imagem base64:", Math.round(processedData.images.length / 1024), "KB");
+            logger.debug("Direct base64 format detected", { sizeKB: Math.round(processedData.images.length / 1024) });
             
             // Se houver uma imagem antiga no Cloudinary, excluí-la
             if (existingOrder.images && existingOrder.images.includes('cloudinary.com')) {
               try {
                 await deleteImage(existingOrder.images);
-                console.log("Imagem anterior excluída do Cloudinary com sucesso");
+                logger.info("Previous image deleted from Cloudinary successfully");
               } catch (deleteError) {
-                console.error("Erro ao excluir imagem anterior do Cloudinary:", deleteError);
+                logger.error("Error deleting previous Cloudinary image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
               }
             }
             
@@ -1123,15 +1098,12 @@ export function registerRoutes(app: Express): Server {
             const imageUrl = await uploadImage(originalImage, 'ordens-servico');
             processedData.images = imageUrl;
             
-            console.log("=== RESULTADO DO UPLOAD ===");
-            console.log("Imagem enviada para o Cloudinary com sucesso!");
-            console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
-            console.log("URL do Cloudinary:", processedData.images);
+            logger.info("Image uploaded to Cloudinary successfully", { url: processedData.images, originalSizeKB: Math.round(originalImage.length / 1024) });
           } else {
-            console.log("Formato de imagem não reconhecido, mantendo o valor original");
+            logger.debug("Unrecognized image format, keeping original value");
           }
         } catch (uploadError) {
-          console.error("Erro no processamento/upload das imagens:", uploadError);
+          logger.error("Error processing/uploading images", { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
           // Continua mesmo com erro no upload das imagens
         }
       } else if (processedData.images === null || processedData.images === '') {
@@ -1145,15 +1117,15 @@ export function registerRoutes(app: Express): Server {
               for (const imageUrl of existingImagesData) {
                 if (imageUrl && imageUrl.includes('cloudinary.com')) {
                   await deleteImage(imageUrl);
-                  console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço:", imageUrl);
+                  logger.info("Image deleted from Cloudinary after removal from service order", { url: imageUrl });
                 }
               }
             } else if (existingOrder.images.includes('cloudinary.com')) {
               await deleteImage(existingOrder.images);
-              console.log("Imagem excluída do Cloudinary após remoção na ordem de serviço");
+              logger.info("Image deleted from Cloudinary after removal from service order");
             }
           } catch (deleteError) {
-            console.error("Erro ao excluir imagem removida:", deleteError);
+            logger.error("Error deleting removed image", { error: deleteError instanceof Error ? deleteError.message : String(deleteError) });
           }
         }
       }
@@ -1173,7 +1145,7 @@ export function registerRoutes(app: Express): Server {
       
       // PAGAMENTO MANUAL: Criar registros financeiros quando status muda para 'paid'
       if (validatedData.status === 'paid' && existingOrder.status !== 'paid') {
-        console.log(`Status change detected from ${existingOrder.status} to paid for order #${id}`);
+        logger.info('Status change detected to paid', { orderId: id, previousStatus: existingOrder.status });
         
         // Verificar se já existem registros financeiros para esta OS exatamente
         const allFinancialRecords = await storageFacade.getAllFinancialRecords();
@@ -1184,7 +1156,7 @@ export function registerRoutes(app: Express): Server {
         });
         
         if (existingRecords.length === 0) {
-          console.log(`Creating financial records for order #${id}...`);
+          logger.info('Creating financial records for order', { orderId: id });
           
           let expenseRecordId: number | null = null;
           
@@ -1198,7 +1170,7 @@ export function registerRoutes(app: Express): Server {
               userId: req.user!.id
             });
             expenseRecordId = expenseRecord.id;
-            console.log(`Created expense record #${expenseRecordId}: €${serviceOrder.serviceValue}`);
+            logger.info('Created expense record', { recordId: expenseRecordId, amount: serviceOrder.serviceValue });
             
             const incomeRecord = await storageFacade.createFinancialRecord({
               type: 'income',
@@ -1208,17 +1180,17 @@ export function registerRoutes(app: Express): Server {
               date: new Date(),
               userId: req.user!.id
             });
-            console.log(`Created income record #${incomeRecord.id}: €${serviceOrder.adminValue}`);
+            logger.info('Created income record', { recordId: incomeRecord.id, amount: serviceOrder.adminValue, orderId: id });
             
-            console.log(`Financial records created successfully for order #${id}`);
+            logger.info('Financial records created successfully', { orderId: id });
           } catch (error) {
-            console.error(`Error creating financial records for order #${id}:`, error);
+            logger.error('Error creating financial records', { orderId: id, error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
             
             if (expenseRecordId !== null) {
               try {
-                console.log(`Rolled back expense record #${expenseRecordId}`);
+                logger.debug('Rolled back expense record', { expenseRecordId });
               } catch (deleteError) {
-                console.error(`Failed to rollback expense record #${expenseRecordId}:`, deleteError);
+                logger.error('Failed to rollback expense record', { expenseRecordId, error: deleteError instanceof Error ? deleteError.message : String(deleteError), stack: deleteError instanceof Error ? deleteError.stack : undefined });
               }
             }
             
@@ -1228,7 +1200,7 @@ export function registerRoutes(app: Express): Server {
             });
           }
         } else {
-          console.log(`Financial records already exist for order #${id}, skipping creation`);
+          logger.debug('Financial records already exist for order, skipping creation', { orderId: id });
         }
       }
       
@@ -1243,12 +1215,12 @@ export function registerRoutes(app: Express): Server {
       };
       
       storageFacade.createAuditLog(logEntry).catch(err => {
-        console.error('Audit log creation failed:', err);
+        logger.error('Audit log creation failed', { error: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined });
       });
       
       res.json(serviceOrder);
     } catch (error) {
-      console.error('Service order update error:', error);
+      logger.error('Service order update error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(400).json({ message: "Invalid service order data" });
     }
   });
@@ -1310,7 +1282,7 @@ export function registerRoutes(app: Express): Server {
             });
           }
         } catch (error) {
-          console.error('Error handling payment request during cancellation:', error);
+          logger.error('Error handling payment request during cancellation', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
         }
       }
       
@@ -1361,7 +1333,7 @@ export function registerRoutes(app: Express): Server {
         updatedOrders: updatedCount
       });
     } catch (error) {
-      console.error('Migration error:', error);
+      logger.error('Migration error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Migration failed", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -1382,7 +1354,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json({ success: true, log: testLog });
     } catch (error) {
-      console.error('Test audit log failed:', error);
+      logger.error('Test audit log failed', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -1414,7 +1386,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(enrichedLogs);
     } catch (error) {
-      console.error('Error fetching audit logs:', error);
+      logger.error('Error fetching audit logs', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch audit logs" });
     }
   });
@@ -1429,7 +1401,7 @@ export function registerRoutes(app: Express): Server {
       // Role-based access control for budgets
       if (req.user!.role === 'technician') {
         // Technicians have full access to all budgets
-        console.log('API: Fetching all budgets for technician');
+        logger.debug('Fetching all budgets for technician');
         budgets = await storageFacade.getAllBudgets();
         
         // Add clientName for technicians
@@ -1438,14 +1410,14 @@ export function registerRoutes(app: Express): Server {
           clientName: budget.client?.name,
         }));
       } else if (req.user!.role === 'manager') {
-        console.log('API: Fetching budgets for manager with client access');
+        logger.debug('Fetching budgets for manager with client access');
         let allowedClientIds: number[] = [];
         try {
           if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         const allBudgets = await storageFacade.getAllBudgets();
@@ -1459,7 +1431,7 @@ export function registerRoutes(app: Express): Server {
           clientName: budget.client?.name,
         }));
       } else {
-        console.log("Fetching all budgets...");
+        logger.debug('Fetching all budgets');
         budgets = await storageFacade.getAllBudgets();
         
         // Add clientName for administrators
@@ -1469,10 +1441,10 @@ export function registerRoutes(app: Express): Server {
         }));
       }
       
-      console.log("Budgets fetched successfully:", budgets.length);
+      logger.debug('Budgets fetched successfully', { count: budgets.length });
       res.json(budgets);
     } catch (error) {
-      console.error("Error fetching budgets:", error);
+      logger.error('Error fetching budgets', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch budgets" });
     }
   });
@@ -1496,7 +1468,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         // Check if manager has access to this budget's client
@@ -1515,7 +1487,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(budget);
     } catch (error) {
-      console.error("Error fetching budget:", error);
+      logger.error('Error fetching budget', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch budget" });
     }
   });
@@ -1525,18 +1497,17 @@ export function registerRoutes(app: Express): Server {
     if (req.user!.role === 'manager') return res.status(403).json({ message: "Gestores não podem criar orçamentos" });
     
     try {
-      console.log("Budget data received:", req.body);
+      logger.debug('Budget data received', { hasVehicleImage: !!req.body.vehicleImage, hasImages: !!req.body.images });
       
       // Verificar formato da imagem recebida
       if (req.body.vehicleImage) {
         const isBase64 = req.body.vehicleImage.startsWith('data:image');
-        console.log("=== ANÁLISE DE IMAGEM ===");
-        console.log("Tipo de imagem recebida:", isBase64 ? "Base64" : "Outro formato");
+        logger.debug('Vehicle image analysis', { type: isBase64 ? 'Base64' : 'Other format' });
         if (isBase64) {
-          console.log("Tamanho da imagem base64:", Math.round(req.body.vehicleImage.length / 1024), "KB");
+          logger.debug('Vehicle image size', { sizeKB: Math.round(req.body.vehicleImage.length / 1024) });
         }
       } else {
-        console.log("=== SEM IMAGEM ===");
+        logger.debug('No vehicle image provided');
       }
       
       // Upload da imagem para o Cloudinary se existir
@@ -1547,19 +1518,19 @@ export function registerRoutes(app: Express): Server {
           const originalImage = req.body.vehicleImage;
           req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
           
-          console.log("=== RESULTADO DO UPLOAD ===");
-          console.log("Imagem enviada para o Cloudinary com sucesso!");
-          console.log("Tamanho original:", Math.round(originalImage.length / 1024), "KB");
-          console.log("URL do Cloudinary (tamanho):", req.body.vehicleImage.length, "caracteres");
-          console.log("URL do Cloudinary:", req.body.vehicleImage);
+          logger.info('Vehicle image uploaded to Cloudinary', { 
+            originalSizeKB: Math.round(originalImage.length / 1024), 
+            urlLength: req.body.vehicleImage.length, 
+            url: req.body.vehicleImage 
+          });
         } catch (uploadError) {
-          console.error("Error uploading image:", uploadError);
+          logger.error('Error uploading vehicle image', { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
           // Continua mesmo com erro no upload da imagem
         }
       }
 
       // Processar imagens do orçamento (campo images)
-      console.log("Processing budget images...", req.body.images);
+      logger.debug('Processing budget images', { hasImages: !!req.body.images });
       if (req.body.images) {
         try {
           let processedImages: string[] = [];
@@ -1574,7 +1545,7 @@ export function registerRoutes(app: Express): Server {
             imagesToProcess = [];
           }
           
-          console.log("Images to process:", imagesToProcess.length);
+          logger.debug('Images to process', { count: imagesToProcess.length });
           
           // Upload de cada imagem para o Cloudinary
           for (const image of imagesToProcess) {
@@ -1584,9 +1555,9 @@ export function registerRoutes(app: Express): Server {
                 try {
                   const uploadedUrl = await uploadImage(image, 'orcamentos/images');
                   processedImages.push(uploadedUrl);
-                  console.log("Budget image uploaded successfully to Cloudinary");
+                  logger.info('Budget image uploaded to Cloudinary successfully');
                 } catch (uploadError) {
-                  console.error("Error uploading budget image:", uploadError);
+                  logger.error('Error uploading budget image', { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
                   // Continua processando as outras imagens
                 }
               } 
@@ -1599,18 +1570,18 @@ export function registerRoutes(app: Express): Server {
           
           // Atualizar o campo images com as URLs processadas
           req.body.images = JSON.stringify(processedImages);
-          console.log("Final processed images count:", processedImages.length);
+          logger.debug('Final processed images', { count: processedImages.length });
           
         } catch (error) {
-          console.error("Error processing budget images:", error);
+          logger.error('Error processing budget images', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
           // Em caso de erro, manter valor original ou definir como array vazio
           req.body.images = JSON.stringify([]);
         }
       }
       
-      console.log("About to validate with schema...");
+      logger.debug('Validating budget with schema');
       const validatedData = insertBudgetSchema.parse(req.body);
-      console.log("Validation passed, creating budget...");
+      logger.debug('Validation passed, creating budget');
       const budget = await storageFacade.createBudget(validatedData);
       
       // Create audit log
@@ -1625,7 +1596,7 @@ export function registerRoutes(app: Express): Server {
       
       res.status(201).json(budget);
     } catch (error) {
-      console.error("Budget validation error:", error);
+      logger.error('Budget validation error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(400).json({ message: "Invalid budget data", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -1635,9 +1606,9 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const id = parseInt(req.params.id);
-      console.log("Fetching budget with ID:", id);
+      logger.debug('Fetching budget', { budgetId: id });
       const budget = await storageFacade.getBudget(id);
-      console.log("Budget found:", budget);
+      logger.debug('Budget found', { budgetId: id, exists: !!budget });
       if (!budget) return res.status(404).json({ message: "Budget not found" });
       
       // Role-based access control for individual budget
@@ -1648,7 +1619,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         // Check if manager has access to this budget's client
@@ -1667,7 +1638,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(budget);
     } catch (error) {
-      console.error("Error fetching budget:", error);
+      logger.error('Error fetching budget', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch budget" });
     }
   });
@@ -1679,9 +1650,7 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const id = parseInt(req.params.id);
-      console.log("=== BUDGET UPDATE DEBUG ===");
-      console.log("Budget ID:", id);
-      console.log("Request body received:", JSON.stringify(req.body, null, 2));
+      logger.debug('Budget update request', { budgetId: id, hasVehicleImage: !!req.body.vehicleImage, hasImages: !!req.body.images });
       
       const existingBudget = await storageFacade.getBudget(id);
       if (!existingBudget) return res.status(404).json({ message: "Budget not found" });
@@ -1695,9 +1664,9 @@ export function registerRoutes(app: Express): Server {
           (!req.body.vehicleImage || req.body.vehicleImage === null)) {
         try {
           await deleteImage(existingBudget.vehicleImage);
-          console.log("Deleted previous vehicle image from Cloudinary");
+          logger.info('Deleted previous vehicle image from Cloudinary', { budgetId: id });
         } catch (deleteError) {
-          console.error("Error deleting image:", deleteError);
+          logger.error('Error deleting vehicle image', { error: deleteError instanceof Error ? deleteError.message : String(deleteError), stack: deleteError instanceof Error ? deleteError.stack : undefined });
           // Continua mesmo com erro na exclusão
         }
       }
@@ -1708,15 +1677,15 @@ export function registerRoutes(app: Express): Server {
           req.body.vehicleImage.startsWith('data:image')) {
         try {
           req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
-          console.log("New vehicle image uploaded to Cloudinary");
+          logger.info('New vehicle image uploaded to Cloudinary', { budgetId: id });
         } catch (uploadError) {
-          console.error("Error uploading image:", uploadError);
+          logger.error('Error uploading vehicle image', { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
           // Continua mesmo com erro no upload
         }
       }
 
       // Processar imagens do orçamento (campo images)
-      console.log("Processing budget images...", req.body.images);
+      logger.debug('Processing budget images in PATCH', { budgetId: id, hasImages: !!req.body.images });
       if (req.body.images) {
         try {
           let processedImages: string[] = [];
@@ -1731,7 +1700,7 @@ export function registerRoutes(app: Express): Server {
             imagesToProcess = [];
           }
           
-          console.log("Images to process:", imagesToProcess.length);
+          logger.debug('Images to process in PATCH', { count: imagesToProcess.length });
           
           // Processar cada imagem
           for (let i = 0; i < imagesToProcess.length; i++) {
@@ -1741,16 +1710,16 @@ export function registerRoutes(app: Express): Server {
               if (imageData.includes('cloudinary.com')) {
                 // Já é URL do Cloudinary, manter
                 processedImages.push(imageData);
-                console.log(`Image ${i+1}: Already Cloudinary URL`);
+                logger.debug('Image already Cloudinary URL', { index: i+1 });
               } else if (imageData.startsWith('data:image')) {
                 // É base64, fazer upload
                 try {
-                  console.log(`Image ${i+1}: Uploading base64 to Cloudinary...`);
+                  logger.debug('Uploading base64 to Cloudinary', { index: i+1 });
                   const imageUrl = await uploadImage(imageData, 'gsa_budgets');
                   processedImages.push(imageUrl);
-                  console.log(`Image ${i+1}: Uploaded successfully - ${imageUrl}`);
+                  logger.info('Image uploaded successfully', { index: i+1, url: imageUrl });
                 } catch (uploadError) {
-                  console.error(`Error uploading image ${i+1}:`, uploadError);
+                  logger.error('Error uploading image', { index: i+1, error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
                   // Continua sem esta imagem
                 }
               }
@@ -1759,10 +1728,10 @@ export function registerRoutes(app: Express): Server {
           
           // Atualizar o campo images com as URLs processadas
           req.body.images = JSON.stringify(processedImages);
-          console.log("Final processed images count:", processedImages.length);
+          logger.debug('Final processed images in PATCH', { count: processedImages.length });
           
         } catch (error) {
-          console.error("Error processing budget images:", error);
+          logger.error('Error processing budget images in PATCH', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
           // Em caso de erro, manter valor original ou definir como array vazio
           req.body.images = JSON.stringify([]);
         }
@@ -1814,7 +1783,7 @@ export function registerRoutes(app: Express): Server {
 
       res.json(updatedBudget);
     } catch (error) {
-      console.error("Budget update error:", error);
+      logger.error('Budget update error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(400).json({ message: "Invalid budget data", error: error instanceof Error ? error.message : String(error) });
     }
   });
@@ -1841,9 +1810,9 @@ export function registerRoutes(app: Express): Server {
           (!req.body.vehicleImage || req.body.vehicleImage === null)) {
         try {
           await deleteImage(existingBudget.vehicleImage);
-          console.log("Deleted previous vehicle image from Cloudinary");
+          logger.info('Deleted previous vehicle image from Cloudinary', { budgetId: id });
         } catch (deleteError) {
-          console.error("Error deleting image:", deleteError);
+          logger.error('Error deleting vehicle image', { error: deleteError instanceof Error ? deleteError.message : String(deleteError), stack: deleteError instanceof Error ? deleteError.stack : undefined });
         }
       }
       
@@ -1853,14 +1822,14 @@ export function registerRoutes(app: Express): Server {
           req.body.vehicleImage.startsWith('data:image')) {
         try {
           req.body.vehicleImage = await uploadImage(req.body.vehicleImage, 'orcamentos/veiculos');
-          console.log("New vehicle image uploaded to Cloudinary");
+          logger.info('New vehicle image uploaded to Cloudinary', { budgetId: id });
         } catch (uploadError) {
-          console.error("Error uploading image:", uploadError);
+          logger.error('Error uploading vehicle image', { error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
         }
       }
 
       // Processar imagens do orçamento (campo images) - same as PATCH
-      console.log("Processing budget images...", req.body.images);
+      logger.debug('Processing budget images in PUT', { budgetId: id, hasImages: !!req.body.images });
       if (req.body.images) {
         try {
           let processedImages: string[] = [];
@@ -1875,7 +1844,7 @@ export function registerRoutes(app: Express): Server {
             imagesToProcess = [];
           }
           
-          console.log("Images to process:", imagesToProcess.length);
+          logger.debug('Images to process in PUT', { count: imagesToProcess.length });
           
           // Processar cada imagem
           for (let i = 0; i < imagesToProcess.length; i++) {
@@ -1885,16 +1854,16 @@ export function registerRoutes(app: Express): Server {
               if (imageData.includes('cloudinary.com')) {
                 // Já é URL do Cloudinary, manter
                 processedImages.push(imageData);
-                console.log(`Image ${i+1}: Already Cloudinary URL`);
+                logger.debug('Image already Cloudinary URL', { index: i+1 });
               } else if (imageData.startsWith('data:image')) {
                 // É base64, fazer upload
                 try {
-                  console.log(`Image ${i+1}: Uploading base64 to Cloudinary...`);
+                  logger.debug('Uploading base64 to Cloudinary', { index: i+1 });
                   const imageUrl = await uploadImage(imageData, 'gsa_budgets');
                   processedImages.push(imageUrl);
-                  console.log(`Image ${i+1}: Uploaded successfully - ${imageUrl}`);
+                  logger.info('Image uploaded successfully', { index: i+1, url: imageUrl });
                 } catch (uploadError) {
-                  console.error(`Error uploading image ${i+1}:`, uploadError);
+                  logger.error('Error uploading image', { index: i+1, error: uploadError instanceof Error ? uploadError.message : String(uploadError), stack: uploadError instanceof Error ? uploadError.stack : undefined });
                 }
               }
             }
@@ -1902,10 +1871,10 @@ export function registerRoutes(app: Express): Server {
           
           // Atualizar o campo images com as URLs processadas
           req.body.images = JSON.stringify(processedImages);
-          console.log("Final processed images count:", processedImages.length);
+          logger.debug('Final processed images in PUT', { count: processedImages.length });
           
         } catch (error) {
-          console.error("Error processing budget images:", error);
+          logger.error('Error processing budget images in PUT', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
           req.body.images = JSON.stringify([]);
         }
       }
@@ -1949,9 +1918,9 @@ export function registerRoutes(app: Express): Server {
         try {
           const { deleteImage } = await import('./cloudinary');
           await deleteImage(existingBudget.vehicleImage);
-          console.log("Vehicle image deleted from Cloudinary");
+          logger.info('Vehicle image deleted from Cloudinary', { budgetId: id });
         } catch (deleteError) {
-          console.error("Error deleting image from Cloudinary:", deleteError);
+          logger.error('Error deleting image from Cloudinary', { error: deleteError instanceof Error ? deleteError.message : String(deleteError), stack: deleteError instanceof Error ? deleteError.stack : undefined });
           // Continua mesmo com erro na exclusão da imagem
         }
       }
@@ -2005,35 +1974,36 @@ export function registerRoutes(app: Express): Server {
       // Return the frontend route (React Router handles it)
       res.json({ token, publicUrl: `/public/budget/${token}` });
     } catch (error) {
-      console.error("Error generating public link:", error);
+      logger.error('Error generating public link', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to generate public link" });
     }
   });
 
   // Public budget view (NO authentication required)
+  // SECURITY: IP-based rate limited (5 req/min) to prevent abuse
   // Note: Using /api/ prefix so Vite doesn't intercept this route
-  app.get("/api/public/budget/:token", async (req, res) => {
+  app.get("/api/public/budget/:token", publicRateLimiter, async (req, res) => {
     try {
       const { token } = req.params;
       
       // Validate token format
       if (!token || typeof token !== 'string' || token.length < 32) {
-        console.log('[PUBLIC BUDGET] Invalid token format');
+        logger.debug('Invalid token format in public budget request');
         return res.status(400).json({ message: "Invalid token format" });
       }
       
-      console.log('[PUBLIC BUDGET] Request received for token:', token.substring(0, 16) + '...');
+      logger.debug('Public budget request received', { tokenPrefix: token.substring(0, 16) });
       
       // Find budget by publicToken using dedicated method
       const budget = await storageFacade.getBudgetByPublicToken(token);
       
       if (!budget) {
-        console.log('[PUBLIC BUDGET] Budget not found for token');
+        logger.debug('Public budget not found for token');
         return res.status(404).json({ message: "Budget not found or link expired" });
       }
       
-      console.log('[PUBLIC BUDGET] Budget found:', budget.id);
-      console.log('[PUBLIC BUDGET] Images field:', budget.images ? `${budget.images.length} chars` : 'null/undefined');
+      logger.debug('Public budget found', { budgetId: budget.id });
+      logger.debug('Public budget images field', { imagesLength: budget.images ? budget.images.length : null });
       
       // SECURITY: Explicitly exclude ALL sensitive financial information
       // This creates a new object WITHOUT financial fields to prevent leaks
@@ -2060,13 +2030,13 @@ export function registerRoutes(app: Express): Server {
       
       // Double-check: ensure no financial data leaked
       if ('totalValue' in publicBudget || 'totalAW' in publicBudget) {
-        console.error('[PUBLIC BUDGET] SECURITY BREACH: Financial data leaked!');
+        logger.error('SECURITY BREACH: Financial data leaked in public budget');
         throw new Error('Security violation: financial data in public response');
       }
       
       res.json(publicBudget);
     } catch (error) {
-      console.error("[PUBLIC BUDGET] Error:", error);
+      logger.error('Public budget error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       // Don't leak error details to public users
       res.status(500).json({ message: "Failed to fetch budget" });
     }
@@ -2156,7 +2126,7 @@ export function registerRoutes(app: Express): Server {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
         }
         
         const allOrders = await storageFacade.getAllServiceOrders();
@@ -2265,7 +2235,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(stats);
     } catch (error) {
-      console.error('Dashboard stats error:', error);
+      logger.error('Dashboard stats error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch dashboard stats" });
     }
   });
@@ -2307,7 +2277,7 @@ export function registerRoutes(app: Express): Server {
 
       // Parâmetro de período: 7, 15, 30, monthly, yearly
       const period = req.query.period as string || '7';
-      console.log(`Dashboard revenue data requested for period: ${period}`);
+      logger.debug('Dashboard revenue data requested', { period });
       const today = new Date();
       let chartData = [];
 
@@ -2387,7 +2357,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(chartData);
     } catch (error) {
-      console.error('Dashboard revenue data error:', error);
+      logger.error('Dashboard revenue data error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to get revenue data" });
     }
   });
@@ -2403,13 +2373,13 @@ export function registerRoutes(app: Express): Server {
       } else {
         // Apenas administradores podem ver todos os registros financeiros
         const records = await storageFacade.getAllFinancialRecords();
-        console.log(`💰 Financial records found: ${records.length}`);
+        logger.debug('Financial records found', { count: records.length });
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.setHeader('Pragma', 'no-cache');
         res.json(records);
       }
     } catch (error) {
-      console.error("Error fetching financial records:", error);
+      logger.error('Error fetching financial records', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch financial records" });
     }
   });
@@ -2427,7 +2397,7 @@ export function registerRoutes(app: Express): Server {
       const created = await storageFacade.createFinancialRecord(financialRecord);
       res.status(201).json(created);
     } catch (error) {
-      console.error("Error creating financial record:", error);
+      logger.error('Error creating financial record', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create financial record" });
     }
   });
@@ -2485,7 +2455,7 @@ export function registerRoutes(app: Express): Server {
         netIncome
       });
     } catch (error) {
-      console.error("Error fetching financial summary:", error);
+      logger.error('Error fetching financial summary', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch financial summary" });
     }
   });
@@ -2504,7 +2474,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(serviceOrders);
     } catch (error) {
-      console.error("Error fetching service orders for finances:", error);
+      logger.error('Error fetching service orders for finances', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch service orders" });
     }
   });
@@ -2572,7 +2542,7 @@ export function registerRoutes(app: Express): Server {
       
       res.status(201).json(created);
     } catch (error) {
-      console.error("Error creating payment request:", error);
+      logger.error('Error creating payment request', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create payment request" });
     }
   });
@@ -2629,20 +2599,20 @@ export function registerRoutes(app: Express): Server {
             try {
               orderIds = JSON.parse(paymentRequest.serviceOrderIds);
             } catch (jsonError) {
-              console.error("JSON parse error:", jsonError, "Value:", paymentRequest.serviceOrderIds);
+              logger.error('JSON parse error in payment request approval', { error: jsonError instanceof Error ? jsonError.message : String(jsonError), value: paymentRequest.serviceOrderIds });
               // Se não conseguir fazer parse, tentar como string simples separada por vírgula
               orderIds = paymentRequest.serviceOrderIds.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
             }
           } else if (Array.isArray(paymentRequest.serviceOrderIds)) {
             orderIds = paymentRequest.serviceOrderIds;
           } else {
-            console.error("Invalid serviceOrderIds format:", paymentRequest.serviceOrderIds);
+            logger.error('Invalid serviceOrderIds format in payment request', { value: paymentRequest.serviceOrderIds });
             return res.status(500).json({ message: "Invalid service order IDs format" });
           }
         }
         
         if (orderIds.length === 0) {
-          console.error("No valid order IDs found:", paymentRequest.serviceOrderIds);
+          logger.error('No valid order IDs found in payment request', { value: paymentRequest.serviceOrderIds });
           return res.status(500).json({ message: "No valid service order IDs found" });
         }
         
@@ -2653,13 +2623,13 @@ export function registerRoutes(app: Express): Server {
           }
         }
       } catch (parseError) {
-        console.error("Error processing serviceOrderIds:", parseError, "Value:", paymentRequest.serviceOrderIds);
+        logger.error('Error processing serviceOrderIds in payment request', { error: parseError instanceof Error ? parseError.message : String(parseError), stack: parseError instanceof Error ? parseError.stack : undefined, value: paymentRequest.serviceOrderIds });
         return res.status(500).json({ message: "Error processing service order IDs" });
       }
       
       res.json(paymentRequest);
     } catch (error) {
-      console.error("Error approving payment request:", error);
+      logger.error('Error approving payment request', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to approve payment request" });
     }
   });
@@ -2687,7 +2657,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(paymentRequest);
     } catch (error) {
-      console.error("Error invoicing payment request:", error);
+      logger.error('Error invoicing payment request', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to invoice payment request" });
     }
   });
@@ -2750,7 +2720,7 @@ export function registerRoutes(app: Express): Server {
         profit: totalAdminValue - totalTechnicianValue
       });
     } catch (error) {
-      console.error("Error processing payment:", error);
+      logger.error('Error processing payment', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to process payment" });
     }
   });
@@ -2784,7 +2754,7 @@ export function registerRoutes(app: Express): Server {
             try {
               orderIds = JSON.parse(paymentRequest.serviceOrderIds);
             } catch (jsonError) {
-              console.error("JSON parse error:", jsonError, "Value:", paymentRequest.serviceOrderIds);
+              logger.error('JSON parse error on rejection', { error: jsonError instanceof Error ? jsonError.message : String(jsonError), value: paymentRequest.serviceOrderIds });
               orderIds = paymentRequest.serviceOrderIds.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
             }
           } else if (Array.isArray(paymentRequest.serviceOrderIds)) {
@@ -2799,7 +2769,7 @@ export function registerRoutes(app: Express): Server {
           }
         }
       } catch (parseError) {
-        console.error("Error processing serviceOrderIds on rejection:", parseError, "Value:", paymentRequest.serviceOrderIds);
+        logger.error('Error processing serviceOrderIds on rejection', { error: parseError instanceof Error ? parseError.message : String(parseError), stack: parseError instanceof Error ? parseError.stack : undefined, value: paymentRequest.serviceOrderIds });
       }
 
       // Create audit log for payment rejection
@@ -2814,7 +2784,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(paymentRequest);
     } catch (error) {
-      console.error("Error rejecting payment request:", error);
+      logger.error('Error rejecting payment request', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to reject payment request" });
     }
   });
@@ -2831,7 +2801,7 @@ export function registerRoutes(app: Express): Server {
       
       // If filters are provided, use filtered query
       if (dateFrom || dateTo || entityType || action || userId) {
-        console.log(`Fetching filtered audit logs:`, { dateFrom, dateTo, entityType, action, userId });
+        logger.debug('Fetching filtered audit logs', { dateFrom, dateTo, entityType, action, userId });
         const logs = await storageFacade.getFilteredAuditLogs({
           dateFrom: dateFrom as string | undefined,
           dateTo: dateTo as string | undefined,
@@ -2839,18 +2809,18 @@ export function registerRoutes(app: Express): Server {
           action: action as string | undefined,
           userId: userId ? parseInt(userId as string) : undefined,
         });
-        console.log(`Successfully fetched ${logs.length} filtered audit logs`);
+        logger.debug('Successfully fetched filtered audit logs', { count: logs.length });
         res.json(logs);
       } else {
         // Fallback to the old behavior for backward compatibility
         const limit = parseInt(req.query.limit as string) || 50;
-        console.log(`Fetching audit logs with limit: ${limit}`);
+        logger.debug('Fetching audit logs with limit', { limit });
         const logs = await storageFacade.getAllAuditLogs(limit);
-        console.log(`Successfully fetched ${logs.length} audit logs`);
+        logger.debug('Successfully fetched audit logs', { count: logs.length });
         res.json(logs);
       }
     } catch (error) {
-      console.error("Error fetching audit logs:", error);
+      logger.error('Error fetching audit logs', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch audit logs" });
     }
   });
@@ -2862,17 +2832,17 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const { dateFrom, dateTo } = req.query;
-      console.log(`Fetching audit logs summary:`, { dateFrom, dateTo });
+      logger.debug('Fetching audit logs summary', { dateFrom, dateTo });
       
       const summary = await storageFacade.getAuditLogsSummary({
         dateFrom: dateFrom as string | undefined,
         dateTo: dateTo as string | undefined,
       });
       
-      console.log(`Successfully fetched audit logs summary`);
+      logger.debug('Successfully fetched audit logs summary');
       res.json(summary);
     } catch (error) {
-      console.error("Error fetching audit logs summary:", error);
+      logger.error('Error fetching audit logs summary', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch audit logs summary" });
     }
   });
@@ -2896,7 +2866,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(enrichedLogs);
     } catch (error) {
-      console.error("Error fetching entity audit logs:", error);
+      logger.error('Error fetching entity audit logs', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch entity audit logs" });
     }
   });
@@ -2915,7 +2885,7 @@ export function registerRoutes(app: Express): Server {
       const schedules = await storageFacade.getAllSchedules();
       res.json(schedules);
     } catch (error) {
-      console.error("Error fetching schedules:", error);
+      logger.error('Error fetching schedules', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch schedules" });
     }
   });
@@ -2935,7 +2905,7 @@ export function registerRoutes(app: Express): Server {
       const schedules = await storageFacade.getSchedulesByTechnician(technicianId);
       res.json(schedules);
     } catch (error) {
-      console.error("Error fetching technician schedules:", error);
+      logger.error('Error fetching technician schedules', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch technician schedules" });
     }
   });
@@ -2949,7 +2919,7 @@ export function registerRoutes(app: Express): Server {
       const schedules = await storageFacade.getSchedulesByDate(date);
       res.json(schedules);
     } catch (error) {
-      console.error("Error fetching schedules by date:", error);
+      logger.error("Error fetching schedules by date", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch schedules by date" });
     }
   });
@@ -2966,72 +2936,67 @@ export function registerRoutes(app: Express): Server {
       const available = await storageFacade.checkTechnicianAvailability(technicianId, date, period);
       res.json({ available });
     } catch (error) {
-      console.error("Error checking availability:", error);
+      logger.error("Error checking availability", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to check availability" });
     }
   });
 
   // Create new schedule
   app.post("/api/schedules", async (req, res) => {
-    console.log('[SCHEDULING-API] 🔵 POST /api/schedules - Request received');
-    console.log('[SCHEDULING-API] 🔵 Body:', JSON.stringify(req.body, null, 2));
+    logger.debug('[SCHEDULING-API] POST /api/schedules - Request received', { body: req.body });
     
     if (!req.isAuthenticated()) {
-      console.log('[SCHEDULING-API] ❌ User not authenticated');
+      logger.warn('[SCHEDULING-API] User not authenticated');
       return res.sendStatus(401);
     }
-    console.log('[SCHEDULING-API] ✅ User authenticated:', req.user?.username);
+    logger.debug('[SCHEDULING-API] User authenticated', { username: req.user?.username });
     
     try {
-      console.log('[SCHEDULING-API] 🔵 Validating data with Zod schema...');
+      logger.debug('[SCHEDULING-API] Validating data with Zod schema');
       const validatedData = insertScheduleSchema.parse({
         ...req.body,
         createdBy: req.user!.id
       });
-      console.log('[SCHEDULING-API] ✅ Data validated:', JSON.stringify(validatedData, null, 2));
+      logger.debug('[SCHEDULING-API] Data validated', { data: validatedData });
       
       // Check if technician is available
-      console.log('[SCHEDULING-API] 🔵 Checking technician availability...');
+      logger.debug('[SCHEDULING-API] Checking technician availability');
       const available = await storageFacade.checkTechnicianAvailability(
         validatedData.technicianId,
         validatedData.date,
         validatedData.period
       );
-      console.log('[SCHEDULING-API] 🔵 Technician available:', available);
+      logger.debug('[SCHEDULING-API] Technician available', { available });
       
       if (!available) {
-        console.log('[SCHEDULING-API] ❌ Technician not available - conflict detected');
+        logger.warn('[SCHEDULING-API] Technician not available - conflict detected');
         return res.status(400).json({ 
           message: "Técnico não disponível neste período. Já existe agendamento conflitante." 
         });
       }
       
       // Check if client has conflicting schedule
-      console.log('[SCHEDULING-API] 🔵 Checking client schedule conflicts...');
+      logger.debug('[SCHEDULING-API] Checking client schedule conflicts');
       const hasClientConflict = await storageFacade.checkClientScheduleConflict(
         validatedData.clientId,
         validatedData.date,
         validatedData.period
       );
-      console.log('[SCHEDULING-API] 🔵 Client has conflict:', hasClientConflict);
+      logger.debug('[SCHEDULING-API] Client has conflict', { hasClientConflict });
       
       if (hasClientConflict) {
-        console.log('[SCHEDULING-API] ❌ Client schedule conflict detected');
+        logger.warn('[SCHEDULING-API] Client schedule conflict detected');
         return res.status(400).json({ 
           message: "Cliente já possui agendamento neste período e data." 
         });
       }
       
-      console.log('[SCHEDULING-API] 🔵 Creating schedule...');
+      logger.debug('[SCHEDULING-API] Creating schedule');
       const schedule = await storageFacade.createSchedule(validatedData);
-      console.log('[SCHEDULING-API] ✅ Schedule created successfully:', schedule.id);
+      logger.info('[SCHEDULING-API] Schedule created successfully', { scheduleId: schedule.id });
       res.status(201).json(schedule);
     } catch (error) {
-      console.error("[SCHEDULING-API] ❌ Error creating schedule:", error);
-      if (error instanceof Error) {
-        console.error("[SCHEDULING-API] ❌ Error message:", error.message);
-        console.error("[SCHEDULING-API] ❌ Error stack:", error.stack);
-      }
+      logger.error("[SCHEDULING-API] Error creating schedule", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create schedule", error: String(error) });
     }
   });
@@ -3068,7 +3033,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(updatedSchedule);
     } catch (error) {
-      console.error("Error updating schedule:", error);
+      logger.error("Error updating schedule", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to update schedule" });
     }
   });
@@ -3093,7 +3058,7 @@ export function registerRoutes(app: Express): Server {
       await storageFacade.deleteSchedule(id);
       res.json({ message: "Schedule deleted successfully" });
     } catch (error) {
-      console.error("Error deleting schedule:", error);
+      logger.error("Error deleting schedule", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to delete schedule" });
     }
   });
@@ -3107,7 +3072,7 @@ export function registerRoutes(app: Express): Server {
       const deletedCount = await storageFacade.deleteAllSchedules();
       res.json({ message: `All schedules deleted successfully. Count: ${deletedCount}` });
     } catch (error) {
-      console.error("Error deleting all schedules:", error);
+      logger.error('Error deleting all schedules', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to delete all schedules" });
     }
   });
@@ -3143,7 +3108,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(backups);
     } catch (error) {
-      console.error("Error listing backups:", error);
+      logger.error("Error listing backups", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to list backups" });
     }
   });
@@ -3157,7 +3122,7 @@ export function registerRoutes(app: Express): Server {
       const result = await createBackup();
       res.status(201).json(result);
     } catch (error) {
-      console.error("Error creating backup:", error);
+      logger.error("Error creating backup", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create backup" });
     }
   });
@@ -3194,7 +3159,7 @@ export function registerRoutes(app: Express): Server {
       const content = await fs.readFile(filepath, 'utf8');
       res.send(content);
     } catch (error) {
-      console.error("Error downloading backup:", error);
+      logger.error("Error downloading backup", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to download backup" });
     }
   });
@@ -3207,7 +3172,7 @@ export function registerRoutes(app: Express): Server {
       const settings = await storageFacade.getCompanySettings();
       res.json(settings || null);
     } catch (error) {
-      console.error("Error fetching company settings:", error);
+      logger.error("Error fetching company settings", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch company settings" });
     }
   });
@@ -3221,7 +3186,7 @@ export function registerRoutes(app: Express): Server {
       const settings = await storageFacade.createOrUpdateCompanySettings(validated);
       res.json(settings);
     } catch (error) {
-      console.error("Error saving company settings:", error);
+      logger.error("Error saving company settings", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
@@ -3244,7 +3209,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(invoices);
     } catch (error) {
-      console.error("Error fetching invoices:", error);
+      logger.error("Error fetching invoices", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch invoices" });
     }
   });
@@ -3267,7 +3232,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(invoice);
     } catch (error) {
-      console.error("Error fetching invoice:", error);
+      logger.error("Error fetching invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch invoice" });
     }
   });
@@ -3287,7 +3252,7 @@ export function registerRoutes(app: Express): Server {
       const invoices = await storageFacade.getInvoicesByManager(managerId);
       res.json(invoices);
     } catch (error) {
-      console.error("Error fetching manager invoices:", error);
+      logger.error("Error fetching manager invoices", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch manager invoices" });
     }
   });
@@ -3339,7 +3304,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(validServiceOrders);
     } catch (error) {
-      console.error("Error fetching approved service orders:", error);
+      logger.error("Error fetching approved service orders", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch approved service orders" });
     }
   });
@@ -3550,7 +3515,7 @@ export function registerRoutes(app: Express): Server {
       
       res.send(xml);
     } catch (error) {
-      console.error("Error generating SAF-T:", error);
+      logger.error("Error generating SAF-T", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to generate SAF-T file" });
     }
   });
@@ -3729,7 +3694,7 @@ export function registerRoutes(app: Express): Server {
       
       res.status(201).json(invoice);
     } catch (error) {
-      console.error("Error creating invoice from service orders:", error);
+      logger.error("Error creating invoice from service orders", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create invoice" });
     }
   });
@@ -3788,7 +3753,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(allOrders);
     } catch (error) {
-      console.error("Error fetching service orders for invoice:", error);
+      logger.error("Error fetching service orders for invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch service orders" });
     }
   });
@@ -3879,7 +3844,7 @@ export function registerRoutes(app: Express): Server {
         
         // Get all existing invoices for this serie and year to find the highest sequential number
         const allInvoices = await storageFacade.getAllInvoices();
-        console.log(`[Invoice Update] Total invoices in DB: ${allInvoices.length}`);
+        logger.debug('[Invoice Update] Total invoices in DB', { count: allInvoices.length });
         
         // Consider ALL invoices (issued, cancelled, etc.) to avoid number conflicts
         const existingInvoicesForSerie = allInvoices.filter(inv => 
@@ -3887,8 +3852,8 @@ export function registerRoutes(app: Express): Server {
           inv.invoiceNumber.includes(`${year}`) &&
           inv.sequentialNumber && inv.sequentialNumber > 0 // Only count actual issued invoices (not drafts)
         );
-        console.log(`[Invoice Update] Existing invoices for serie ${serie} and year ${year}: ${existingInvoicesForSerie.length}`);
-        console.log(`[Invoice Update] Invoice numbers:`, existingInvoicesForSerie.map(i => ({ num: i.invoiceNumber, seq: i.sequentialNumber, status: i.status })));
+        logger.debug('[Invoice Update] Existing invoices for serie and year', { serie, year, count: existingInvoicesForSerie.length });
+        logger.debug('[Invoice Update] Invoice numbers', { invoices: existingInvoicesForSerie.map(i => ({ num: i.invoiceNumber, seq: i.sequentialNumber, status: i.status })) });
         
         // Find the highest sequential number already used
         let maxSequential = 0;
@@ -3898,14 +3863,14 @@ export function registerRoutes(app: Express): Server {
           }
         });
         
-        console.log(`[Invoice Update] Max sequential found: ${maxSequential}`);
+        logger.debug('[Invoice Update] Max sequential found', { maxSequential });
         
         // Use the next number after the highest found
         sequentialNumber = maxSequential + 1;
         
         // Generate invoice number
         invoiceNumber = `${serie} ${prefix}${year}/${String(sequentialNumber).padStart(3, '0')}`;
-        console.log(`[Invoice Update] Generated invoice number: ${invoiceNumber}, sequential: ${sequentialNumber}`);
+        logger.info('[Invoice Update] Generated invoice number', { invoiceNumber, sequentialNumber });
         
         // Generate ATCUD based on document type
         let atcudCode = '';
@@ -3967,7 +3932,7 @@ export function registerRoutes(app: Express): Server {
 
       res.json(updatedInvoice);
     } catch (error) {
-      console.error("Error updating invoice:", error);
+      logger.error("Error updating invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to update invoice" });
     }
   });
@@ -3981,7 +3946,7 @@ export function registerRoutes(app: Express): Server {
       const invoice = await storageFacade.createInvoice(validated);
       res.status(201).json(invoice);
     } catch (error) {
-      console.error("Error creating invoice:", error);
+      logger.error("Error creating invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
@@ -4003,7 +3968,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(invoice);
     } catch (error) {
-      console.error("Error updating invoice:", error);
+      logger.error("Error updating invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to update invoice" });
     }
   });
@@ -4022,7 +3987,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(invoice);
     } catch (error) {
-      console.error("Error issuing invoice:", error);
+      logger.error("Error issuing invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to issue invoice" });
     }
   });
@@ -4047,7 +4012,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(invoice);
     } catch (error) {
-      console.error("Error marking invoice as paid:", error);
+      logger.error("Error marking invoice as paid", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to mark invoice as paid" });
     }
   });
@@ -4077,7 +4042,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json(updatedInvoice);
     } catch (error) {
-      console.error("Error cancelling invoice:", error);
+      logger.error("Error cancelling invoice", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to cancel invoice" });
     }
   });
@@ -4102,7 +4067,7 @@ export function registerRoutes(app: Express): Server {
       
       res.json({ message: `${result.deletedCount} faturas deletadas com sucesso`, deletedCount: result.deletedCount });
     } catch (error) {
-      console.error("Error deleting invoices:", error);
+      logger.error('Error deleting invoices', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to delete invoices" });
     }
   });
@@ -4116,7 +4081,7 @@ export function registerRoutes(app: Express): Server {
       const nextNumber = await storageFacade.getNextInvoiceNumber(serie, parseInt(year));
       res.json({ invoiceNumber: nextNumber });
     } catch (error) {
-      console.error("Error getting next invoice number:", error);
+      logger.error('Error getting next invoice number', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: error instanceof Error ? error.message : "Failed to get next invoice number" });
     }
   });
@@ -4132,7 +4097,7 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ message: "Invoice not found" });
       }
 
-      console.log('[PDF] Starting PDF generation for invoice:', invoice.invoiceNumber);
+      logger.info('Starting PDF generation for invoice', { invoiceNumber: invoice.invoiceNumber });
 
       // Get language from query parameter (default to pt-BR)
       // Normalize language codes: pt-BR -> pt-BR, de-DE -> de, es-ES -> es, etc.
@@ -4301,7 +4266,7 @@ export function registerRoutes(app: Express): Server {
           doc.image(logoBuffer, logoColX, currentY, { fit: [110, 110] });
         }
       } catch (logoError) {
-        console.error('[PDF] Error loading logo:', logoError);
+        logger.error('PDF Error loading logo', { error: logoError instanceof Error ? logoError.message : String(logoError), stack: logoError instanceof Error ? logoError.stack : undefined });
       }
       
       // COLUMN 2 - Issuer (Emitente) details - from company settings
@@ -4440,7 +4405,7 @@ export function registerRoutes(app: Express): Server {
       // Finalize PDF
       doc.end();
     } catch (error) {
-      console.error("Error generating invoice PDF:", error);
+      logger.error('Error generating invoice PDF', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to generate PDF" });
     }
   };

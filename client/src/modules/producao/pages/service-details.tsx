@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, MapPin, Calendar, Car, FileText, Euro, User as UserIcon, Phone, Hash, Edit, Trash2, Clock, History, ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Car, FileText, Euro, User as UserIcon, Phone, Hash, Edit, Trash2, Clock, History, ChevronLeft, ChevronRight, X, ZoomIn, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { type ServiceOrder, type Client, type User as UserType, type InsertServiceOrder } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -936,6 +936,7 @@ export default function ServiceDetails() {
                 type="submit" 
                 disabled={editMutation.isPending}
               >
+                {editMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {editMutation.isPending ? t('common.saving') : t('common.saveChanges')}
               </Button>
             </div>
@@ -967,6 +968,7 @@ export default function ServiceDetails() {
                 }}
                 disabled={deleteMutation.isPending}
               >
+                {deleteMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {deleteMutation.isPending ? t('common.deleting') : t('common.delete')}
               </Button>
             </div>

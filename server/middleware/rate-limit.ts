@@ -8,7 +8,48 @@ import rateLimit from 'express-rate-limit';
  * 2. Account-based lockout (prevents distributed attacks on single account)
  */
 
-// Rate limiter for authentication endpoints (login, register)
+// Environment variable configuration with defaults
+const LOGIN_RATE_LIMIT_WINDOW_MS = parseInt(process.env.LOGIN_RATE_LIMIT_WINDOW_MS || '60000'); // 1 minute
+const LOGIN_RATE_LIMIT_MAX = parseInt(process.env.LOGIN_RATE_LIMIT_MAX || '3'); // 3 requests
+
+const CSRF_RATE_LIMIT_WINDOW_MS = parseInt(process.env.CSRF_RATE_LIMIT_WINDOW_MS || '60000'); // 1 minute
+const CSRF_RATE_LIMIT_MAX = parseInt(process.env.CSRF_RATE_LIMIT_MAX || '10'); // 10 requests
+
+const PUBLIC_RATE_LIMIT_WINDOW_MS = parseInt(process.env.PUBLIC_RATE_LIMIT_WINDOW_MS || '60000'); // 1 minute
+const PUBLIC_RATE_LIMIT_MAX = parseInt(process.env.PUBLIC_RATE_LIMIT_MAX || '5'); // 5 requests
+
+// Rate limiter for login endpoint - STRICT per IP
+// Default: 3 attempts per minute per IP address
+export const loginRateLimiter = rateLimit({
+  windowMs: LOGIN_RATE_LIMIT_WINDOW_MS,
+  max: LOGIN_RATE_LIMIT_MAX,
+  message: 'Too many login attempts from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: false,
+});
+
+// Rate limiter for CSRF token endpoint
+// Default: 10 requests per minute per IP address
+export const csrfTokenRateLimiter = rateLimit({
+  windowMs: CSRF_RATE_LIMIT_WINDOW_MS,
+  max: CSRF_RATE_LIMIT_MAX,
+  message: 'Too many CSRF token requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiter for public endpoints (budget sharing, etc.)
+// Default: 5 requests per minute per IP address
+export const publicRateLimiter = rateLimit({
+  windowMs: PUBLIC_RATE_LIMIT_WINDOW_MS,
+  max: PUBLIC_RATE_LIMIT_MAX,
+  message: 'Too many requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiter for authentication endpoints (login, register) - LEGACY, use loginRateLimiter instead
 // Limits: 5 attempts per 15 minutes per IP address
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes

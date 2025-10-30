@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/client.dart';
@@ -89,7 +90,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Erro ao carregar dados: $e';
+          _errorMessage = '$e';
         });
       }
     }
@@ -235,12 +236,17 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                     // Base value for admin
                     if (hasAdminValue && order.serviceValue != null) ...[
                       const SizedBox(height: 4),
-                      Text(
-                        'Valor base: €${order.serviceValue!.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          color: AppColors.mutedForeground,
-                          fontSize: 11,
-                        ),
+                      Builder(
+                        builder: (context) {
+                          final l10n = AppLocalizations.of(context)!;
+                          return Text(
+                            '${l10n.clientDetailsBaseValue}: €${order.serviceValue!.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              color: AppColors.mutedForeground,
+                              fontSize: 11,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ],
@@ -303,12 +309,17 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                 children: [
                   Icon(Icons.person, size: 12, color: AppColors.mutedForeground),
                   const SizedBox(width: 4),
-                  Text(
-                    'Técnico: ${order.technicianName}',
-                    style: TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontSize: 13,
-                    ),
+                  Builder(
+                    builder: (context) {
+                      final l10n = AppLocalizations.of(context)!;
+                      return Text(
+                        '${l10n.clientDetailsTechnician}: ${order.technicianName}',
+                        style: TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 13,
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -317,24 +328,34 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
             // Chassis
             if (order.chassis != null && order.chassis!.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(
-                'Chassis: ${order.chassis}',
-                style: TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 13,
-                ),
+              Builder(
+                builder: (context) {
+                  final l10n = AppLocalizations.of(context)!;
+                  return Text(
+                    '${l10n.clientDetailsChassis}: ${order.chassis}',
+                    style: TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 13,
+                    ),
+                  );
+                },
               ),
             ],
             
             // Admin Value (adicional info)
             if (hasAdminValue) ...[
               const SizedBox(height: 6),
-              Text(
-                'Valor administrativo: €${order.adminValue.toStringAsFixed(2)}',
-                style: TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 13,
-                ),
+              Builder(
+                builder: (context) {
+                  final l10n = AppLocalizations.of(context)!;
+                  return Text(
+                    '${l10n.clientDetailsAdminValue}: €${order.adminValue.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 13,
+                    ),
+                  );
+                },
               ),
             ],
           ],
@@ -345,12 +366,13 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final userRole = authProvider.user?.role;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detalhes do Cliente'),
+        title: Text(l10n.clientDetailsTitle),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.primaryForeground,
       ),
@@ -374,7 +396,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                         ElevatedButton.icon(
                           onPressed: _loadData,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Tentar Novamente'),
+                          label: Text(l10n.clientDetailsTryAgain),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: AppColors.primaryForeground,
@@ -394,7 +416,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                             Icon(Icons.search_off, size: 80, color: AppColors.mutedForeground),
                             const SizedBox(height: 16),
                             Text(
-                              'Cliente não encontrado',
+                              l10n.clientDetailsNotFound,
                               style: TextStyle(color: AppColors.mutedForeground, fontSize: 16),
                             ),
                           ],
@@ -451,7 +473,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                         Icon(Icons.calendar_today, size: 16, color: AppColors.mutedForeground),
                                         const SizedBox(width: 8),
                                         Text(
-                                          'Cliente desde ${DateFormat('dd/MM/yyyy').format(_client!.createdAt)}',
+                                          '${l10n.clientDetailsClientSince} ${DateFormat('dd/MM/yyyy').format(_client!.createdAt)}',
                                           style: TextStyle(color: AppColors.mutedForeground),
                                         ),
                                       ],
@@ -474,25 +496,25 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                               childAspectRatio: 1.5,
                               children: [
                                 _buildStatCard(
-                                  'Total de Ordens',
+                                  l10n.clientDetailsTotalOrders,
                                   totalOrders.toString(),
                                   AppColors.primary,
                                   Icons.list_alt,
                                 ),
                                 _buildStatCard(
-                                  'Receita Total',
+                                  l10n.clientDetailsTotalRevenue,
                                   '€${getTotalRevenue(userRole).toStringAsFixed(2)}',
                                   AppColors.success,
                                   Icons.euro,
                                 ),
                                 _buildStatCard(
-                                  'Concluídas',
+                                  l10n.clientDetailsCompletedOrders,
                                   completedOrders.toString(),
                                   AppColors.statusCompleted,
                                   Icons.check_circle,
                                 ),
                                 _buildStatCard(
-                                  'Pendentes',
+                                  l10n.clientDetailsPendingOrders,
                                   pendingOrders.toString(),
                                   AppColors.statusInProgress,
                                   Icons.pending,
@@ -508,9 +530,9 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                               children: [
                                 Icon(Icons.history, size: 20, color: AppColors.primary),
                                 const SizedBox(width: 8),
-                                const Text(
-                                  'Histórico de Serviços',
-                                  style: TextStyle(
+                                Text(
+                                  l10n.clientDetailsServiceHistory,
+                                  style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -529,7 +551,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                                             Icon(Icons.search_off, size: 60, color: AppColors.mutedForeground),
                                             const SizedBox(height: 16),
                                             Text(
-                                              'Nenhum serviço encontrado',
+                                              l10n.clientDetailsNoServices,
                                               style: TextStyle(color: AppColors.mutedForeground),
                                             ),
                                           ],

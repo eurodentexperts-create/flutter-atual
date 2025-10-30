@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearFilters.
   ///
   /// In pt, this message translates to:
-  /// **'Limpar filtros'**
+  /// **'Limpar Filtros'**
   String get clearFilters;
 
   /// No description provided for @advancedFilters.
@@ -536,19 +536,19 @@ abstract class AppLocalizations {
   /// No description provided for @reportsAnalytics.
   ///
   /// In pt, this message translates to:
-  /// **'Análises'**
+  /// **'Analytics'**
   String get reportsAnalytics;
 
   /// No description provided for @reportsDetailed.
   ///
   /// In pt, this message translates to:
-  /// **'Relatórios Detalhados'**
+  /// **'Detalhado'**
   String get reportsDetailed;
 
   /// No description provided for @reportsAudit.
   ///
   /// In pt, this message translates to:
-  /// **'Trilha de Auditoria'**
+  /// **'Auditoria'**
   String get reportsAudit;
 
   /// No description provided for @reportsExport.
@@ -3412,6 +3412,468 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Local do Atendimento'**
   String get serviceLocation;
+
+  /// No description provided for @accessDenied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso Negado'**
+  String get accessDenied;
+
+  /// No description provided for @actionApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovado'**
+  String get actionApproved;
+
+  /// No description provided for @actionCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criado'**
+  String get actionCreated;
+
+  /// No description provided for @actionDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluído'**
+  String get actionDeleted;
+
+  /// No description provided for @actionLogin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Login'**
+  String get actionLogin;
+
+  /// No description provided for @actionLogout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logout'**
+  String get actionLogout;
+
+  /// No description provided for @actionRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rejeitado'**
+  String get actionRejected;
+
+  /// No description provided for @actionStatusChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status Alterado'**
+  String get actionStatusChanged;
+
+  /// No description provided for @actionType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Ação'**
+  String get actionType;
+
+  /// No description provided for @actionUpdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizado'**
+  String get actionUpdated;
+
+  /// No description provided for @adminAccessRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somente administradores podem acessar a trilha de auditoria'**
+  String get adminAccessRequired;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar Filtros'**
+  String get applyFilters;
+
+  /// No description provided for @auditTimeline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha do Tempo'**
+  String get auditTimeline;
+
+  /// No description provided for @avgOrderValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Médio'**
+  String get avgOrderValue;
+
+  /// No description provided for @changes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterações'**
+  String get changes;
+
+  /// No description provided for @chartRevenueEvolution.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evolução da Receita'**
+  String get chartRevenueEvolution;
+
+  /// No description provided for @chartServiceDistribution.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distribuição de Serviços'**
+  String get chartServiceDistribution;
+
+  /// No description provided for @chartTechnicianPerformance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Performance dos Técnicos'**
+  String get chartTechnicianPerformance;
+
+  /// No description provided for @chartTrends.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendências'**
+  String get chartTrends;
+
+  /// No description provided for @critical.
+  ///
+  /// In pt, this message translates to:
+  /// **'CRÍTICO'**
+  String get critical;
+
+  /// No description provided for @criticalActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações Críticas'**
+  String get criticalActions;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período'**
+  String get dateRange;
+
+  /// No description provided for @entityBudget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento'**
+  String get entityBudget;
+
+  /// No description provided for @entityClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get entityClient;
+
+  /// No description provided for @entityFinancialRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registro Financeiro'**
+  String get entityFinancialRecord;
+
+  /// No description provided for @entityId.
+  ///
+  /// In pt, this message translates to:
+  /// **'ID'**
+  String get entityId;
+
+  /// No description provided for @entityPaymentRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação de Pagamento'**
+  String get entityPaymentRequest;
+
+  /// No description provided for @entityServiceOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de Serviço'**
+  String get entityServiceOrder;
+
+  /// No description provided for @entitySystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get entitySystem;
+
+  /// No description provided for @entityType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Entidade'**
+  String get entityType;
+
+  /// No description provided for @entityUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário'**
+  String get entityUser;
+
+  /// No description provided for @errorLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar dados'**
+  String get errorLoading;
+
+  /// No description provided for @filterClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por Cliente'**
+  String get filterClient;
+
+  /// No description provided for @filterDateFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data Inicial'**
+  String get filterDateFrom;
+
+  /// No description provided for @filterDateTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data Final'**
+  String get filterDateTo;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período'**
+  String get filterPeriod;
+
+  /// No description provided for @filterServiceType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Serviço'**
+  String get filterServiceType;
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status'**
+  String get filterStatus;
+
+  /// No description provided for @filterTechnician.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico'**
+  String get filterTechnician;
+
+  /// No description provided for @filterValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get filterValue;
+
+  /// No description provided for @filterValueMax.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Máximo'**
+  String get filterValueMax;
+
+  /// No description provided for @filterValueMin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Mínimo'**
+  String get filterValueMin;
+
+  /// No description provided for @kpiAvgServiceTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo Médio'**
+  String get kpiAvgServiceTime;
+
+  /// No description provided for @kpiClientSatisfaction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Satisfação'**
+  String get kpiClientSatisfaction;
+
+  /// No description provided for @kpiCompletionRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa de Conclusão'**
+  String get kpiCompletionRate;
+
+  /// No description provided for @kpiTopClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Top Cliente'**
+  String get kpiTopClient;
+
+  /// No description provided for @kpiTopService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço Principal'**
+  String get kpiTopService;
+
+  /// No description provided for @kpiTopTechnician.
+  ///
+  /// In pt, this message translates to:
+  /// **'Top Técnico'**
+  String get kpiTopTechnician;
+
+  /// No description provided for @kpiTotalOrders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total de Ordens'**
+  String get kpiTotalOrders;
+
+  /// No description provided for @kpiTotalRevenue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita Total'**
+  String get kpiTotalRevenue;
+
+  /// No description provided for @loadingReports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando relatórios...'**
+  String get loadingReports;
+
+  /// No description provided for @metadata.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metadados'**
+  String get metadata;
+
+  /// No description provided for @next.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get next;
+
+  /// No description provided for @noAuditLogs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum log disponível'**
+  String get noAuditLogs;
+
+  /// No description provided for @of.
+  ///
+  /// In pt, this message translates to:
+  /// **'de'**
+  String get of;
+
+  /// No description provided for @page.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página'**
+  String get page;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'de'**
+  String get pageOf;
+
+  /// No description provided for @previous.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anterior'**
+  String get previous;
+
+  /// No description provided for @reportNoData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum dado disponível'**
+  String get reportNoData;
+
+  /// No description provided for @reportPeriodMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês'**
+  String get reportPeriodMonth;
+
+  /// No description provided for @reportPeriodQuarter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trimestre'**
+  String get reportPeriodQuarter;
+
+  /// No description provided for @reportPeriodWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana'**
+  String get reportPeriodWeek;
+
+  /// No description provided for @reportPeriodYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ano'**
+  String get reportPeriodYear;
+
+  /// No description provided for @reportsNavigation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegação de Relatórios'**
+  String get reportsNavigation;
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar Filtros'**
+  String get resetFilters;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar Data'**
+  String get selectDate;
+
+  /// No description provided for @showCriticalOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somente Críticos'**
+  String get showCriticalOnly;
+
+  /// No description provided for @tabClientsReport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get tabClientsReport;
+
+  /// No description provided for @tabFinancials.
+  ///
+  /// In pt, this message translates to:
+  /// **'Financeiro'**
+  String get tabFinancials;
+
+  /// No description provided for @tabServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get tabServices;
+
+  /// No description provided for @todayLogs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logs de Hoje'**
+  String get todayLogs;
+
+  /// No description provided for @totalItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total de Itens'**
+  String get totalItems;
+
+  /// No description provided for @totalLogs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total de Logs'**
+  String get totalLogs;
+
+  /// No description provided for @unknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconhecido'**
+  String get unknown;
+
+  /// No description provided for @userDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes do Usuário'**
+  String get userDetails;
+
+  /// No description provided for @userFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário'**
+  String get userFilter;
+
+  /// No description provided for @weekLogs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logs da Semana'**
+  String get weekLogs;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

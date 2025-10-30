@@ -41,7 +41,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filters => 'Filtros';
 
   @override
-  String get clearFilters => 'Limpar filtros';
+  String get clearFilters => 'Limpar Filtros';
 
   @override
   String get advancedFilters => 'Filtros Avançados';
@@ -224,13 +224,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsNotifications => 'Notificações';
 
   @override
-  String get reportsAnalytics => 'Análises';
+  String get reportsAnalytics => 'Analytics';
 
   @override
-  String get reportsDetailed => 'Relatórios Detalhados';
+  String get reportsDetailed => 'Detalhado';
 
   @override
-  String get reportsAudit => 'Trilha de Auditoria';
+  String get reportsAudit => 'Auditoria';
 
   @override
   String get reportsExport => 'Exportar';
@@ -1680,4 +1680,235 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serviceLocation => 'Local do Atendimento';
+
+  @override
+  String get accessDenied => 'Acesso Negado';
+
+  @override
+  String get actionApproved => 'Aprovado';
+
+  @override
+  String get actionCreated => 'Criado';
+
+  @override
+  String get actionDeleted => 'Excluído';
+
+  @override
+  String get actionLogin => 'Login';
+
+  @override
+  String get actionLogout => 'Logout';
+
+  @override
+  String get actionRejected => 'Rejeitado';
+
+  @override
+  String get actionStatusChanged => 'Status Alterado';
+
+  @override
+  String get actionType => 'Tipo de Ação';
+
+  @override
+  String get actionUpdated => 'Atualizado';
+
+  @override
+  String get adminAccessRequired => 'Somente administradores podem acessar a trilha de auditoria';
+
+  @override
+  String get applyFilters => 'Aplicar Filtros';
+
+  @override
+  String get auditTimeline => 'Linha do Tempo';
+
+  @override
+  String get avgOrderValue => 'Valor Médio';
+
+  @override
+  String get changes => 'Alterações';
+
+  @override
+  String get chartRevenueEvolution => 'Evolução da Receita';
+
+  @override
+  String get chartServiceDistribution => 'Distribuição de Serviços';
+
+  @override
+  String get chartTechnicianPerformance => 'Performance dos Técnicos';
+
+  @override
+  String get chartTrends => 'Tendências';
+
+  @override
+  String get critical => 'CRÍTICO';
+
+  @override
+  String get criticalActions => 'Ações Críticas';
+
+  @override
+  String get dateRange => 'Período';
+
+  @override
+  String get entityBudget => 'Orçamento';
+
+  @override
+  String get entityClient => 'Cliente';
+
+  @override
+  String get entityFinancialRecord => 'Registro Financeiro';
+
+  @override
+  String get entityId => 'ID';
+
+  @override
+  String get entityPaymentRequest => 'Solicitação de Pagamento';
+
+  @override
+  String get entityServiceOrder => 'Ordem de Serviço';
+
+  @override
+  String get entitySystem => 'Sistema';
+
+  @override
+  String get entityType => 'Tipo de Entidade';
+
+  @override
+  String get entityUser => 'Usuário';
+
+  @override
+  String get errorLoading => 'Erro ao carregar dados';
+
+  @override
+  String get filterClient => 'Filtrar por Cliente';
+
+  @override
+  String get filterDateFrom => 'Data Inicial';
+
+  @override
+  String get filterDateTo => 'Data Final';
+
+  @override
+  String get filterPeriod => 'Período';
+
+  @override
+  String get filterServiceType => 'Tipo de Serviço';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterTechnician => 'Técnico';
+
+  @override
+  String get filterValue => 'Valor';
+
+  @override
+  String get filterValueMax => 'Valor Máximo';
+
+  @override
+  String get filterValueMin => 'Valor Mínimo';
+
+  @override
+  String get kpiAvgServiceTime => 'Tempo Médio';
+
+  @override
+  String get kpiClientSatisfaction => 'Satisfação';
+
+  @override
+  String get kpiCompletionRate => 'Taxa de Conclusão';
+
+  @override
+  String get kpiTopClient => 'Top Cliente';
+
+  @override
+  String get kpiTopService => 'Serviço Principal';
+
+  @override
+  String get kpiTopTechnician => 'Top Técnico';
+
+  @override
+  String get kpiTotalOrders => 'Total de Ordens';
+
+  @override
+  String get kpiTotalRevenue => 'Receita Total';
+
+  @override
+  String get loadingReports => 'Carregando relatórios...';
+
+  @override
+  String get metadata => 'Metadados';
+
+  @override
+  String get next => 'Próximo';
+
+  @override
+  String get noAuditLogs => 'Nenhum log disponível';
+
+  @override
+  String get of => 'de';
+
+  @override
+  String get page => 'Página';
+
+  @override
+  String get pageOf => 'de';
+
+  @override
+  String get previous => 'Anterior';
+
+  @override
+  String get reportNoData => 'Nenhum dado disponível';
+
+  @override
+  String get reportPeriodMonth => 'Mês';
+
+  @override
+  String get reportPeriodQuarter => 'Trimestre';
+
+  @override
+  String get reportPeriodWeek => 'Semana';
+
+  @override
+  String get reportPeriodYear => 'Ano';
+
+  @override
+  String get reportsNavigation => 'Navegação de Relatórios';
+
+  @override
+  String get resetFilters => 'Limpar Filtros';
+
+  @override
+  String get selectDate => 'Selecionar Data';
+
+  @override
+  String get showCriticalOnly => 'Somente Críticos';
+
+  @override
+  String get tabClientsReport => 'Clientes';
+
+  @override
+  String get tabFinancials => 'Financeiro';
+
+  @override
+  String get tabServices => 'Serviços';
+
+  @override
+  String get todayLogs => 'Logs de Hoje';
+
+  @override
+  String get totalItems => 'Total de Itens';
+
+  @override
+  String get totalLogs => 'Total de Logs';
+
+  @override
+  String get unknown => 'Desconhecido';
+
+  @override
+  String get userDetails => 'Detalhes do Usuário';
+
+  @override
+  String get userFilter => 'Usuário';
+
+  @override
+  String get weekLogs => 'Logs da Semana';
 }

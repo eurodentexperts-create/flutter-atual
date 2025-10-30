@@ -14,7 +14,7 @@ import '../models/client.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import '../utils/app_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 
 class DetailedReportsScreen extends StatefulWidget {
@@ -292,7 +292,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                     Icon(Icons.filter_list, color: AppColors.primary),
                     AppSpacing.hGapSm,
                     Text(
-                      loc?.translate('advanced_filters') ?? 'Filtros Avançados',
+                      loc?.advancedFilters ?? 'Filtros Avançados',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const Spacer(),
@@ -330,7 +330,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                               Navigator.pop(context);
                             },
                             icon: const Icon(Icons.clear),
-                            label: Text(loc?.translate('reset_filters') ?? 'Limpar'),
+                            label: Text(loc?.resetFilters ?? 'Limpar'),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
@@ -344,7 +344,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                               _applyFilters();
                             },
                             icon: const Icon(Icons.check),
-                            label: Text(loc?.translate('apply_filters') ?? 'Aplicar'),
+                            label: Text(loc?.applyFilters ?? 'Aplicar'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -396,7 +396,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
 
         if (!mounted) return;
         Fluttertoast.showToast(
-          msg: AppLocalizations.of(context)?.translate('export_success') ?? 'Exportado com sucesso!',
+          msg: AppLocalizations.of(context)?.exportSuccess ?? 'Exportado com sucesso!',
           backgroundColor: AppColors.success,
           textColor: Colors.white,
         );
@@ -404,7 +404,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
     } catch (e) {
       if (!mounted) return;
       Fluttertoast.showToast(
-        msg: AppLocalizations.of(context)?.translate('export_error') ?? 'Erro ao exportar',
+        msg: AppLocalizations.of(context)?.exportError ?? 'Erro ao exportar',
         backgroundColor: AppColors.destructive,
         textColor: Colors.white,
       );
@@ -450,7 +450,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
     } catch (e) {
       if (!mounted) return;
       Fluttertoast.showToast(
-        msg: AppLocalizations.of(context)?.translate('export_error') ?? 'Erro ao exportar',
+        msg: AppLocalizations.of(context)?.exportError ?? 'Erro ao exportar',
         backgroundColor: AppColors.destructive,
         textColor: Colors.white,
       );
@@ -468,7 +468,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          loc?.translate('tab_services') ?? 'Serviços',
+          loc?.tabServices ?? 'Serviços',
           style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
         ),
         pw.Divider(thickness: 2),
@@ -539,7 +539,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          loc?.translate('tab_financials') ?? 'Financeiro',
+          loc?.tabFinancials ?? 'Financeiro',
           style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
         ),
         pw.Divider(thickness: 2),
@@ -609,7 +609,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          loc?.translate('tab_clients_report') ?? 'Clientes',
+          loc?.tabClientsReport ?? 'Clientes',
           style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
         ),
         pw.Divider(thickness: 2),
@@ -791,7 +791,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       }
     }
 
-    String periodText = loc?.translate('all') ?? 'Todos';
+    String periodText = loc?.all ?? 'Todos';
     if (_startDate != null || _endDate != null) {
       final start = _startDate != null ? DateFormat('dd/MM/yy').format(_startDate!) : '...';
       final end = _endDate != null ? DateFormat('dd/MM/yy').format(_endDate!) : '...';
@@ -804,7 +804,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
         children: [
           Expanded(
             child: _buildSummaryCard(
-              loc?.translate('total_items') ?? 'Total de Itens',
+              loc?.totalItems ?? 'Total de Itens',
               totalItems.toString(),
               AppColors.primary,
             ),
@@ -812,7 +812,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
           const SizedBox(width: 8),
           Expanded(
             child: _buildSummaryCard(
-              loc?.translate('avg_order_value') ?? 'Valor Médio',
+              loc?.avgOrderValue ?? 'Valor Médio',
               '€${avgValue.toStringAsFixed(2)}',
               AppColors.success,
             ),
@@ -820,7 +820,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
           const SizedBox(width: 8),
           Expanded(
             child: _buildSummaryCard(
-              loc?.translate('date_range') ?? 'Período',
+              loc?.dateRange ?? 'Período',
               periodText,
               AppColors.chart3,
             ),
@@ -878,7 +878,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_period') ?? 'Período',
+          loc?.filterPeriod ?? 'Período',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -901,14 +901,14 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                 },
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    labelText: loc?.translate('filter_date_from') ?? 'Data De',
+                    labelText: loc?.filterDateFrom ?? 'Data De',
                     border: const OutlineInputBorder(),
                     suffixIcon: const Icon(Icons.calendar_today),
                   ),
                   child: Text(
                     _startDate != null 
                         ? DateFormat('dd/MM/yyyy').format(_startDate!)
-                        : loc?.translate('select_date') ?? 'Selecionar',
+                        : loc?.selectDate ?? 'Selecionar',
                   ),
                 ),
               ),
@@ -931,14 +931,14 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                 },
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    labelText: loc?.translate('filter_date_to') ?? 'Data Até',
+                    labelText: loc?.filterDateTo ?? 'Data Até',
                     border: const OutlineInputBorder(),
                     suffixIcon: const Icon(Icons.calendar_today),
                   ),
                   child: Text(
                     _endDate != null 
                         ? DateFormat('dd/MM/yyyy').format(_endDate!)
-                        : loc?.translate('select_date') ?? 'Selecionar',
+                        : loc?.selectDate ?? 'Selecionar',
                   ),
                 ),
               ),
@@ -956,7 +956,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_technician') ?? 'Técnicos',
+          loc?.filterTechnician ?? 'Técnicos',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -993,7 +993,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_client') ?? 'Clientes',
+          loc?.filterClient ?? 'Clientes',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -1030,7 +1030,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_service_type') ?? 'Tipos de Serviço',
+          loc?.filterServiceType ?? 'Tipos de Serviço',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -1067,7 +1067,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_status') ?? 'Status',
+          loc?.filterStatus ?? 'Status',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -1104,7 +1104,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc?.translate('filter_value') ?? 'Faixa de Valor',
+          loc?.filterValue ?? 'Faixa de Valor',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -1113,7 +1113,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
             Expanded(
               child: TextField(
                 decoration: InputDecoration(
-                  labelText: loc?.translate('filter_value_min') ?? 'Mín (€)',
+                  labelText: loc?.filterValueMin ?? 'Mín (€)',
                   border: const OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
@@ -1126,7 +1126,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
             Expanded(
               child: TextField(
                 decoration: InputDecoration(
-                  labelText: loc?.translate('filter_value_max') ?? 'Máx (€)',
+                  labelText: loc?.filterValueMax ?? 'Máx (€)',
                   border: const OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
@@ -1574,7 +1574,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
           ),
           const SizedBox(width: 16),
           Text(
-            AppLocalizations.of(context)?.translate('page_of')?.replaceAll('%s', '${_currentPage + 1}').replaceAll('%s', '$totalPages').replaceAll('%s', '$totalItems') 
+            AppLocalizations.of(context)?.pageOf?.replaceAll('%s', '${_currentPage + 1}').replaceAll('%s', '$totalPages').replaceAll('%s', '$totalItems') 
                 ?? 'Página ${_currentPage + 1} de $totalPages ($totalItems itens)',
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
@@ -1607,7 +1607,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
           ),
           const SizedBox(height: 16),
           Text(
-            loc?.translate('report_no_data') ?? 'Nenhum dado disponível',
+            loc?.reportNoData ?? 'Nenhum dado disponível',
             style: TextStyle(
               fontSize: 16,
               color: AppColors.mutedForeground,
@@ -1673,7 +1673,7 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _loadInitialData,
-                        child: Text(loc?.translate('try_again') ?? 'Tentar Novamente'),
+                        child: Text(loc?.tryAgain ?? 'Tentar Novamente'),
                       ),
                     ],
                   ),
@@ -1689,14 +1689,14 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       title: Text(
-                        loc?.translate('reports_detailed') ?? 'Relatórios Detalhados',
+                        loc?.reportsDetailed ?? 'Relatórios Detalhados',
                         style: const TextStyle(fontSize: 16),
                       ),
                       actions: [
                         IconButton(
                           onPressed: _showFiltersDialog,
                           icon: const Icon(Icons.filter_list, size: 24),
-                          tooltip: loc?.translate('filters') ?? 'Filtros',
+                          tooltip: loc?.filters ?? 'Filtros',
                           iconSize: 24,
                           padding: const EdgeInsets.all(12),
                         ),
@@ -1716,14 +1716,14 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                           IconButton(
                             onPressed: _exportToPdf,
                             icon: const Icon(Icons.picture_as_pdf, size: 24),
-                            tooltip: loc?.translate('export_pdf') ?? 'Exportar PDF',
+                            tooltip: loc?.exportPdf ?? 'Exportar PDF',
                             iconSize: 24,
                             padding: const EdgeInsets.all(12),
                           ),
                           IconButton(
                             onPressed: _exportToExcel,
                             icon: const Icon(Icons.file_download, size: 24),
-                            tooltip: loc?.translate('export_excel') ?? 'Exportar Excel',
+                            tooltip: loc?.exportExcel ?? 'Exportar Excel',
                             iconSize: 24,
                             padding: const EdgeInsets.all(12),
                           ),
@@ -1738,15 +1738,15 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
                         tabs: [
                           Tab(
                             icon: const Icon(Icons.build, size: 20),
-                            text: loc?.translate('tab_services') ?? 'Serviços',
+                            text: loc?.tabServices ?? 'Serviços',
                           ),
                           Tab(
                             icon: const Icon(Icons.euro, size: 20),
-                            text: loc?.translate('tab_financials') ?? 'Financeiro',
+                            text: loc?.tabFinancials ?? 'Financeiro',
                           ),
                           Tab(
                             icon: const Icon(Icons.people, size: 20),
-                            text: loc?.translate('tab_clients_report') ?? 'Clientes',
+                            text: loc?.tabClientsReport ?? 'Clientes',
                           ),
                         ],
                       ),

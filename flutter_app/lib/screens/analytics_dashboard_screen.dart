@@ -9,7 +9,7 @@ import '../models/technician_performance.dart';
 import '../services/reports_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import '../utils/app_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AnalyticsDashboardScreen extends StatefulWidget {
   const AnalyticsDashboardScreen({super.key});
@@ -58,6 +58,21 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
     }
   }
 
+  String _getPeriodTranslation(AppLocalizations loc, String period) {
+    switch (period) {
+      case 'week':
+        return loc.reportPeriodWeek;
+      case 'month':
+        return loc.reportPeriodMonth;
+      case 'quarter':
+        return loc.reportPeriodQuarter;
+      case 'year':
+        return loc.reportPeriodYear;
+      default:
+        return period;
+    }
+  }
+
   Future<void> _exportToPdf() async {
     if (_reportSummary == null) return;
 
@@ -78,12 +93,12 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      loc.translate('reports_analytics'),
+                      loc.reportsAnalytics,
                       style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
                     ),
                     pw.SizedBox(height: 10),
                     pw.Text(
-                      loc.translate('report_period_$_selectedPeriod'),
+                      _getPeriodTranslation(loc, _selectedPeriod),
                       style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
                     ),
                     pw.Divider(thickness: 2),
@@ -97,37 +112,37 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                     pw.SizedBox(height: 10),
                     
                     _buildPdfKpiRow(
-                      loc.translate('kpi_total_orders'),
+                      loc.kpiTotalOrders,
                       _reportSummary!.totalOrders.toString(),
                     ),
                     _buildPdfKpiRow(
-                      loc.translate('kpi_total_revenue'),
+                      loc.kpiTotalRevenue,
                       '€ ${_reportSummary!.totalRevenue.toStringAsFixed(2)}',
                     ),
                     _buildPdfKpiRow(
-                      loc.translate('kpi_completion_rate'),
+                      loc.kpiCompletionRate,
                       '${(_reportSummary!.completionRate * 100).toStringAsFixed(1)}%',
                     ),
                     _buildPdfKpiRow(
-                      loc.translate('kpi_avg_service_time'),
+                      loc.kpiAvgServiceTime,
                       '${_reportSummary!.avgCompletionTime.toStringAsFixed(1)} h',
                     ),
                     
                     if (_reportSummary!.topServiceType != null)
                       _buildPdfKpiRow(
-                        loc.translate('kpi_top_service'),
+                        loc.kpiTopService,
                         _reportSummary!.topServiceType!,
                       ),
                     
                     if (_reportSummary!.topTechnician != null)
                       _buildPdfKpiRow(
-                        loc.translate('kpi_top_technician'),
+                        loc.kpiTopTechnician,
                         _reportSummary!.topTechnician!,
                       ),
                     
                     if (_reportSummary!.topClient != null)
                       _buildPdfKpiRow(
-                        loc.translate('kpi_top_client'),
+                        loc.kpiTopClient,
                         _reportSummary!.topClient!,
                       ),
                     
@@ -136,7 +151,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                     // Technicians Performance Section
                     if (_technicianPerformance.isNotEmpty) ...[
                       pw.Text(
-                        loc.translate('chart_technician_performance'),
+                        loc.chartTechnicianPerformance,
                         style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
                       ),
                       pw.SizedBox(height: 10),
@@ -147,7 +162,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: [
                             pw.Text(tech.technicianName),
-                            pw.Text('${tech.ordersCompleted} ${loc.translate('kpi_total_orders')}'),
+                            pw.Text('${tech.ordersCompleted} ${loc.kpiTotalOrders}'),
                           ],
                         ),
                       )),
@@ -164,7 +179,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
       );
     } catch (e) {
       Fluttertoast.showToast(
-        msg: loc.translate('export_error'),
+        msg: loc.exportError,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
         backgroundColor: AppColors.destructive,
@@ -198,7 +213,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          loc.translate('reports_analytics'),
+          loc.reportsAnalytics,
           style: const TextStyle(fontSize: 18),
         ),
         toolbarHeight: 56,
@@ -213,7 +228,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                     )
                   : const Icon(Icons.picture_as_pdf, size: 24),
               onPressed: _isExporting ? null : _exportToPdf,
-              tooltip: loc.translate('export_pdf'),
+              tooltip: loc.exportPdf,
               padding: const EdgeInsets.all(12),
             ),
         ],
@@ -227,7 +242,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                   children: [
                     const CircularProgressIndicator(),
                     AppSpacing.vGapMd,
-                    Text(loc.translate('loading_reports')),
+                    Text(loc.loadingReports),
                   ],
                 ),
               )
@@ -239,13 +254,13 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                         const Icon(Icons.error_outline, size: 48, color: AppColors.destructive),
                         AppSpacing.vGapMd,
                         Text(
-                          loc.translate('error_loading'),
+                          loc.errorLoading,
                           style: const TextStyle(fontSize: 16),
                         ),
                         AppSpacing.vGapSm,
                         ElevatedButton(
                           onPressed: _loadData,
-                          child: Text(loc.translate('try_again')),
+                          child: Text(loc.tryAgain),
                         ),
                       ],
                     ),
@@ -266,7 +281,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                         
                         // Charts Section
                         Text(
-                          loc.translate('chart_trends'),
+                          loc.chartTrends,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
@@ -302,7 +317,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
             ButtonSegment(
               value: 'week',
               label: Text(
-                loc.translate('report_period_week'),
+                loc.reportPeriodWeek,
                 style: const TextStyle(fontSize: 12),
               ),
               icon: const Icon(Icons.calendar_view_week, size: 20),
@@ -310,7 +325,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
             ButtonSegment(
               value: 'month',
               label: Text(
-                loc.translate('report_period_month'),
+                loc.reportPeriodMonth,
                 style: const TextStyle(fontSize: 12),
               ),
               icon: const Icon(Icons.calendar_month, size: 20),
@@ -318,7 +333,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
             ButtonSegment(
               value: 'quarter',
               label: Text(
-                loc.translate('report_period_quarter'),
+                loc.reportPeriodQuarter,
                 style: const TextStyle(fontSize: 12),
               ),
               icon: const Icon(Icons.date_range, size: 20),
@@ -326,7 +341,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
             ButtonSegment(
               value: 'year',
               label: Text(
-                loc.translate('report_period_year'),
+                loc.reportPeriodYear,
                 style: const TextStyle(fontSize: 12),
               ),
               icon: const Icon(Icons.calendar_today, size: 20),
@@ -346,7 +361,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
   Widget _buildKpiGrid(AppLocalizations loc) {
     if (_reportSummary == null) {
-      return Center(child: Text(loc.translate('report_no_data')));
+      return Center(child: Text(loc.reportNoData));
     }
 
     return GridView.count(
@@ -358,49 +373,49 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
       childAspectRatio: 1.3,
       children: [
         _buildKpiCard(
-          loc.translate('kpi_total_orders'),
+          loc.kpiTotalOrders,
           _reportSummary!.totalOrders.toString(),
           Icons.assignment,
           AppColors.chart1,
         ),
         _buildKpiCard(
-          loc.translate('kpi_total_revenue'),
+          loc.kpiTotalRevenue,
           '€ ${_reportSummary!.totalRevenue.toStringAsFixed(2)}',
           Icons.euro,
           AppColors.chart2,
         ),
         _buildKpiCard(
-          loc.translate('kpi_completion_rate'),
+          loc.kpiCompletionRate,
           '${(_reportSummary!.completionRate * 100).toStringAsFixed(1)}%',
           Icons.done_all,
           AppColors.chart3,
         ),
         _buildKpiCard(
-          loc.translate('kpi_avg_service_time'),
+          loc.kpiAvgServiceTime,
           '${_reportSummary!.avgCompletionTime.toStringAsFixed(1)} h',
           Icons.schedule,
           AppColors.chart4,
         ),
         _buildKpiCard(
-          loc.translate('kpi_top_service'),
+          loc.kpiTopService,
           _reportSummary!.topServiceType ?? 'N/A',
           Icons.star,
           AppColors.chart5,
         ),
         _buildKpiCard(
-          loc.translate('kpi_top_technician'),
+          loc.kpiTopTechnician,
           _reportSummary!.topTechnician ?? 'N/A',
           Icons.engineering,
           AppColors.statusCompleted,
         ),
         _buildKpiCard(
-          loc.translate('kpi_top_client'),
+          loc.kpiTopClient,
           _reportSummary!.topClient ?? 'N/A',
           Icons.person,
           AppColors.statusApproved,
         ),
         _buildKpiCard(
-          loc.translate('kpi_client_satisfaction'),
+          loc.kpiClientSatisfaction,
           'N/A',
           Icons.sentiment_satisfied,
           AppColors.statusPaid,
@@ -493,7 +508,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 const Icon(Icons.trending_up, color: AppColors.chart2),
                 const SizedBox(width: 8),
                 Text(
-                  loc.translate('chart_revenue_evolution'),
+                  loc.chartRevenueEvolution,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -630,7 +645,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 const Icon(Icons.pie_chart, color: AppColors.chart3),
                 const SizedBox(width: 8),
                 Text(
-                  loc.translate('chart_service_distribution'),
+                  loc.chartServiceDistribution,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -701,7 +716,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: Text(loc.translate('report_no_data')),
+            child: Text(loc.reportNoData),
           ),
         ),
       );
@@ -733,7 +748,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                 const Icon(Icons.bar_chart, color: AppColors.chart4),
                 const SizedBox(width: 8),
                 Text(
-                  loc.translate('chart_technician_performance'),
+                  loc.chartTechnicianPerformance,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

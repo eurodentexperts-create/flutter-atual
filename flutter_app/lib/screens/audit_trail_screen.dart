@@ -8,7 +8,7 @@ import '../services/reports_service.dart';
 import '../services/api_service.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
-import '../utils/app_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 
 class AuditTrailScreen extends StatefulWidget {
@@ -227,14 +227,33 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
 
   String _getEntityTypeTranslation(BuildContext context, String entityType) {
     final loc = AppLocalizations.of(context)!;
-    final key = 'entity_${entityType.toLowerCase().replaceAll(' ', '_')}';
-    return loc.translate(key) ?? entityType;
+    final entityMap = {
+      'service_order': loc.entityServiceOrder,
+      'budget': loc.entityBudget,
+      'client': loc.entityClient,
+      'user': loc.entityUser,
+      'payment_request': loc.entityPaymentRequest,
+      'financial_record': loc.entityFinancialRecord,
+      'system': loc.entitySystem,
+    };
+    final key = entityType.toLowerCase().replaceAll(' ', '_');
+    return entityMap[key] ?? entityType;
   }
 
   String _getActionTypeTranslation(BuildContext context, String action) {
     final loc = AppLocalizations.of(context)!;
-    final key = 'action_${action.toLowerCase().replaceAll(' ', '_')}';
-    return loc.translate(key) ?? action;
+    final actionMap = {
+      'created': loc.actionCreated,
+      'updated': loc.actionUpdated,
+      'deleted': loc.actionDeleted,
+      'status_changed': loc.actionStatusChanged,
+      'approved': loc.actionApproved,
+      'rejected': loc.actionRejected,
+      'login': loc.actionLogin,
+      'logout': loc.actionLogout,
+    };
+    final key = action.toLowerCase().replaceAll(' ', '_');
+    return actionMap[key] ?? action;
   }
 
   @override
@@ -247,7 +266,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
     if (user == null || !user.isAdmin) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(loc.translate('reports_audit') ?? 'Trilha de Auditoria'),
+          title: Text(loc.reportsAudit ?? 'Trilha de Auditoria'),
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.primaryForeground,
         ),
@@ -266,14 +285,14 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    loc.translate('access_denied') ?? 'Acesso Negado',
+                    loc.accessDenied ?? 'Acesso Negado',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    loc.translate('admin_access_required') ?? 
+                    loc.adminAccessRequired ?? 
                     'Somente administradores podem acessar a trilha de auditoria',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -291,7 +310,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          loc.translate('reports_audit') ?? 'Trilha de Auditoria',
+          loc.reportsAudit ?? 'Trilha de Auditoria',
           style: const TextStyle(fontSize: 18),
         ),
         toolbarHeight: 56,
@@ -343,13 +362,13 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
               Icon(Icons.error, color: AppColors.destructive, size: 48),
               const SizedBox(height: 8),
               Text(
-                loc.translate('error_loading') ?? 'Erro ao carregar',
+                loc.errorLoading ?? 'Erro ao carregar',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: _fetchAuditSummary,
-                child: Text(loc.translate('try_again') ?? 'Tentar Novamente'),
+                child: Text(loc.tryAgain ?? 'Tentar Novamente'),
               ),
             ],
           ),
@@ -367,28 +386,28 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
       children: [
         _buildStatCard(
           context,
-          loc.translate('total_logs') ?? 'Total de Logs',
+          loc.totalLogs ?? 'Total de Logs',
           _auditSummary?.totalLogs.toString() ?? '0',
           Icons.list_alt,
           AppColors.primary,
         ),
         _buildStatCard(
           context,
-          loc.translate('today_logs') ?? 'Logs de Hoje',
+          loc.todayLogs ?? 'Logs de Hoje',
           _auditSummary?.todayLogs.toString() ?? '0',
           Icons.today,
           AppColors.chart2,
         ),
         _buildStatCard(
           context,
-          loc.translate('week_logs') ?? 'Logs da Semana',
+          loc.weekLogs ?? 'Logs da Semana',
           _auditSummary?.weekLogs.toString() ?? '0',
           Icons.date_range,
           AppColors.chart5,
         ),
         _buildStatCard(
           context,
-          loc.translate('critical_actions') ?? 'Ações Críticas',
+          loc.criticalActions ?? 'Ações Críticas',
           _auditSummary?.criticalActions.toString() ?? '0',
           Icons.warning,
           AppColors.destructive,
@@ -474,7 +493,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
       child: ExpansionTile(
         leading: const Icon(Icons.filter_list),
         title: Text(
-          loc.translate('filters') ?? 'Filtros',
+          loc.filters ?? 'Filtros',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         children: [
@@ -485,7 +504,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
               children: [
                 // Entity Type Filter
                 Text(
-                  loc.translate('entity_type') ?? 'Tipo de Entidade',
+                  loc.entityType ?? 'Tipo de Entidade',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -495,37 +514,37 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                   children: [
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_service_order') ?? 'Ordem de Serviço',
+                      loc.entityServiceOrder ?? 'Ordem de Serviço',
                       'Service Order',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_budget') ?? 'Orçamento',
+                      loc.entityBudget ?? 'Orçamento',
                       'Budget',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_client') ?? 'Cliente',
+                      loc.entityClient ?? 'Cliente',
                       'Client',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_user') ?? 'Usuário',
+                      loc.entityUser ?? 'Usuário',
                       'User',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_payment_request') ?? 'Solicitação de Pagamento',
+                      loc.entityPaymentRequest ?? 'Solicitação de Pagamento',
                       'Payment Request',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_financial_record') ?? 'Registro Financeiro',
+                      loc.entityFinancialRecord ?? 'Registro Financeiro',
                       'Financial Record',
                     ),
                     _buildFilterChip(
                       context,
-                      loc.translate('entity_system') ?? 'Sistema',
+                      loc.entitySystem ?? 'Sistema',
                       'System',
                     ),
                   ],
@@ -534,7 +553,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                 
                 // Action Type Filter
                 Text(
-                  loc.translate('action_type') ?? 'Tipo de Ação',
+                  loc.actionType ?? 'Tipo de Ação',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -542,35 +561,35 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _buildActionFilterChip(context, loc.translate('action_created') ?? 'Criado', 'Created'),
-                    _buildActionFilterChip(context, loc.translate('action_updated') ?? 'Atualizado', 'Updated'),
-                    _buildActionFilterChip(context, loc.translate('action_deleted') ?? 'Excluído', 'Deleted'),
-                    _buildActionFilterChip(context, loc.translate('action_status_changed') ?? 'Status Alterado', 'Status Changed'),
-                    _buildActionFilterChip(context, loc.translate('action_approved') ?? 'Aprovado', 'Approved'),
-                    _buildActionFilterChip(context, loc.translate('action_rejected') ?? 'Rejeitado', 'Rejected'),
-                    _buildActionFilterChip(context, loc.translate('action_login') ?? 'Login', 'Login'),
-                    _buildActionFilterChip(context, loc.translate('action_logout') ?? 'Logout', 'Logout'),
+                    _buildActionFilterChip(context, loc.actionCreated ?? 'Criado', 'Created'),
+                    _buildActionFilterChip(context, loc.actionUpdated ?? 'Atualizado', 'Updated'),
+                    _buildActionFilterChip(context, loc.actionDeleted ?? 'Excluído', 'Deleted'),
+                    _buildActionFilterChip(context, loc.actionStatusChanged ?? 'Status Alterado', 'Status Changed'),
+                    _buildActionFilterChip(context, loc.actionApproved ?? 'Aprovado', 'Approved'),
+                    _buildActionFilterChip(context, loc.actionRejected ?? 'Rejeitado', 'Rejected'),
+                    _buildActionFilterChip(context, loc.actionLogin ?? 'Login', 'Login'),
+                    _buildActionFilterChip(context, loc.actionLogout ?? 'Logout', 'Logout'),
                   ],
                 ),
                 const SizedBox(height: 16),
                 
                 // User Filter
                 Text(
-                  loc.translate('user_filter') ?? 'Filtrar por Usuário',
+                  loc.userFilter ?? 'Filtrar por Usuário',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
                   value: _selectedUserId,
                   decoration: InputDecoration(
-                    hintText: loc.translate('all') ?? 'Todos',
+                    hintText: loc.all ?? 'Todos',
                     border: const OutlineInputBorder(),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: [
                     DropdownMenuItem<int>(
                       value: null,
-                      child: Text(loc.translate('all') ?? 'Todos'),
+                      child: Text(loc.all ?? 'Todos'),
                     ),
                     ..._users.map((user) => DropdownMenuItem<int>(
                       value: user.id,
@@ -587,7 +606,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                 
                 // Critical Only
                 SwitchListTile(
-                  title: Text(loc.translate('show_critical_only') ?? 'Somente Críticos'),
+                  title: Text(loc.showCriticalOnly ?? 'Somente Críticos'),
                   value: _showCriticalOnly,
                   onChanged: (value) {
                     setState(() {
@@ -605,7 +624,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                       child: ElevatedButton.icon(
                         onPressed: _applyFilters,
                         icon: const Icon(Icons.check),
-                        label: Text(loc.translate('apply_filters') ?? 'Aplicar Filtros'),
+                        label: Text(loc.applyFilters ?? 'Aplicar Filtros'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: AppColors.primaryForeground,
@@ -617,7 +636,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _clearFilters,
                         icon: const Icon(Icons.clear),
-                        label: Text(loc.translate('clear_filters') ?? 'Limpar'),
+                        label: Text(loc.clearFilters ?? 'Limpar'),
                       ),
                     ),
                   ],
@@ -674,13 +693,13 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
               Icon(Icons.error, color: AppColors.destructive, size: 48),
               const SizedBox(height: 8),
               Text(
-                loc.translate('error_loading') ?? 'Erro ao carregar',
+                loc.errorLoading ?? 'Erro ao carregar',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: _fetchAuditLogs,
-                child: Text(loc.translate('try_again') ?? 'Tentar Novamente'),
+                child: Text(loc.tryAgain ?? 'Tentar Novamente'),
               ),
             ],
           ),
@@ -702,7 +721,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  loc.translate('no_audit_logs') ?? 'Nenhum log disponível',
+                  loc.noAuditLogs ?? 'Nenhum log disponível',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: AppColors.mutedForeground,
                   ),
@@ -718,7 +737,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          loc.translate('audit_timeline') ?? 'Linha do Tempo',
+          loc.auditTimeline ?? 'Linha do Tempo',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -880,7 +899,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                                             ],
                                           ),
                                           child: Text(
-                                            loc.translate('critical') ?? 'CRÍTICO',
+                                            loc.critical ?? 'CRÍTICO',
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 9,
@@ -927,7 +946,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                         // Info
                         _buildInfoRow(
                           Icons.person,
-                          log.userName ?? loc.translate('unknown') ?? 'Desconhecido',
+                          log.userName ?? loc.unknown ?? 'Desconhecido',
                         ),
                         const SizedBox(height: 4),
                         _buildInfoRow(
@@ -937,7 +956,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
                         const SizedBox(height: 4),
                         _buildInfoRow(
                           Icons.tag,
-                          '${loc.translate('entity_id') ?? 'ID'}: ${log.entityId}',
+                          '${loc.entityId ?? 'ID'}: ${log.entityId}',
                         ),
                         
                         // Description
@@ -1005,11 +1024,11 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
         // User details
         if (log.userRole != null) ...[
           Text(
-            loc.translate('user_details') ?? 'Detalhes do Usuário',
+            loc.userDetails ?? 'Detalhes do Usuário',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          Text('${loc.translate('role') ?? 'Função'}: ${log.userRole}'),
+          Text('${loc.role ?? 'Função'}: ${log.userRole}'),
           if (log.ipAddress != null)
             Text('IP: ${log.ipAddress}'),
           const SizedBox(height: 16),
@@ -1018,7 +1037,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
         // Changes
         if (log.changes != null && log.changes!.isNotEmpty) ...[
           Text(
-            loc.translate('changes') ?? 'Alterações',
+            loc.changes ?? 'Alterações',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -1044,7 +1063,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
         // Metadata
         if (log.metadata != null && log.metadata!.isNotEmpty) ...[
           Text(
-            loc.translate('metadata') ?? 'Metadados',
+            loc.metadata ?? 'Metadados',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -1095,12 +1114,12 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
             ElevatedButton.icon(
               onPressed: _currentPage > 0 ? _goToPreviousPage : null,
               icon: const Icon(Icons.chevron_left),
-              label: Text(loc.translate('previous') ?? 'Anterior'),
+              label: Text(loc.previous ?? 'Anterior'),
             ),
             
             // Page indicator
             Text(
-              '${loc.translate('page') ?? 'Página'} $currentPageDisplay ${loc.translate('of') ?? 'de'} $totalPages',
+              '${loc.page ?? 'Página'} $currentPageDisplay ${loc.of ?? 'de'} $totalPages',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             
@@ -1108,7 +1127,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
             ElevatedButton.icon(
               onPressed: currentPageDisplay < totalPages ? _goToNextPage : null,
               icon: const Icon(Icons.chevron_right),
-              label: Text(loc.translate('next') ?? 'Próximo'),
+              label: Text(loc.next ?? 'Próximo'),
             ),
           ],
         ),

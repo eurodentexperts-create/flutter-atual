@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
-import '../utils/app_localizations.dart';
 import 'analytics_dashboard_screen.dart';
 import 'detailed_reports_screen.dart';
 import 'audit_trail_screen.dart';
@@ -62,7 +62,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  loc.translate('reports_navigation') ?? 'Navegação',
+                  loc.reportsNavigation ?? 'Navegação',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -71,7 +71,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  loc.translate('reports') ?? 'Relatórios',
+                  loc.reports ?? 'Relatórios',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.primaryForeground.withOpacity(0.8),
@@ -90,7 +90,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
                     color: _selectedIndex == 0 ? AppColors.primary : null,
                   ),
                   title: Text(
-                    loc.translate('reports_analytics') ?? 'Analytics',
+                    loc.reportsAnalytics ?? 'Analytics',
                     style: TextStyle(
                       fontWeight: _selectedIndex == 0 ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -105,7 +105,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
                     color: _selectedIndex == 1 ? AppColors.primary : null,
                   ),
                   title: Text(
-                    loc.translate('reports_detailed') ?? 'Detalhado',
+                    loc.reportsDetailed ?? 'Detalhado',
                     style: TextStyle(
                       fontWeight: _selectedIndex == 1 ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -121,7 +121,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
                       color: _selectedIndex == 2 ? AppColors.primary : null,
                     ),
                     title: Text(
-                      loc.translate('reports_audit') ?? 'Auditoria',
+                      loc.reportsAudit ?? 'Auditoria',
                       style: TextStyle(
                         fontWeight: _selectedIndex == 2 ? FontWeight.bold : FontWeight.normal,
                       ),
@@ -145,7 +145,7 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          loc.translate('reports'),
+          loc.reports,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         toolbarHeight: 48,

@@ -236,5 +236,71 @@
   "budgetPartRearDoorRight": "Hintertür rechts",
   "budgetPartSideLeft": "Seitenwand links",
   "budgetPartTrunkLower": "Kofferraumdeckel unten",
-  "budgetPartSideRight": "Seitenwand rechts"
+  "budgetPartSideRight": "Seitenwand rechts",
+  
+  "budgetAddLoadClientsError": "Fehler beim Laden der Kunden",
+  "budgetAddSelectImageError": "Fehler beim Auswählen des Bildes",
+  "budgetAddTakePhotoError": "Fehler beim Aufnehmen des Fotos",
+  "budgetAddSelectImagesError": "Fehler beim Auswählen der Bilder",
+  "budgetAddClientFallback": "Kunde",
+  
+  "budgetDetailsTitle": "Kostenvoranschlag Details",
+  "budgetDetailsDeleteConfirmTitle": "Löschen bestätigen",
+  "budgetDetailsDeleteConfirmMessage": "Möchten Sie diesen Kostenvoranschlag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "budgetDetailsDeleteFailed": "Fehler beim Löschen des Kostenvoranschlags",
+  "budgetDetailsDeleteSuccess": "Kostenvoranschlag erfolgreich gelöscht",
+  "budgetDetailsDeleteError": "Fehler beim Löschen",
+  "budgetDetailsStatusUpdateFailed": "Fehler beim Aktualisieren des Status",
+  "budgetDetailsStatusUpdateSuccess": "Status erfolgreich aktualisiert",
+  "budgetDetailsStatusUpdateError": "Fehler beim Aktualisieren des Status",
+  "budgetDetailsChangeStatusTitle": "Status ändern",
+  "budgetDetailsLinkGenerateFailed": "Fehler beim Generieren des öffentlichen Links",
+  "budgetDetailsLinkGenerateError": "Fehler beim Generieren des Links",
+  "budgetDetailsLinkTitle": "Öffentlicher Link",
+  "budgetDetailsLinkDescription": "Teilen Sie diesen Link zur Ansicht ohne Anmeldung. Der Link zeigt keine finanziellen Werte an.",
+  "budgetDetailsLinkSharedTitle": "✅ Was geteilt wird:",
+  "budgetDetailsLinkSharedItems": "• Kunden- und Fahrzeuginformationen\n• Schadensraster mit Fotos\n• Kostenvoranschlagsbilder\n• Kostenvoranschlagsstatus",
+  "budgetDetailsLinkNotSharedTitle": "❌ Was NICHT geteilt wird:",
+  "budgetDetailsLinkNotSharedItems": "• Gesamtbeträge\n• AW (Arbeitswert)\n• Finanzielle Informationen",
+  "budgetDetailsLinkCopied": "Link kopiert!",
+  "budgetDetailsLinkShareSubject": "Kostenvoranschlag",
+  "budgetDetailsTryAgain": "Erneut versuchen",
+  "budgetDetailsCurrentStatus": "Aktueller Status",
+  "budgetDetailsChangeStatusButton": "Ändern",
+  "budgetDetailsVehicleInfoTitle": "Fahrzeuginformationen",
+  "budgetDetailsVehicle": "Fahrzeug",
+  "budgetDetailsPlate": "Kennzeichen",
+  "budgetDetailsChassis": "Fahrgestellnummer",
+  "budgetDetailsDate": "Datum",
+  "budgetDetailsValuesTitle": "Werte",
+  "budgetDetailsClientTitle": "Kunde",
+  "budgetDetailsClientName": "Name",
+  "budgetDetailsImagesTitle": "Bilder ({count})",
+  "@budgetDetailsImagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDetailsDamageTitle": "Fahrzeugschäden",
+  "budgetDetailsLegendTitle": "Legende:",
+  "budgetDetailsLegendMaterials": "Materialien: (A) Aluminium (+25%), (K) Kleber (+30%), (P) Lackierung",
+  
+  "budgetEditTitle": "Kostenvoranschlag bearbeiten",
+  "budgetEditPlateOrChassis": "Füllen Sie mindestens das Kennzeichen oder die Fahrgestellnummer aus",
+  "budgetEditUpdateFailed": "Fehler beim Aktualisieren des Kostenvoranschlags",
+  "budgetEditUpdateSuccess": "Kostenvoranschlag erfolgreich aktualisiert",
+  "budgetEditUpdateError": "Fehler beim Speichern",
+  "budgetEditVehicle": "Fahrzeug",
+  "budgetEditRequired": "Pflichtfeld",
+  "budgetEditPlate": "Kennzeichen",
+  "budgetEditChassis": "Fahrgestellnummer",
+  "budgetEditTotalValue": "Gesamtwert (€)",
+  "budgetEditTotalAw": "Gesamt AW",
+  "budgetEditSaveButton": "Änderungen speichern",
+  
+  "close": "Schließen",
+  "copy": "Kopieren",
+  "share": "Teilen"
 }

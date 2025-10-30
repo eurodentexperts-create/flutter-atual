@@ -236,5 +236,71 @@
   "budgetPartRearDoorRight": "Puerta trasera der.",
   "budgetPartSideLeft": "Lateral izquierdo",
   "budgetPartTrunkLower": "Tapa de maletero inf.",
-  "budgetPartSideRight": "Lateral derecho"
+  "budgetPartSideRight": "Lateral derecho",
+  
+  "budgetAddLoadClientsError": "Error al cargar clientes",
+  "budgetAddSelectImageError": "Error al seleccionar imagen",
+  "budgetAddTakePhotoError": "Error al capturar foto",
+  "budgetAddSelectImagesError": "Error al seleccionar imágenes",
+  "budgetAddClientFallback": "Cliente",
+  
+  "budgetDetailsTitle": "Detalles del Presupuesto",
+  "budgetDetailsDeleteConfirmTitle": "Confirmar Eliminación",
+  "budgetDetailsDeleteConfirmMessage": "¿Está seguro de que desea eliminar este presupuesto? Esta acción no se puede deshacer.",
+  "budgetDetailsDeleteFailed": "Error al eliminar presupuesto",
+  "budgetDetailsDeleteSuccess": "Presupuesto eliminado con éxito",
+  "budgetDetailsDeleteError": "Error al eliminar",
+  "budgetDetailsStatusUpdateFailed": "Error al actualizar estado",
+  "budgetDetailsStatusUpdateSuccess": "Estado actualizado con éxito",
+  "budgetDetailsStatusUpdateError": "Error al actualizar estado",
+  "budgetDetailsChangeStatusTitle": "Cambiar Estado",
+  "budgetDetailsLinkGenerateFailed": "Error al generar enlace público",
+  "budgetDetailsLinkGenerateError": "Error al generar enlace",
+  "budgetDetailsLinkTitle": "Enlace Público",
+  "budgetDetailsLinkDescription": "Comparta este enlace para visualizar sin inicio de sesión. El enlace no muestra valores financieros.",
+  "budgetDetailsLinkSharedTitle": "✅ Lo que se comparte:",
+  "budgetDetailsLinkSharedItems": "• Información del cliente y vehículo\n• Cuadrícula de daños con fotos\n• Imágenes del presupuesto\n• Estado del presupuesto",
+  "budgetDetailsLinkNotSharedTitle": "❌ Lo que NO se comparte:",
+  "budgetDetailsLinkNotSharedItems": "• Valores totales\n• AW (Arbeitswert)\n• Información financiera",
+  "budgetDetailsLinkCopied": "¡Enlace copiado!",
+  "budgetDetailsLinkShareSubject": "Presupuesto",
+  "budgetDetailsTryAgain": "Intentar de Nuevo",
+  "budgetDetailsCurrentStatus": "Estado Actual",
+  "budgetDetailsChangeStatusButton": "Cambiar",
+  "budgetDetailsVehicleInfoTitle": "Información del Vehículo",
+  "budgetDetailsVehicle": "Vehículo",
+  "budgetDetailsPlate": "Matrícula",
+  "budgetDetailsChassis": "Chasis",
+  "budgetDetailsDate": "Fecha",
+  "budgetDetailsValuesTitle": "Valores",
+  "budgetDetailsClientTitle": "Cliente",
+  "budgetDetailsClientName": "Nombre",
+  "budgetDetailsImagesTitle": "Imágenes ({count})",
+  "@budgetDetailsImagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDetailsDamageTitle": "Daños del Vehículo",
+  "budgetDetailsLegendTitle": "Leyenda:",
+  "budgetDetailsLegendMaterials": "Materiales: (A) Aluminio (+25%), (K) Cola (+30%), (P) Pintura",
+  
+  "budgetEditTitle": "Editar Presupuesto",
+  "budgetEditPlateOrChassis": "Complete al menos la Matrícula o el Chasis",
+  "budgetEditUpdateFailed": "Error al actualizar presupuesto",
+  "budgetEditUpdateSuccess": "Presupuesto actualizado con éxito",
+  "budgetEditUpdateError": "Error al guardar",
+  "budgetEditVehicle": "Vehículo",
+  "budgetEditRequired": "Campo obligatorio",
+  "budgetEditPlate": "Matrícula",
+  "budgetEditChassis": "Chasis",
+  "budgetEditTotalValue": "Valor Total (€)",
+  "budgetEditTotalAw": "Total AW",
+  "budgetEditSaveButton": "Guardar Cambios",
+  
+  "close": "Cerrar",
+  "copy": "Copiar",
+  "share": "Compartir"
 }

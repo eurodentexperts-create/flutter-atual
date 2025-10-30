@@ -509,6 +509,416 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get periodThisYear => 'Este Ano';
+
+  @override
+  String get appName => 'Euro Dent Experts';
+
+  @override
+  String get appNameUppercase => 'EURO DENT EXPERTS';
+
+  @override
+  String get appTagline => 'Gestão de Serviços Automotivos';
+
+  @override
+  String get loginUsername => 'Usuário';
+
+  @override
+  String get loginPassword => 'Senha';
+
+  @override
+  String get loginUsernameFieldSemantic => 'Campo de nome de usuário';
+
+  @override
+  String get loginPasswordFieldSemantic => 'Campo de senha';
+
+  @override
+  String get loginButtonSemantic => 'Botão de login';
+
+  @override
+  String get loginUsernameRequired => 'Por favor, insira seu usuário';
+
+  @override
+  String get loginPasswordRequired => 'Por favor, insira sua senha';
+
+  @override
+  String loginErrorWithMessage(String message) {
+    return 'Erro ao fazer login: $message';
+  }
+
+  @override
+  String get loginSubmitButton => 'Entrar';
+
+  @override
+  String get loadingMessage => 'Carregando...';
+
+  @override
+  String get settingsLanguageAuto => 'Automático (Sistema)';
+
+  @override
+  String get settingsLanguagePt => 'Português';
+
+  @override
+  String get settingsLanguageDe => 'Deutsch (Alemão)';
+
+  @override
+  String get settingsLanguageEs => 'Español (Espanhol)';
+
+  @override
+  String get navHome => 'Início';
+
+  @override
+  String get navProduction => 'Produção';
+
+  @override
+  String get navFinancial => 'Financeiro';
+
+  @override
+  String get navReports => 'Relatórios';
+
+  @override
+  String get navSettings => 'Configurações';
+
+  @override
+  String get navProductionClients => 'Clientes';
+
+  @override
+  String get navProductionServices => 'Serviços';
+
+  @override
+  String get navProductionBudgets => 'Orçamentos';
+
+  @override
+  String get navProductionScheduling => 'Agenda';
+
+  @override
+  String get logoutDialogTitle => 'Sair';
+
+  @override
+  String get logoutDialogMessage => 'Tem certeza que deseja sair?';
+
+  @override
+  String get logoutDialogCancel => 'Cancelar';
+
+  @override
+  String get logoutDialogConfirm => 'Sair';
+
+  @override
+  String get clients_new_client => 'Novo Cliente';
+
+  @override
+  String get clients_edit_client => 'Editar Cliente';
+
+  @override
+  String get clients_delete_client => 'Excluir Cliente';
+
+  @override
+  String get clients_name => 'Nome';
+
+  @override
+  String get clients_location => 'Localização';
+
+  @override
+  String get clients_please_enter_name => 'Por favor, insira o nome';
+
+  @override
+  String get clients_please_enter_location => 'Por favor, insira a localização';
+
+  @override
+  String get clients_created_success => 'Cliente criado com sucesso';
+
+  @override
+  String get clients_updated_success => 'Cliente atualizado com sucesso';
+
+  @override
+  String get clients_deleted_success => 'Cliente excluído com sucesso';
+
+  @override
+  String get clients_confirm_delete => 'Tem certeza que deseja excluir';
+
+  @override
+  String get clients_search_placeholder => 'Buscar por nome ou localização...';
+
+  @override
+  String get clients_no_clients_found => 'Nenhum cliente encontrado';
+
+  @override
+  String get clients_no_clients_registered => 'Nenhum cliente cadastrado';
+
+  @override
+  String get clients_add_first_client => 'Adicionar Primeiro Cliente';
+
+  @override
+  String get clients_client_since => 'Cliente desde';
+
+  @override
+  String get so_add_title => 'Nova Ordem de Serviço';
+
+  @override
+  String get so_add_client_label => 'Cliente *';
+
+  @override
+  String get so_add_client_default => 'Cliente';
+
+  @override
+  String get so_add_vehicle_label => 'Veículo *';
+
+  @override
+  String get so_add_vehicle_hint => 'Ex: BMW X5 2020';
+
+  @override
+  String get so_add_plate_label => 'Placa';
+
+  @override
+  String get so_add_plate_hint => 'AA-00-BB';
+
+  @override
+  String get so_add_chassis_label => 'Chassi';
+
+  @override
+  String get so_add_chassis_hint => 'VIN';
+
+  @override
+  String get so_add_date_label => 'Data';
+
+  @override
+  String get so_add_service_type_label => 'Tipo de Serviço *';
+
+  @override
+  String get so_add_parts_label => 'Peças Trabalhadas *';
+
+  @override
+  String get so_add_parts_placeholder => 'Selecionar peças...';
+
+  @override
+  String so_add_parts_selected(int count) {
+    return '$count peças selecionadas';
+  }
+
+  @override
+  String get so_add_aw_label => 'AW (Granizo)';
+
+  @override
+  String get so_add_aw_hint => 'Número de AW';
+
+  @override
+  String get so_add_aw_helper => 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%';
+
+  @override
+  String get so_add_technician_label => 'Técnico Responsável *';
+
+  @override
+  String get so_add_technician_you => ' (Você)';
+
+  @override
+  String get so_add_technician_required => 'Selecione um técnico';
+
+  @override
+  String get so_add_value_label => 'Valor do Serviço (€) *';
+
+  @override
+  String get so_add_value_hint => '0.00';
+
+  @override
+  String get so_add_admin_value_label => 'Valor Admin (€)';
+
+  @override
+  String get so_add_notes_label => 'Observações';
+
+  @override
+  String get so_add_notes_hint => 'Notas adicionais sobre esta ordem de serviço';
+
+  @override
+  String so_add_images_title(int current) {
+    return 'Imagens ($current/15) *';
+  }
+
+  @override
+  String get so_add_photo_tooltip => 'Tirar foto';
+
+  @override
+  String get so_add_gallery_tooltip => 'Galeria';
+
+  @override
+  String get so_add_images_empty => 'Nenhuma imagem adicionada';
+
+  @override
+  String get so_add_button_create => 'Criar Ordem de Serviço';
+
+  @override
+  String get so_add_button_creating => 'Criando...';
+
+  @override
+  String so_add_error_load_data(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get so_add_error_select_client => 'Por favor, selecione um cliente';
+
+  @override
+  String get so_add_error_required_fields => 'Preencha os campos obrigatórios';
+
+  @override
+  String get so_add_error_plate_or_chassis => 'Preencha placa ou chassi';
+
+  @override
+  String get so_add_error_select_parts => 'Selecione as peças trabalhadas';
+
+  @override
+  String get so_add_error_add_image => 'Adicione pelo menos uma imagem';
+
+  @override
+  String get so_add_error_invalid_value => 'Por favor, insira um valor de serviço válido (número maior ou igual a 0)';
+
+  @override
+  String get so_add_error_invalid_admin_value => 'Por favor, insira um valor administrativo válido (número maior ou igual a 0)';
+
+  @override
+  String get so_add_error_images_max => 'Máximo de 15 imagens';
+
+  @override
+  String so_add_error_select_images(String error) {
+    return 'Erro ao selecionar imagens: $error';
+  }
+
+  @override
+  String so_add_error_capture_photo(String error) {
+    return 'Erro ao capturar foto: $error';
+  }
+
+  @override
+  String get so_add_error_create_failed => 'Falha ao criar ordem de serviço';
+
+  @override
+  String so_add_error_create_os(String error) {
+    return 'Erro ao criar OS: $error';
+  }
+
+  @override
+  String get so_add_success_created => 'Ordem criada com sucesso';
+
+  @override
+  String so_details_title(String number) {
+    return 'OS #$number';
+  }
+
+  @override
+  String get so_details_edit_tooltip => 'Editar';
+
+  @override
+  String get so_details_delete_tooltip => 'Excluir';
+
+  @override
+  String get so_details_current_status => 'Status Atual';
+
+  @override
+  String get so_details_change_button => 'Alterar';
+
+  @override
+  String get so_details_change_dialog => 'Alterar Status';
+
+  @override
+  String so_details_section_images(int count) {
+    return 'Imagens ($count)';
+  }
+
+  @override
+  String get so_details_section_vehicle => 'Informações do Veículo';
+
+  @override
+  String get so_details_section_service => 'Informações do Serviço';
+
+  @override
+  String get so_details_section_parts => 'Peças Trabalhadas';
+
+  @override
+  String get so_details_section_people => 'Pessoas';
+
+  @override
+  String get so_details_section_notes => 'Observações';
+
+  @override
+  String get so_details_vehicle => 'Veículo';
+
+  @override
+  String get so_details_plate => 'Placa';
+
+  @override
+  String get so_details_chassis => 'Chassis';
+
+  @override
+  String get so_details_date => 'Data';
+
+  @override
+  String get so_details_created_at => 'Criado em';
+
+  @override
+  String get so_details_service_type => 'Tipo de Serviço';
+
+  @override
+  String get so_details_base_value => 'Valor Base';
+
+  @override
+  String get so_details_admin_value => 'Valor Admin';
+
+  @override
+  String get so_details_aw_count => 'AW Count';
+
+  @override
+  String get so_details_client => 'Cliente';
+
+  @override
+  String get so_details_technician => 'Técnico';
+
+  @override
+  String get so_details_delete_title => 'Excluir Ordem de Serviço';
+
+  @override
+  String get so_details_delete_message => 'Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.';
+
+  @override
+  String get so_details_deleted_success => 'Ordem de serviço excluída com sucesso';
+
+  @override
+  String so_details_error_delete(String error) {
+    return 'Erro ao excluir: $error';
+  }
+
+  @override
+  String get so_details_status_updated => 'Status atualizado com sucesso';
+
+  @override
+  String so_details_error_status(String error) {
+    return 'Erro ao atualizar status: $error';
+  }
+
+  @override
+  String so_details_error_load(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get so_details_try_again => 'Tentar Novamente';
+
+  @override
+  String get so_details_not_found => 'Ordem de serviço não encontrada';
+
+  @override
+  String get so_details_edit_title => 'Editar Ordem de Serviço';
+
+  @override
+  String get so_details_add_images => 'Adicionar Imagens';
+
+  @override
+  String get so_details_save_changes => 'Salvar Alterações';
+
+  @override
+  String get so_details_updated_success => 'Ordem de serviço atualizada com sucesso';
+
+  @override
+  String so_details_error_update(String error) {
+    return 'Erro ao atualizar: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1020,4 +1430,414 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get periodThisYear => 'Este Ano';
+
+  @override
+  String get appName => 'Euro Dent Experts';
+
+  @override
+  String get appNameUppercase => 'EURO DENT EXPERTS';
+
+  @override
+  String get appTagline => 'Gestão de Serviços Automotivos';
+
+  @override
+  String get loginUsername => 'Usuário';
+
+  @override
+  String get loginPassword => 'Senha';
+
+  @override
+  String get loginUsernameFieldSemantic => 'Campo de nome de usuário';
+
+  @override
+  String get loginPasswordFieldSemantic => 'Campo de senha';
+
+  @override
+  String get loginButtonSemantic => 'Botão de login';
+
+  @override
+  String get loginUsernameRequired => 'Por favor, insira seu usuário';
+
+  @override
+  String get loginPasswordRequired => 'Por favor, insira sua senha';
+
+  @override
+  String loginErrorWithMessage(String message) {
+    return 'Erro ao fazer login: $message';
+  }
+
+  @override
+  String get loginSubmitButton => 'Entrar';
+
+  @override
+  String get loadingMessage => 'Carregando...';
+
+  @override
+  String get settingsLanguageAuto => 'Automático (Sistema)';
+
+  @override
+  String get settingsLanguagePt => 'Português';
+
+  @override
+  String get settingsLanguageDe => 'Deutsch (Alemão)';
+
+  @override
+  String get settingsLanguageEs => 'Español (Espanhol)';
+
+  @override
+  String get navHome => 'Início';
+
+  @override
+  String get navProduction => 'Produção';
+
+  @override
+  String get navFinancial => 'Financeiro';
+
+  @override
+  String get navReports => 'Relatórios';
+
+  @override
+  String get navSettings => 'Configurações';
+
+  @override
+  String get navProductionClients => 'Clientes';
+
+  @override
+  String get navProductionServices => 'Serviços';
+
+  @override
+  String get navProductionBudgets => 'Orçamentos';
+
+  @override
+  String get navProductionScheduling => 'Agenda';
+
+  @override
+  String get logoutDialogTitle => 'Sair';
+
+  @override
+  String get logoutDialogMessage => 'Tem certeza que deseja sair?';
+
+  @override
+  String get logoutDialogCancel => 'Cancelar';
+
+  @override
+  String get logoutDialogConfirm => 'Sair';
+
+  @override
+  String get clients_new_client => 'Novo Cliente';
+
+  @override
+  String get clients_edit_client => 'Editar Cliente';
+
+  @override
+  String get clients_delete_client => 'Excluir Cliente';
+
+  @override
+  String get clients_name => 'Nome';
+
+  @override
+  String get clients_location => 'Localização';
+
+  @override
+  String get clients_please_enter_name => 'Por favor, insira o nome';
+
+  @override
+  String get clients_please_enter_location => 'Por favor, insira a localização';
+
+  @override
+  String get clients_created_success => 'Cliente criado com sucesso';
+
+  @override
+  String get clients_updated_success => 'Cliente atualizado com sucesso';
+
+  @override
+  String get clients_deleted_success => 'Cliente excluído com sucesso';
+
+  @override
+  String get clients_confirm_delete => 'Tem certeza que deseja excluir';
+
+  @override
+  String get clients_search_placeholder => 'Buscar por nome ou localização...';
+
+  @override
+  String get clients_no_clients_found => 'Nenhum cliente encontrado';
+
+  @override
+  String get clients_no_clients_registered => 'Nenhum cliente cadastrado';
+
+  @override
+  String get clients_add_first_client => 'Adicionar Primeiro Cliente';
+
+  @override
+  String get clients_client_since => 'Cliente desde';
+
+  @override
+  String get so_add_title => 'Nova Ordem de Serviço';
+
+  @override
+  String get so_add_client_label => 'Cliente *';
+
+  @override
+  String get so_add_client_default => 'Cliente';
+
+  @override
+  String get so_add_vehicle_label => 'Veículo *';
+
+  @override
+  String get so_add_vehicle_hint => 'Ex: BMW X5 2020';
+
+  @override
+  String get so_add_plate_label => 'Placa';
+
+  @override
+  String get so_add_plate_hint => 'AA-00-BB';
+
+  @override
+  String get so_add_chassis_label => 'Chassi';
+
+  @override
+  String get so_add_chassis_hint => 'VIN';
+
+  @override
+  String get so_add_date_label => 'Data';
+
+  @override
+  String get so_add_service_type_label => 'Tipo de Serviço *';
+
+  @override
+  String get so_add_parts_label => 'Peças Trabalhadas *';
+
+  @override
+  String get so_add_parts_placeholder => 'Selecionar peças...';
+
+  @override
+  String so_add_parts_selected(int count) {
+    return '$count peças selecionadas';
+  }
+
+  @override
+  String get so_add_aw_label => 'AW (Granizo)';
+
+  @override
+  String get so_add_aw_hint => 'Número de AW';
+
+  @override
+  String get so_add_aw_helper => 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%';
+
+  @override
+  String get so_add_technician_label => 'Técnico Responsável *';
+
+  @override
+  String get so_add_technician_you => ' (Você)';
+
+  @override
+  String get so_add_technician_required => 'Selecione um técnico';
+
+  @override
+  String get so_add_value_label => 'Valor do Serviço (€) *';
+
+  @override
+  String get so_add_value_hint => '0.00';
+
+  @override
+  String get so_add_admin_value_label => 'Valor Admin (€)';
+
+  @override
+  String get so_add_notes_label => 'Observações';
+
+  @override
+  String get so_add_notes_hint => 'Notas adicionais sobre esta ordem de serviço';
+
+  @override
+  String so_add_images_title(int current) {
+    return 'Imagens ($current/15) *';
+  }
+
+  @override
+  String get so_add_photo_tooltip => 'Tirar foto';
+
+  @override
+  String get so_add_gallery_tooltip => 'Galeria';
+
+  @override
+  String get so_add_images_empty => 'Nenhuma imagem adicionada';
+
+  @override
+  String get so_add_button_create => 'Criar Ordem de Serviço';
+
+  @override
+  String get so_add_button_creating => 'Criando...';
+
+  @override
+  String so_add_error_load_data(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get so_add_error_select_client => 'Por favor, selecione um cliente';
+
+  @override
+  String get so_add_error_required_fields => 'Preencha os campos obrigatórios';
+
+  @override
+  String get so_add_error_plate_or_chassis => 'Preencha placa ou chassi';
+
+  @override
+  String get so_add_error_select_parts => 'Selecione as peças trabalhadas';
+
+  @override
+  String get so_add_error_add_image => 'Adicione pelo menos uma imagem';
+
+  @override
+  String get so_add_error_invalid_value => 'Por favor, insira um valor de serviço válido (número maior ou igual a 0)';
+
+  @override
+  String get so_add_error_invalid_admin_value => 'Por favor, insira um valor administrativo válido (número maior ou igual a 0)';
+
+  @override
+  String get so_add_error_images_max => 'Máximo de 15 imagens';
+
+  @override
+  String so_add_error_select_images(String error) {
+    return 'Erro ao selecionar imagens: $error';
+  }
+
+  @override
+  String so_add_error_capture_photo(String error) {
+    return 'Erro ao capturar foto: $error';
+  }
+
+  @override
+  String get so_add_error_create_failed => 'Falha ao criar ordem de serviço';
+
+  @override
+  String so_add_error_create_os(String error) {
+    return 'Erro ao criar OS: $error';
+  }
+
+  @override
+  String get so_add_success_created => 'Ordem criada com sucesso';
+
+  @override
+  String so_details_title(String number) {
+    return 'OS #$number';
+  }
+
+  @override
+  String get so_details_edit_tooltip => 'Editar';
+
+  @override
+  String get so_details_delete_tooltip => 'Excluir';
+
+  @override
+  String get so_details_current_status => 'Status Atual';
+
+  @override
+  String get so_details_change_button => 'Alterar';
+
+  @override
+  String get so_details_change_dialog => 'Alterar Status';
+
+  @override
+  String so_details_section_images(int count) {
+    return 'Imagens ($count)';
+  }
+
+  @override
+  String get so_details_section_vehicle => 'Informações do Veículo';
+
+  @override
+  String get so_details_section_service => 'Informações do Serviço';
+
+  @override
+  String get so_details_section_parts => 'Peças Trabalhadas';
+
+  @override
+  String get so_details_section_people => 'Pessoas';
+
+  @override
+  String get so_details_section_notes => 'Observações';
+
+  @override
+  String get so_details_vehicle => 'Veículo';
+
+  @override
+  String get so_details_plate => 'Placa';
+
+  @override
+  String get so_details_chassis => 'Chassis';
+
+  @override
+  String get so_details_date => 'Data';
+
+  @override
+  String get so_details_created_at => 'Criado em';
+
+  @override
+  String get so_details_service_type => 'Tipo de Serviço';
+
+  @override
+  String get so_details_base_value => 'Valor Base';
+
+  @override
+  String get so_details_admin_value => 'Valor Admin';
+
+  @override
+  String get so_details_aw_count => 'AW Count';
+
+  @override
+  String get so_details_client => 'Cliente';
+
+  @override
+  String get so_details_technician => 'Técnico';
+
+  @override
+  String get so_details_delete_title => 'Excluir Ordem de Serviço';
+
+  @override
+  String get so_details_delete_message => 'Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.';
+
+  @override
+  String get so_details_deleted_success => 'Ordem de serviço excluída com sucesso';
+
+  @override
+  String so_details_error_delete(String error) {
+    return 'Erro ao excluir: $error';
+  }
+
+  @override
+  String get so_details_status_updated => 'Status atualizado com sucesso';
+
+  @override
+  String so_details_error_status(String error) {
+    return 'Erro ao atualizar status: $error';
+  }
+
+  @override
+  String so_details_error_load(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get so_details_try_again => 'Tentar Novamente';
+
+  @override
+  String get so_details_not_found => 'Ordem de serviço não encontrada';
+
+  @override
+  String get so_details_edit_title => 'Editar Ordem de Serviço';
+
+  @override
+  String get so_details_add_images => 'Adicionar Imagens';
+
+  @override
+  String get so_details_save_changes => 'Salvar Alterações';
+
+  @override
+  String get so_details_updated_success => 'Ordem de serviço atualizada com sucesso';
+
+  @override
+  String so_details_error_update(String error) {
+    return 'Erro ao atualizar: $error';
+  }
 }

@@ -239,5 +239,71 @@
   "budgetPartRearDoorRight": "Porta Tras. Dir.",
   "budgetPartSideLeft": "Lateral Esq.",
   "budgetPartTrunkLower": "P. Malas Inf.",
-  "budgetPartSideRight": "Lateral Dir."
+  "budgetPartSideRight": "Lateral Dir.",
+  
+  "budgetAddLoadClientsError": "Erro ao carregar clientes",
+  "budgetAddSelectImageError": "Erro ao selecionar imagem",
+  "budgetAddTakePhotoError": "Erro ao capturar foto",
+  "budgetAddSelectImagesError": "Erro ao selecionar imagens",
+  "budgetAddClientFallback": "Cliente",
+  
+  "budgetDetailsTitle": "Detalhes do Orçamento",
+  "budgetDetailsDeleteConfirmTitle": "Confirmar Exclusão",
+  "budgetDetailsDeleteConfirmMessage": "Tem certeza que deseja excluir este orçamento? Esta ação não pode ser desfeita.",
+  "budgetDetailsDeleteFailed": "Falha ao excluir orçamento",
+  "budgetDetailsDeleteSuccess": "Orçamento excluído com sucesso",
+  "budgetDetailsDeleteError": "Erro ao excluir",
+  "budgetDetailsStatusUpdateFailed": "Falha ao atualizar status",
+  "budgetDetailsStatusUpdateSuccess": "Status atualizado com sucesso",
+  "budgetDetailsStatusUpdateError": "Erro ao atualizar status",
+  "budgetDetailsChangeStatusTitle": "Alterar Status",
+  "budgetDetailsLinkGenerateFailed": "Falha ao gerar link público",
+  "budgetDetailsLinkGenerateError": "Erro ao gerar link",
+  "budgetDetailsLinkTitle": "Link Público",
+  "budgetDetailsLinkDescription": "Compartilhe este link para visualização sem login. O link não exibe valores financeiros.",
+  "budgetDetailsLinkSharedTitle": "✅ O que é compartilhado:",
+  "budgetDetailsLinkSharedItems": "• Informações do cliente e veículo\n• Grid de danos com fotos\n• Imagens do orçamento\n• Status do orçamento",
+  "budgetDetailsLinkNotSharedTitle": "❌ O que NÃO é compartilhado:",
+  "budgetDetailsLinkNotSharedItems": "• Valores totais\n• AW (Arbeitswert)\n• Informações financeiras",
+  "budgetDetailsLinkCopied": "Link copiado!",
+  "budgetDetailsLinkShareSubject": "Orçamento",
+  "budgetDetailsTryAgain": "Tentar Novamente",
+  "budgetDetailsCurrentStatus": "Status Atual",
+  "budgetDetailsChangeStatusButton": "Alterar",
+  "budgetDetailsVehicleInfoTitle": "Informações do Veículo",
+  "budgetDetailsVehicle": "Veículo",
+  "budgetDetailsPlate": "Placa",
+  "budgetDetailsChassis": "Chassi",
+  "budgetDetailsDate": "Data",
+  "budgetDetailsValuesTitle": "Valores",
+  "budgetDetailsClientTitle": "Cliente",
+  "budgetDetailsClientName": "Nome",
+  "budgetDetailsImagesTitle": "Imagens ({count})",
+  "@budgetDetailsImagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDetailsDamageTitle": "Danos do Veículo",
+  "budgetDetailsLegendTitle": "Legenda:",
+  "budgetDetailsLegendMaterials": "Materiais: (A) Alumínio (+25%), (K) Cola (+30%), (P) Pintura",
+  
+  "budgetEditTitle": "Editar Orçamento",
+  "budgetEditPlateOrChassis": "Preencha pelo menos a Placa ou o Chassi",
+  "budgetEditUpdateFailed": "Falha ao atualizar orçamento",
+  "budgetEditUpdateSuccess": "Orçamento atualizado com sucesso",
+  "budgetEditUpdateError": "Erro ao salvar",
+  "budgetEditVehicle": "Veículo",
+  "budgetEditRequired": "Campo obrigatório",
+  "budgetEditPlate": "Placa",
+  "budgetEditChassis": "Chassi",
+  "budgetEditTotalValue": "Valor Total (€)",
+  "budgetEditTotalAw": "Total AW",
+  "budgetEditSaveButton": "Salvar Alterações",
+  
+  "close": "Fechar",
+  "copy": "Copiar",
+  "share": "Compartilhar"
 }

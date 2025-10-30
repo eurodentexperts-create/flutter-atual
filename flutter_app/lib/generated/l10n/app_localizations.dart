@@ -1093,6 +1093,774 @@ abstract class AppLocalizations {
   /// In pt_BR, this message translates to:
   /// **'Este Ano'**
   String get periodThisYear;
+
+  /// No description provided for @appName.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Euro Dent Experts'**
+  String get appName;
+
+  /// No description provided for @appNameUppercase.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'EURO DENT EXPERTS'**
+  String get appNameUppercase;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Gestão de Serviços Automotivos'**
+  String get appTagline;
+
+  /// No description provided for @loginUsername.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Usuário'**
+  String get loginUsername;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Senha'**
+  String get loginPassword;
+
+  /// No description provided for @loginUsernameFieldSemantic.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Campo de nome de usuário'**
+  String get loginUsernameFieldSemantic;
+
+  /// No description provided for @loginPasswordFieldSemantic.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Campo de senha'**
+  String get loginPasswordFieldSemantic;
+
+  /// No description provided for @loginButtonSemantic.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Botão de login'**
+  String get loginButtonSemantic;
+
+  /// No description provided for @loginUsernameRequired.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira seu usuário'**
+  String get loginUsernameRequired;
+
+  /// No description provided for @loginPasswordRequired.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira sua senha'**
+  String get loginPasswordRequired;
+
+  /// Login error message
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao fazer login: {message}'**
+  String loginErrorWithMessage(String message);
+
+  /// No description provided for @loginSubmitButton.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Entrar'**
+  String get loginSubmitButton;
+
+  /// No description provided for @loadingMessage.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Carregando...'**
+  String get loadingMessage;
+
+  /// No description provided for @settingsLanguageAuto.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Automático (Sistema)'**
+  String get settingsLanguageAuto;
+
+  /// No description provided for @settingsLanguagePt.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Português'**
+  String get settingsLanguagePt;
+
+  /// No description provided for @settingsLanguageDe.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Deutsch (Alemão)'**
+  String get settingsLanguageDe;
+
+  /// No description provided for @settingsLanguageEs.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Español (Espanhol)'**
+  String get settingsLanguageEs;
+
+  /// No description provided for @navHome.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Início'**
+  String get navHome;
+
+  /// No description provided for @navProduction.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Produção'**
+  String get navProduction;
+
+  /// No description provided for @navFinancial.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Financeiro'**
+  String get navFinancial;
+
+  /// No description provided for @navReports.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Relatórios'**
+  String get navReports;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Configurações'**
+  String get navSettings;
+
+  /// No description provided for @navProductionClients.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Clientes'**
+  String get navProductionClients;
+
+  /// No description provided for @navProductionServices.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Serviços'**
+  String get navProductionServices;
+
+  /// No description provided for @navProductionBudgets.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Orçamentos'**
+  String get navProductionBudgets;
+
+  /// No description provided for @navProductionScheduling.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Agenda'**
+  String get navProductionScheduling;
+
+  /// No description provided for @logoutDialogTitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sair'**
+  String get logoutDialogTitle;
+
+  /// No description provided for @logoutDialogMessage.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tem certeza que deseja sair?'**
+  String get logoutDialogMessage;
+
+  /// No description provided for @logoutDialogCancel.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cancelar'**
+  String get logoutDialogCancel;
+
+  /// No description provided for @logoutDialogConfirm.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sair'**
+  String get logoutDialogConfirm;
+
+  /// No description provided for @clients_new_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Novo Cliente'**
+  String get clients_new_client;
+
+  /// No description provided for @clients_edit_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Editar Cliente'**
+  String get clients_edit_client;
+
+  /// No description provided for @clients_delete_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Excluir Cliente'**
+  String get clients_delete_client;
+
+  /// No description provided for @clients_name.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nome'**
+  String get clients_name;
+
+  /// No description provided for @clients_location.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Localização'**
+  String get clients_location;
+
+  /// No description provided for @clients_please_enter_name.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira o nome'**
+  String get clients_please_enter_name;
+
+  /// No description provided for @clients_please_enter_location.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira a localização'**
+  String get clients_please_enter_location;
+
+  /// No description provided for @clients_created_success.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente criado com sucesso'**
+  String get clients_created_success;
+
+  /// No description provided for @clients_updated_success.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente atualizado com sucesso'**
+  String get clients_updated_success;
+
+  /// No description provided for @clients_deleted_success.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente excluído com sucesso'**
+  String get clients_deleted_success;
+
+  /// No description provided for @clients_confirm_delete.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tem certeza que deseja excluir'**
+  String get clients_confirm_delete;
+
+  /// No description provided for @clients_search_placeholder.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Buscar por nome ou localização...'**
+  String get clients_search_placeholder;
+
+  /// No description provided for @clients_no_clients_found.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nenhum cliente encontrado'**
+  String get clients_no_clients_found;
+
+  /// No description provided for @clients_no_clients_registered.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nenhum cliente cadastrado'**
+  String get clients_no_clients_registered;
+
+  /// No description provided for @clients_add_first_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Adicionar Primeiro Cliente'**
+  String get clients_add_first_client;
+
+  /// No description provided for @clients_client_since.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente desde'**
+  String get clients_client_since;
+
+  /// No description provided for @so_add_title.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nova Ordem de Serviço'**
+  String get so_add_title;
+
+  /// No description provided for @so_add_client_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente *'**
+  String get so_add_client_label;
+
+  /// No description provided for @so_add_client_default.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente'**
+  String get so_add_client_default;
+
+  /// No description provided for @so_add_vehicle_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Veículo *'**
+  String get so_add_vehicle_label;
+
+  /// No description provided for @so_add_vehicle_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ex: BMW X5 2020'**
+  String get so_add_vehicle_hint;
+
+  /// No description provided for @so_add_plate_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Placa'**
+  String get so_add_plate_label;
+
+  /// No description provided for @so_add_plate_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'AA-00-BB'**
+  String get so_add_plate_hint;
+
+  /// No description provided for @so_add_chassis_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Chassi'**
+  String get so_add_chassis_label;
+
+  /// No description provided for @so_add_chassis_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'VIN'**
+  String get so_add_chassis_hint;
+
+  /// No description provided for @so_add_date_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Data'**
+  String get so_add_date_label;
+
+  /// No description provided for @so_add_service_type_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tipo de Serviço *'**
+  String get so_add_service_type_label;
+
+  /// No description provided for @so_add_parts_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Peças Trabalhadas *'**
+  String get so_add_parts_label;
+
+  /// No description provided for @so_add_parts_placeholder.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Selecionar peças...'**
+  String get so_add_parts_placeholder;
+
+  /// No description provided for @so_add_parts_selected.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{count} peças selecionadas'**
+  String so_add_parts_selected(int count);
+
+  /// No description provided for @so_add_aw_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'AW (Granizo)'**
+  String get so_add_aw_label;
+
+  /// No description provided for @so_add_aw_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Número de AW'**
+  String get so_add_aw_hint;
+
+  /// No description provided for @so_add_aw_helper.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%'**
+  String get so_add_aw_helper;
+
+  /// No description provided for @so_add_technician_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Técnico Responsável *'**
+  String get so_add_technician_label;
+
+  /// No description provided for @so_add_technician_you.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **' (Você)'**
+  String get so_add_technician_you;
+
+  /// No description provided for @so_add_technician_required.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Selecione um técnico'**
+  String get so_add_technician_required;
+
+  /// No description provided for @so_add_value_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Valor do Serviço (€) *'**
+  String get so_add_value_label;
+
+  /// No description provided for @so_add_value_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'0.00'**
+  String get so_add_value_hint;
+
+  /// No description provided for @so_add_admin_value_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Valor Admin (€)'**
+  String get so_add_admin_value_label;
+
+  /// No description provided for @so_add_notes_label.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Observações'**
+  String get so_add_notes_label;
+
+  /// No description provided for @so_add_notes_hint.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Notas adicionais sobre esta ordem de serviço'**
+  String get so_add_notes_hint;
+
+  /// No description provided for @so_add_images_title.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Imagens ({current}/15) *'**
+  String so_add_images_title(int current);
+
+  /// No description provided for @so_add_photo_tooltip.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tirar foto'**
+  String get so_add_photo_tooltip;
+
+  /// No description provided for @so_add_gallery_tooltip.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Galeria'**
+  String get so_add_gallery_tooltip;
+
+  /// No description provided for @so_add_images_empty.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nenhuma imagem adicionada'**
+  String get so_add_images_empty;
+
+  /// No description provided for @so_add_button_create.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Criar Ordem de Serviço'**
+  String get so_add_button_create;
+
+  /// No description provided for @so_add_button_creating.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Criando...'**
+  String get so_add_button_creating;
+
+  /// No description provided for @so_add_error_load_data.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao carregar dados: {error}'**
+  String so_add_error_load_data(String error);
+
+  /// No description provided for @so_add_error_select_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, selecione um cliente'**
+  String get so_add_error_select_client;
+
+  /// No description provided for @so_add_error_required_fields.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Preencha os campos obrigatórios'**
+  String get so_add_error_required_fields;
+
+  /// No description provided for @so_add_error_plate_or_chassis.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Preencha placa ou chassi'**
+  String get so_add_error_plate_or_chassis;
+
+  /// No description provided for @so_add_error_select_parts.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Selecione as peças trabalhadas'**
+  String get so_add_error_select_parts;
+
+  /// No description provided for @so_add_error_add_image.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Adicione pelo menos uma imagem'**
+  String get so_add_error_add_image;
+
+  /// No description provided for @so_add_error_invalid_value.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira um valor de serviço válido (número maior ou igual a 0)'**
+  String get so_add_error_invalid_value;
+
+  /// No description provided for @so_add_error_invalid_admin_value.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por favor, insira um valor administrativo válido (número maior ou igual a 0)'**
+  String get so_add_error_invalid_admin_value;
+
+  /// No description provided for @so_add_error_images_max.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Máximo de 15 imagens'**
+  String get so_add_error_images_max;
+
+  /// No description provided for @so_add_error_select_images.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao selecionar imagens: {error}'**
+  String so_add_error_select_images(String error);
+
+  /// No description provided for @so_add_error_capture_photo.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao capturar foto: {error}'**
+  String so_add_error_capture_photo(String error);
+
+  /// No description provided for @so_add_error_create_failed.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Falha ao criar ordem de serviço'**
+  String get so_add_error_create_failed;
+
+  /// No description provided for @so_add_error_create_os.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao criar OS: {error}'**
+  String so_add_error_create_os(String error);
+
+  /// No description provided for @so_add_success_created.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ordem criada com sucesso'**
+  String get so_add_success_created;
+
+  /// No description provided for @so_details_title.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'OS #{number}'**
+  String so_details_title(String number);
+
+  /// No description provided for @so_details_edit_tooltip.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Editar'**
+  String get so_details_edit_tooltip;
+
+  /// No description provided for @so_details_delete_tooltip.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Excluir'**
+  String get so_details_delete_tooltip;
+
+  /// No description provided for @so_details_current_status.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Status Atual'**
+  String get so_details_current_status;
+
+  /// No description provided for @so_details_change_button.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Alterar'**
+  String get so_details_change_button;
+
+  /// No description provided for @so_details_change_dialog.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Alterar Status'**
+  String get so_details_change_dialog;
+
+  /// No description provided for @so_details_section_images.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Imagens ({count})'**
+  String so_details_section_images(int count);
+
+  /// No description provided for @so_details_section_vehicle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Informações do Veículo'**
+  String get so_details_section_vehicle;
+
+  /// No description provided for @so_details_section_service.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Informações do Serviço'**
+  String get so_details_section_service;
+
+  /// No description provided for @so_details_section_parts.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Peças Trabalhadas'**
+  String get so_details_section_parts;
+
+  /// No description provided for @so_details_section_people.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Pessoas'**
+  String get so_details_section_people;
+
+  /// No description provided for @so_details_section_notes.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Observações'**
+  String get so_details_section_notes;
+
+  /// No description provided for @so_details_vehicle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Veículo'**
+  String get so_details_vehicle;
+
+  /// No description provided for @so_details_plate.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Placa'**
+  String get so_details_plate;
+
+  /// No description provided for @so_details_chassis.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Chassis'**
+  String get so_details_chassis;
+
+  /// No description provided for @so_details_date.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Data'**
+  String get so_details_date;
+
+  /// No description provided for @so_details_created_at.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Criado em'**
+  String get so_details_created_at;
+
+  /// No description provided for @so_details_service_type.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tipo de Serviço'**
+  String get so_details_service_type;
+
+  /// No description provided for @so_details_base_value.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Valor Base'**
+  String get so_details_base_value;
+
+  /// No description provided for @so_details_admin_value.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Valor Admin'**
+  String get so_details_admin_value;
+
+  /// No description provided for @so_details_aw_count.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'AW Count'**
+  String get so_details_aw_count;
+
+  /// No description provided for @so_details_client.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente'**
+  String get so_details_client;
+
+  /// No description provided for @so_details_technician.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Técnico'**
+  String get so_details_technician;
+
+  /// No description provided for @so_details_delete_title.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Excluir Ordem de Serviço'**
+  String get so_details_delete_title;
+
+  /// No description provided for @so_details_delete_message.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.'**
+  String get so_details_delete_message;
+
+  /// No description provided for @so_details_deleted_success.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ordem de serviço excluída com sucesso'**
+  String get so_details_deleted_success;
+
+  /// No description provided for @so_details_error_delete.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao excluir: {error}'**
+  String so_details_error_delete(String error);
+
+  /// No description provided for @so_details_status_updated.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Status atualizado com sucesso'**
+  String get so_details_status_updated;
+
+  /// No description provided for @so_details_error_status.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao atualizar status: {error}'**
+  String so_details_error_status(String error);
+
+  /// No description provided for @so_details_error_load.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao carregar dados: {error}'**
+  String so_details_error_load(String error);
+
+  /// No description provided for @so_details_try_again.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tentar Novamente'**
+  String get so_details_try_again;
+
+  /// No description provided for @so_details_not_found.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ordem de serviço não encontrada'**
+  String get so_details_not_found;
+
+  /// No description provided for @so_details_edit_title.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Editar Ordem de Serviço'**
+  String get so_details_edit_title;
+
+  /// No description provided for @so_details_add_images.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Adicionar Imagens'**
+  String get so_details_add_images;
+
+  /// No description provided for @so_details_save_changes.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Salvar Alterações'**
+  String get so_details_save_changes;
+
+  /// No description provided for @so_details_updated_success.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ordem de serviço atualizada com sucesso'**
+  String get so_details_updated_success;
+
+  /// No description provided for @so_details_error_update.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao atualizar: {error}'**
+  String so_details_error_update(String error);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

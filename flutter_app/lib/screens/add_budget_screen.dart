@@ -85,8 +85,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     } catch (e) {
       setState(() => _isLoadingData = false);
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar clientes: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l10n.budgetAddLoadClientsError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -135,8 +136,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao selecionar imagem: ${e.toString()}'), backgroundColor: Colors.red),
+        SnackBar(content: Text('${l10n.budgetAddSelectImageError}: ${e.toString()}'), backgroundColor: Colors.red),
       );
     }
   }
@@ -153,8 +155,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao capturar foto: ${e.toString()}'), backgroundColor: Colors.red),
+        SnackBar(content: Text('${l10n.budgetAddTakePhotoError}: ${e.toString()}'), backgroundColor: Colors.red),
       );
     }
   }
@@ -185,8 +188,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao selecionar imagens: ${e.toString()}'), backgroundColor: Colors.red),
+        SnackBar(content: Text('${l10n.budgetAddSelectImagesError}: ${e.toString()}'), backgroundColor: Colors.red),
       );
     }
   }
@@ -504,7 +508,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                     items: _clients.map((client) {
                       return DropdownMenuItem<int>(
                         value: client['id'],
-                        child: Text(client['name'] ?? 'Cliente', style: const TextStyle(fontSize: 14)),
+                        child: Text(client['name'] ?? AppLocalizations.of(context)!.budgetAddClientFallback, style: const TextStyle(fontSize: 14)),
                       );
                     }).toList(),
                     onChanged: (value) => setState(() => _selectedClientId = value),

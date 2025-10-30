@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../models/service_order.dart';
 import '../models/user.dart';
+import '../utils/app_localizations.dart';
 import '../utils/service_order_utils.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/image_gallery_viewer.dart';
@@ -77,7 +78,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Erro ao carregar dados: $e';
+        _errorMessage = AppLocalizations.of(context)!.soDetailsErrorLoad(e.toString());
       });
     }
   }
@@ -86,12 +87,12 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Excluir Ordem de Serviço'),
-        content: const Text('Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.'),
+        title: Text(AppLocalizations.of(context)!.soDetailsDeleteTitle),
+        content: Text(AppLocalizations.of(context)!.soDetailsDeleteMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -99,7 +100,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Excluir'),
+            child: Text(AppLocalizations.of(context)!.delete),
           ),
         ],
       ),
@@ -111,16 +112,16 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       final response = await ApiService.delete('/api/service-orders/${widget.serviceOrderId}');
       
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Falha ao excluir ordem de serviço');
+        throw Exception('Delete failed: ${response.statusCode}');
       }
       
       if (mounted) {
-        ToastUtils.showSuccess('Ordem de serviço excluída com sucesso');
+        ToastUtils.showSuccess(AppLocalizations.of(context)!.soDetailsDeletedSuccess);
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError('Erro ao excluir: $e');
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorDelete(e.toString()));
       }
     }
   }
@@ -132,17 +133,17 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       });
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar status');
+        throw Exception('Status update failed: ${response.statusCode}');
       }
       
       if (mounted) {
         setState(() => _hasChanges = true);
-        ToastUtils.showSuccess('Status atualizado com sucesso');
+        ToastUtils.showSuccess(AppLocalizations.of(context)!.soDetailsStatusUpdated);
         _loadData();
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError('Erro ao atualizar status: $e');
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorStatus(e.toString()));
       }
     }
   }
@@ -154,22 +155,22 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Alterar Status'),
+        title: Text(AppLocalizations.of(context)!.soDetailsChangeDialog),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildStatusOption('in_progress', 'Em Andamento', userRole),
-            _buildStatusOption('completed', 'Concluído', userRole),
-            _buildStatusOption('pending_approval', 'Aguardando Aprovação', userRole),
-            _buildStatusOption('approved', 'Aprovado', userRole),
-            _buildStatusOption('invoiced', 'Faturado', userRole),
-            _buildStatusOption('paid', 'Pago', userRole),
+            _buildStatusOption('in_progress', ServiceOrderUtils.getStatusName(context, 'in_progress'), userRole),
+            _buildStatusOption('completed', ServiceOrderUtils.getStatusName(context, 'completed'), userRole),
+            _buildStatusOption('pending_approval', ServiceOrderUtils.getStatusName(context, 'pending_approval'), userRole),
+            _buildStatusOption('approved', ServiceOrderUtils.getStatusName(context, 'approved'), userRole),
+            _buildStatusOption('invoiced', ServiceOrderUtils.getStatusName(context, 'invoiced'), userRole),
+            _buildStatusOption('paid', ServiceOrderUtils.getStatusName(context, 'paid'), userRole),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
         ],
       ),
@@ -259,19 +260,19 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('OS #${widget.serviceOrderId.toString().padLeft(3, '0')}'),
+          title: Text(AppLocalizations.of(context)!.soDetailsTitle(widget.serviceOrderId.toString().padLeft(3, '0'))),
           actions: [
             if (_serviceOrder != null && userRole != 'manager')
               IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: _showEditDialog,
-                tooltip: 'Editar',
+                tooltip: AppLocalizations.of(context)!.soDetailsEditTooltip,
               ),
             if (_serviceOrder != null && isAdmin)
               IconButton(
                 icon: const Icon(Icons.delete, color: Colors.red),
                 onPressed: _deleteServiceOrder,
-                tooltip: 'Excluir',
+                tooltip: AppLocalizations.of(context)!.soDetailsDeleteTooltip,
               ),
           ],
         ),
@@ -293,13 +294,13 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                         ElevatedButton.icon(
                           onPressed: _loadData,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Tentar Novamente'),
+                          label: Text(AppLocalizations.of(context)!.soDetailsTryAgain),
                         ),
                       ],
                     ),
                   )
                 : _serviceOrder == null
-                    ? const Center(child: Text('Ordem de serviço não encontrada'))
+                    ? Center(child: Text(AppLocalizations.of(context)!.soDetailsNotFound))
                     : RefreshIndicator(
                         onRefresh: _loadData,
                         child: SingleChildScrollView(
@@ -349,7 +350,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
 
   Widget _buildStatusCard(String? userRole) {
     final statusColor = ServiceOrderUtils.getStatusColor(_serviceOrder!.status);
-    final statusName = ServiceOrderUtils.getStatusName(_serviceOrder!.status);
+    final statusName = ServiceOrderUtils.getStatusName(context, _serviceOrder!.status);
 
     return Card(
       color: statusColor.withOpacity(0.1),
@@ -361,9 +362,9 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Status Atual',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  Text(
+                    AppLocalizations.of(context)!.soDetailsCurrentStatus,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -381,7 +382,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               ElevatedButton.icon(
                 onPressed: _showStatusDialog,
                 icon: const Icon(Icons.swap_horiz, size: 24),
-                label: const Text('Alterar'),
+                label: Text(AppLocalizations.of(context)!.soDetailsChangeButton),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: statusColor,
                   foregroundColor: Colors.white,
@@ -406,7 +407,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 const Icon(Icons.photo_library, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'Imagens (${_imageUrls.length})',
+                  AppLocalizations.of(context)!.soDetailsSectionImages(_imageUrls.length),
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -467,20 +468,20 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               children: [
                 const Icon(Icons.directions_car, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Informações do Veículo',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context)!.soDetailsSectionVehicle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             AppSpacing.vGapMd,
-            _buildInfoRow('Veículo', _serviceOrder!.vehicle),
+            _buildInfoRow(AppLocalizations.of(context)!.soDetailsVehicle, _serviceOrder!.vehicle),
             if (_serviceOrder!.plate != null)
-              _buildInfoRow('Placa', _serviceOrder!.plate!),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsPlate, _serviceOrder!.plate!),
             if (_serviceOrder!.chassis != null)
-              _buildInfoRow('Chassis', _serviceOrder!.chassis!),
-            _buildInfoRow('Data', DateFormat('dd/MM/yyyy').format(_serviceOrder!.date)),
-            _buildInfoRow('Criado em', DateFormat('dd/MM/yyyy HH:mm').format(_serviceOrder!.createdAt)),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsChassis, _serviceOrder!.chassis!),
+            _buildInfoRow(AppLocalizations.of(context)!.soDetailsDate, DateFormat('dd/MM/yyyy').format(_serviceOrder!.date)),
+            _buildInfoRow(AppLocalizations.of(context)!.soDetailsCreatedAt, DateFormat('dd/MM/yyyy HH:mm').format(_serviceOrder!.createdAt)),
           ],
         ),
       ),
@@ -500,20 +501,20 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               children: [
                 const Icon(Icons.build, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Informações do Serviço',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context)!.soDetailsSectionService,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             AppSpacing.vGapMd,
-            _buildInfoRow('Tipo de Serviço', serviceTypeName),
+            _buildInfoRow(AppLocalizations.of(context)!.soDetailsServiceType, serviceTypeName),
             if (_serviceOrder!.serviceValue != null)
-              _buildInfoRow('Valor Base', '€ ${_serviceOrder!.serviceValue!.toStringAsFixed(2)}'),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsBaseValue, '€ ${_serviceOrder!.serviceValue!.toStringAsFixed(2)}'),
             if (isAdmin)
-              _buildInfoRow('Valor Admin', '€ ${_serviceOrder!.adminValue.toStringAsFixed(2)}'),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsAdminValue, '€ ${_serviceOrder!.adminValue.toStringAsFixed(2)}'),
             if (_serviceOrder!.awCount != null)
-              _buildInfoRow('AW Count', _serviceOrder!.awCount!.toString()),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsAwCount, _serviceOrder!.awCount!.toString()),
           ],
         ),
       ),
@@ -531,17 +532,17 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               children: [
                 const Icon(Icons.people, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Pessoas',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context)!.soDetailsSectionPeople,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             AppSpacing.vGapMd,
             if (_serviceOrder!.clientName != null)
-              _buildInfoRow('Cliente', _serviceOrder!.clientName!),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsClient, _serviceOrder!.clientName!),
             if (_serviceOrder!.technicianName != null)
-              _buildInfoRow('Técnico', _serviceOrder!.technicianName!),
+              _buildInfoRow(AppLocalizations.of(context)!.soDetailsTechnician, _serviceOrder!.technicianName!),
           ],
         ),
       ),
@@ -582,24 +583,6 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       print('Error parsing worked parts: $e');
     }
 
-    // Map values to Portuguese labels
-    final Map<String, String> partsLabels = {
-      'leftMudguard': 'Para-lama Esquerdo',
-      'hood': 'Capô',
-      'rightMudguard': 'Para-lama Direito',
-      'leftColumn': 'Coluna Esquerda',
-      'roof': 'Teto',
-      'rightColumn': 'Coluna Direita',
-      'leftFrontDoor': 'Porta Dianteira Esquerda',
-      'rightFrontDoor': 'Porta Dianteira Direita',
-      'leftRearDoor': 'Porta Traseira Esquerda',
-      'upperTrunk': 'Tampa Superior Mala',
-      'rightRearDoor': 'Porta Traseira Direita',
-      'leftSide': 'Lateral Esquerda',
-      'lowerTrunk': 'Tampa Inferior Mala',
-      'rightSide': 'Lateral Direita',
-    };
-
     return Card(
       child: Padding(
         padding: AppSpacing.paddingMd,
@@ -610,9 +593,9 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               children: [
                 const Icon(Icons.build_circle, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Peças Trabalhadas',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context)!.soDetailsSectionParts,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -621,7 +604,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               spacing: 8,
               runSpacing: 8,
               children: parts.map((part) {
-                final label = partsLabels[part] ?? part;
+                final label = ServiceOrderUtils.getVehiclePartLabel(context, part);
                 return Chip(
                   label: Text(label, style: const TextStyle(fontSize: 12)),
                   backgroundColor: Colors.blue.shade50,
@@ -646,9 +629,9 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
               children: [
                 const Icon(Icons.notes, size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Observações',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppLocalizations.of(context)!.soDetailsSectionNotes,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -930,16 +913,16 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
       final response = await ApiService.put('/api/service-orders/${widget.serviceOrder.id}', updateData);
       
       if (response.statusCode != 200) {
-        throw Exception('Falha ao atualizar ordem de serviço');
+        throw Exception('Update failed: ${response.statusCode}');
       }
 
       if (mounted) {
-        ToastUtils.showSuccess('Ordem de serviço atualizada com sucesso');
+        ToastUtils.showSuccess(AppLocalizations.of(context)!.soDetailsUpdatedSuccess);
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError('Erro ao salvar: $e');
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorUpdate(e.toString()));
       }
     } finally {
       if (mounted) {
@@ -955,7 +938,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
         constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Editar Ordem de Serviço'),
+            title: Text(AppLocalizations.of(context)!.soDetailsEditTitle),
             automaticallyImplyLeading: false,
             actions: [
               IconButton(
@@ -1045,10 +1028,10 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           labelText: 'Tipo de Serviço *',
                           border: OutlineInputBorder(),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'amassado', child: Text('Amassado')),
-                          DropdownMenuItem(value: 'granizo', child: Text('Granizo')),
-                          DropdownMenuItem(value: 'outros', child: Text('Outros')),
+                        items: [
+                          DropdownMenuItem(value: 'amassado', child: Text(ServiceOrderUtils.getServiceTypeName(context, 'amassado'))),
+                          DropdownMenuItem(value: 'granizo', child: Text(ServiceOrderUtils.getServiceTypeName(context, 'granizo'))),
+                          DropdownMenuItem(value: 'outros', child: Text(ServiceOrderUtils.getServiceTypeName(context, 'outros'))),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedServiceType = value);
@@ -1167,10 +1150,10 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                           labelText: 'Status *',
                           border: OutlineInputBorder(),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'pending', child: Text('Pendente')),
-                          DropdownMenuItem(value: 'in_progress', child: Text('Em Progresso')),
-                          DropdownMenuItem(value: 'completed', child: Text('Concluído')),
+                        items: [
+                          DropdownMenuItem(value: 'pending', child: Text(ServiceOrderUtils.getStatusName(context, 'pending'))),
+                          DropdownMenuItem(value: 'in_progress', child: Text(ServiceOrderUtils.getStatusName(context, 'in_progress'))),
+                          DropdownMenuItem(value: 'completed', child: Text(ServiceOrderUtils.getStatusName(context, 'completed'))),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedStatus = value);
@@ -1279,7 +1262,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                             OutlinedButton.icon(
                               onPressed: _pickImages,
                               icon: const Icon(Icons.add_photo_alternate),
-                              label: const Text('Adicionar Imagens'),
+                              label: Text(AppLocalizations.of(context)!.soDetailsAddImages),
                             ),
                         ],
                       ),
@@ -1322,7 +1305,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: const Text('Cancelar'),
+                    child: Text(AppLocalizations.of(context)!.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1337,7 +1320,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.save),
-                    label: const Text('Salvar Alterações'),
+                    label: Text(AppLocalizations.of(context)!.soDetailsSaveChanges),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),

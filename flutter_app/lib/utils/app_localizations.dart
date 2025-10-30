@@ -3072,6 +3072,64 @@ class AppLocalizations {
   String get soNotFound => translate('so_not_found');
   String get soMaxImagesEdit => translate('so_max_images_edit');
   
+  // Service Orders - Details Screen (New Keys)
+  String get soDetailsEditTooltip => translate('so_details_edit_tooltip');
+  String get soDetailsDeleteTooltip => translate('so_details_delete_tooltip');
+  String get soDetailsCurrentStatus => translate('so_details_current_status');
+  String get soDetailsChangeButton => translate('so_details_change_button');
+  String get soDetailsChangeDialog => translate('so_details_change_dialog');
+  String get soDetailsSectionVehicle => translate('so_details_section_vehicle');
+  String get soDetailsSectionService => translate('so_details_section_service');
+  String get soDetailsSectionParts => translate('so_details_section_parts');
+  String get soDetailsSectionPeople => translate('so_details_section_people');
+  String get soDetailsSectionNotes => translate('so_details_section_notes');
+  String get soDetailsVehicle => translate('so_details_vehicle');
+  String get soDetailsPlate => translate('so_details_plate');
+  String get soDetailsChassis => translate('so_details_chassis');
+  String get soDetailsDate => translate('so_details_date');
+  String get soDetailsCreatedAt => translate('so_details_created_at');
+  String get soDetailsServiceType => translate('so_details_service_type');
+  String get soDetailsBaseValue => translate('so_details_base_value');
+  String get soDetailsAdminValue => translate('so_details_admin_value');
+  String get soDetailsAwCount => translate('so_details_aw_count');
+  String get soDetailsClient => translate('so_details_client');
+  String get soDetailsTechnician => translate('so_details_technician');
+  String get soDetailsDeleteTitle => translate('so_details_delete_title');
+  String get soDetailsDeleteMessage => translate('so_details_delete_message');
+  String get soDetailsDeletedSuccess => translate('so_details_deleted_success');
+  String get soDetailsStatusUpdated => translate('so_details_status_updated');
+  String get soDetailsTryAgain => translate('so_details_try_again');
+  String get soDetailsNotFound => translate('so_details_not_found');
+  String get soDetailsEditTitle => translate('so_details_edit_title');
+  String get soDetailsAddImages => translate('so_details_add_images');
+  String get soDetailsSaveChanges => translate('so_details_save_changes');
+  String get soDetailsUpdatedSuccess => translate('so_details_updated_success');
+  
+  // Service Orders - Details Screen Parameterized Methods
+  String soDetailsTitle(String number) {
+    return translate('so_details_title').replaceAll('{number}', number);
+  }
+  
+  String soDetailsSectionImages(int count) {
+    return translate('so_details_section_images').replaceAll('{count}', count.toString());
+  }
+  
+  String soDetailsErrorDelete(String error) {
+    return translate('so_details_error_delete').replaceAll('{error}', error);
+  }
+  
+  String soDetailsErrorStatus(String error) {
+    return translate('so_details_error_status').replaceAll('{error}', error);
+  }
+  
+  String soDetailsErrorLoad(String error) {
+    return translate('so_details_error_load').replaceAll('{error}', error);
+  }
+  
+  String soDetailsErrorUpdate(String error) {
+    return translate('so_details_error_update').replaceAll('{error}', error);
+  }
+  
   // Service Orders - Parameterized methods
   String soImagesCount(int count) {
     return translate('so_images_count').replaceAll('{count}', count.toString());

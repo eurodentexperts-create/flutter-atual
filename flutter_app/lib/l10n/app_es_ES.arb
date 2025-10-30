@@ -410,5 +410,85 @@
       }
     }
   },
-  "so_add_success_created": "Orden creada con éxito"
+  "so_add_success_created": "Orden creada con éxito",
+  
+  "so_details_title": "OS #{number}",
+  "@so_details_title": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_edit_tooltip": "Editar",
+  "so_details_delete_tooltip": "Eliminar",
+  "so_details_current_status": "Estado Actual",
+  "so_details_change_button": "Cambiar",
+  "so_details_change_dialog": "Cambiar Estado",
+  "so_details_section_images": "Imágenes ({count})",
+  "@so_details_section_images": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "so_details_section_vehicle": "Información del Vehículo",
+  "so_details_section_service": "Información del Servicio",
+  "so_details_section_parts": "Piezas Trabajadas",
+  "so_details_section_people": "Personas",
+  "so_details_section_notes": "Observaciones",
+  "so_details_vehicle": "Vehículo",
+  "so_details_plate": "Placa",
+  "so_details_chassis": "Chasis",
+  "so_details_date": "Fecha",
+  "so_details_created_at": "Creado el",
+  "so_details_service_type": "Tipo de Servicio",
+  "so_details_base_value": "Valor Base",
+  "so_details_admin_value": "Valor Admin",
+  "so_details_aw_count": "Conteo AW",
+  "so_details_client": "Cliente",
+  "so_details_technician": "Técnico",
+  "so_details_delete_title": "Eliminar Orden de Servicio",
+  "so_details_delete_message": "¿Está seguro de que desea eliminar esta orden de servicio? Esta acción no se puede deshacer.",
+  "so_details_deleted_success": "Orden de servicio eliminada con éxito",
+  "so_details_error_delete": "Error al eliminar: {error}",
+  "@so_details_error_delete": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_status_updated": "Estado actualizado con éxito",
+  "so_details_error_status": "Error al actualizar estado: {error}",
+  "@so_details_error_status": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_error_load": "Error al cargar datos: {error}",
+  "@so_details_error_load": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_try_again": "Intentar Nuevamente",
+  "so_details_not_found": "Orden de servicio no encontrada",
+  "so_details_edit_title": "Editar Orden de Servicio",
+  "so_details_add_images": "Agregar Imágenes",
+  "so_details_save_changes": "Guardar Cambios",
+  "so_details_updated_success": "Orden de servicio actualizada con éxito",
+  "so_details_error_update": "Error al actualizar: {error}",
+  "@so_details_error_update": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

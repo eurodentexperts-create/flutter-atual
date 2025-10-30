@@ -407,5 +407,85 @@
       }
     }
   },
-  "so_add_success_created": "Auftrag erfolgreich erstellt"
+  "so_add_success_created": "Auftrag erfolgreich erstellt",
+  
+  "so_details_title": "SA #{number}",
+  "@so_details_title": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_edit_tooltip": "Bearbeiten",
+  "so_details_delete_tooltip": "Löschen",
+  "so_details_current_status": "Aktueller Status",
+  "so_details_change_button": "Ändern",
+  "so_details_change_dialog": "Status ändern",
+  "so_details_section_images": "Bilder ({count})",
+  "@so_details_section_images": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "so_details_section_vehicle": "Fahrzeuginformationen",
+  "so_details_section_service": "Serviceinformationen",
+  "so_details_section_parts": "Bearbeitete Teile",
+  "so_details_section_people": "Personen",
+  "so_details_section_notes": "Bemerkungen",
+  "so_details_vehicle": "Fahrzeug",
+  "so_details_plate": "Kennzeichen",
+  "so_details_chassis": "Fahrgestellnummer",
+  "so_details_date": "Datum",
+  "so_details_created_at": "Erstellt am",
+  "so_details_service_type": "Servicetyp",
+  "so_details_base_value": "Basiswert",
+  "so_details_admin_value": "Admin-Wert",
+  "so_details_aw_count": "AW-Anzahl",
+  "so_details_client": "Kunde",
+  "so_details_technician": "Techniker",
+  "so_details_delete_title": "Serviceauftrag löschen",
+  "so_details_delete_message": "Sind Sie sicher, dass Sie diesen Serviceauftrag löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "so_details_deleted_success": "Serviceauftrag erfolgreich gelöscht",
+  "so_details_error_delete": "Fehler beim Löschen: {error}",
+  "@so_details_error_delete": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_status_updated": "Status erfolgreich aktualisiert",
+  "so_details_error_status": "Fehler beim Aktualisieren des Status: {error}",
+  "@so_details_error_status": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_error_load": "Fehler beim Laden der Daten: {error}",
+  "@so_details_error_load": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_details_try_again": "Erneut versuchen",
+  "so_details_not_found": "Serviceauftrag nicht gefunden",
+  "so_details_edit_title": "Serviceauftrag bearbeiten",
+  "so_details_add_images": "Bilder hinzufügen",
+  "so_details_save_changes": "Änderungen speichern",
+  "so_details_updated_success": "Serviceauftrag erfolgreich aktualisiert",
+  "so_details_error_update": "Fehler beim Aktualisieren: {error}",
+  "@so_details_error_update": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

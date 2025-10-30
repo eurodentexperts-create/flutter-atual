@@ -703,6 +703,25 @@ class AppLocalizations {
       'settings_language_pt': 'Português',
       'settings_language_de': 'Deutsch (Alemão)',
       'settings_language_es': 'Español (Espanhol)',
+      
+      // Home - Navigation (Bottom Bar)
+      'nav_home': 'Início',
+      'nav_production': 'Produção',
+      'nav_financial': 'Financeiro',
+      'nav_reports': 'Relatórios',
+      'nav_settings': 'Configurações',
+      
+      // Home - Production Sub-Tabs
+      'nav_production_clients': 'Clientes',
+      'nav_production_services': 'Serviços',
+      'nav_production_budgets': 'Orçamentos',
+      'nav_production_scheduling': 'Agenda',
+      
+      // Home - Logout Dialog
+      'logout_dialog_title': 'Sair',
+      'logout_dialog_message': 'Tem certeza que deseja sair?',
+      'logout_dialog_cancel': 'Cancelar',
+      'logout_dialog_confirm': 'Sair',
     },
     'de_DE': {
       // Navigation
@@ -1393,6 +1412,25 @@ class AppLocalizations {
       'settings_language_pt': 'Português (Portugiesisch)',
       'settings_language_de': 'Deutsch',
       'settings_language_es': 'Español (Spanisch)',
+      
+      // Home - Navigation (Bottom Bar)
+      'nav_home': 'Startseite',
+      'nav_production': 'Produktion',
+      'nav_financial': 'Finanzen',
+      'nav_reports': 'Berichte',
+      'nav_settings': 'Einstellungen',
+      
+      // Home - Production Sub-Tabs
+      'nav_production_clients': 'Kunden',
+      'nav_production_services': 'Aufträge',
+      'nav_production_budgets': 'Angebote',
+      'nav_production_scheduling': 'Terminplan',
+      
+      // Home - Logout Dialog
+      'logout_dialog_title': 'Abmelden',
+      'logout_dialog_message': 'Sind Sie sicher, dass Sie sich abmelden möchten?',
+      'logout_dialog_cancel': 'Abbrechen',
+      'logout_dialog_confirm': 'Abmelden',
     },
     'es_ES': {
       // Navigation
@@ -2083,6 +2121,25 @@ class AppLocalizations {
       'settings_language_pt': 'Português (Portugués)',
       'settings_language_de': 'Deutsch (Alemán)',
       'settings_language_es': 'Español',
+      
+      // Home - Navigation (Bottom Bar)
+      'nav_home': 'Inicio',
+      'nav_production': 'Producción',
+      'nav_financial': 'Financiero',
+      'nav_reports': 'Informes',
+      'nav_settings': 'Configuración',
+      
+      // Home - Production Sub-Tabs
+      'nav_production_clients': 'Clientes',
+      'nav_production_services': 'Servicios',
+      'nav_production_budgets': 'Presupuestos',
+      'nav_production_scheduling': 'Agenda',
+      
+      // Home - Logout Dialog
+      'logout_dialog_title': 'Cerrar sesión',
+      'logout_dialog_message': '¿Está seguro de que desea cerrar sesión?',
+      'logout_dialog_cancel': 'Cancelar',
+      'logout_dialog_confirm': 'Cerrar sesión',
     },
   };
 
@@ -2210,6 +2267,25 @@ class AppLocalizations {
   String get settingsLanguagePt => translate('settings_language_pt');
   String get settingsLanguageDe => translate('settings_language_de');
   String get settingsLanguageEs => translate('settings_language_es');
+  
+  // Home - Navigation (Bottom Bar)
+  String get navHome => translate('nav_home');
+  String get navProduction => translate('nav_production');
+  String get navFinancial => translate('nav_financial');
+  String get navReports => translate('nav_reports');
+  String get navSettings => translate('nav_settings');
+  
+  // Home - Production Sub-Tabs
+  String get navProductionClients => translate('nav_production_clients');
+  String get navProductionServices => translate('nav_production_services');
+  String get navProductionBudgets => translate('nav_production_budgets');
+  String get navProductionScheduling => translate('nav_production_scheduling');
+  
+  // Home - Logout Dialog
+  String get logoutDialogTitle => translate('logout_dialog_title');
+  String get logoutDialogMessage => translate('logout_dialog_message');
+  String get logoutDialogCancel => translate('logout_dialog_cancel');
+  String get logoutDialogConfirm => translate('logout_dialog_confirm');
 }
 
 class _AppLocalizationsDelegate

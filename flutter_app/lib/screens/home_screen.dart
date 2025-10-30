@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../utils/app_localizations.dart';
 import 'dashboard_screen.dart';
 import 'clients_screen.dart';
 import 'service_orders_screen.dart';
@@ -36,15 +37,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleLogout() async {
+    final l = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sair'),
-        content: const Text('Tem certeza que deseja sair?'),
+        title: Text(l.logoutDialogTitle),
+        content: Text(l.logoutDialogMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l.logoutDialogCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -52,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Sair'),
+            child: Text(l.logoutDialogConfirm),
           ),
         ],
       ),
@@ -68,10 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    final l = AppLocalizations.of(context)!;
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Euro Dent Experts'),
+        title: Text(l.appName),
         actions: [
           IconButton(
             icon: CircleAvatar(
@@ -87,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             onPressed: () => _handleLogout(),
-            tooltip: 'Sair',
+            tooltip: l.logoutDialogTitle,
             iconSize: 36,
             padding: const EdgeInsets.all(6),
           ),
@@ -103,26 +106,26 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Colors.grey,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home),
+            label: l.navHome,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.build),
-            label: 'Produção',
+            icon: const Icon(Icons.build),
+            label: l.navProduction,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.attach_money),
-            label: 'Financeiro',
+            icon: const Icon(Icons.attach_money),
+            label: l.navFinancial,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart),
-            label: 'Relatórios',
+            icon: const Icon(Icons.bar_chart),
+            label: l.navReports,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: const Icon(Icons.settings),
+            label: l.navSettings,
           ),
         ],
       ),
@@ -156,6 +159,8 @@ class _ProducaoModuleState extends State<ProducaoModule> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    
     return Column(
       children: [
         Material(
@@ -165,11 +170,11 @@ class _ProducaoModuleState extends State<ProducaoModule> with SingleTickerProvid
             controller: _tabController,
             isScrollable: true,
             labelColor: Theme.of(context).colorScheme.primary,
-            tabs: const [
-              Tab(icon: Icon(Icons.people), text: 'Clientes'),
-              Tab(icon: Icon(Icons.build), text: 'Serviços'),
-              Tab(icon: Icon(Icons.description), text: 'Orçamentos'),
-              Tab(icon: Icon(Icons.calendar_month), text: 'Agenda'),
+            tabs: [
+              Tab(icon: const Icon(Icons.people), text: l.navProductionClients),
+              Tab(icon: const Icon(Icons.build), text: l.navProductionServices),
+              Tab(icon: const Icon(Icons.description), text: l.navProductionBudgets),
+              Tab(icon: const Icon(Icons.calendar_month), text: l.navProductionScheduling),
             ],
           ),
         ),

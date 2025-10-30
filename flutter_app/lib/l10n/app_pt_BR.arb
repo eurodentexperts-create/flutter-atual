@@ -283,5 +283,21 @@
   "settingsLanguageAuto": "Automático (Sistema)",
   "settingsLanguagePt": "Português",
   "settingsLanguageDe": "Deutsch (Alemão)",
-  "settingsLanguageEs": "Español (Espanhol)"
+  "settingsLanguageEs": "Español (Espanhol)",
+  
+  "navHome": "Início",
+  "navProduction": "Produção",
+  "navFinancial": "Financeiro",
+  "navReports": "Relatórios",
+  "navSettings": "Configurações",
+  
+  "navProductionClients": "Clientes",
+  "navProductionServices": "Serviços",
+  "navProductionBudgets": "Orçamentos",
+  "navProductionScheduling": "Agenda",
+  
+  "logoutDialogTitle": "Sair",
+  "logoutDialogMessage": "Tem certeza que deseja sair?",
+  "logoutDialogCancel": "Cancelar",
+  "logoutDialogConfirm": "Sair"
 }

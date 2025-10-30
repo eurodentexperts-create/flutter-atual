@@ -280,5 +280,21 @@
   "settingsLanguageAuto": "Automatisch (System)",
   "settingsLanguagePt": "Português (Portugiesisch)",
   "settingsLanguageDe": "Deutsch",
-  "settingsLanguageEs": "Español (Spanisch)"
+  "settingsLanguageEs": "Español (Spanisch)",
+  
+  "navHome": "Startseite",
+  "navProduction": "Produktion",
+  "navFinancial": "Finanzen",
+  "navReports": "Berichte",
+  "navSettings": "Einstellungen",
+  
+  "navProductionClients": "Kunden",
+  "navProductionServices": "Aufträge",
+  "navProductionBudgets": "Angebote",
+  "navProductionScheduling": "Terminplan",
+  
+  "logoutDialogTitle": "Abmelden",
+  "logoutDialogMessage": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+  "logoutDialogCancel": "Abbrechen",
+  "logoutDialogConfirm": "Abmelden"
 }

@@ -215,5 +215,41 @@
   
   "periodMorning": "Morgen",
   "periodAfternoon": "Nachmittag",
-  "periodFullDay": "Ganztägig"
+  "periodFullDay": "Ganztägig",
+  
+  "dashboardAdminTotalOrders": "Aufträge Gesamt",
+  "dashboardAdminTotalClients": "Kunden Gesamt",
+  "dashboardAdminAvgServiceTime": "Durchschn. Zeit",
+  "dashboardAdminTopTechnician": "Bester Techniker",
+  "dashboardAdminTopService": "Hauptservice",
+  
+  "dashboardTechnicianMyStats": "Meine Statistiken",
+  "dashboardTechnicianOrdersCompleted": "Abgeschlossene Aufträge",
+  "dashboardTechnicianTotalEarned": "Gesamt Verdient",
+  "dashboardTechnicianPendingPayment": "Ausstehende Zahlung",
+  
+  "dashboardRoleAdmin": "Administrator",
+  "dashboardRoleTechnician": "Techniker",
+  "dashboardRoleManager": "Manager",
+  
+  "dashboardManagerOverview": "Übersicht",
+  "dashboardManagerTotalTechnicians": "Techniker Gesamt",
+  
+  "periodToday": "Heute",
+  "periodThisWeek": "Diese Woche",
+  "periodThisMonth": "Dieser Monat",
+  "periodThisYear": "Dieses Jahr",
+  
+  "noData": "Keine Daten verfügbar",
+  "noRevenueData": "Keine Umsatzdaten",
+  
+  "serviceTypeAmassado": "Delle",
+  "serviceTypeGranizo": "Hagel",
+  "serviceTypeOutros": "Andere",
+  
+  "statusInProgress": "In Bearbeitung",
+  "statusCompleted": "Abgeschlossen",
+  "statusApproved": "Genehmigt",
+  "statusInvoiced": "Berechnet",
+  "statusPaid": "Bezahlt"
 }

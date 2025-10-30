@@ -673,6 +673,426 @@ abstract class AppLocalizations {
   /// In pt_BR, this message translates to:
   /// **'Gerente'**
   String get roleManager;
+
+  /// No description provided for @showValues.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Mostrar valores'**
+  String get showValues;
+
+  /// No description provided for @hideValues.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ocultar valores'**
+  String get hideValues;
+
+  /// No description provided for @refresh.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Atualizar'**
+  String get refresh;
+
+  /// No description provided for @noData.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nenhum dado disponível'**
+  String get noData;
+
+  /// No description provided for @noRevenueData.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sem dados de receita'**
+  String get noRevenueData;
+
+  /// No description provided for @roleNotRecognized.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Role não reconhecido'**
+  String get roleNotRecognized;
+
+  /// No description provided for @serverTemporarilyUnavailable.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Servidor temporariamente indisponível'**
+  String get serverTemporarilyUnavailable;
+
+  /// Error message when dashboard fails to load
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Erro ao carregar dados: {error}'**
+  String dashboardLoadError(String error);
+
+  /// No description provided for @hiddenValue.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'•••••'**
+  String get hiddenValue;
+
+  /// No description provided for @dashboardTotalOrders.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Total de Ordens'**
+  String get dashboardTotalOrders;
+
+  /// No description provided for @dashboardCompletedOrders.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Concluídas'**
+  String get dashboardCompletedOrders;
+
+  /// Completion rate percentage
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{percentage}% de conclusão'**
+  String dashboardCompletionRate(int percentage);
+
+  /// No description provided for @dashboardAdminTotalRevenue.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Receita Total'**
+  String get dashboardAdminTotalRevenue;
+
+  /// No description provided for @dashboardAdminAvgTicket.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ticket Médio'**
+  String get dashboardAdminAvgTicket;
+
+  /// No description provided for @dashboardAdminRevenueChart.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Evolução da Receita'**
+  String get dashboardAdminRevenueChart;
+
+  /// No description provided for @dashboardAdminRevenueChartSubtitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Análise temporal'**
+  String get dashboardAdminRevenueChartSubtitle;
+
+  /// No description provided for @dashboardAdminRevenuePeriod7d.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'7d'**
+  String get dashboardAdminRevenuePeriod7d;
+
+  /// No description provided for @dashboardAdminRevenuePeriod15d.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'15d'**
+  String get dashboardAdminRevenuePeriod15d;
+
+  /// No description provided for @dashboardAdminRevenuePeriod30d.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'30d'**
+  String get dashboardAdminRevenuePeriod30d;
+
+  /// No description provided for @dashboardServiceDistribution.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Distribuição de Serviços'**
+  String get dashboardServiceDistribution;
+
+  /// No description provided for @dashboardServiceDistributionSubtitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Por tipo de serviço'**
+  String get dashboardServiceDistributionSubtitle;
+
+  /// No description provided for @dashboardStatusDistribution.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Distribuição por Status'**
+  String get dashboardStatusDistribution;
+
+  /// No description provided for @dashboardStatusDistributionSubtitle.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Status das ordens'**
+  String get dashboardStatusDistributionSubtitle;
+
+  /// No description provided for @dashboardStatusPendingApproval.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Pend. Aprovação'**
+  String get dashboardStatusPendingApproval;
+
+  /// Personalized greeting for technician
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Olá, {name}!'**
+  String dashboardTechnicianGreeting(String name);
+
+  /// No description provided for @dashboardTechnicianActivitiesToday.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Suas atividades hoje'**
+  String get dashboardTechnicianActivitiesToday;
+
+  /// Summary of technician activities
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'{schedules} agendamentos • {completed} concluídos esta semana'**
+  String dashboardTechnicianSummary(int schedules, int completed);
+
+  /// No description provided for @dashboardTechnicianMyServices.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Meus Serviços'**
+  String get dashboardTechnicianMyServices;
+
+  /// No description provided for @dashboardTechnicianMyRevenue.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Minha Receita'**
+  String get dashboardTechnicianMyRevenue;
+
+  /// No description provided for @dashboardTechnicianThisWeek.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Esta Semana'**
+  String get dashboardTechnicianThisWeek;
+
+  /// No description provided for @dashboardTechnicianThisWeekCompleted.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Concluídos'**
+  String get dashboardTechnicianThisWeekCompleted;
+
+  /// No description provided for @dashboardTechnicianUpcoming.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Próximos'**
+  String get dashboardTechnicianUpcoming;
+
+  /// No description provided for @dashboardTechnicianUpcomingTomorrow.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Amanhã'**
+  String get dashboardTechnicianUpcomingTomorrow;
+
+  /// No description provided for @dashboardTechnicianTodaySchedules.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Agendamentos de Hoje'**
+  String get dashboardTechnicianTodaySchedules;
+
+  /// No description provided for @dashboardTechnicianWeeklySchedule.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Minha Agenda Semanal'**
+  String get dashboardTechnicianWeeklySchedule;
+
+  /// No description provided for @dashboardTechnicianNoSchedules.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Nenhum agendamento esta semana'**
+  String get dashboardTechnicianNoSchedules;
+
+  /// No description provided for @dashboardTechnicianClientFallback.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente'**
+  String get dashboardTechnicianClientFallback;
+
+  /// No description provided for @dashboardTechnicianLocationFallback.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Local'**
+  String get dashboardTechnicianLocationFallback;
+
+  /// No description provided for @dashboardTechnicianServiceFallback.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Serviço'**
+  String get dashboardTechnicianServiceFallback;
+
+  /// No description provided for @dashboardTechnicianClientUndefined.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Cliente não definido'**
+  String get dashboardTechnicianClientUndefined;
+
+  /// No description provided for @dashboardManagerInProgress.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Em Andamento'**
+  String get dashboardManagerInProgress;
+
+  /// No description provided for @dashboardManagerServiceTypes.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tipos de Serviço'**
+  String get dashboardManagerServiceTypes;
+
+  /// No description provided for @weekdaySunShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Dom'**
+  String get weekdaySunShort;
+
+  /// No description provided for @weekdayMonShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Seg'**
+  String get weekdayMonShort;
+
+  /// No description provided for @weekdayTueShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ter'**
+  String get weekdayTueShort;
+
+  /// No description provided for @weekdayWedShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Qua'**
+  String get weekdayWedShort;
+
+  /// No description provided for @weekdayThuShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Qui'**
+  String get weekdayThuShort;
+
+  /// No description provided for @weekdayFriShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sex'**
+  String get weekdayFriShort;
+
+  /// No description provided for @weekdaySatShort.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Sáb'**
+  String get weekdaySatShort;
+
+  /// No description provided for @periodMorning.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Manhã'**
+  String get periodMorning;
+
+  /// No description provided for @periodAfternoon.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tarde'**
+  String get periodAfternoon;
+
+  /// No description provided for @periodFullDay.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Dia Inteiro'**
+  String get periodFullDay;
+
+  /// No description provided for @dashboardAdminTotalOrders.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Total de Ordens'**
+  String get dashboardAdminTotalOrders;
+
+  /// No description provided for @dashboardAdminTotalClients.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Total de Clientes'**
+  String get dashboardAdminTotalClients;
+
+  /// No description provided for @dashboardAdminAvgServiceTime.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Tempo Médio'**
+  String get dashboardAdminAvgServiceTime;
+
+  /// No description provided for @dashboardAdminTopTechnician.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Melhor Técnico'**
+  String get dashboardAdminTopTechnician;
+
+  /// No description provided for @dashboardAdminTopService.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Serviço Principal'**
+  String get dashboardAdminTopService;
+
+  /// No description provided for @dashboardTechnicianMyStats.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Minhas Estatísticas'**
+  String get dashboardTechnicianMyStats;
+
+  /// No description provided for @dashboardTechnicianOrdersCompleted.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Ordens Concluídas'**
+  String get dashboardTechnicianOrdersCompleted;
+
+  /// No description provided for @dashboardTechnicianTotalEarned.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Total Ganho'**
+  String get dashboardTechnicianTotalEarned;
+
+  /// No description provided for @dashboardTechnicianPendingPayment.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Pagamento Pendente'**
+  String get dashboardTechnicianPendingPayment;
+
+  /// No description provided for @dashboardRoleAdmin.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Administrador'**
+  String get dashboardRoleAdmin;
+
+  /// No description provided for @dashboardRoleTechnician.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Técnico'**
+  String get dashboardRoleTechnician;
+
+  /// No description provided for @dashboardRoleManager.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Gerente'**
+  String get dashboardRoleManager;
+
+  /// No description provided for @dashboardManagerOverview.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Visão Geral'**
+  String get dashboardManagerOverview;
+
+  /// No description provided for @dashboardManagerTotalTechnicians.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Total de Técnicos'**
+  String get dashboardManagerTotalTechnicians;
+
+  /// No description provided for @periodToday.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Hoje'**
+  String get periodToday;
+
+  /// No description provided for @periodThisWeek.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Esta Semana'**
+  String get periodThisWeek;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Este Mês'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodThisYear.
+  ///
+  /// In pt_BR, this message translates to:
+  /// **'Este Ano'**
+  String get periodThisYear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

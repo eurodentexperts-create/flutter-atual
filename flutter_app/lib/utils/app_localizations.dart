@@ -621,6 +621,66 @@ class AppLocalizations {
       'previous': 'Anterior',
       'next': 'Próximo',
       'of': 'de',
+      
+      // Dashboard - Common
+      'dashboard_load_error_base': 'Erro ao carregar',
+      'dashboard_no_data': 'Nenhum dado disponível',
+      'dashboard_no_revenue_data': 'Sem dados de receita',
+      'dashboard_service_distribution': 'Distribuição de Serviços',
+      'dashboard_status_distribution': 'Status das Ordens',
+      
+      // Dashboard - Roles
+      'dashboard_role_admin': 'Administrador',
+      'dashboard_role_technician': 'Técnico',
+      'dashboard_role_manager': 'Gerente',
+      
+      // Dashboard - Admin Metrics
+      'dashboard_admin_total_orders': 'Total de Ordens',
+      'dashboard_admin_total_revenue': 'Receita Total',
+      'dashboard_admin_total_clients': 'Total de Clientes',
+      'dashboard_admin_avg_service_time': 'Tempo Médio',
+      'dashboard_admin_top_technician': 'Melhor Técnico',
+      'dashboard_admin_top_service': 'Serviço Principal',
+      'dashboard_admin_revenue_chart': 'Evolução da Receita',
+      'dashboard_admin_revenue_chart_subtitle': 'Análise temporal',
+      'dashboard_admin_revenue_period_7d': '7d',
+      'dashboard_admin_revenue_period_15d': '15d',
+      'dashboard_admin_revenue_period_30d': '30d',
+      
+      // Dashboard - Technician
+      'dashboard_technician_my_stats': 'Minhas Estatísticas',
+      'dashboard_technician_orders_completed': 'Ordens Concluídas',
+      'dashboard_technician_total_earned': 'Total Ganho',
+      'dashboard_technician_pending_payment': 'Pagamento Pendente',
+      'dashboard_technician_today_schedules': 'Agendamentos de Hoje',
+      'dashboard_technician_weekly_schedule': 'Minha Agenda Semanal',
+      'dashboard_technician_no_schedules': 'Nenhum agendamento esta semana',
+      'dashboard_technician_client_fallback': 'Cliente',
+      'dashboard_technician_location_fallback': 'Local',
+      'dashboard_technician_service_fallback': 'Serviço',
+      'dashboard_technician_client_undefined': 'Cliente não definido',
+      
+      // Dashboard - Manager
+      'dashboard_manager_overview': 'Visão Geral',
+      'dashboard_manager_total_technicians': 'Total de Técnicos',
+      
+      // Dashboard - Periods
+      'dashboard_period_today': 'Hoje',
+      'dashboard_period_this_week': 'Esta Semana',
+      'dashboard_period_this_month': 'Este Mês',
+      'dashboard_period_this_year': 'Este Ano',
+      
+      // Dashboard - Weekdays
+      'dashboard_weekday_sun_short': 'Dom',
+      'dashboard_weekday_mon_short': 'Seg',
+      'dashboard_weekday_tue_short': 'Ter',
+      'dashboard_weekday_wed_short': 'Qua',
+      'dashboard_weekday_thu_short': 'Qui',
+      'dashboard_weekday_fri_short': 'Sex',
+      'dashboard_weekday_sat_short': 'Sáb',
+      
+      // Dashboard - Status
+      'dashboard_status_pending_approval': 'Aguardando',
     },
     'de_DE': {
       // Navigation
@@ -1229,6 +1289,66 @@ class AppLocalizations {
       'previous': 'Zurück',
       'next': 'Weiter',
       'of': 'von',
+      
+      // Dashboard - Common
+      'dashboard_load_error_base': 'Fehler beim Laden',
+      'dashboard_no_data': 'Keine Daten verfügbar',
+      'dashboard_no_revenue_data': 'Keine Umsatzdaten',
+      'dashboard_service_distribution': 'Verteilung der Dienstleistungen',
+      'dashboard_status_distribution': 'Auftragsstatus',
+      
+      // Dashboard - Roles
+      'dashboard_role_admin': 'Administrator',
+      'dashboard_role_technician': 'Techniker',
+      'dashboard_role_manager': 'Manager',
+      
+      // Dashboard - Admin Metrics
+      'dashboard_admin_total_orders': 'Aufträge Gesamt',
+      'dashboard_admin_total_revenue': 'Gesamtumsatz',
+      'dashboard_admin_total_clients': 'Kunden Gesamt',
+      'dashboard_admin_avg_service_time': 'Durchschn. Zeit',
+      'dashboard_admin_top_technician': 'Bester Techniker',
+      'dashboard_admin_top_service': 'Hauptservice',
+      'dashboard_admin_revenue_chart': 'Umsatzentwicklung',
+      'dashboard_admin_revenue_chart_subtitle': 'Zeitliche Analyse',
+      'dashboard_admin_revenue_period_7d': '7T',
+      'dashboard_admin_revenue_period_15d': '15T',
+      'dashboard_admin_revenue_period_30d': '30T',
+      
+      // Dashboard - Technician
+      'dashboard_technician_my_stats': 'Meine Statistiken',
+      'dashboard_technician_orders_completed': 'Abgeschlossene Aufträge',
+      'dashboard_technician_total_earned': 'Gesamt Verdient',
+      'dashboard_technician_pending_payment': 'Ausstehende Zahlung',
+      'dashboard_technician_today_schedules': 'Heutige Termine',
+      'dashboard_technician_weekly_schedule': 'Mein Wochenplan',
+      'dashboard_technician_no_schedules': 'Keine Termine diese Woche',
+      'dashboard_technician_client_fallback': 'Kunde',
+      'dashboard_technician_location_fallback': 'Standort',
+      'dashboard_technician_service_fallback': 'Service',
+      'dashboard_technician_client_undefined': 'Kunde nicht definiert',
+      
+      // Dashboard - Manager
+      'dashboard_manager_overview': 'Übersicht',
+      'dashboard_manager_total_technicians': 'Techniker Gesamt',
+      
+      // Dashboard - Periods
+      'dashboard_period_today': 'Heute',
+      'dashboard_period_this_week': 'Diese Woche',
+      'dashboard_period_this_month': 'Dieser Monat',
+      'dashboard_period_this_year': 'Dieses Jahr',
+      
+      // Dashboard - Weekdays
+      'dashboard_weekday_sun_short': 'So',
+      'dashboard_weekday_mon_short': 'Mo',
+      'dashboard_weekday_tue_short': 'Di',
+      'dashboard_weekday_wed_short': 'Mi',
+      'dashboard_weekday_thu_short': 'Do',
+      'dashboard_weekday_fri_short': 'Fr',
+      'dashboard_weekday_sat_short': 'Sa',
+      
+      // Dashboard - Status
+      'dashboard_status_pending_approval': 'Wartend',
     },
     'es_ES': {
       // Navigation
@@ -1837,6 +1957,66 @@ class AppLocalizations {
       'previous': 'Anterior',
       'next': 'Siguiente',
       'of': 'de',
+      
+      // Dashboard - Common
+      'dashboard_load_error_base': 'Error al cargar',
+      'dashboard_no_data': 'Sin datos disponibles',
+      'dashboard_no_revenue_data': 'Sin datos de ingresos',
+      'dashboard_service_distribution': 'Distribución de Servicios',
+      'dashboard_status_distribution': 'Estado de Órdenes',
+      
+      // Dashboard - Roles
+      'dashboard_role_admin': 'Administrador',
+      'dashboard_role_technician': 'Técnico',
+      'dashboard_role_manager': 'Gerente',
+      
+      // Dashboard - Admin Metrics
+      'dashboard_admin_total_orders': 'Total de Órdenes',
+      'dashboard_admin_total_revenue': 'Ingresos Totales',
+      'dashboard_admin_total_clients': 'Total de Clientes',
+      'dashboard_admin_avg_service_time': 'Tiempo Promedio',
+      'dashboard_admin_top_technician': 'Mejor Técnico',
+      'dashboard_admin_top_service': 'Servicio Principal',
+      'dashboard_admin_revenue_chart': 'Evolución de Ingresos',
+      'dashboard_admin_revenue_chart_subtitle': 'Análisis temporal',
+      'dashboard_admin_revenue_period_7d': '7d',
+      'dashboard_admin_revenue_period_15d': '15d',
+      'dashboard_admin_revenue_period_30d': '30d',
+      
+      // Dashboard - Technician
+      'dashboard_technician_my_stats': 'Mis Estadísticas',
+      'dashboard_technician_orders_completed': 'Órdenes Completadas',
+      'dashboard_technician_total_earned': 'Total Ganado',
+      'dashboard_technician_pending_payment': 'Pago Pendiente',
+      'dashboard_technician_today_schedules': 'Citas de Hoy',
+      'dashboard_technician_weekly_schedule': 'Mi Agenda Semanal',
+      'dashboard_technician_no_schedules': 'Sin citas esta semana',
+      'dashboard_technician_client_fallback': 'Cliente',
+      'dashboard_technician_location_fallback': 'Lugar',
+      'dashboard_technician_service_fallback': 'Servicio',
+      'dashboard_technician_client_undefined': 'Cliente no definido',
+      
+      // Dashboard - Manager
+      'dashboard_manager_overview': 'Resumen General',
+      'dashboard_manager_total_technicians': 'Total de Técnicos',
+      
+      // Dashboard - Periods
+      'dashboard_period_today': 'Hoy',
+      'dashboard_period_this_week': 'Esta Semana',
+      'dashboard_period_this_month': 'Este Mes',
+      'dashboard_period_this_year': 'Este Año',
+      
+      // Dashboard - Weekdays
+      'dashboard_weekday_sun_short': 'Dom',
+      'dashboard_weekday_mon_short': 'Lun',
+      'dashboard_weekday_tue_short': 'Mar',
+      'dashboard_weekday_wed_short': 'Mié',
+      'dashboard_weekday_thu_short': 'Jue',
+      'dashboard_weekday_fri_short': 'Vie',
+      'dashboard_weekday_sat_short': 'Sáb',
+      
+      // Dashboard - Status
+      'dashboard_status_pending_approval': 'Esperando',
     },
   };
 
@@ -1844,6 +2024,100 @@ class AppLocalizations {
     final languageCode = '${locale.languageCode}_${locale.countryCode}';
     return _localizedValues[languageCode]?[key] ?? key;
   }
+  
+  // Dashboard - Parameterized methods
+  String dashboardLoadError(String section) {
+    return translate('dashboard_load_error_base') + ' ' + section.toLowerCase();
+  }
+  
+  String dashboardGreeting(String name) {
+    final greetingBase = locale.languageCode == 'pt' ? 'Olá' :
+                         locale.languageCode == 'de' ? 'Hallo' : 'Hola';
+    return '$greetingBase, $name';
+  }
+  
+  String dashboardTechnicianGreeting(String name) {
+    final greetingBase = locale.languageCode == 'pt' ? 'Olá' :
+                         locale.languageCode == 'de' ? 'Hallo' : 'Hola';
+    final technicianLabel = locale.languageCode == 'pt' ? 'Técnico' :
+                            locale.languageCode == 'de' ? 'Techniker' : 'Técnico';
+    return '$greetingBase, $technicianLabel $name';
+  }
+  
+  String dashboardTechnicianSummary(int orders, String value) {
+    final ordersLabel = locale.languageCode == 'pt' ? 'ordens completadas' :
+                        locale.languageCode == 'de' ? 'Aufträge abgeschlossen' : 'órdenes completadas';
+    return '$orders $ordersLabel • $value';
+  }
+  
+  String dashboardCompletionRate(String rate) {
+    return '$rate%';
+  }
+  
+  // Dashboard - Simple getters
+  String get noData => translate('dashboard_no_data');
+  String get noRevenueData => translate('dashboard_no_revenue_data');
+  String get dashboardServiceDistribution => translate('dashboard_service_distribution');
+  String get dashboardStatusDistribution => translate('dashboard_status_distribution');
+  
+  String get dashboardRoleAdmin => translate('dashboard_role_admin');
+  String get dashboardRoleTechnician => translate('dashboard_role_technician');
+  String get dashboardRoleManager => translate('dashboard_role_manager');
+  
+  String get dashboardAdminTotalOrders => translate('dashboard_admin_total_orders');
+  String get dashboardAdminTotalRevenue => translate('dashboard_admin_total_revenue');
+  String get dashboardAdminTotalClients => translate('dashboard_admin_total_clients');
+  String get dashboardAdminAvgServiceTime => translate('dashboard_admin_avg_service_time');
+  String get dashboardAdminTopTechnician => translate('dashboard_admin_top_technician');
+  String get dashboardAdminTopService => translate('dashboard_admin_top_service');
+  String get dashboardAdminRevenueChart => translate('dashboard_admin_revenue_chart');
+  String get dashboardAdminRevenueChartSubtitle => translate('dashboard_admin_revenue_chart_subtitle');
+  String get dashboardAdminRevenuePeriod7d => translate('dashboard_admin_revenue_period_7d');
+  String get dashboardAdminRevenuePeriod15d => translate('dashboard_admin_revenue_period_15d');
+  String get dashboardAdminRevenuePeriod30d => translate('dashboard_admin_revenue_period_30d');
+  
+  String get dashboardTechnicianMyStats => translate('dashboard_technician_my_stats');
+  String get dashboardTechnicianOrdersCompleted => translate('dashboard_technician_orders_completed');
+  String get dashboardTechnicianTotalEarned => translate('dashboard_technician_total_earned');
+  String get dashboardTechnicianPendingPayment => translate('dashboard_technician_pending_payment');
+  String get dashboardTechnicianTodaySchedules => translate('dashboard_technician_today_schedules');
+  String get dashboardTechnicianWeeklySchedule => translate('dashboard_technician_weekly_schedule');
+  String get dashboardTechnicianNoSchedules => translate('dashboard_technician_no_schedules');
+  String get dashboardTechnicianClientFallback => translate('dashboard_technician_client_fallback');
+  String get dashboardTechnicianLocationFallback => translate('dashboard_technician_location_fallback');
+  String get dashboardTechnicianServiceFallback => translate('dashboard_technician_service_fallback');
+  String get dashboardTechnicianClientUndefined => translate('dashboard_technician_client_undefined');
+  
+  String get dashboardManagerOverview => translate('dashboard_manager_overview');
+  String get dashboardManagerTotalTechnicians => translate('dashboard_manager_total_technicians');
+  
+  String get periodToday => translate('dashboard_period_today');
+  String get periodThisWeek => translate('dashboard_period_this_week');
+  String get periodThisMonth => translate('dashboard_period_this_month');
+  String get periodThisYear => translate('dashboard_period_this_year');
+  
+  String get periodMorning => translate('period_morning');
+  String get periodAfternoon => translate('period_afternoon');
+  String get periodFullDay => translate('period_full_day');
+  
+  String get weekdaySunShort => translate('dashboard_weekday_sun_short');
+  String get weekdayMonShort => translate('dashboard_weekday_mon_short');
+  String get weekdayTueShort => translate('dashboard_weekday_tue_short');
+  String get weekdayWedShort => translate('dashboard_weekday_wed_short');
+  String get weekdayThuShort => translate('dashboard_weekday_thu_short');
+  String get weekdayFriShort => translate('dashboard_weekday_fri_short');
+  String get weekdaySatShort => translate('dashboard_weekday_sat_short');
+  
+  String get statusInProgress => translate('status_in_progress');
+  String get statusCompleted => translate('status_completed');
+  String get statusApproved => translate('status_approved');
+  String get statusInvoiced => translate('status_invoiced');
+  String get statusPaid => translate('status_paid');
+  String get dashboardStatusPendingApproval => translate('dashboard_status_pending_approval');
+  
+  String get serviceTypeAmassado => translate('service_type_amassado');
+  String get serviceTypeGranizo => translate('service_type_granizo');
+  String get serviceTypeOutros => translate('service_type_outros');
 }
 
 class _AppLocalizationsDelegate

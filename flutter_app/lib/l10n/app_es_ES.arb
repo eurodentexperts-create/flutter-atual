@@ -218,5 +218,41 @@
   
   "periodMorning": "Mañana",
   "periodAfternoon": "Tarde",
-  "periodFullDay": "Día Completo"
+  "periodFullDay": "Día Completo",
+  
+  "dashboardAdminTotalOrders": "Total de Órdenes",
+  "dashboardAdminTotalClients": "Total de Clientes",
+  "dashboardAdminAvgServiceTime": "Tiempo Promedio",
+  "dashboardAdminTopTechnician": "Mejor Técnico",
+  "dashboardAdminTopService": "Servicio Principal",
+  
+  "dashboardTechnicianMyStats": "Mis Estadísticas",
+  "dashboardTechnicianOrdersCompleted": "Órdenes Completadas",
+  "dashboardTechnicianTotalEarned": "Total Ganado",
+  "dashboardTechnicianPendingPayment": "Pago Pendiente",
+  
+  "dashboardRoleAdmin": "Administrador",
+  "dashboardRoleTechnician": "Técnico",
+  "dashboardRoleManager": "Gerente",
+  
+  "dashboardManagerOverview": "Resumen General",
+  "dashboardManagerTotalTechnicians": "Total de Técnicos",
+  
+  "periodToday": "Hoy",
+  "periodThisWeek": "Esta Semana",
+  "periodThisMonth": "Este Mes",
+  "periodThisYear": "Este Año",
+  
+  "noData": "Sin datos disponibles",
+  "noRevenueData": "Sin datos de ingresos",
+  
+  "serviceTypeAmassado": "Abolladura",
+  "serviceTypeGranizo": "Granizo",
+  "serviceTypeOutros": "Otros",
+  
+  "statusInProgress": "En Progreso",
+  "statusCompleted": "Completado",
+  "statusApproved": "Aprobado",
+  "statusInvoiced": "Facturado",
+  "statusPaid": "Pagado"
 }

@@ -291,6 +291,224 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get roleManager => 'Manager';
+
+  @override
+  String get showValues => 'Mostrar valores';
+
+  @override
+  String get hideValues => 'Ocultar valores';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get noData => 'Nenhum dado disponível';
+
+  @override
+  String get noRevenueData => 'Sem dados de receita';
+
+  @override
+  String get roleNotRecognized => 'Role não reconhecido';
+
+  @override
+  String get serverTemporarilyUnavailable => 'Servidor temporariamente indisponível';
+
+  @override
+  String dashboardLoadError(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get hiddenValue => '•••••';
+
+  @override
+  String get dashboardTotalOrders => 'Total de Ordens';
+
+  @override
+  String get dashboardCompletedOrders => 'Concluídas';
+
+  @override
+  String dashboardCompletionRate(int percentage) {
+    return '$percentage% de conclusão';
+  }
+
+  @override
+  String get dashboardAdminTotalRevenue => 'Receita Total';
+
+  @override
+  String get dashboardAdminAvgTicket => 'Ticket Médio';
+
+  @override
+  String get dashboardAdminRevenueChart => 'Evolução da Receita';
+
+  @override
+  String get dashboardAdminRevenueChartSubtitle => 'Análise temporal';
+
+  @override
+  String get dashboardAdminRevenuePeriod7d => '7d';
+
+  @override
+  String get dashboardAdminRevenuePeriod15d => '15d';
+
+  @override
+  String get dashboardAdminRevenuePeriod30d => '30d';
+
+  @override
+  String get dashboardServiceDistribution => 'Distribuição de Serviços';
+
+  @override
+  String get dashboardServiceDistributionSubtitle => 'Por tipo de serviço';
+
+  @override
+  String get dashboardStatusDistribution => 'Distribuição por Status';
+
+  @override
+  String get dashboardStatusDistributionSubtitle => 'Status das ordens';
+
+  @override
+  String get dashboardStatusPendingApproval => 'Pend. Aprovação';
+
+  @override
+  String dashboardTechnicianGreeting(String name) {
+    return 'Olá, $name!';
+  }
+
+  @override
+  String get dashboardTechnicianActivitiesToday => 'Suas atividades hoje';
+
+  @override
+  String dashboardTechnicianSummary(int schedules, int completed) {
+    return '$schedules agendamentos • $completed concluídos esta semana';
+  }
+
+  @override
+  String get dashboardTechnicianMyServices => 'Meus Serviços';
+
+  @override
+  String get dashboardTechnicianMyRevenue => 'Minha Receita';
+
+  @override
+  String get dashboardTechnicianThisWeek => 'Esta Semana';
+
+  @override
+  String get dashboardTechnicianThisWeekCompleted => 'Concluídos';
+
+  @override
+  String get dashboardTechnicianUpcoming => 'Próximos';
+
+  @override
+  String get dashboardTechnicianUpcomingTomorrow => 'Amanhã';
+
+  @override
+  String get dashboardTechnicianTodaySchedules => 'Agendamentos de Hoje';
+
+  @override
+  String get dashboardTechnicianWeeklySchedule => 'Minha Agenda Semanal';
+
+  @override
+  String get dashboardTechnicianNoSchedules => 'Nenhum agendamento esta semana';
+
+  @override
+  String get dashboardTechnicianClientFallback => 'Cliente';
+
+  @override
+  String get dashboardTechnicianLocationFallback => 'Local';
+
+  @override
+  String get dashboardTechnicianServiceFallback => 'Serviço';
+
+  @override
+  String get dashboardTechnicianClientUndefined => 'Cliente não definido';
+
+  @override
+  String get dashboardManagerInProgress => 'Em Andamento';
+
+  @override
+  String get dashboardManagerServiceTypes => 'Tipos de Serviço';
+
+  @override
+  String get weekdaySunShort => 'Dom';
+
+  @override
+  String get weekdayMonShort => 'Seg';
+
+  @override
+  String get weekdayTueShort => 'Ter';
+
+  @override
+  String get weekdayWedShort => 'Qua';
+
+  @override
+  String get weekdayThuShort => 'Qui';
+
+  @override
+  String get weekdayFriShort => 'Sex';
+
+  @override
+  String get weekdaySatShort => 'Sáb';
+
+  @override
+  String get periodMorning => 'Manhã';
+
+  @override
+  String get periodAfternoon => 'Tarde';
+
+  @override
+  String get periodFullDay => 'Dia Inteiro';
+
+  @override
+  String get dashboardAdminTotalOrders => 'Total de Ordens';
+
+  @override
+  String get dashboardAdminTotalClients => 'Total de Clientes';
+
+  @override
+  String get dashboardAdminAvgServiceTime => 'Tempo Médio';
+
+  @override
+  String get dashboardAdminTopTechnician => 'Melhor Técnico';
+
+  @override
+  String get dashboardAdminTopService => 'Serviço Principal';
+
+  @override
+  String get dashboardTechnicianMyStats => 'Minhas Estatísticas';
+
+  @override
+  String get dashboardTechnicianOrdersCompleted => 'Ordens Concluídas';
+
+  @override
+  String get dashboardTechnicianTotalEarned => 'Total Ganho';
+
+  @override
+  String get dashboardTechnicianPendingPayment => 'Pagamento Pendente';
+
+  @override
+  String get dashboardRoleAdmin => 'Administrador';
+
+  @override
+  String get dashboardRoleTechnician => 'Técnico';
+
+  @override
+  String get dashboardRoleManager => 'Gerente';
+
+  @override
+  String get dashboardManagerOverview => 'Visão Geral';
+
+  @override
+  String get dashboardManagerTotalTechnicians => 'Total de Técnicos';
+
+  @override
+  String get periodToday => 'Hoje';
+
+  @override
+  String get periodThisWeek => 'Esta Semana';
+
+  @override
+  String get periodThisMonth => 'Este Mês';
+
+  @override
+  String get periodThisYear => 'Este Ano';
 }
 
 /// The translations for German, as used in Germany (`de_DE`).
@@ -364,10 +582,10 @@ class AppLocalizationsDeDe extends AppLocalizationsDe {
   String get statusPaid => 'Bezahlt';
 
   @override
-  String get serviceTypeAmassado => 'Dellenentfernung';
+  String get serviceTypeAmassado => 'Delle';
 
   @override
-  String get serviceTypeGranizo => 'Hagelschaden';
+  String get serviceTypeGranizo => 'Hagel';
 
   @override
   String get serviceTypeOutros => 'Andere';
@@ -584,4 +802,222 @@ class AppLocalizationsDeDe extends AppLocalizationsDe {
 
   @override
   String get roleManager => 'Manager';
+
+  @override
+  String get showValues => 'Werte anzeigen';
+
+  @override
+  String get hideValues => 'Werte ausblenden';
+
+  @override
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get noData => 'Keine Daten verfügbar';
+
+  @override
+  String get noRevenueData => 'Keine Umsatzdaten';
+
+  @override
+  String get roleNotRecognized => 'Rolle nicht erkannt';
+
+  @override
+  String get serverTemporarilyUnavailable => 'Server vorübergehend nicht verfügbar';
+
+  @override
+  String dashboardLoadError(String error) {
+    return 'Fehler beim Laden der Daten: $error';
+  }
+
+  @override
+  String get hiddenValue => '•••••';
+
+  @override
+  String get dashboardTotalOrders => 'Gesamtaufträge';
+
+  @override
+  String get dashboardCompletedOrders => 'Abgeschlossen';
+
+  @override
+  String dashboardCompletionRate(int percentage) {
+    return '$percentage% abgeschlossen';
+  }
+
+  @override
+  String get dashboardAdminTotalRevenue => 'Gesamtumsatz';
+
+  @override
+  String get dashboardAdminAvgTicket => 'Durchschnittlicher Auftragswert';
+
+  @override
+  String get dashboardAdminRevenueChart => 'Umsatzentwicklung';
+
+  @override
+  String get dashboardAdminRevenueChartSubtitle => 'Zeitliche Analyse';
+
+  @override
+  String get dashboardAdminRevenuePeriod7d => '7T';
+
+  @override
+  String get dashboardAdminRevenuePeriod15d => '15T';
+
+  @override
+  String get dashboardAdminRevenuePeriod30d => '30T';
+
+  @override
+  String get dashboardServiceDistribution => 'Serviceverteilung';
+
+  @override
+  String get dashboardServiceDistributionSubtitle => 'Nach Servicetyp';
+
+  @override
+  String get dashboardStatusDistribution => 'Verteilung nach Status';
+
+  @override
+  String get dashboardStatusDistributionSubtitle => 'Status der Aufträge';
+
+  @override
+  String get dashboardStatusPendingApproval => 'Warten auf Genehmigung';
+
+  @override
+  String dashboardTechnicianGreeting(String name) {
+    return 'Hallo, $name!';
+  }
+
+  @override
+  String get dashboardTechnicianActivitiesToday => 'Ihre Aktivitäten heute';
+
+  @override
+  String dashboardTechnicianSummary(int schedules, int completed) {
+    return '$schedules Termine • $completed diese Woche abgeschlossen';
+  }
+
+  @override
+  String get dashboardTechnicianMyServices => 'Meine Aufträge';
+
+  @override
+  String get dashboardTechnicianMyRevenue => 'Mein Umsatz';
+
+  @override
+  String get dashboardTechnicianThisWeek => 'Diese Woche';
+
+  @override
+  String get dashboardTechnicianThisWeekCompleted => 'Abgeschlossen';
+
+  @override
+  String get dashboardTechnicianUpcoming => 'Anstehend';
+
+  @override
+  String get dashboardTechnicianUpcomingTomorrow => 'Morgen';
+
+  @override
+  String get dashboardTechnicianTodaySchedules => 'Heutige Termine';
+
+  @override
+  String get dashboardTechnicianWeeklySchedule => 'Meine Wochenplanung';
+
+  @override
+  String get dashboardTechnicianNoSchedules => 'Keine Termine diese Woche';
+
+  @override
+  String get dashboardTechnicianClientFallback => 'Kunde';
+
+  @override
+  String get dashboardTechnicianLocationFallback => 'Standort';
+
+  @override
+  String get dashboardTechnicianServiceFallback => 'Service';
+
+  @override
+  String get dashboardTechnicianClientUndefined => 'Kunde nicht definiert';
+
+  @override
+  String get dashboardManagerInProgress => 'In Bearbeitung';
+
+  @override
+  String get dashboardManagerServiceTypes => 'Servicetypen';
+
+  @override
+  String get weekdaySunShort => 'So';
+
+  @override
+  String get weekdayMonShort => 'Mo';
+
+  @override
+  String get weekdayTueShort => 'Di';
+
+  @override
+  String get weekdayWedShort => 'Mi';
+
+  @override
+  String get weekdayThuShort => 'Do';
+
+  @override
+  String get weekdayFriShort => 'Fr';
+
+  @override
+  String get weekdaySatShort => 'Sa';
+
+  @override
+  String get periodMorning => 'Morgen';
+
+  @override
+  String get periodAfternoon => 'Nachmittag';
+
+  @override
+  String get periodFullDay => 'Ganztägig';
+
+  @override
+  String get dashboardAdminTotalOrders => 'Aufträge Gesamt';
+
+  @override
+  String get dashboardAdminTotalClients => 'Kunden Gesamt';
+
+  @override
+  String get dashboardAdminAvgServiceTime => 'Durchschn. Zeit';
+
+  @override
+  String get dashboardAdminTopTechnician => 'Bester Techniker';
+
+  @override
+  String get dashboardAdminTopService => 'Hauptservice';
+
+  @override
+  String get dashboardTechnicianMyStats => 'Meine Statistiken';
+
+  @override
+  String get dashboardTechnicianOrdersCompleted => 'Abgeschlossene Aufträge';
+
+  @override
+  String get dashboardTechnicianTotalEarned => 'Gesamt Verdient';
+
+  @override
+  String get dashboardTechnicianPendingPayment => 'Ausstehende Zahlung';
+
+  @override
+  String get dashboardRoleAdmin => 'Administrator';
+
+  @override
+  String get dashboardRoleTechnician => 'Techniker';
+
+  @override
+  String get dashboardRoleManager => 'Manager';
+
+  @override
+  String get dashboardManagerOverview => 'Übersicht';
+
+  @override
+  String get dashboardManagerTotalTechnicians => 'Techniker Gesamt';
+
+  @override
+  String get periodToday => 'Heute';
+
+  @override
+  String get periodThisWeek => 'Diese Woche';
+
+  @override
+  String get periodThisMonth => 'Dieser Monat';
+
+  @override
+  String get periodThisYear => 'Dieses Jahr';
 }

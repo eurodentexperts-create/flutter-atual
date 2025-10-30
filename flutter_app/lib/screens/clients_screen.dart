@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/client_provider.dart';
 import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import '../utils/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 import 'client_details_screen.dart';
 
@@ -59,7 +59,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   void _showClientDialog({Client? client}) {
-    final localizations = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final nameController = TextEditingController(text: client?.name ?? '');
     final locationController = TextEditingController(text: client?.location ?? '');
     final formKey = GlobalKey<FormState>();
@@ -69,8 +69,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           client == null 
-            ? localizations.translate('clients_new_client')
-            : localizations.translate('clients_edit_client')
+            ? l10n.clientsNewClient
+            : l10n.clientsEditClient
         ),
         content: Form(
           key: formKey,
@@ -80,12 +80,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
               TextFormField(
                 controller: nameController,
                 decoration: InputDecoration(
-                  labelText: localizations.translate('clients_name'),
+                  labelText: l10n.clientsName,
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return localizations.translate('clients_please_enter_name');
+                    return l10n.clientsPleaseEnterName;
                   }
                   return null;
                 },
@@ -94,12 +94,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
               TextFormField(
                 controller: locationController,
                 decoration: InputDecoration(
-                  labelText: localizations.translate('clients_location'),
+                  labelText: l10n.clientsLocation,
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return localizations.translate('clients_please_enter_location');
+                    return l10n.clientsPleaseEnterLocation;
                   }
                   return null;
                 },
@@ -110,7 +110,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(localizations.translate('cancel')),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -137,8 +137,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
                       SnackBar(
                         content: Text(
                           client == null
-                              ? localizations.translate('clients_created_success')
-                              : localizations.translate('clients_updated_success'),
+                              ? l10n.clientsCreatedSuccess
+                              : l10n.clientsUpdatedSuccess,
                         ),
                       ),
                     );
@@ -147,7 +147,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('${localizations.translate('error')}: $e'),
+                        content: Text('${l10n.error}: $e'),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -155,11 +155,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                 }
               }
             },
-            child: Text(
-              client == null 
-                ? localizations.translate('save')
-                : localizations.translate('save')
-            ),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -167,19 +163,19 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   void _deleteClient(Client client) {
-    final localizations = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(localizations.translate('clients_delete_client')),
+        title: Text(l10n.clientsDeleteClient),
         content: Text(
-          '${localizations.translate('clients_confirm_delete')} ${client.name}?'
+          '${l10n.clientsConfirmDelete} ${client.name}?'
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(localizations.translate('cancel')),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -190,9 +186,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        localizations.translate('clients_deleted_success')
-                      ),
+                      content: Text(l10n.clientsDeletedSuccess),
                     ),
                   );
                 }
@@ -201,7 +195,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('${localizations.translate('error')}: $e'),
+                      content: Text('${l10n.error}: $e'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -209,7 +203,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: Text(localizations.translate('delete')),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -224,7 +218,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     
     return Consumer<ClientProvider>(
       builder: (context, clientProvider, child) {
@@ -264,7 +258,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: localizations.translate('clients_search_placeholder'),
+                      hintText: l10n.clientsSearchPlaceholder,
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
@@ -303,8 +297,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                   AppSpacing.vGapMd,
                                   Text(
                                     _searchQuery.isNotEmpty
-                                        ? localizations.translate('clients_no_clients_found')
-                                        : localizations.translate('clients_no_clients_registered'),
+                                        ? l10n.clientsNoClientsFound
+                                        : l10n.clientsNoClientsRegistered,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.grey[600],
@@ -316,9 +310,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                     ElevatedButton.icon(
                                       onPressed: () => _showClientDialog(),
                                       icon: const Icon(Icons.add, size: 24),
-                                      label: Text(
-                                        localizations.translate('clients_add_first_client')
-                                      ),
+                                      label: Text(l10n.clientsAddFirstClient),
                                       style: ElevatedButton.styleFrom(
                                         minimumSize: const Size(0, 48),
                                       ),
@@ -337,7 +329,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                       itemCount: paginatedClients.length,
                                       itemBuilder: (context, index) {
                                         final client = paginatedClients[index];
-                                        return _buildClientCard(client, localizations);
+                                        return _buildClientCard(client, l10n);
                                       },
                                     ),
                                   ),
@@ -351,7 +343,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          localizations.translate('page_of')
+                                          l10n.pageOf
                                             .replaceFirst('%s', _currentPage.toString())
                                             .replaceFirst('%s', totalPages.toString())
                                             .replaceFirst('%s', filteredClients.length.toString()),
@@ -400,7 +392,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
     );
   }
 
-  Widget _buildClientCard(Client client, AppLocalizations localizations) {
+  Widget _buildClientCard(Client client, AppLocalizations l10n) {
     // Format the creation date
     final dateFormat = DateFormat('dd/MM/yyyy');
     final createdDate = dateFormat.format(client.createdAt);
@@ -483,14 +475,14 @@ class _ClientsScreenState extends State<ClientsScreen> {
                       IconButton(
                         icon: const Icon(Icons.edit, size: 24),
                         onPressed: () => _showClientDialog(client: client),
-                        tooltip: localizations.translate('edit'),
+                        tooltip: l10n.edit,
                         iconSize: 24,
                         padding: const EdgeInsets.all(12),
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete, size: 24, color: Colors.red),
                         onPressed: () => _deleteClient(client),
-                        tooltip: localizations.translate('delete'),
+                        tooltip: l10n.delete,
                         iconSize: 24,
                         padding: const EdgeInsets.all(12),
                       ),
@@ -512,7 +504,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${localizations.translate('clients_client_since')}: $createdDate',
+                    '${l10n.clientsClientSince}: $createdDate',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey[600],

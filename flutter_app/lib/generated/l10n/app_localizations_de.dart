@@ -71,6 +71,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statusPaid => 'Bezahlt';
 
   @override
+  String get statusCancelled => 'Storniert';
+
+  @override
   String get serviceTypeAmassado => 'Dellenentfernung';
 
   @override

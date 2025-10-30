@@ -227,6 +227,12 @@ abstract class AppLocalizations {
   /// **'Pago'**
   String get statusPaid;
 
+  /// No description provided for @statusCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get statusCancelled;
+
   /// No description provided for @serviceTypeAmassado.
   ///
   /// In pt, this message translates to:

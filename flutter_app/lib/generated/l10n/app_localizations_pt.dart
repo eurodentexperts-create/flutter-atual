@@ -71,6 +71,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statusPaid => 'Pago';
 
   @override
+  String get statusCancelled => 'Cancelado';
+
+  @override
   String get serviceTypeAmassado => 'Amassado';
 
   @override

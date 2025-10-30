@@ -29,6 +29,7 @@
   "statusApproved": "Aprovado",
   "statusInvoiced": "Faturado",
   "statusPaid": "Pago",
+  "statusCancelled": "Cancelado",
   
   "serviceTypeAmassado": "Amassado",
   "serviceTypeGranizo": "Granizo",

@@ -54,8 +54,41 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
   int _currentPage = 0;
   final int _itemsPerPage = 20;
 
-  final List<String> _serviceTypes = ['Amassado', 'Granizo', 'Outros'];
-  final List<String> _statuses = ['Em Progresso', 'Concluído', 'Cancelado', 'Aprovado', 'Faturado', 'Pago'];
+  List<String> get _serviceTypes {
+    final loc = AppLocalizations.of(context)!;
+    return [loc.serviceTypeAmassado, loc.serviceTypeGranizo, loc.serviceTypeOutros];
+  }
+
+  List<String> get _statuses {
+    final loc = AppLocalizations.of(context)!;
+    return [
+      loc.statusInProgress,
+      loc.statusCompleted,
+      loc.statusCancelled,
+      loc.statusApproved,
+      loc.statusInvoiced,
+      loc.statusPaid,
+    ];
+  }
+
+  String _mapLocalizedToPortugueseServiceType(String localizedType) {
+    final loc = AppLocalizations.of(context)!;
+    if (localizedType == loc.serviceTypeAmassado) return 'Amassado';
+    if (localizedType == loc.serviceTypeGranizo) return 'Granizo';
+    if (localizedType == loc.serviceTypeOutros) return 'Outros';
+    return localizedType;
+  }
+
+  String _mapLocalizedToInternalStatus(String localizedStatus) {
+    final loc = AppLocalizations.of(context)!;
+    if (localizedStatus == loc.statusInProgress) return 'in_progress';
+    if (localizedStatus == loc.statusCompleted) return 'completed';
+    if (localizedStatus == loc.statusCancelled) return 'cancelled';
+    if (localizedStatus == loc.statusApproved) return 'approved';
+    if (localizedStatus == loc.statusInvoiced) return 'invoiced';
+    if (localizedStatus == loc.statusPaid) return 'paid';
+    return localizedStatus;
+  }
 
   @override
   void initState() {
@@ -193,20 +226,17 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
         return false;
       }
       
-      if (_selectedServiceTypes.isNotEmpty && !_selectedServiceTypes.contains(order.serviceType)) {
-        return false;
+      if (_selectedServiceTypes.isNotEmpty) {
+        final mappedServiceTypes = _selectedServiceTypes
+            .map((t) => _mapLocalizedToPortugueseServiceType(t))
+            .toList();
+        if (!mappedServiceTypes.contains(order.serviceType)) return false;
       }
       
       if (_selectedStatuses.isNotEmpty) {
-        final statusMap = {
-          'Em Progresso': 'in_progress',
-          'Concluído': 'completed',
-          'Cancelado': 'cancelled',
-          'Aprovado': 'approved',
-          'Faturado': 'invoiced',
-          'Pago': 'paid',
-        };
-        final mappedStatuses = _selectedStatuses.map((s) => statusMap[s] ?? s).toList();
+        final mappedStatuses = _selectedStatuses
+            .map((s) => _mapLocalizedToInternalStatus(s))
+            .toList();
         if (!mappedStatuses.contains(order.status)) return false;
       }
       

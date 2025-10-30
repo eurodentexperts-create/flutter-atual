@@ -71,6 +71,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusPaid => 'Pagado';
 
   @override
+  String get statusCancelled => 'Cancelado';
+
+  @override
   String get serviceTypeAmassado => 'Abolladura';
 
   @override

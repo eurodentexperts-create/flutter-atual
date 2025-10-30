@@ -26,6 +26,7 @@
   "statusApproved": "Genehmigt",
   "statusInvoiced": "Berechnet",
   "statusPaid": "Bezahlt",
+  "statusCancelled": "Storniert",
   
   "serviceTypeAmassado": "Dellenentfernung",
   "serviceTypeGranizo": "Hagelschaden",

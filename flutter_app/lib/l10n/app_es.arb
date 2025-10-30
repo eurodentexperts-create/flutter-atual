@@ -26,6 +26,7 @@
   "statusApproved": "Aprobado",
   "statusInvoiced": "Facturado",
   "statusPaid": "Pagado",
+  "statusCancelled": "Cancelado",
   
   "serviceTypeAmassado": "Abolladuras",
   "serviceTypeGranizo": "Granizo",

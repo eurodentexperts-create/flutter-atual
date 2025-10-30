@@ -15,6 +15,13 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _localizedValues = {
     'pt_BR': {
+      // Generic - Common Actions
+      'cancel': 'Cancelar',
+      'save': 'Salvar',
+      'edit': 'Editar',
+      'delete': 'Excluir',
+      'error': 'Erro',
+      
       // Navigation
       'title': 'Euro Dent Experts',
       'dashboard': 'Dashboard',
@@ -722,8 +729,45 @@ class AppLocalizations {
       'logout_dialog_message': 'Tem certeza que deseja sair?',
       'logout_dialog_cancel': 'Cancelar',
       'logout_dialog_confirm': 'Sair',
+      
+      // Clients - Dialogs
+      'clients_new_client': 'Novo Cliente',
+      'clients_edit_client': 'Editar Cliente',
+      'clients_delete_client': 'Excluir Cliente',
+      
+      // Clients - Form
+      'clients_name': 'Nome',
+      'clients_location': 'Localização',
+      'clients_please_enter_name': 'Por favor, insira o nome',
+      'clients_please_enter_location': 'Por favor, insira a localização',
+      
+      // Clients - Success Messages
+      'clients_created_success': 'Cliente criado com sucesso',
+      'clients_updated_success': 'Cliente atualizado com sucesso',
+      'clients_deleted_success': 'Cliente excluído com sucesso',
+      
+      // Clients - Confirmation
+      'clients_confirm_delete': 'Tem certeza que deseja excluir',
+      
+      // Clients - Search
+      'clients_search_placeholder': 'Buscar por nome ou localização...',
+      
+      // Clients - Empty States
+      'clients_no_clients_found': 'Nenhum cliente encontrado',
+      'clients_no_clients_registered': 'Nenhum cliente cadastrado',
+      'clients_add_first_client': 'Adicionar Primeiro Cliente',
+      
+      // Clients - Labels
+      'clients_client_since': 'Cliente desde',
     },
     'de_DE': {
+      // Generic - Common Actions
+      'cancel': 'Abbrechen',
+      'save': 'Speichern',
+      'edit': 'Bearbeiten',
+      'delete': 'Löschen',
+      'error': 'Fehler',
+      
       // Navigation
       'title': 'Euro Dent Experts',
       'dashboard': 'Dashboard',
@@ -1431,8 +1475,45 @@ class AppLocalizations {
       'logout_dialog_message': 'Sind Sie sicher, dass Sie sich abmelden möchten?',
       'logout_dialog_cancel': 'Abbrechen',
       'logout_dialog_confirm': 'Abmelden',
+      
+      // Clients - Dialogs
+      'clients_new_client': 'Neuer Kunde',
+      'clients_edit_client': 'Kunde bearbeiten',
+      'clients_delete_client': 'Kunde löschen',
+      
+      // Clients - Form
+      'clients_name': 'Name',
+      'clients_location': 'Standort',
+      'clients_please_enter_name': 'Bitte geben Sie den Namen ein',
+      'clients_please_enter_location': 'Bitte geben Sie den Standort ein',
+      
+      // Clients - Success Messages
+      'clients_created_success': 'Kunde erfolgreich erstellt',
+      'clients_updated_success': 'Kunde erfolgreich aktualisiert',
+      'clients_deleted_success': 'Kunde erfolgreich gelöscht',
+      
+      // Clients - Confirmation
+      'clients_confirm_delete': 'Sind Sie sicher, dass Sie löschen möchten',
+      
+      // Clients - Search
+      'clients_search_placeholder': 'Suche nach Name oder Standort...',
+      
+      // Clients - Empty States
+      'clients_no_clients_found': 'Keine Kunden gefunden',
+      'clients_no_clients_registered': 'Keine Kunden registriert',
+      'clients_add_first_client': 'Ersten Kunden hinzufügen',
+      
+      // Clients - Labels
+      'clients_client_since': 'Kunde seit',
     },
     'es_ES': {
+      // Generic - Common Actions
+      'cancel': 'Cancelar',
+      'save': 'Guardar',
+      'edit': 'Editar',
+      'delete': 'Eliminar',
+      'error': 'Error',
+      
       // Navigation
       'title': 'Euro Dent Experts',
       'dashboard': 'Panel',
@@ -2140,6 +2221,36 @@ class AppLocalizations {
       'logout_dialog_message': '¿Está seguro de que desea cerrar sesión?',
       'logout_dialog_cancel': 'Cancelar',
       'logout_dialog_confirm': 'Cerrar sesión',
+      
+      // Clients - Dialogs
+      'clients_new_client': 'Nuevo Cliente',
+      'clients_edit_client': 'Editar Cliente',
+      'clients_delete_client': 'Eliminar Cliente',
+      
+      // Clients - Form
+      'clients_name': 'Nombre',
+      'clients_location': 'Ubicación',
+      'clients_please_enter_name': 'Por favor, ingrese el nombre',
+      'clients_please_enter_location': 'Por favor, ingrese la ubicación',
+      
+      // Clients - Success Messages
+      'clients_created_success': 'Cliente creado con éxito',
+      'clients_updated_success': 'Cliente actualizado con éxito',
+      'clients_deleted_success': 'Cliente eliminado con éxito',
+      
+      // Clients - Confirmation
+      'clients_confirm_delete': '¿Está seguro de que desea eliminar',
+      
+      // Clients - Search
+      'clients_search_placeholder': 'Buscar por nombre o ubicación...',
+      
+      // Clients - Empty States
+      'clients_no_clients_found': 'No se encontraron clientes',
+      'clients_no_clients_registered': 'Ningún cliente registrado',
+      'clients_add_first_client': 'Agregar Primer Cliente',
+      
+      // Clients - Labels
+      'clients_client_since': 'Cliente desde',
     },
   };
 
@@ -2286,6 +2397,43 @@ class AppLocalizations {
   String get logoutDialogMessage => translate('logout_dialog_message');
   String get logoutDialogCancel => translate('logout_dialog_cancel');
   String get logoutDialogConfirm => translate('logout_dialog_confirm');
+  
+  // Generic - Common Actions
+  String get cancel => translate('cancel');
+  String get save => translate('save');
+  String get edit => translate('edit');
+  String get delete => translate('delete');
+  String get error => translate('error');
+  
+  // Clients - Dialogs
+  String get clientsNewClient => translate('clients_new_client');
+  String get clientsEditClient => translate('clients_edit_client');
+  String get clientsDeleteClient => translate('clients_delete_client');
+  
+  // Clients - Form
+  String get clientsName => translate('clients_name');
+  String get clientsLocation => translate('clients_location');
+  String get clientsPleaseEnterName => translate('clients_please_enter_name');
+  String get clientsPleaseEnterLocation => translate('clients_please_enter_location');
+  
+  // Clients - Success Messages
+  String get clientsCreatedSuccess => translate('clients_created_success');
+  String get clientsUpdatedSuccess => translate('clients_updated_success');
+  String get clientsDeletedSuccess => translate('clients_deleted_success');
+  
+  // Clients - Confirmation
+  String get clientsConfirmDelete => translate('clients_confirm_delete');
+  
+  // Clients - Search
+  String get clientsSearchPlaceholder => translate('clients_search_placeholder');
+  
+  // Clients - Empty States
+  String get clientsNoClientsFound => translate('clients_no_clients_found');
+  String get clientsNoClientsRegistered => translate('clients_no_clients_registered');
+  String get clientsAddFirstClient => translate('clients_add_first_client');
+  
+  // Clients - Labels
+  String get clientsClientSince => translate('clients_client_since');
 }
 
 class _AppLocalizationsDelegate

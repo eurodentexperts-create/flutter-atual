@@ -296,5 +296,28 @@
   "logoutDialogTitle": "Abmelden",
   "logoutDialogMessage": "Sind Sie sicher, dass Sie sich abmelden möchten?",
   "logoutDialogCancel": "Abbrechen",
-  "logoutDialogConfirm": "Abmelden"
+  "logoutDialogConfirm": "Abmelden",
+  
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "edit": "Bearbeiten",
+  "delete": "Löschen",
+  "error": "Fehler",
+  
+  "clients_new_client": "Neuer Kunde",
+  "clients_edit_client": "Kunde bearbeiten",
+  "clients_delete_client": "Kunde löschen",
+  "clients_name": "Name",
+  "clients_location": "Standort",
+  "clients_please_enter_name": "Bitte geben Sie den Namen ein",
+  "clients_please_enter_location": "Bitte geben Sie den Standort ein",
+  "clients_created_success": "Kunde erfolgreich erstellt",
+  "clients_updated_success": "Kunde erfolgreich aktualisiert",
+  "clients_deleted_success": "Kunde erfolgreich gelöscht",
+  "clients_confirm_delete": "Sind Sie sicher, dass Sie löschen möchten",
+  "clients_search_placeholder": "Suche nach Name oder Standort...",
+  "clients_no_clients_found": "Keine Kunden gefunden",
+  "clients_no_clients_registered": "Keine Kunden registriert",
+  "clients_add_first_client": "Ersten Kunden hinzufügen",
+  "clients_client_since": "Kunde seit"
 }

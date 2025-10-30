@@ -299,5 +299,28 @@
   "logoutDialogTitle": "Cerrar sesión",
   "logoutDialogMessage": "¿Está seguro de que desea cerrar sesión?",
   "logoutDialogCancel": "Cancelar",
-  "logoutDialogConfirm": "Cerrar sesión"
+  "logoutDialogConfirm": "Cerrar sesión",
+  
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "edit": "Editar",
+  "delete": "Eliminar",
+  "error": "Error",
+  
+  "clients_new_client": "Nuevo Cliente",
+  "clients_edit_client": "Editar Cliente",
+  "clients_delete_client": "Eliminar Cliente",
+  "clients_name": "Nombre",
+  "clients_location": "Ubicación",
+  "clients_please_enter_name": "Por favor, ingrese el nombre",
+  "clients_please_enter_location": "Por favor, ingrese la ubicación",
+  "clients_created_success": "Cliente creado con éxito",
+  "clients_updated_success": "Cliente actualizado con éxito",
+  "clients_deleted_success": "Cliente eliminado con éxito",
+  "clients_confirm_delete": "¿Está seguro de que desea eliminar",
+  "clients_search_placeholder": "Buscar por nombre o ubicación...",
+  "clients_no_clients_found": "No se encontraron clientes",
+  "clients_no_clients_registered": "Ningún cliente registrado",
+  "clients_add_first_client": "Agregar Primer Cliente",
+  "clients_client_since": "Cliente desde"
 }

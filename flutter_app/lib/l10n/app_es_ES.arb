@@ -277,5 +277,11 @@
     }
   },
   "loginSubmitButton": "Iniciar sesión",
-  "loadingMessage": "Cargando..."
+  "loadingMessage": "Cargando...",
+  
+  "settingsLanguage": "Idioma",
+  "settingsLanguageAuto": "Automático (Sistema)",
+  "settingsLanguagePt": "Português (Portugués)",
+  "settingsLanguageDe": "Deutsch (Alemán)",
+  "settingsLanguageEs": "Español"
 }

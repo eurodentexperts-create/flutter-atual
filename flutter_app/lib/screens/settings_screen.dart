@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/locale_provider.dart';
 import '../services/api_service.dart';
+import '../utils/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -38,10 +40,19 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
     super.dispose();
   }
 
+  String _getCurrentLanguageCode(LocaleProvider localeProvider) {
+    if (localeProvider.locale == null) {
+      return 'auto';
+    }
+    final locale = localeProvider.locale!;
+    return '${locale.languageCode}_${locale.countryCode}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final isAdmin = authProvider.user?.role == 'administrator';
+    final l = AppLocalizations.of(context)!;
     
     if (_tabController == null) {
       return const Center(child: CircularProgressIndicator());
@@ -62,6 +73,74 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                 Switch(
                   value: themeProvider.isDarkMode,
                   onChanged: (_) => themeProvider.toggleTheme(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Consumer<LocaleProvider>(
+          builder: (context, localeProvider, _) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+            child: Row(
+              children: [
+                const Icon(Icons.language),
+                const SizedBox(width: 12),
+                Text(l.settingsLanguage, style: const TextStyle(fontSize: 16)),
+                const Spacer(),
+                DropdownButton<String>(
+                  value: _getCurrentLanguageCode(localeProvider),
+                  underline: const SizedBox(),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'auto',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.settings_suggest, size: 20),
+                          const SizedBox(width: 8),
+                          Text(l.settingsLanguageAuto),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'pt_BR',
+                      child: Row(
+                        children: [
+                          const Text('🇧🇷', style: TextStyle(fontSize: 20)),
+                          const SizedBox(width: 8),
+                          Text(l.settingsLanguagePt),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'de_DE',
+                      child: Row(
+                        children: [
+                          const Text('🇩🇪', style: TextStyle(fontSize: 20)),
+                          const SizedBox(width: 8),
+                          Text(l.settingsLanguageDe),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'es_ES',
+                      child: Row(
+                        children: [
+                          const Text('🇪🇸', style: TextStyle(fontSize: 20)),
+                          const SizedBox(width: 8),
+                          Text(l.settingsLanguageEs),
+                        ],
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == 'auto') {
+                      localeProvider.clearLocale();
+                    } else {
+                      final parts = value!.split('_');
+                      localeProvider.setLocale(Locale(parts[0], parts[1]));
+                    }
+                  },
                 ),
               ],
             ),

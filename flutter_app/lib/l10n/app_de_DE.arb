@@ -274,5 +274,11 @@
     }
   },
   "loginSubmitButton": "Anmelden",
-  "loadingMessage": "Lädt..."
+  "loadingMessage": "Lädt...",
+  
+  "settingsLanguage": "Sprache",
+  "settingsLanguageAuto": "Automatisch (System)",
+  "settingsLanguagePt": "Português (Portugiesisch)",
+  "settingsLanguageDe": "Deutsch",
+  "settingsLanguageEs": "Español (Spanisch)"
 }

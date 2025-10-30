@@ -696,6 +696,13 @@ class AppLocalizations {
       'login_error_with_message': 'Erro ao fazer login: {message}',
       'login_submit_button': 'Entrar',
       'loading_message': 'Carregando...',
+      
+      // Settings - Language Selection
+      'settings_language': 'Idioma',
+      'settings_language_auto': 'Automático (Sistema)',
+      'settings_language_pt': 'Português',
+      'settings_language_de': 'Deutsch (Alemão)',
+      'settings_language_es': 'Español (Espanhol)',
     },
     'de_DE': {
       // Navigation
@@ -1379,6 +1386,13 @@ class AppLocalizations {
       'login_error_with_message': 'Fehler bei der Anmeldung: {message}',
       'login_submit_button': 'Anmelden',
       'loading_message': 'Lädt...',
+      
+      // Settings - Language Selection
+      'settings_language': 'Sprache',
+      'settings_language_auto': 'Automatisch (System)',
+      'settings_language_pt': 'Português (Portugiesisch)',
+      'settings_language_de': 'Deutsch',
+      'settings_language_es': 'Español (Spanisch)',
     },
     'es_ES': {
       // Navigation
@@ -2062,6 +2076,13 @@ class AppLocalizations {
       'login_error_with_message': 'Error al iniciar sesión: {message}',
       'login_submit_button': 'Iniciar sesión',
       'loading_message': 'Cargando...',
+      
+      // Settings - Language Selection
+      'settings_language': 'Idioma',
+      'settings_language_auto': 'Automático (Sistema)',
+      'settings_language_pt': 'Português (Portugués)',
+      'settings_language_de': 'Deutsch (Alemán)',
+      'settings_language_es': 'Español',
     },
   };
 
@@ -2182,6 +2203,13 @@ class AppLocalizations {
   String loginErrorWithMessage(String message) {
     return translate('login_error_with_message').replaceAll('{message}', message);
   }
+  
+  // Settings - Language Selection
+  String get settingsLanguage => translate('settings_language');
+  String get settingsLanguageAuto => translate('settings_language_auto');
+  String get settingsLanguagePt => translate('settings_language_pt');
+  String get settingsLanguageDe => translate('settings_language_de');
+  String get settingsLanguageEs => translate('settings_language_es');
 }
 
 class _AppLocalizationsDelegate

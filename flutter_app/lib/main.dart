@@ -9,6 +9,7 @@ import 'providers/service_order_provider.dart';
 import 'providers/budget_provider.dart';
 import 'providers/invoice_provider.dart';
 import 'providers/theme_provider.dart';
+import 'providers/locale_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
@@ -48,6 +49,7 @@ class EuroDentApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ClientProvider()),
@@ -55,8 +57,8 @@ class EuroDentApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BudgetProvider()),
         ChangeNotifierProvider(create: (_) => InvoiceProvider()),
       ],
-      child: Consumer2<AuthProvider, ThemeProvider>(
-        builder: (context, authProvider, themeProvider, _) {
+      child: Consumer3<LocaleProvider, AuthProvider, ThemeProvider>(
+        builder: (context, localeProvider, authProvider, themeProvider, _) {
           return MaterialApp(
             title: 'Euro Dent Experts',
             debugShowCheckedModeBanner: false,
@@ -96,7 +98,7 @@ class EuroDentApp extends StatelessWidget {
               Locale('de', 'DE'),
               Locale('es', 'ES'),
             ],
-            locale: const Locale('pt', 'BR'),
+            locale: localeProvider.locale,
             home: const SplashScreen(),
             routes: {
               '/login': (context) => const LoginScreen(),

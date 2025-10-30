@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../models/payment_request.dart';
 import '../models/service_order.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
-import '../utils/app_localizations.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
 

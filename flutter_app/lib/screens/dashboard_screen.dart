@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -120,16 +121,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() => _isLoading = false);
       
       if (mounted && (!isWarmupError || retryCount >= 2)) {
+        final l10n = AppLocalizations.of(context)!;
         final errorMessage = isWarmupError
-            ? 'Servidor temporariamente indisponível'
-            : 'Erro ao carregar dados: $e';
+            ? l10n.serverTemporarilyUnavailable
+            : l10n.dashboardLoadError(e.toString());
         
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
             duration: const Duration(seconds: 3),
             action: SnackBarAction(
-              label: 'Tentar novamente',
+              label: l10n.tryAgain,
               onPressed: () => _loadStats(),
             ),
           ),
@@ -193,6 +195,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -206,7 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return _buildManagerDashboard();
     }
     
-    return const Center(child: Text('Role não reconhecido'));
+    return Center(child: Text(l10n.roleNotRecognized));
   }
 
   // ============================================================================
@@ -214,6 +218,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ============================================================================
   
   Widget _buildAdminDashboard() {
+    final l10n = AppLocalizations.of(context)!;
     return RefreshIndicator(
       onRefresh: _loadStats,
       child: SingleChildScrollView(
@@ -236,29 +241,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
               childAspectRatio: 1.2,
               children: [
                 _buildMetricCard(
-                  title: 'Total de Ordens',
+                  title: l10n.dashboardTotalOrders,
                   value: _stats?['totalOrders']?.toString() ?? '0',
                   icon: Icons.assignment,
                   color: ordersColor,
                   onTap: () => _navigateToServiceOrders(),
                 ),
                 _buildMetricCard(
-                  title: 'Receita Total',
+                  title: l10n.dashboardAdminTotalRevenue,
                   value: _formatCurrency(_stats?['totalRevenue']),
                   icon: Icons.euro,
                   color: revenueColor,
                   isMonetary: true,
                 ),
                 _buildMetricCard(
-                  title: 'Concluídas',
+                  title: l10n.dashboardCompletedOrders,
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: '${_calculateCompletionRate()}% de conclusão',
+                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate()),
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(
-                  title: 'Ticket Médio',
+                  title: l10n.dashboardAdminAvgTicket,
                   value: _formatCurrency(_stats?['avgTicket']),
                   icon: Icons.trending_up,
                   color: statusColor,
@@ -291,6 +296,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ============================================================================
   
   Widget _buildTechnicianDashboard() {
+    final l10n = AppLocalizations.of(context)!;
     final myOrders = _stats?['technicianStats']?['myOrders'] ?? 0;
     final myRevenue = _stats?['technicianStats']?['myRevenue'] ?? 0;
     final completedThisWeek = _stats?['technicianStats']?['completedThisWeek'] ?? 0;
@@ -309,9 +315,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             // Personalized greeting
             _buildGreetingCard(
-              greeting: 'Olá, ${_userName.split(' ')[0]}!',
-              subtitle: 'Suas atividades hoje',
-              info: '${todaySchedules.length} agendamentos • $completedThisWeek concluídos esta semana',
+              greeting: l10n.dashboardTechnicianGreeting(_userName.split(' ')[0]),
+              subtitle: l10n.dashboardTechnicianActivitiesToday,
+              info: l10n.dashboardTechnicianSummary(todaySchedules.length, completedThisWeek),
             ),
             AppSpacing.vGapLg,
             
@@ -331,32 +337,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
               childAspectRatio: 1.3,
               children: [
                 _buildMetricCard(
-                  title: 'Meus Serviços',
+                  title: l10n.dashboardTechnicianMyServices,
                   value: myOrders.toString(),
                   icon: Icons.work,
                   color: ordersColor,
                   onTap: () => _navigateToServiceOrders(),
                 ),
                 _buildMetricCard(
-                  title: 'Minha Receita',
+                  title: l10n.dashboardTechnicianMyRevenue,
                   value: _formatCurrency(myRevenue),
                   icon: Icons.euro,
                   color: revenueColor,
                   isMonetary: true,
                 ),
                 _buildMetricCard(
-                  title: 'Esta Semana',
+                  title: l10n.dashboardTechnicianThisWeek,
                   value: completedThisWeek.toString(),
                   icon: Icons.calendar_today,
                   color: financialColor,
-                  subtitle: 'Concluídos',
+                  subtitle: l10n.dashboardTechnicianThisWeekCompleted,
                 ),
                 _buildMetricCard(
-                  title: 'Próximos',
+                  title: l10n.dashboardTechnicianUpcoming,
                   value: _getTomorrowSchedules().length.toString(),
                   icon: Icons.schedule,
                   color: statusColor,
-                  subtitle: 'Amanhã',
+                  subtitle: l10n.dashboardTechnicianUpcomingTomorrow,
                   onTap: () {
                     Navigator.push(
                       context,
@@ -381,6 +387,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ============================================================================
   
   Widget _buildManagerDashboard() {
+    final l10n = AppLocalizations.of(context)!;
     return RefreshIndicator(
       onRefresh: _loadStats,
       child: SingleChildScrollView(
@@ -403,29 +410,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
               childAspectRatio: 1.2,
               children: [
                 _buildMetricCard(
-                  title: 'Total de Ordens',
+                  title: l10n.dashboardTotalOrders,
                   value: _stats?['totalOrders']?.toString() ?? '0',
                   icon: Icons.assignment,
                   color: ordersColor,
                   onTap: () => _navigateToServiceOrders(),
                 ),
                 _buildMetricCard(
-                  title: 'Em Andamento',
+                  title: l10n.dashboardManagerInProgress,
                   value: _stats?['inProgressOrders']?.toString() ?? '0',
                   icon: Icons.hourglass_empty,
                   color: statusColor,
                   onTap: () => _navigateToServiceOrders(status: 'in_progress'),
                 ),
                 _buildMetricCard(
-                  title: 'Concluídas',
+                  title: l10n.dashboardCompletedOrders,
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: '${_calculateCompletionRate()}% de conclusão',
+                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate()),
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(
-                  title: 'Tipos de Serviço',
+                  title: l10n.dashboardManagerServiceTypes,
                   value: _getTotalServices().toString(),
                   icon: Icons.category,
                   color: ordersColor,
@@ -451,6 +458,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ============================================================================
   
   Widget _buildActionButtons() {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -466,12 +474,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             });
             _savePrivacyPreference(newValue);
           },
-          tooltip: _hideValues ? 'Mostrar valores' : 'Ocultar valores',
+          tooltip: _hideValues ? l10n.showValues : l10n.hideValues,
         ),
         IconButton(
           icon: const Icon(Icons.refresh),
           onPressed: _loadStats,
-          tooltip: 'Atualizar',
+          tooltip: l10n.refresh,
         ),
       ],
     );
@@ -546,7 +554,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     bool isMonetary = false,
     VoidCallback? onTap,
   }) {
-    final displayValue = (_hideValues && isMonetary) ? '•••••' : value;
+    final l10n = AppLocalizations.of(context)!;
+    final displayValue = (_hideValues && isMonetary) ? l10n.hiddenValue : value;
     
     return Card(
       elevation: 2,
@@ -603,6 +612,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   Widget _buildRevenueChart() {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 2,
       child: Padding(
@@ -617,13 +627,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Evolução da Receita',
+                      l10n.dashboardAdminRevenueChart,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      'Análise temporal',
+                      l10n.dashboardAdminRevenueChartSubtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.mutedForeground,
                       ),
@@ -632,10 +642,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 DropdownButton<String>(
                   value: _revenuePeriod,
-                  items: const [
-                    DropdownMenuItem(value: '7', child: Text('7d')),
-                    DropdownMenuItem(value: '15', child: Text('15d')),
-                    DropdownMenuItem(value: '30', child: Text('30d')),
+                  items: [
+                    DropdownMenuItem(value: '7', child: Text(l10n.dashboardAdminRevenuePeriod7d)),
+                    DropdownMenuItem(value: '15', child: Text(l10n.dashboardAdminRevenuePeriod15d)),
+                    DropdownMenuItem(value: '30', child: Text(l10n.dashboardAdminRevenuePeriod30d)),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -654,7 +664,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: _isLoadingRevenue
                   ? const Center(child: CircularProgressIndicator())
                   : _revenueData == null || _revenueData!.isEmpty
-                      ? const Center(child: Text('Sem dados de receita'))
+                      ? Center(child: Text(l10n.noRevenueData))
                       : LineChart(
                           LineChartData(
                             gridData: FlGridData(
@@ -743,11 +753,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   Widget _buildServiceDistributionChart() {
+    final l10n = AppLocalizations.of(context)!;
     final serviceTypes = _stats?['serviceTypes'] as Map? ?? {};
     final data = [
-      {'name': 'Amassado', 'value': serviceTypes['amassado'] ?? 0, 'color': const Color(0xFF3B82F6)},
-      {'name': 'Granizo', 'value': serviceTypes['granizo'] ?? 0, 'color': const Color(0xFF10B981)},
-      {'name': 'Outros', 'value': serviceTypes['outros'] ?? 0, 'color': const Color(0xFFF59E0B)},
+      {'name': l10n.serviceTypeAmassado, 'value': serviceTypes['amassado'] ?? 0, 'color': const Color(0xFF3B82F6)},
+      {'name': l10n.serviceTypeGranizo, 'value': serviceTypes['granizo'] ?? 0, 'color': const Color(0xFF10B981)},
+      {'name': l10n.serviceTypeOutros, 'value': serviceTypes['outros'] ?? 0, 'color': const Color(0xFFF59E0B)},
     ];
     
     final total = data.fold(0, (sum, item) => sum + (item['value'] as int));
@@ -760,17 +771,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Distribuição de Serviços',
+              l10n.dashboardServiceDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             AppSpacing.vGapMd,
             if (total == 0)
-              const Center(
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32.0),
-                  child: Text('Nenhum serviço registrado'),
+                  padding: const EdgeInsets.all(32.0),
+                  child: Text(l10n.noData),
                 ),
               )
             else
@@ -858,15 +869,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   Widget _buildStatusDistributionChart() {
+    final l10n = AppLocalizations.of(context)!;
     final statusData = _stats?['serviceOrdersByStatus'] as Map? ?? {};
     
     final Map<String, String> statusLabels = {
-      'in_progress': 'Em Andamento',
-      'completed': 'Concluídas',
-      'pending_approval': 'Aguardando',
-      'approved': 'Aprovadas',
-      'invoiced': 'Faturadas',
-      'paid': 'Pagas',
+      'in_progress': l10n.statusInProgress,
+      'completed': l10n.statusCompleted,
+      'pending_approval': l10n.dashboardStatusPendingApproval,
+      'approved': l10n.statusApproved,
+      'invoiced': l10n.statusInvoiced,
+      'paid': l10n.statusPaid,
     };
     
     final Map<String, Color> statusColors = {
@@ -891,16 +903,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Status das Ordens',
+                l10n.dashboardStatusDistribution,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               AppSpacing.vGapMd,
-              const Center(
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32.0),
-                  child: Text('Nenhuma ordem de serviço'),
+                  padding: const EdgeInsets.all(32.0),
+                  child: Text(l10n.noData),
                 ),
               ),
             ],
@@ -919,7 +931,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Status das Ordens',
+              l10n.dashboardStatusDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1004,6 +1016,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   Widget _buildTodayAlert(List<dynamic> schedules) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 2,
       color: ordersColor.withOpacity(0.1),
@@ -1017,7 +1030,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Icon(Icons.alarm, color: ordersColor),
                 AppSpacing.hGapSm,
                 Text(
-                  'Agendamentos de Hoje',
+                  l10n.dashboardTechnicianTodaySchedules,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: ordersColor,
@@ -1049,7 +1062,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     AppSpacing.hGapSm,
                     Expanded(
                       child: Text(
-                        '${schedule['client']?['name'] ?? 'Cliente'} - ${schedule['client']?['location'] ?? 'Local'}',
+                        '${schedule['client']?['name'] ?? l10n.dashboardTechnicianClientFallback} - ${schedule['client']?['location'] ?? l10n.dashboardTechnicianLocationFallback}',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -1064,6 +1077,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   Widget _buildWeeklySchedule(List<dynamic> schedules) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 2,
       child: Padding(
@@ -1076,7 +1090,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Icon(Icons.calendar_today, color: AppColors.primary),
                 AppSpacing.hGapSm,
                 Text(
-                  'Minha Agenda Semanal',
+                  l10n.dashboardTechnicianWeeklySchedule,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1085,10 +1099,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             AppSpacing.vGapMd,
             if (schedules.isEmpty)
-              const Center(
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32.0),
-                  child: Text('Nenhum agendamento esta semana'),
+                  padding: const EdgeInsets.all(32.0),
+                  child: Text(l10n.dashboardTechnicianNoSchedules),
                 ),
               )
             else
@@ -1143,14 +1157,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              schedule['client']?['name'] ?? 'Cliente não definido',
+                              schedule['client']?['name'] ?? l10n.dashboardTechnicianClientUndefined,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
                             ),
                             Text(
-                              '${schedule['client']?['location'] ?? 'Local'} • ${schedule['serviceType'] ?? 'Serviço'}',
+                              '${schedule['client']?['location'] ?? l10n.dashboardTechnicianLocationFallback} • ${schedule['serviceType'] ?? l10n.dashboardTechnicianServiceFallback}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[600],
@@ -1255,18 +1269,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
   
   String _getWeekday(DateTime date) {
-    const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    final l10n = AppLocalizations.of(context)!;
+    final weekdays = [
+      l10n.weekdaySunShort,
+      l10n.weekdayMonShort,
+      l10n.weekdayTueShort,
+      l10n.weekdayWedShort,
+      l10n.weekdayThuShort,
+      l10n.weekdayFriShort,
+      l10n.weekdaySatShort,
+    ];
     return weekdays[date.weekday % 7];
   }
   
   String _getPeriodLabel(String? period) {
+    final l10n = AppLocalizations.of(context)!;
     switch (period) {
       case 'morning':
-        return 'Manhã';
+        return l10n.periodMorning;
       case 'afternoon':
-        return 'Tarde';
+        return l10n.periodAfternoon;
       case 'full_day':
-        return 'Dia Inteiro';
+        return l10n.periodFullDay;
       default:
         return period ?? '';
     }

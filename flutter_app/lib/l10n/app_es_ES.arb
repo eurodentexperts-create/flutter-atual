@@ -119,5 +119,104 @@
   
   "roleAdministrator": "Administrador",
   "roleTechnician": "Técnico",
-  "roleManager": "Gerente"
+  "roleManager": "Gerente",
+  
+  "showValues": "Mostrar valores",
+  "hideValues": "Ocultar valores",
+  "refresh": "Actualizar",
+  "noData": "Sin datos para mostrar",
+  "noRevenueData": "Sin datos de ingresos",
+  "roleNotRecognized": "Rol no reconocido",
+  "serverTemporarilyUnavailable": "Servidor temporalmente no disponible",
+  "dashboardLoadError": "Error al cargar datos: {error}",
+  "@dashboardLoadError": {
+    "description": "Error message when dashboard fails to load",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Timeout"
+      }
+    }
+  },
+  "hiddenValue": "•••••",
+  
+  "dashboardTotalOrders": "Total de Órdenes",
+  "dashboardCompletedOrders": "Completadas",
+  "dashboardCompletionRate": "{percentage}% de finalización",
+  "@dashboardCompletionRate": {
+    "description": "Completion rate percentage",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "85"
+      }
+    }
+  },
+  
+  "dashboardAdminTotalRevenue": "Ingresos Totales",
+  "dashboardAdminAvgTicket": "Ticket Promedio",
+  "dashboardAdminRevenueChart": "Evolución de Ingresos",
+  "dashboardAdminRevenueChartSubtitle": "Análisis temporal",
+  "dashboardAdminRevenuePeriod7d": "7d",
+  "dashboardAdminRevenuePeriod15d": "15d",
+  "dashboardAdminRevenuePeriod30d": "30d",
+  "dashboardServiceDistribution": "Distribución de Servicios",
+  "dashboardServiceDistributionSubtitle": "Por tipo de servicio",
+  "dashboardStatusDistribution": "Distribución por Estado",
+  "dashboardStatusDistributionSubtitle": "Estado de las órdenes",
+  "dashboardStatusPendingApproval": "Pend. Aprobación",
+  
+  "dashboardTechnicianGreeting": "¡Hola, {name}!",
+  "@dashboardTechnicianGreeting": {
+    "description": "Personalized greeting for technician",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Juan"
+      }
+    }
+  },
+  "dashboardTechnicianActivitiesToday": "Sus actividades hoy",
+  "dashboardTechnicianSummary": "{schedules} citas • {completed} completadas esta semana",
+  "@dashboardTechnicianSummary": {
+    "description": "Summary of technician activities",
+    "placeholders": {
+      "schedules": {
+        "type": "int",
+        "example": "3"
+      },
+      "completed": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "dashboardTechnicianMyServices": "Mis Servicios",
+  "dashboardTechnicianMyRevenue": "Mis Ingresos",
+  "dashboardTechnicianThisWeek": "Esta Semana",
+  "dashboardTechnicianThisWeekCompleted": "Completados",
+  "dashboardTechnicianUpcoming": "Próximos",
+  "dashboardTechnicianUpcomingTomorrow": "Mañana",
+  "dashboardTechnicianTodaySchedules": "Citas de Hoy",
+  "dashboardTechnicianWeeklySchedule": "Mi Agenda Semanal",
+  "dashboardTechnicianNoSchedules": "Ninguna cita esta semana",
+  "dashboardTechnicianClientFallback": "Cliente",
+  "dashboardTechnicianLocationFallback": "Ubicación",
+  "dashboardTechnicianServiceFallback": "Servicio",
+  "dashboardTechnicianClientUndefined": "Cliente no definido",
+  
+  "dashboardManagerInProgress": "En Progreso",
+  "dashboardManagerServiceTypes": "Tipos de Servicio",
+  
+  "weekdaySunShort": "Dom",
+  "weekdayMonShort": "Lun",
+  "weekdayTueShort": "Mar",
+  "weekdayWedShort": "Mié",
+  "weekdayThuShort": "Jue",
+  "weekdayFriShort": "Vie",
+  "weekdaySatShort": "Sáb",
+  
+  "periodMorning": "Mañana",
+  "periodAfternoon": "Tarde",
+  "periodFullDay": "Día Completo"
 }

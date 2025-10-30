@@ -2944,6 +2944,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tipos de Serviço'**
   String get dashboardManagerServiceTypes;
+
+  /// No description provided for @appName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Euro Dent Experts'**
+  String get appName;
+
+  /// No description provided for @appNameUppercase.
+  ///
+  /// In pt, this message translates to:
+  /// **'EURO DENT EXPERTS'**
+  String get appNameUppercase;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão de Serviços Automotivos'**
+  String get appTagline;
+
+  /// No description provided for @loginUsername.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usuário'**
+  String get loginUsername;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha'**
+  String get loginPassword;
+
+  /// No description provided for @loginUsernameFieldSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Campo de nome de usuário'**
+  String get loginUsernameFieldSemantic;
+
+  /// No description provided for @loginPasswordFieldSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Campo de senha'**
+  String get loginPasswordFieldSemantic;
+
+  /// No description provided for @loginButtonSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Botão de login'**
+  String get loginButtonSemantic;
+
+  /// No description provided for @loginUsernameRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por favor, insira seu usuário'**
+  String get loginUsernameRequired;
+
+  /// No description provided for @loginPasswordRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por favor, insira sua senha'**
+  String get loginPasswordRequired;
+
+  /// No description provided for @loginErrorWithMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao fazer login: {message}'**
+  String loginErrorWithMessage(String message);
+
+  /// No description provided for @loginSubmitButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get loginSubmitButton;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

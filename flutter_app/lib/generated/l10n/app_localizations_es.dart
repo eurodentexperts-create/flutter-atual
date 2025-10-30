@@ -1444,4 +1444,42 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardManagerServiceTypes => 'Tipos de Servicio';
+
+  @override
+  String get appName => 'Euro Dent Experts';
+
+  @override
+  String get appNameUppercase => 'EURO DENT EXPERTS';
+
+  @override
+  String get appTagline => 'Gestión de Servicios Automotrices';
+
+  @override
+  String get loginUsername => 'Usuario';
+
+  @override
+  String get loginPassword => 'Contraseña';
+
+  @override
+  String get loginUsernameFieldSemantic => 'Campo de nombre de usuario';
+
+  @override
+  String get loginPasswordFieldSemantic => 'Campo de contraseña';
+
+  @override
+  String get loginButtonSemantic => 'Botón de inicio de sesión';
+
+  @override
+  String get loginUsernameRequired => 'Por favor, ingrese su usuario';
+
+  @override
+  String get loginPasswordRequired => 'Por favor, ingrese su contraseña';
+
+  @override
+  String loginErrorWithMessage(String message) {
+    return 'Error al iniciar sesión: $message';
+  }
+
+  @override
+  String get loginSubmitButton => 'Iniciar Sesión';
 }

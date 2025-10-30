@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_spacing.dart';
+import '../utils/app_localizations.dart';
 
 class AddServiceOrderScreen extends StatefulWidget {
   const AddServiceOrderScreen({super.key});
@@ -36,23 +37,26 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   List<Map<String, dynamic>> _technicians = [];
   bool _isLoadingData = true;
 
-  // Vehicle parts options
-  final List<Map<String, String>> _vehicleParts = [
-    {'value': 'leftMudguard', 'label': 'Para-lama Esquerdo'},
-    {'value': 'hood', 'label': 'Capô'},
-    {'value': 'rightMudguard', 'label': 'Para-lama Direito'},
-    {'value': 'leftColumn', 'label': 'Coluna Esquerda'},
-    {'value': 'roof', 'label': 'Teto'},
-    {'value': 'rightColumn', 'label': 'Coluna Direita'},
-    {'value': 'leftFrontDoor', 'label': 'Porta Dianteira Esquerda'},
-    {'value': 'rightFrontDoor', 'label': 'Porta Dianteira Direita'},
-    {'value': 'leftRearDoor', 'label': 'Porta Traseira Esquerda'},
-    {'value': 'upperTrunk', 'label': 'Tampa Superior Mala'},
-    {'value': 'rightRearDoor', 'label': 'Porta Traseira Direita'},
-    {'value': 'leftSide', 'label': 'Lateral Esquerda'},
-    {'value': 'lowerTrunk', 'label': 'Tampa Inferior Mala'},
-    {'value': 'rightSide', 'label': 'Lateral Direita'},
-  ];
+  // Get vehicle parts with translations
+  List<Map<String, String>> _getVehicleParts(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      {'value': 'leftMudguard', 'label': l10n.soPartLeftMudguard},
+      {'value': 'hood', 'label': l10n.soPartHood},
+      {'value': 'rightMudguard', 'label': l10n.soPartRightMudguard},
+      {'value': 'leftColumn', 'label': l10n.soPartLeftColumn},
+      {'value': 'roof', 'label': l10n.soPartRoof},
+      {'value': 'rightColumn', 'label': l10n.soPartRightColumn},
+      {'value': 'leftFrontDoor', 'label': l10n.soPartLeftFrontDoor},
+      {'value': 'rightFrontDoor', 'label': l10n.soPartRightFrontDoor},
+      {'value': 'leftRearDoor', 'label': l10n.soPartLeftRearDoor},
+      {'value': 'upperTrunk', 'label': l10n.soPartUpperTrunk},
+      {'value': 'rightRearDoor', 'label': l10n.soPartRightRearDoor},
+      {'value': 'leftSide', 'label': l10n.soPartLeftSide},
+      {'value': 'lowerTrunk', 'label': l10n.soPartLowerTrunk},
+      {'value': 'rightSide', 'label': l10n.soPartRightSide},
+    ];
+  }
 
   @override
   void initState() {
@@ -203,20 +207,22 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   }
 
   void _showPartsSelector() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         List<String> tempSelectedParts = List.from(_selectedParts);
+        final vehicleParts = _getVehicleParts(context);
         
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Selecionar Peças Trabalhadas'),
+              title: Text(l10n.soPartsDialogTitle),
               content: SizedBox(
                 width: double.maxFinite,
                 child: ListView(
                   shrinkWrap: true,
-                  children: _vehicleParts.map((part) {
+                  children: vehicleParts.map((part) {
                     final isSelected = tempSelectedParts.contains(part['value']);
                     return CheckboxListTile(
                       title: Text(part['label']!),
@@ -237,7 +243,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
+                  child: Text(l10n.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -246,7 +252,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                     });
                     Navigator.pop(context);
                   },
-                  child: const Text('Confirmar'),
+                  child: Text(l10n.soPartsConfirm),
                 ),
               ],
             );
@@ -548,27 +554,32 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   ),
                   if (_selectedParts.isNotEmpty) ...[
                     AppSpacing.vGapSm,
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: _selectedParts.map((partValue) {
-                        final partLabel = _vehicleParts
-                            .firstWhere((p) => p['value'] == partValue)['label']!;
-                        return Chip(
-                          label: Text(
-                            partLabel,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          deleteIcon: const Icon(Icons.close, size: 18),
-                          onDeleted: () {
-                            setState(() {
-                              _selectedParts.remove(partValue);
-                            });
-                          },
-                          backgroundColor: Colors.blue.shade50,
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                    Builder(
+                      builder: (context) {
+                        final vehicleParts = _getVehicleParts(context);
+                        return Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: _selectedParts.map((partValue) {
+                            final partLabel = vehicleParts
+                                .firstWhere((p) => p['value'] == partValue)['label']!;
+                            return Chip(
+                              label: Text(
+                                partLabel,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              deleteIcon: const Icon(Icons.close, size: 18),
+                              onDeleted: () {
+                                setState(() {
+                                  _selectedParts.remove(partValue);
+                                });
+                              },
+                              backgroundColor: Colors.blue.shade50,
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                            );
+                          }).toList(),
                         );
-                      }).toList(),
+                      },
                     ),
                   ],
                 ],

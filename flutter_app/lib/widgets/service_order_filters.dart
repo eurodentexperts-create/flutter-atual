@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/client.dart';
+import '../utils/app_localizations.dart';
 
 class ServiceOrderFilters extends StatefulWidget {
   final String searchQuery;
@@ -81,6 +82,8 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    
     return Column(
       children: [
         // Search bar and filter button
@@ -89,7 +92,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
             Expanded(
               child: TextField(
                 decoration: InputDecoration(
-                  hintText: 'Buscar (placa, chassi, cliente, veículo)...',
+                  hintText: l10n.soSearchPlaceholder,
                   prefixIcon: const Icon(Icons.search, size: 20),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -111,7 +114,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
               label: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Filtros'),
+                  Text(l10n.soFilters),
                   if (_activeFiltersCount > 0) ...[
                     const SizedBox(width: 4),
                     Container(
@@ -137,7 +140,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
               IconButton(
                 onPressed: widget.onClearFilters,
                 icon: const Icon(Icons.clear, size: 20),
-                tooltip: 'Limpar filtros',
+                tooltip: l10n.soClearFilters,
                 color: Colors.red,
               ),
             ],
@@ -154,9 +157,9 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Filtros Avançados',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.soAdvancedFilters,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
 
@@ -165,16 +168,17 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                     children: [
                       Expanded(
                         child: _buildDropdown(
-                          label: 'Status',
+                          context: context,
+                          label: l10n.soFilterStatus,
                           value: widget.statusFilter,
-                          items: const [
-                            {'value': 'all', 'label': 'Todos'},
-                            {'value': 'in_progress', 'label': 'Em Andamento'},
-                            {'value': 'completed', 'label': 'Concluído'},
-                            {'value': 'pending_approval', 'label': 'Aguardando Aprovação'},
-                            {'value': 'approved', 'label': 'Aprovado'},
-                            {'value': 'invoiced', 'label': 'Faturado'},
-                            {'value': 'paid', 'label': 'Pago'},
+                          items: [
+                            {'value': 'all', 'label': l10n.soStatusAll},
+                            {'value': 'in_progress', 'label': l10n.soStatusInProgress},
+                            {'value': 'completed', 'label': l10n.soStatusCompleted},
+                            {'value': 'pending_approval', 'label': l10n.soStatusPendingApproval},
+                            {'value': 'approved', 'label': l10n.soStatusApproved},
+                            {'value': 'invoiced', 'label': l10n.soStatusInvoiced},
+                            {'value': 'paid', 'label': l10n.soStatusPaid},
                           ],
                           onChanged: widget.onStatusFilterChanged,
                         ),
@@ -182,10 +186,11 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown(
-                          label: 'Cliente',
+                          context: context,
+                          label: l10n.soFilterClient,
                           value: widget.clientFilter,
                           items: [
-                            const {'value': 'all', 'label': 'Todos'},
+                            {'value': 'all', 'label': l10n.soStatusAll},
                             ...widget.clients.map((c) => {
                                   'value': c.id.toString(),
                                   'label': c.name,
@@ -197,10 +202,11 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown(
-                          label: 'Técnico',
+                          context: context,
+                          label: l10n.soFilterTechnician,
                           value: widget.technicianFilter,
                           items: [
-                            const {'value': 'all', 'label': 'Todos'},
+                            {'value': 'all', 'label': l10n.soStatusAll},
                             ...widget.technicians.map((t) => {
                                   'value': t['id'].toString(),
                                   'label': t['name'],
@@ -218,13 +224,14 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                     children: [
                       Expanded(
                         child: _buildDropdown(
-                          label: 'Tipo de Serviço',
+                          context: context,
+                          label: l10n.soFilterServiceType,
                           value: widget.serviceTypeFilter,
-                          items: const [
-                            {'value': 'all', 'label': 'Todos'},
-                            {'value': 'amassado', 'label': 'Amassado'},
-                            {'value': 'granizo', 'label': 'Granizo'},
-                            {'value': 'outros', 'label': 'Outros'},
+                          items: [
+                            {'value': 'all', 'label': l10n.soStatusAll},
+                            {'value': 'amassado', 'label': l10n.soTypeAmassado},
+                            {'value': 'granizo', 'label': l10n.soTypeGranizo},
+                            {'value': 'outros', 'label': l10n.soTypeOutros},
                           ],
                           onChanged: widget.onServiceTypeFilterChanged,
                         ),
@@ -232,7 +239,8 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDateField(
-                          label: 'Data De',
+                          context: context,
+                          label: l10n.soFilterDateFrom,
                           value: widget.dateFrom,
                           onChanged: widget.onDateFromChanged,
                         ),
@@ -240,7 +248,8 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDateField(
-                          label: 'Data Até',
+                          context: context,
+                          label: l10n.soFilterDateTo,
                           value: widget.dateTo,
                           onChanged: widget.onDateToChanged,
                         ),
@@ -254,7 +263,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                     children: [
                       Expanded(
                         child: _buildTextField(
-                          label: 'Valor Mínimo (€)',
+                          label: l10n.soFilterValueMin,
                           value: widget.valueFrom,
                           onChanged: widget.onValueFromChanged,
                           keyboardType: TextInputType.number,
@@ -263,7 +272,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildTextField(
-                          label: 'Valor Máximo (€)',
+                          label: l10n.soFilterValueMax,
                           value: widget.valueTo,
                           onChanged: widget.onValueToChanged,
                           keyboardType: TextInputType.number,
@@ -277,21 +286,21 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
                   // Sorting section
                   const Divider(),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Ordenação',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  Text(
+                    l10n.soSorting,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildSortChip('Data', 'date'),
-                      _buildSortChip('Cliente', 'client'),
-                      _buildSortChip('Técnico', 'technician'),
-                      _buildSortChip('Status', 'status'),
-                      _buildSortChip('Valor', 'value'),
-                      _buildSortChip('Veículo', 'vehicle'),
+                      _buildSortChip(l10n.soSortDate, 'date'),
+                      _buildSortChip(l10n.soSortClient, 'client'),
+                      _buildSortChip(l10n.soSortTechnician, 'technician'),
+                      _buildSortChip(l10n.soSortStatus, 'status'),
+                      _buildSortChip(l10n.soSortValue, 'value'),
+                      _buildSortChip(l10n.soSortVehicle, 'vehicle'),
                     ],
                   ),
                 ],
@@ -304,6 +313,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
   }
 
   Widget _buildDropdown({
+    required BuildContext context,
     required String label,
     required String value,
     required List<Map<String, String>> items,
@@ -341,6 +351,7 @@ class _ServiceOrderFiltersState extends State<ServiceOrderFilters> {
   }
 
   Widget _buildDateField({
+    required BuildContext context,
     required String label,
     required String value,
     required Function(String) onChanged,

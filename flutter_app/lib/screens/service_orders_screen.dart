@@ -11,6 +11,7 @@ import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../utils/service_order_utils.dart';
+import '../utils/app_localizations.dart';
 import '../widgets/service_order_filters.dart';
 import '../widgets/skeleton_loading.dart';
 import 'service_order_details_screen.dart';
@@ -336,8 +337,8 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                                   const SizedBox(height: 16),
                                   Text(
                                     _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                        ? 'Nenhuma ordem encontrada com os filtros aplicados'
-                                        : 'Nenhuma ordem de serviço',
+                                        ? AppLocalizations.of(context).soNoOrdersFilters
+                                        : AppLocalizations.of(context).soNoOrders,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.grey[600],
@@ -370,7 +371,11 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            'Página $_currentPage de $totalPages (${filteredOrders.length} itens)',
+                                            AppLocalizations.of(context).soPagination(
+                                              _currentPage,
+                                              totalPages,
+                                              filteredOrders.length,
+                                            ),
                                             style: const TextStyle(fontSize: 12),
                                           ),
                                           Row(
@@ -429,9 +434,10 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
 
   Widget _buildOrderCard(ServiceOrder order, String? userRole) {
     final statusColor = ServiceOrderUtils.getStatusColor(order.status);
-    final statusName = ServiceOrderUtils.getStatusName(order.status);
+    final statusName = ServiceOrderUtils.getStatusName(context, order.status);
     final serviceTypeColor = ServiceOrderUtils.getServiceTypeColor(order.serviceType);
-    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(order.serviceType);
+    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(context, order.serviceType);
+    final l10n = AppLocalizations.of(context);
 
     final displayValue = userRole == 'administrator' && order.adminValue > 0
         ? order.adminValue
@@ -516,7 +522,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                       ),
                       if (userRole == 'administrator' && order.adminValue > 0 && order.serviceValue != null)
                         Text(
-                          'Base: €${order.serviceValue!.toStringAsFixed(2)}',
+                          '${l10n.soBaseValue}: €${order.serviceValue!.toStringAsFixed(2)}',
                           style: const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
                     ],
@@ -527,7 +533,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
 
               // Client name
               Text(
-                order.clientName ?? 'Cliente não encontrado',
+                order.clientName ?? l10n.soClientNotFound,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 15,

@@ -219,6 +219,7 @@ class _ProfileTabState extends State<ProfileTab> {
     setState(() => _isSaving = true);
 
     try {
+      final l = AppLocalizations.of(context)!;
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
       final response = await ApiService.put('/api/users/profile', {
@@ -239,8 +240,9 @@ class _ProfileTabState extends State<ProfileTab> {
       }
     } catch (e) {
       if (mounted) {
+        final l = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao atualizar perfil: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsProfileUpdateError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -362,6 +364,7 @@ class _PasswordTabState extends State<PasswordTab> {
   Future<void> _changePassword() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l = AppLocalizations.of(context)!;
     if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l.settingsPasswordMismatch), backgroundColor: Colors.red),
@@ -392,8 +395,9 @@ class _PasswordTabState extends State<PasswordTab> {
       }
     } catch (e) {
       if (mounted) {
+        final l = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao alterar senha: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsPasswordChangeError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -525,6 +529,7 @@ class _UsersTabState extends State<UsersTab> {
   }
 
   Future<void> _loadUsers() async {
+    final l = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
 
     try {
@@ -568,13 +573,14 @@ class _UsersTabState extends State<UsersTab> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar usuários: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsUsersLoadError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
   Future<void> _deleteUser(int userId) async {
+    final l = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -612,7 +618,7 @@ class _UsersTabState extends State<UsersTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao excluir usuário: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsUsersDeleteError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -714,7 +720,7 @@ class _UsersTabState extends State<UsersTab> {
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+                      SnackBar(content: Text('${l.settingsCompanySaveError}: $e'), backgroundColor: Colors.red),
                     );
                   }
                 }
@@ -832,6 +838,7 @@ class _ManagersTabState extends State<ManagersTab> {
   }
 
   Future<void> _loadManagers() async {
+    final l = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
 
     try {
@@ -877,7 +884,7 @@ class _ManagersTabState extends State<ManagersTab> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar gestores: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsManagersLoadError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -898,6 +905,7 @@ class _ManagersTabState extends State<ManagersTab> {
   }
 
   Future<void> _deleteManager(int managerId) async {
+    final l = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -935,7 +943,7 @@ class _ManagersTabState extends State<ManagersTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao excluir gestor: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsManagersDeleteError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -1176,7 +1184,7 @@ class _ManagersTabState extends State<ManagersTab> {
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
+                      SnackBar(content: Text('${l.settingsCompanySaveError}: $e'), backgroundColor: Colors.red),
                     );
                   }
                 }
@@ -1406,6 +1414,7 @@ class _CompanyTabState extends State<CompanyTab> {
   }
 
   Future<void> _loadCompanySettings() async {
+    final l = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
 
     try {
@@ -1447,6 +1456,7 @@ class _CompanyTabState extends State<CompanyTab> {
   }
 
   Future<void> _saveSettings() async {
+    final l = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
@@ -1493,7 +1503,7 @@ class _CompanyTabState extends State<CompanyTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsCompanySaveError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -1863,6 +1873,7 @@ class _BackupTabState extends State<BackupTab> {
   }
 
   Future<void> _loadBackups() async {
+    final l = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
 
     try {
@@ -1879,13 +1890,14 @@ class _BackupTabState extends State<BackupTab> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar backups: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsBackupLoadError}: $e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
   Future<void> _createBackup() async {
+    final l = AppLocalizations.of(context)!;
     setState(() => _isCreating = true);
 
     try {
@@ -1904,7 +1916,7 @@ class _BackupTabState extends State<BackupTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao criar backup: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsBackupCreateError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -1913,6 +1925,7 @@ class _BackupTabState extends State<BackupTab> {
   }
 
   Future<void> _downloadBackup(String filename) async {
+    final l = AppLocalizations.of(context)!;
     try {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l.settingsBackupDownloadStart)),
@@ -1941,7 +1954,7 @@ class _BackupTabState extends State<BackupTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao baixar backup: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l.settingsBackupDownloadError}: $e'), backgroundColor: Colors.red),
         );
       }
     }

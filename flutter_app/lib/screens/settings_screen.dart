@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/locale_provider.dart';
 import '../services/api_service.dart';
-import '../utils/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -68,7 +68,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
               children: [
                 const Icon(Icons.brightness_6),
                 const SizedBox(width: 12),
-                const Text('Modo Escuro', style: TextStyle(fontSize: 16)),
+                Text(l.settingsDarkMode, style: const TextStyle(fontSize: 16)),
                 const Spacer(),
                 Switch(
                   value: themeProvider.isDarkMode,

@@ -1914,4 +1914,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get weekLogs => 'Wochenlogs';
+
+  @override
+  String get settingsLanguageAuto => 'Automatisch (System)';
+
+  @override
+  String get settingsLanguagePt => 'Português (Portugiesisch)';
+
+  @override
+  String get settingsLanguageDe => 'Deutsch';
+
+  @override
+  String get settingsLanguageEs => 'Español (Spanisch)';
+
+  @override
+  String get settingsDarkMode => 'Dunkler Modus';
 }

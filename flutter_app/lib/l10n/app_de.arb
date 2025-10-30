@@ -748,5 +748,10 @@
   "unknown": "Unbekannt",
   "userDetails": "Benutzerdetails",
   "userFilter": "Benutzer",
-  "weekLogs": "Wochenlogs"
+  "weekLogs": "Wochenlogs",
+  "settingsLanguageAuto": "Automatisch (System)",
+  "settingsLanguagePt": "Português (Portugiesisch)",
+  "settingsLanguageDe": "Deutsch",
+  "settingsLanguageEs": "Español (Spanisch)",
+  "settingsDarkMode": "Dunkler Modus"
 }

@@ -3880,6 +3880,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Logs da Semana'**
   String get weekLogs;
+
+  /// No description provided for @settingsLanguageAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático (Sistema)'**
+  String get settingsLanguageAuto;
+
+  /// No description provided for @settingsLanguagePt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Português'**
+  String get settingsLanguagePt;
+
+  /// No description provided for @settingsLanguageDe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deutsch (Alemão)'**
+  String get settingsLanguageDe;
+
+  /// No description provided for @settingsLanguageEs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Español (Espanhol)'**
+  String get settingsLanguageEs;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Escuro'**
+  String get settingsDarkMode;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

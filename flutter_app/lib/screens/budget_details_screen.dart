@@ -248,16 +248,13 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
           // Continue to fallback
         }
         
-        // 2. Derive from API URL if Replit pattern detected
+        // 2. Use same URL as API if not configured separately
         if (webBaseUrl == null) {
-          final apiBaseUrl = ApiService.baseUrl;
-          if (apiBaseUrl.contains('flutterappgsa') || apiBaseUrl.contains('.replit.app')) {
-            webBaseUrl = apiBaseUrl.replaceAll('flutterappgsa', 'gsaautomotive');
-          }
+          webBaseUrl = ApiService.baseUrl;
         }
         
         // 3. Use validated default as last resort
-        webBaseUrl ??= 'https://gsaautomotive.replit.app';
+        webBaseUrl ??= 'https://eurodentexperts.replit.app';
         
         // Validate that it's an HTTPS URL
         if (!webBaseUrl.startsWith('https://')) {

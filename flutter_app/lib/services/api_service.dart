@@ -20,12 +20,12 @@ class ApiService {
   static String get baseUrl {
     try {
       if (dotenv.isInitialized) {
-        return dotenv.env['API_BASE_URL'] ?? 'https://flutterappgsa.replit.app';
+        return dotenv.env['API_BASE_URL'] ?? 'https://eurodentexperts.replit.app';
       }
     } catch (e) {
       // Fallback if dotenv is not initialized
     }
-    return 'https://flutterappgsa.replit.app';
+    return 'https://eurodentexperts.replit.app';
   }
   static const Duration _timeout = Duration(seconds: 15);
   static const int _maxRetries = 3;

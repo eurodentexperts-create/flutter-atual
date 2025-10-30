@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../utils/budget_calculations.dart';
+import '../utils/budget_utils.dart';
 
 class AddBudgetScreen extends StatefulWidget {
   const AddBudgetScreen({super.key});
@@ -28,15 +30,6 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
   List<Map<String, dynamic>> _clients = [];
   bool _isLoadingData = true;
 
-  // Grid de peças do veículo (3x5) - usando mesma estrutura do web
-  final List<List<String>> _vehiclePartsGrid = [
-    ['Para-lama Esq.', 'Capô', 'Para-lama Dir.'],
-    ['Coluna Esq.', 'Teto', 'Coluna Dir.'],
-    ['Porta Diant. Esq.', '', 'Porta Diant. Dir.'],
-    ['Porta Tras. Esq.', 'P. Malas Sup.', 'Porta Tras. Dir.'],
-    ['Lateral Esq.', 'P. Malas Inf.', 'Lateral Dir.']
-  ];
-
   // Gera chave compatível com web: part_rowIndex_colIndex
   String _getPartKey(int rowIndex, int colIndex) {
     return 'part_${rowIndex}_$colIndex';
@@ -49,12 +42,15 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     {'value': 40, 'label': '40', 'color': Colors.red},
   ];
 
-  // Materiais especiais
-  final List<Map<String, dynamic>> _specialMaterials = [
-    {'key': 'A', 'label': 'Alumínio', 'percentage': 25},
-    {'key': 'K', 'label': 'Cola', 'percentage': 30},
-    {'key': 'P', 'label': 'Pintura', 'percentage': 0},
-  ];
+  // Materiais especiais - usar getters para labels localizados
+  List<Map<String, dynamic>> _getSpecialMaterials(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      {'key': 'A', 'label': l10n.budgetAddMaterialAluminum, 'percentage': 25},
+      {'key': 'K', 'label': l10n.budgetAddMaterialGlue, 'percentage': 30},
+      {'key': 'P', 'label': l10n.budgetAddMaterialPaint, 'percentage': 0},
+    ];
+  }
 
   // Totais calculados
   double _totalAW = 0;
@@ -165,8 +161,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
 
   Future<void> _pickBudgetImages() async {
     if (_budgetImages.length >= 30) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Máximo de 30 imagens')),
+        SnackBar(content: Text(l10n.budgetAddMaxImages)),
       );
       return;
     }
@@ -204,16 +201,18 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     // Validations
+    final l10n = AppLocalizations.of(context)!;
+    
     if (_selectedClientId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione um cliente'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.budgetAddSelectClient), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha placa OU chassi'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.budgetAddPlateOrChassis), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -256,15 +255,17 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
       }
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Orçamento criado com sucesso')),
+          SnackBar(content: Text(l10n.budgetAddSuccess)),
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao criar orçamento: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('${l10n.budgetAddError}: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -310,7 +311,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 children: [
                   const Icon(Icons.directions_car, size: 40, color: Colors.grey),
                   const SizedBox(height: 8),
-                  const Text('Imagem do Veículo', textAlign: TextAlign.center, style: TextStyle(fontSize: 14)),
+                  Text(AppLocalizations.of(context)!.budgetAddVehicleImage, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14)),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -334,7 +335,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
 
     // Get part key compatible with web (part_rowIndex_colIndex)
     final partKey = _getPartKey(rowIndex, colIndex);
-    final partLabel = _vehiclePartsGrid[rowIndex][colIndex];
+    final partLabel = BudgetUtils.getVehiclePartName(context, rowIndex, colIndex);
     final partData = _vehicleDamageData[partKey] ?? {};
 
     return Container(
@@ -396,7 +397,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
           // Materials checkboxes (A, K, P)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: _specialMaterials.map((material) {
+            children: _getSpecialMaterials(context).map((material) {
               final materials = partData['materials'] as Map<String, bool>? ?? {};
               final isChecked = materials[material['key']] ?? false;
               
@@ -428,16 +429,18 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     if (_isLoadingData) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Novo Orçamento')),
-        body: const Center(child: CircularProgressIndicator()),
+        appBar: AppBar(title: Text(l10n.budgetAddTitle)),
+        body: Center(child: Text(l10n.budgetAddLoadingClients)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Novo Orçamento'),
+        title: Text(l10n.budgetAddTitle),
         actions: [
           if (_isSaving)
             const Center(
@@ -474,9 +477,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       }
                     },
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Data *',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: '${l10n.budgetAddDate} *',
+                        border: const OutlineInputBorder(),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -493,9 +496,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    decoration: const InputDecoration(
-                      labelText: 'Cliente *',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: '${l10n.budgetAddClient} *',
+                      border: const OutlineInputBorder(),
                     ),
                     value: _selectedClientId,
                     items: _clients.map((client) {
@@ -505,7 +508,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       );
                     }).toList(),
                     onChanged: (value) => setState(() => _selectedClientId = value),
-                    validator: (value) => value == null ? 'Obrigatório' : null,
+                    validator: (value) => value == null ? l10n.budgetAddRequired : null,
                   ),
                 ),
               ],
@@ -515,12 +518,12 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             // Vehicle info
             TextFormField(
               controller: _vehicleController,
-              decoration: const InputDecoration(
-                labelText: 'Veículo *',
-                border: OutlineInputBorder(),
-                hintText: 'Ex: BMW X5 2020',
+              decoration: InputDecoration(
+                labelText: '${l10n.budgetAddVehicle} *',
+                border: const OutlineInputBorder(),
+                hintText: l10n.budgetAddVehicleHint,
               ),
-              validator: (value) => value == null || value.trim().isEmpty ? 'Obrigatório' : null,
+              validator: (value) => value == null || value.trim().isEmpty ? l10n.budgetAddRequired : null,
             ),
             const SizedBox(height: 16),
 
@@ -529,9 +532,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _plateController,
-                    decoration: const InputDecoration(
-                      labelText: 'Placa',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetAddPlate,
+                      border: const OutlineInputBorder(),
                     ),
                     textCapitalization: TextCapitalization.characters,
                   ),
@@ -540,9 +543,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _chassisController,
-                    decoration: const InputDecoration(
-                      labelText: 'Chassi',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.budgetAddChassis,
+                      border: const OutlineInputBorder(),
                     ),
                     textCapitalization: TextCapitalization.characters,
                   ),
@@ -558,11 +561,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.directions_car, size: 20),
-                        SizedBox(width: 8),
-                        Text('Danos do Veículo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        const Icon(Icons.directions_car, size: 20),
+                        const SizedBox(width: 8),
+                        Text(l10n.budgetAddDamageTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -592,11 +595,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Materiais Especiais:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          Text(l10n.budgetAddMaterialsTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                           const SizedBox(height: 6),
-                          const Text('(A) = Alumínio (+25%)', style: TextStyle(fontSize: 14)),
-                          const Text('(K) = Cola (+30%)', style: TextStyle(fontSize: 14)),
-                          const Text('(P) = Pintura', style: TextStyle(fontSize: 14)),
+                          Text(l10n.budgetAddMaterialAluminum, style: const TextStyle(fontSize: 14)),
+                          Text(l10n.budgetAddMaterialGlue, style: const TextStyle(fontSize: 14)),
+                          Text(l10n.budgetAddMaterialPaint, style: const TextStyle(fontSize: 14)),
                         ],
                       ),
                     ),
@@ -616,7 +619,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Imagens do Orçamento (${_budgetImages.length}/30)', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(l10n.budgetAddImagesTitle(_budgetImages.length), style: const TextStyle(fontWeight: FontWeight.bold)),
                         IconButton(
                           icon: const Icon(Icons.add_photo_alternate, size: 24),
                           onPressed: _pickBudgetImages,
@@ -625,9 +628,9 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                       ],
                     ),
                     if (_budgetImages.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Center(child: Text('Nenhuma imagem adicionada', style: TextStyle(color: Colors.grey))),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Center(child: Text(l10n.budgetAddNoImages, style: const TextStyle(color: Colors.grey))),
                       )
                     else
                       GridView.builder(
@@ -679,11 +682,11 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.calculate, size: 20),
-                        SizedBox(width: 8),
-                        Text('Cálculo Aproximado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        const Icon(Icons.calculate, size: 20),
+                        const SizedBox(width: 8),
+                        Text(l10n.budgetAddTotalsTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -698,7 +701,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                             ),
                             child: Column(
                               children: [
-                                const Text('AW/Horas', style: TextStyle(fontSize: 12, color: Colors.blue)),
+                                Text(l10n.budgetAddTotalAw, style: const TextStyle(fontSize: 12, color: Colors.blue)),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${_totalAW.toInt()}',
@@ -718,7 +721,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
                             ),
                             child: Column(
                               children: [
-                                const Text('Custo Total', style: TextStyle(fontSize: 12, color: Colors.green)),
+                                Text(l10n.budgetAddTotalCost, style: const TextStyle(fontSize: 12, color: Colors.green)),
                                 const SizedBox(height: 4),
                                 Text(
                                   '€${_totalCost.toStringAsFixed(2)}',
@@ -740,7 +743,7 @@ class _AddBudgetScreenState extends State<AddBudgetScreen> {
             ElevatedButton.icon(
               onPressed: _isSaving ? null : _saveBudget,
               icon: const Icon(Icons.check, size: 24),
-              label: Text(_isSaving ? 'Criando...' : 'Criar Orçamento'),
+              label: Text(_isSaving ? l10n.loading : l10n.budgetAddSaveButton),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
                 minimumSize: const Size(double.infinity, 48),

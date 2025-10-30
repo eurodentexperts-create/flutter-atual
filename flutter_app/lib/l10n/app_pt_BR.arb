@@ -322,5 +322,93 @@
   "clients_no_clients_found": "Nenhum cliente encontrado",
   "clients_no_clients_registered": "Nenhum cliente cadastrado",
   "clients_add_first_client": "Adicionar Primeiro Cliente",
-  "clients_client_since": "Cliente desde"
+  "clients_client_since": "Cliente desde",
+  
+  "so_add_title": "Nova Ordem de Serviço",
+  "so_add_client_label": "Cliente *",
+  "so_add_client_default": "Cliente",
+  "so_add_vehicle_label": "Veículo *",
+  "so_add_vehicle_hint": "Ex: BMW X5 2020",
+  "so_add_plate_label": "Placa",
+  "so_add_plate_hint": "AA-00-BB",
+  "so_add_chassis_label": "Chassi",
+  "so_add_chassis_hint": "VIN",
+  "so_add_date_label": "Data",
+  "so_add_service_type_label": "Tipo de Serviço *",
+  "so_add_parts_label": "Peças Trabalhadas *",
+  "so_add_parts_placeholder": "Selecionar peças...",
+  "so_add_parts_selected": "{count} peças selecionadas",
+  "@so_add_parts_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "so_add_aw_label": "AW (Granizo)",
+  "so_add_aw_hint": "Número de AW",
+  "so_add_aw_helper": "O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%",
+  "so_add_technician_label": "Técnico Responsável *",
+  "so_add_technician_you": " (Você)",
+  "so_add_technician_required": "Selecione um técnico",
+  "so_add_value_label": "Valor do Serviço (€) *",
+  "so_add_value_hint": "0.00",
+  "so_add_admin_value_label": "Valor Admin (€)",
+  "so_add_notes_label": "Observações",
+  "so_add_notes_hint": "Notas adicionais sobre esta ordem de serviço",
+  "so_add_images_title": "Imagens ({current}/15) *",
+  "@so_add_images_title": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "so_add_photo_tooltip": "Tirar foto",
+  "so_add_gallery_tooltip": "Galeria",
+  "so_add_images_empty": "Nenhuma imagem adicionada",
+  "so_add_button_create": "Criar Ordem de Serviço",
+  "so_add_button_creating": "Criando...",
+  "so_add_error_load_data": "Erro ao carregar dados: {error}",
+  "@so_add_error_load_data": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_select_client": "Por favor, selecione um cliente",
+  "so_add_error_required_fields": "Preencha os campos obrigatórios",
+  "so_add_error_plate_or_chassis": "Preencha placa ou chassi",
+  "so_add_error_select_parts": "Selecione as peças trabalhadas",
+  "so_add_error_add_image": "Adicione pelo menos uma imagem",
+  "so_add_error_invalid_value": "Por favor, insira um valor de serviço válido (número maior ou igual a 0)",
+  "so_add_error_invalid_admin_value": "Por favor, insira um valor administrativo válido (número maior ou igual a 0)",
+  "so_add_error_images_max": "Máximo de 15 imagens",
+  "so_add_error_select_images": "Erro ao selecionar imagens: {error}",
+  "@so_add_error_select_images": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_capture_photo": "Erro ao capturar foto: {error}",
+  "@so_add_error_capture_photo": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_create_failed": "Falha ao criar ordem de serviço",
+  "so_add_error_create_os": "Erro ao criar OS: {error}",
+  "@so_add_error_create_os": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_success_created": "Ordem criada com sucesso"
 }

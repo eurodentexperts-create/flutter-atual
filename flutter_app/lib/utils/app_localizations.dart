@@ -2971,6 +2971,72 @@ class AppLocalizations {
   String get soSelectTechnician => translate('so_select_technician');
   String get soCreatedSuccess => translate('so_created_success');
   
+  // Service Orders - Add Screen (New Keys)
+  String get soAddTitle => translate('so_add_title');
+  String get soAddClientLabel => translate('so_add_client_label');
+  String get soAddClientDefault => translate('so_add_client_default');
+  String get soAddVehicleLabel => translate('so_add_vehicle_label');
+  String get soAddVehicleHint => translate('so_add_vehicle_hint');
+  String get soAddPlateLabel => translate('so_add_plate_label');
+  String get soAddPlateHint => translate('so_add_plate_hint');
+  String get soAddChassisLabel => translate('so_add_chassis_label');
+  String get soAddChassisHint => translate('so_add_chassis_hint');
+  String get soAddDateLabel => translate('so_add_date_label');
+  String get soAddServiceTypeLabel => translate('so_add_service_type_label');
+  String get soAddPartsLabel => translate('so_add_parts_label');
+  String get soAddPartsPlaceholder => translate('so_add_parts_placeholder');
+  String get soAddAwLabel => translate('so_add_aw_label');
+  String get soAddAwHint => translate('so_add_aw_hint');
+  String get soAddAwHelper => translate('so_add_aw_helper');
+  String get soAddTechnicianLabel => translate('so_add_technician_label');
+  String get soAddTechnicianYou => translate('so_add_technician_you');
+  String get soAddTechnicianRequired => translate('so_add_technician_required');
+  String get soAddValueLabel => translate('so_add_value_label');
+  String get soAddValueHint => translate('so_add_value_hint');
+  String get soAddAdminValueLabel => translate('so_add_admin_value_label');
+  String get soAddNotesLabel => translate('so_add_notes_label');
+  String get soAddNotesHint => translate('so_add_notes_hint');
+  String get soAddPhotoTooltip => translate('so_add_photo_tooltip');
+  String get soAddGalleryTooltip => translate('so_add_gallery_tooltip');
+  String get soAddImagesEmpty => translate('so_add_images_empty');
+  String get soAddButtonCreate => translate('so_add_button_create');
+  String get soAddButtonCreating => translate('so_add_button_creating');
+  String get soAddErrorSelectClient => translate('so_add_error_select_client');
+  String get soAddErrorRequiredFields => translate('so_add_error_required_fields');
+  String get soAddErrorPlateOrChassis => translate('so_add_error_plate_or_chassis');
+  String get soAddErrorSelectParts => translate('so_add_error_select_parts');
+  String get soAddErrorAddImage => translate('so_add_error_add_image');
+  String get soAddErrorInvalidValue => translate('so_add_error_invalid_value');
+  String get soAddErrorInvalidAdminValue => translate('so_add_error_invalid_admin_value');
+  String get soAddErrorImagesMax => translate('so_add_error_images_max');
+  String get soAddErrorCreateFailed => translate('so_add_error_create_failed');
+  String get soAddSuccessCreated => translate('so_add_success_created');
+  
+  // Service Orders - Add Screen Parameterized Methods
+  String soAddPartsSelected(int count) {
+    return translate('so_add_parts_selected').replaceAll('{count}', count.toString());
+  }
+  
+  String soAddImagesTitle(int current) {
+    return translate('so_add_images_title').replaceAll('{current}', current.toString());
+  }
+  
+  String soAddErrorLoadData(String error) {
+    return translate('so_add_error_load_data').replaceAll('{error}', error);
+  }
+  
+  String soAddErrorSelectImages(String error) {
+    return translate('so_add_error_select_images').replaceAll('{error}', error);
+  }
+  
+  String soAddErrorCapturePhoto(String error) {
+    return translate('so_add_error_capture_photo').replaceAll('{error}', error);
+  }
+  
+  String soAddErrorCreateOs(String error) {
+    return translate('so_add_error_create_os').replaceAll('{error}', error);
+  }
+  
   // Service Orders - Details Screen
   String get soOrderNumber => translate('so_order_number');
   String get soEdit => translate('so_edit');

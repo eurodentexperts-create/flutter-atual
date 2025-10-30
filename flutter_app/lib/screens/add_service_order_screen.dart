@@ -39,7 +39,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
 
   // Get vehicle parts with translations
   List<Map<String, String>> _getVehicleParts(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return [
       {'value': 'leftMudguard', 'label': l10n.soPartLeftMudguard},
       {'value': 'hood', 'label': l10n.soPartHood},
@@ -113,8 +113,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       setState(() => _isLoadingData = false);
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar dados: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.soAddErrorLoadData(e.toString())), backgroundColor: Colors.red),
         );
       }
     }
@@ -145,9 +146,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   }
 
   Future<void> _pickImages() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedImages.length >= 15) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Máximo de 15 imagens')),
+        SnackBar(content: Text(l10n.soAddErrorImagesMax)),
       );
       return;
     }
@@ -169,16 +171,18 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao selecionar imagens: ${e.toString()}'), backgroundColor: Colors.red),
+        SnackBar(content: Text(l10n.soAddErrorSelectImages(e.toString())), backgroundColor: Colors.red),
       );
     }
   }
 
   Future<void> _takePicture() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedImages.length >= 15) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Máximo de 15 imagens')),
+        SnackBar(content: Text(l10n.soAddErrorImagesMax)),
       );
       return;
     }
@@ -194,8 +198,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao capturar foto: ${e.toString()}'), backgroundColor: Colors.red),
+        SnackBar(content: Text(l10n.soAddErrorCapturePhoto(e.toString())), backgroundColor: Colors.red),
       );
     }
   }
@@ -207,7 +212,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   }
 
   void _showPartsSelector() {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -266,39 +271,40 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final l10n = AppLocalizations.of(context)!;
 
     // Validations
     if (_selectedClientId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor, selecione um cliente'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorSelectClient), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_vehicleController.text.trim().isEmpty || _serviceType.isEmpty || _serviceValueController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha os campos obrigatórios'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorRequiredFields), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha placa ou chassi'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorPlateOrChassis), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_serviceType == 'amassado' && _selectedParts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecione as peças trabalhadas'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorSelectParts), backgroundColor: Colors.orange),
       );
       return;
     }
 
     if (_selectedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Adicione pelo menos uma imagem'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorAddImage), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -307,7 +313,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     final parsedServiceValue = double.tryParse(_serviceValueController.text.trim());
     if (parsedServiceValue == null || parsedServiceValue < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor, insira um valor de serviço válido (número maior ou igual a 0)'), backgroundColor: Colors.orange),
+        SnackBar(content: Text(l10n.soAddErrorInvalidValue), backgroundColor: Colors.orange),
       );
       return;
     }
@@ -317,7 +323,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       final parsedAdminValue = double.tryParse(_adminValueController.text.trim());
       if (parsedAdminValue == null || parsedAdminValue < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Por favor, insira um valor administrativo válido (número maior ou igual a 0)'), backgroundColor: Colors.orange),
+          SnackBar(content: Text(l10n.soAddErrorInvalidAdminValue), backgroundColor: Colors.orange),
         );
         return;
       }
@@ -361,22 +367,24 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       final response = await ApiService.post('/api/service-orders', data);
       
       if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception('Falha ao criar ordem de serviço');
+        throw Exception(l10n.soAddErrorCreateFailed);
       }
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ordem criada com sucesso'), backgroundColor: Colors.green),
+          SnackBar(content: Text(l10n.soAddSuccessCreated), backgroundColor: Colors.green),
         );
         Navigator.pop(context, true); // Return true to refresh list
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao criar OS: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.soAddErrorCreateOs(e.toString())), backgroundColor: Colors.red),
         );
       }
-    } finally {
+    } finally{
       if (mounted) {
         setState(() => _isSaving = false);
       }
@@ -387,17 +395,18 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final isAdmin = authProvider.user?.role == 'administrator';
+    final l10n = AppLocalizations.of(context)!;
 
     if (_isLoadingData) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Nova Ordem de Serviço')),
+        appBar: AppBar(title: Text(l10n.soAddTitle)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nova Ordem de Serviço'),
+        title: Text(l10n.soAddTitle),
         actions: [
           if (_isSaving)
             const Center(
@@ -419,15 +428,15 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
           children: [
             // Cliente
             DropdownButtonFormField<int>(
-              decoration: const InputDecoration(
-                labelText: 'Cliente *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.soAddClientLabel,
+                border: const OutlineInputBorder(),
               ),
               value: _selectedClientId,
               items: _clients.map((client) {
                 return DropdownMenuItem<int>(
                   value: client['id'],
-                  child: Text(client['name'] ?? 'Cliente'),
+                  child: Text(client['name'] ?? l10n.soAddClientDefault),
                 );
               }).toList(),
               onChanged: (value) => setState(() => _selectedClientId = value),
@@ -437,10 +446,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             // Veículo
             TextFormField(
               controller: _vehicleController,
-              decoration: const InputDecoration(
-                labelText: 'Veículo *',
-                border: OutlineInputBorder(),
-                hintText: 'Ex: BMW X5 2020',
+              decoration: InputDecoration(
+                labelText: l10n.soAddVehicleLabel,
+                border: const OutlineInputBorder(),
+                hintText: l10n.soAddVehicleHint,
               ),
             ),
             AppSpacing.vGapMd,
@@ -451,10 +460,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _plateController,
-                    decoration: const InputDecoration(
-                      labelText: 'Placa',
-                      border: OutlineInputBorder(),
-                      hintText: 'AA-00-BB',
+                    decoration: InputDecoration(
+                      labelText: l10n.soAddPlateLabel,
+                      border: const OutlineInputBorder(),
+                      hintText: l10n.soAddPlateHint,
                     ),
                     textCapitalization: TextCapitalization.characters,
                   ),
@@ -463,10 +472,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _chassisController,
-                    decoration: const InputDecoration(
-                      labelText: 'Chassi',
-                      border: OutlineInputBorder(),
-                      hintText: 'VIN',
+                    decoration: InputDecoration(
+                      labelText: l10n.soAddChassisLabel,
+                      border: const OutlineInputBorder(),
+                      hintText: l10n.soAddChassisHint,
                     ),
                     textCapitalization: TextCapitalization.characters,
                   ),
@@ -489,9 +498,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                 }
               },
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Data',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.soAddDateLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -508,15 +517,15 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
 
             // Tipo de Serviço
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Tipo de Serviço *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.soAddServiceTypeLabel,
+                border: const OutlineInputBorder(),
               ),
               value: _serviceType.isEmpty ? null : _serviceType,
-              items: const [
-                DropdownMenuItem(value: 'amassado', child: Text('Amassado')),
-                DropdownMenuItem(value: 'granizo', child: Text('Granizo')),
-                DropdownMenuItem(value: 'outros', child: Text('Outros')),
+              items: [
+                DropdownMenuItem(value: 'amassado', child: Text(l10n.serviceTypeAmassado)),
+                DropdownMenuItem(value: 'granizo', child: Text(l10n.serviceTypeGranizo)),
+                DropdownMenuItem(value: 'outros', child: Text(l10n.serviceTypeOutros)),
               ],
               onChanged: (value) => setState(() => _serviceType = value ?? ''),
             ),
@@ -530,9 +539,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   InkWell(
                     onTap: _showPartsSelector,
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Peças Trabalhadas *',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.soAddPartsLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -540,8 +549,8 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                           Expanded(
                             child: Text(
                               _selectedParts.isEmpty 
-                                  ? 'Selecionar peças...' 
-                                  : '${_selectedParts.length} peças selecionadas',
+                                  ? l10n.soAddPartsPlaceholder 
+                                  : l10n.soAddPartsSelected(_selectedParts.length),
                               style: TextStyle(
                                 color: _selectedParts.isEmpty ? Colors.grey : null,
                               ),
@@ -591,11 +600,11 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             if (_serviceType == 'granizo' && isAdmin) ...[
               TextFormField(
                 controller: _awCountController,
-                decoration: const InputDecoration(
-                  labelText: 'AW (Granizo)',
-                  border: OutlineInputBorder(),
-                  hintText: 'Número de AW',
-                  helperText: 'O preço será calculado automaticamente: Adm = AW × 3.5 | Técnico = (Adm - 27%) × 40%',
+                decoration: InputDecoration(
+                  labelText: l10n.soAddAwLabel,
+                  border: const OutlineInputBorder(),
+                  hintText: l10n.soAddAwHint,
+                  helperText: l10n.soAddAwHelper,
                   helperMaxLines: 2,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -606,9 +615,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             // Técnico Responsável
             if (isAdmin)
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(
-                  labelText: 'Técnico Responsável *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.soAddTechnicianLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 value: _selectedTechnicianId,
                 items: _technicians.map((tech) {
@@ -616,18 +625,18 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                   return DropdownMenuItem<int>(
                     value: tech['id'],
                     child: Text(
-                      '${tech['name']}${isCurrentUser ? ' (Você)' : ''}',
+                      '${tech['name']}${isCurrentUser ? l10n.soAddTechnicianYou : ''}',
                     ),
                   );
                 }).toList(),
                 onChanged: (value) => setState(() => _selectedTechnicianId = value),
-                validator: (value) => value == null ? 'Selecione um técnico' : null,
+                validator: (value) => value == null ? l10n.soAddTechnicianRequired : null,
               )
             else
               TextFormField(
-                decoration: const InputDecoration(
-                  labelText: 'Técnico Responsável *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.soAddTechnicianLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 initialValue: authProvider.user?.name ?? '',
                 enabled: false,
@@ -638,10 +647,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             // Valor do Serviço
             TextFormField(
               controller: _serviceValueController,
-              decoration: const InputDecoration(
-                labelText: 'Valor do Serviço (€) *',
-                border: OutlineInputBorder(),
-                hintText: '0.00',
+              decoration: InputDecoration(
+                labelText: l10n.soAddValueLabel,
+                border: const OutlineInputBorder(),
+                hintText: l10n.soAddValueHint,
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
@@ -651,12 +660,12 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             if (isAdmin) ...[
               TextFormField(
                 controller: _adminValueController,
-                decoration: const InputDecoration(
-                  labelText: 'Valor Admin (€)',
-                  border: OutlineInputBorder(),
-                  hintText: '0.00',
+                decoration: InputDecoration(
+                  labelText: l10n.soAddAdminValueLabel,
+                  border: const OutlineInputBorder(),
+                  hintText: l10n.soAddValueHint,
                 ),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
               const SizedBox(height: 12),
             ],
@@ -664,10 +673,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
             // Notes/Observations
             TextFormField(
               controller: _notesController,
-              decoration: const InputDecoration(
-                labelText: 'Observações',
-                border: OutlineInputBorder(),
-                hintText: 'Notas adicionais sobre esta ordem de serviço',
+              decoration: InputDecoration(
+                labelText: l10n.soAddNotesLabel,
+                border: const OutlineInputBorder(),
+                hintText: l10n.soAddNotesHint,
               ),
               maxLines: 3,
               keyboardType: TextInputType.multiline,
@@ -685,7 +694,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Imagens (${_selectedImages.length}/15) *',
+                          l10n.soAddImagesTitle(_selectedImages.length),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                         Row(
@@ -693,12 +702,12 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                             IconButton(
                               onPressed: _takePicture,
                               icon: const Icon(Icons.camera_alt),
-                              tooltip: 'Tirar foto',
+                              tooltip: l10n.soAddPhotoTooltip,
                             ),
                             IconButton(
                               onPressed: _pickImages,
                               icon: const Icon(Icons.photo_library),
-                              tooltip: 'Galeria',
+                              tooltip: l10n.soAddGalleryTooltip,
                             ),
                           ],
                         ),
@@ -711,10 +720,10 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                           border: Border.all(color: Colors.grey),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Text(
-                            'Nenhuma imagem adicionada',
-                            style: TextStyle(color: Colors.grey),
+                            l10n.soAddImagesEmpty,
+                            style: const TextStyle(color: Colors.grey),
                           ),
                         ),
                       )
@@ -790,7 +799,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         child: ElevatedButton.icon(
           onPressed: _isSaving ? null : _saveServiceOrder,
           icon: const Icon(Icons.check),
-          label: Text(_isSaving ? 'Criando...' : 'Criar Ordem de Serviço'),
+          label: Text(_isSaving ? l10n.soAddButtonCreating : l10n.soAddButtonCreate),
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 16),
             minimumSize: const Size(double.infinity, 50),

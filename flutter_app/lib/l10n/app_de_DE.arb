@@ -319,5 +319,93 @@
   "clients_no_clients_found": "Keine Kunden gefunden",
   "clients_no_clients_registered": "Keine Kunden registriert",
   "clients_add_first_client": "Ersten Kunden hinzufügen",
-  "clients_client_since": "Kunde seit"
+  "clients_client_since": "Kunde seit",
+  
+  "so_add_title": "Neuer Serviceauftrag",
+  "so_add_client_label": "Kunde *",
+  "so_add_client_default": "Kunde",
+  "so_add_vehicle_label": "Fahrzeug *",
+  "so_add_vehicle_hint": "z.B.: BMW X5 2020",
+  "so_add_plate_label": "Kennzeichen",
+  "so_add_plate_hint": "AA-00-BB",
+  "so_add_chassis_label": "Fahrgestellnummer",
+  "so_add_chassis_hint": "VIN",
+  "so_add_date_label": "Datum",
+  "so_add_service_type_label": "Servicetyp *",
+  "so_add_parts_label": "Bearbeitete Teile *",
+  "so_add_parts_placeholder": "Teile auswählen...",
+  "so_add_parts_selected": "{count} Teile ausgewählt",
+  "@so_add_parts_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "so_add_aw_label": "AW (Hagel)",
+  "so_add_aw_hint": "AW-Nummer",
+  "so_add_aw_helper": "Der Preis wird automatisch berechnet: Adm = AW × 3.5 | Techniker = (Adm - 27%) × 40%",
+  "so_add_technician_label": "Verantwortlicher Techniker *",
+  "so_add_technician_you": " (Sie)",
+  "so_add_technician_required": "Wählen Sie einen Techniker",
+  "so_add_value_label": "Servicewert (€) *",
+  "so_add_value_hint": "0.00",
+  "so_add_admin_value_label": "Admin-Wert (€)",
+  "so_add_notes_label": "Bemerkungen",
+  "so_add_notes_hint": "Zusätzliche Notizen zu diesem Serviceauftrag",
+  "so_add_images_title": "Bilder ({current}/15) *",
+  "@so_add_images_title": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "so_add_photo_tooltip": "Foto aufnehmen",
+  "so_add_gallery_tooltip": "Galerie",
+  "so_add_images_empty": "Keine Bilder hinzugefügt",
+  "so_add_button_create": "Serviceauftrag erstellen",
+  "so_add_button_creating": "Erstelle...",
+  "so_add_error_load_data": "Fehler beim Laden der Daten: {error}",
+  "@so_add_error_load_data": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_select_client": "Bitte wählen Sie einen Kunden",
+  "so_add_error_required_fields": "Füllen Sie die Pflichtfelder aus",
+  "so_add_error_plate_or_chassis": "Füllen Sie Kennzeichen oder Fahrgestellnummer aus",
+  "so_add_error_select_parts": "Wählen Sie die bearbeiteten Teile",
+  "so_add_error_add_image": "Fügen Sie mindestens ein Bild hinzu",
+  "so_add_error_invalid_value": "Bitte geben Sie einen gültigen Servicewert ein (Zahl größer oder gleich 0)",
+  "so_add_error_invalid_admin_value": "Bitte geben Sie einen gültigen Admin-Wert ein (Zahl größer oder gleich 0)",
+  "so_add_error_images_max": "Maximal 15 Bilder",
+  "so_add_error_select_images": "Fehler beim Auswählen der Bilder: {error}",
+  "@so_add_error_select_images": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_capture_photo": "Fehler beim Aufnehmen des Fotos: {error}",
+  "@so_add_error_capture_photo": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_error_create_failed": "Fehler beim Erstellen des Serviceauftrags",
+  "so_add_error_create_os": "Fehler beim Erstellen des SA: {error}",
+  "@so_add_error_create_os": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "so_add_success_created": "Auftrag erfolgreich erstellt"
 }

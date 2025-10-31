@@ -4,6 +4,25 @@
 
 set -e  # Parar em caso de erro
 
+# Configuration
+BUILD_START=$(date +%s)
+METRICS_SCRIPT="../scripts/build-metrics.sh"
+METRICS_ENABLED=true
+
+# Helper function for timing
+track_step() {
+    local step_name=$1
+    shift
+    local command="$@"
+    
+    if [ "$METRICS_ENABLED" = true ] && [ -f "$METRICS_SCRIPT" ]; then
+        $METRICS_SCRIPT track "$step_name" "$command"
+    else
+        echo "⏱️  Running: $step_name"
+        eval "$command"
+    fi
+}
+
 echo "🔧 Iniciando processo de build..."
 
 # 0. Verificar cache e executar validação pré-build
@@ -34,12 +53,12 @@ fi
 
 # 1. Instalar dependências
 echo "📦 Instalando dependências..."
-flutter pub get
+track_step "flutter_pub_get" "flutter pub get"
 
 # 2. Gerar arquivos de localização (CRÍTICO - deve executar antes de analyze/build)
 if [ "$SKIP_GEN_L10N" = false ]; then
   echo "🌐 Gerando arquivos de internacionalização..."
-  flutter gen-l10n
+  track_step "flutter_gen_l10n" "flutter gen-l10n"
   
   # Verificar se gen-l10n foi bem-sucedido
   if [ ! -d .dart_tool/flutter_gen/gen_l10n ] || [ ! -f .dart_tool/flutter_gen/gen_l10n/app_localizations.dart ]; then
@@ -53,10 +72,24 @@ fi
 
 # 3. Análise de código
 echo "🔍 Analisando código..."
-flutter analyze
+track_step "flutter_analyze" "flutter analyze"
 
 # 4. Build (opcional - descomente para build completo)
 # echo "🏗️  Compilando aplicação..."
-# flutter build apk --release
+# track_step "flutter_build_apk" "flutter build apk --release"
+
+# Build summary
+BUILD_END=$(date +%s)
+BUILD_DURATION=$((BUILD_END - BUILD_START))
+BUILD_MINUTES=$((BUILD_DURATION / 60))
+BUILD_SECONDS=$((BUILD_DURATION % 60))
 
 echo "✅ Build concluído com sucesso!"
+echo "⏱️  Tempo total: ${BUILD_MINUTES}m ${BUILD_SECONDS}s"
+
+# Show metrics summary if available
+if [ "$METRICS_ENABLED" = true ] && [ -f "$METRICS_SCRIPT" ]; then
+    echo ""
+    echo "📊 Para ver métricas históricas, execute:"
+    echo "   ../scripts/build-metrics.sh averages"
+fi

@@ -1,0 +1,111 @@
+📋 PLANO DE AÇÃO CONSOLIDADO – GSA Automotive
+
+Regra principal: 🔒 NÃO mexer no banco de dados (schemas, migrations, constraints)
+
+🔴 Sprint 1 (Correções Críticas – 1 semana)
+
+CI/CD
+
+Corrigir codemagic.yaml → incluir flutter gen-l10n em todos os workflows.
+
+Habilitar cache de dependências (Flutter, Gradle).
+
+Monitoring & Observabilidade
+
+Implementar Sentry (backend + frontend).
+
+Substituir console.log por logger estruturado (Winston/Pino).
+
+Segurança
+
+Sanitização de inputs com Zod/Validação de schemas.
+
+Rate limiting por IP (sem gravar nada no BD).
+
+UX/UI
+
+Corrigir touch targets (mín. 44px).
+
+Ajustar contraste das badges (WCAG AA).
+
+Implementar feedback visual em ações assíncronas.
+
+🟠 Sprint 2 (Alta Prioridade – 2 semanas)
+
+Deployment
+
+Documentar rollback strategy (script + tagging de releases).
+
+Implementar smoke tests pós-deploy.
+
+QA & Testes
+
+Criar testes unitários críticos (auth, uploads, service orders).
+
+Adicionar execução de testes no pipeline.
+
+Backend
+
+Resolver race conditions em refresh token (lock ou fila em memória).
+
+Corrigir duplicação de filtros/paginação → criar utilitário/mixin.
+
+UI/UX
+
+Padronizar Empty States.
+
+Melhorar mensagens de erro (mais específicas).
+
+Adicionar ícones em SnackBars/feedbacks Flutter.
+
+🟡 Sprint 3 (Média Prioridade – 3 semanas)
+
+DevOps
+
+Rotação de backups (últimos 30 dias + 1/mês).
+
+Configurar Dependabot (npm, Flutter).
+
+Adicionar validação obrigatória de env vars no startup.
+
+QA
+
+Cobertura de testes meta: 70% frontend / 80% backend.
+
+Testes de performance básicos (login, criação de OS).
+
+UI/UX
+
+Padronizar loading skeletons realistas.
+
+Garantir navegação por teclado em todas telas.
+
+Corrigir espaçamentos inconsistentes (12px vs 16px).
+
+🔵 Sprint 4 (Baixa Prioridade – polish/otimizações)
+
+DevOps
+
+Métricas de build time.
+
+Deploy script com pré-checks.
+
+UX/UI
+
+Tooltips e textos de ajuda em campos complexos.
+
+Microinterações (ripple, framer motion).
+
+Animações suaves em gráficos e cards.
+
+📊 Métricas de Sucesso
+
+CI/CD: 95% builds sem falha
+
+Erro em produção detectado: <5 min (via Sentry + alertas)
+
+Cobertura de testes: 80% backend / 70% frontend
+
+UX compliance: Touch targets ≥ 44px, contraste ≥ WCAG AA
+
+Downtime pós-deploy: rollback em <30 min

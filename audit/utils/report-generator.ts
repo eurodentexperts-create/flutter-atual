@@ -1,4 +1,4 @@
-import { AuditReport, AuditFinding, AuditAgentResult } from '@/shared/audit';
+import { AuditReport, AuditFinding, AuditAgentResult } from '@shared/audit';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 

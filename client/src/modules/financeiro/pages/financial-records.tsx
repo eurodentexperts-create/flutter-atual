@@ -11,6 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
+import { SkeletonTable } from "@/components/ui/skeleton-table";
 import { 
   Euro, 
   Plus, 
@@ -478,11 +481,17 @@ export default function FinancialRecords() {
 
   if (summaryLoading || recordsLoading || ordersLoading) {
     return (
-      <div className="p-4 space-y-4 pb-24">
-        <div className="animate-pulse space-y-3">
-          {[...Array(8)].map((_, i) => (
-            <div key={i} className="h-24 bg-muted rounded-xl"></div>
-          ))}
+      <div className="p-4 lg:p-6 space-y-6 lg:space-y-8 pb-24">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+          <SkeletonCard count={3} type="default" />
+        </div>
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-full max-w-md" />
+          <SkeletonTable rows={8} columns={5} showHeader={true} showActions={true} />
         </div>
       </div>
     );

@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { Calculator, Plus, Eye, Car, Calendar, User as UserIcon, Download } from "lucide-react";
 import { AddBudgetModal } from "@/components/modals/add-budget-modal";
 import { AdvancedFilters } from "@/components/filters/advanced-filters";
@@ -310,20 +311,12 @@ export default function Budgets() {
 
   if (isLoading) {
     return (
-      <div className="p-4 pb-24">
-        <div className="flex justify-between items-center mb-6">
+      <div className="p-4 lg:p-0 space-y-6 lg:space-y-8 pb-24">
+        <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-900">{t('budgets.title')}</h1>
         </div>
-        <div className="grid gap-4">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-4">
-                <div className="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/2 mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/4"></div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
+          <SkeletonCard count={6} type="budget" />
         </div>
       </div>
     );

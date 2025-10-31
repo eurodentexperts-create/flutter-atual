@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { Search, Plus, MapPin, ChevronRight, Users } from "lucide-react";
 import { Link } from "wouter";
 import { AddClientModal } from "@/components/modals/add-client-modal";
@@ -51,11 +52,9 @@ export default function Clients() {
 
   if (isLoading) {
     return (
-      <div className="p-4 space-y-4">
-        <div className="animate-pulse space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-20 bg-muted rounded-xl"></div>
-          ))}
+      <div className="p-4 lg:p-0 space-y-4 lg:space-y-6 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
+          <SkeletonCard count={6} type="client" />
         </div>
       </div>
     );

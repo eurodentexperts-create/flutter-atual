@@ -1,9 +1,13 @@
 import cron from 'node-cron';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { exec } from 'child_process';
+import { promisify } from 'util';
 import { storageFacade } from './storage-facade';
 
+const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
+const ROTATION_SCRIPT = path.join(process.cwd(), 'scripts/backup-rotation.sh');
 
 export async function createBackup(): Promise<{ filename: string; size: number; timestamp: string }> {
   await fs.mkdir(BACKUPS_DIR, { recursive: true });
@@ -53,12 +57,50 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
   };
 }
 
+/**
+ * Run backup rotation script to clean up old backups
+ * This keeps only the last 30 daily backups and 1 backup per month for 12 months
+ */
+async function rotateBackups(): Promise<void> {
+  try {
+    console.log('Running backup rotation...');
+    
+    // Check if rotation script exists
+    try {
+      await fs.access(ROTATION_SCRIPT);
+    } catch {
+      console.warn('Backup rotation script not found at:', ROTATION_SCRIPT);
+      return;
+    }
+    
+    // Execute rotation script
+    const { stdout, stderr } = await execAsync(`bash "${ROTATION_SCRIPT}"`);
+    
+    if (stdout) {
+      console.log('Backup rotation output:', stdout);
+    }
+    
+    if (stderr) {
+      console.warn('Backup rotation warnings:', stderr);
+    }
+    
+    console.log('Backup rotation completed');
+  } catch (error) {
+    console.error('Error during backup rotation:', error);
+    // Don't throw - rotation failure shouldn't stop the system
+  }
+}
+
 export function initializeBackupScheduler() {
+  // Daily backup at 23:30 (Brazil timezone)
   cron.schedule('30 23 * * *', async () => {
     try {
       console.log('Running scheduled backup at 23:30...');
       await createBackup();
       console.log('Scheduled backup completed successfully');
+      
+      // Run rotation after backup to clean up old files
+      await rotateBackups();
     } catch (error) {
       console.error('Error during scheduled backup:', error);
     }

@@ -13,8 +13,12 @@ import { apiLimiter, csrfTokenRateLimiter } from "./middleware/rate-limit";
 import { sanitizeForLog } from "./utils/log-sanitizer";
 import { initializeSentry, Sentry } from "./config/sentry";
 import { log as logger } from "./utils/logger";
+import { validateRequiredEnvVars } from "./utils/env-validator";
 
-// MONITORING: Initialize Sentry BEFORE creating Express app (production only)
+// DEVOPS: Validate environment variables BEFORE any initialization (fail-fast)
+validateRequiredEnvVars();
+
+// MONITORING: Initialize Sentry AFTER env validation (production only)
 initializeSentry();
 
 const app = express();
@@ -222,33 +226,9 @@ async function runATCUDMigration() {
   }
 }
 
-// Verify required environment variables
-function verifyEnvironmentVariables() {
-  const requiredSecrets = [
-    'SESSION_SECRET',
-    'TURSO_AUTH_TOKEN',
-    'TURSO_DATABASE_URL',
-    'CLOUDINARY_API_KEY',
-    'CLOUDINARY_API_SECRET',
-    'CLOUDINARY_CLOUD_NAME'
-  ];
-
-  const missingSecrets = requiredSecrets.filter(secret => !process.env[secret]);
-  
-  if (missingSecrets.length > 0) {
-    logger.warn('⚠️  Warning: Missing environment variables', { missingSecrets: missingSecrets.join(', ') });
-    logger.warn('⚠️  Some features may not work correctly without these variables');
-  } else {
-    log('✓ All required environment variables are set');
-  }
-}
-
 (async () => {
   try {
     log('Starting server initialization...');
-    
-    // Verify environment variables
-    verifyEnvironmentVariables();
     
     log('Registering routes...');
     const server = await registerRoutes(app);

@@ -127,6 +127,39 @@ All scripts generate logs in `logs/` directory:
 - `logs/release-*.log`
 - `logs/smoke-tests-*.log`
 
+### 4. `backup-rotation.sh` - Backup Retention Management
+
+Automated backup rotation implementing retention policies.
+
+```bash
+# Normal execution
+./scripts/backup-rotation.sh
+
+# Dry-run mode (simulate without deleting)
+DRY_RUN=true ./scripts/backup-rotation.sh
+
+# Custom backup directory
+BACKUP_DIR=/path/to/backups ./scripts/backup-rotation.sh
+
+# Custom retention policies
+DAILY_RETENTION_DAYS=45 MONTHLY_RETENTION_MONTHS=24 ./scripts/backup-rotation.sh
+```
+
+**Retention Policy:**
+- ✅ Last 30 daily backups
+- ✅ 1 backup per month for 12 months
+- ✅ Automatic cleanup of old backups
+- ✅ Detailed logging of all operations
+
+**Features:**
+- Smart backup classification (daily vs. monthly)
+- Protected backup identification
+- Automatic space management
+- Comprehensive logging
+- Dry-run mode for safety
+
+**Note:** This script runs automatically after each scheduled backup (23:30 daily).
+
 ## ⚙️ Environment Variables
 
 ### Smoke Tests
@@ -134,21 +167,31 @@ All scripts generate logs in `logs/` directory:
 - `TEST_USERNAME` - Test user (default: admin)
 - `TEST_PASSWORD` - Test password (default: admin)
 
+### Backup Rotation
+- `BACKUP_DIR` - Backup directory (default: ./backups)
+- `LOG_FILE` - Log file path (default: ./logs/backup-rotation.log)
+- `DAILY_RETENTION_DAYS` - Days to keep daily backups (default: 30)
+- `MONTHLY_RETENTION_MONTHS` - Months to keep monthly backups (default: 12)
+- `DRY_RUN` - Simulate mode without deleting (default: false)
+
 ## 🎯 Best Practices
 
 1. **Always run smoke tests** before and after deployment
 2. **Create releases** for every production deploy
 3. **Test rollback procedure** regularly (quarterly recommended)
-4. **Keep backups** for at least 30 days
+4. **Keep backups** for at least 30 days (automated via backup-rotation.sh)
 5. **Monitor logs** after every deployment
+6. **Test backup rotation** in dry-run mode before production use
+7. **Verify backup integrity** monthly
 
 ## 🆘 Support
 
 For issues or questions:
 1. Check [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)
-2. Review script logs in `logs/`
-3. Run scripts with `--help` flag
+2. Check [docs/BACKUP_POLICY.md](../docs/BACKUP_POLICY.md) for backup info
+3. Review script logs in `logs/`
+4. Run scripts with `--help` flag
 
 ---
 
-**Last updated:** 2025-10-30
+**Last updated:** 2025-10-31

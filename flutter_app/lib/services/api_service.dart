@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../utils/logger.dart';
+import '../utils/error_messages.dart';
 
 // Custom exception for warm-up/HTML responses
 class _WarmupException implements Exception {
@@ -461,8 +462,13 @@ class ApiService {
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return data;
       } else {
-        // Try to get error message from response
-        final errorMessage = data['message'] ?? data['error'] ?? 'Erro desconhecido (${response.statusCode})';
+        // Extract backend message if available
+        final backendMessage = data is Map ? (data['message'] ?? data['error']) : null;
+        // Use ErrorMessages utility to get user-friendly message
+        final errorMessage = ErrorMessages.getMessageByStatusCode(
+          response.statusCode,
+          backendMessage: backendMessage,
+        );
         throw Exception(errorMessage);
       }
     } catch (e) {

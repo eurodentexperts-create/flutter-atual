@@ -3,8 +3,44 @@ import { getApiUrl } from "./api-config";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    let errorMessage: string;
+    
+    try {
+      const contentType = res.headers.get('content-type');
+      if (contentType?.includes('application/json')) {
+        const data = await res.json();
+        errorMessage = data.message || data.error || '';
+      } else {
+        errorMessage = await res.text();
+      }
+    } catch {
+      errorMessage = '';
+    }
+
+    switch (res.status) {
+      case 400:
+        throw new Error(errorMessage || 'Dados inválidos. Verifique as informações enviadas.');
+      case 401:
+        throw new Error('Sessão expirada. Faça login novamente.');
+      case 403:
+        throw new Error(errorMessage || 'Você não tem permissão para esta ação.');
+      case 404:
+        throw new Error('Recurso não encontrado.');
+      case 409:
+        throw new Error(errorMessage || 'Conflito de dados. O recurso já existe ou está em uso.');
+      case 422:
+        throw new Error(errorMessage || 'Erro de validação. Verifique os dados enviados.');
+      case 429:
+        throw new Error('Muitas requisições. Aguarde um momento e tente novamente.');
+      case 500:
+        throw new Error('Erro no servidor. Tente novamente mais tarde.');
+      case 502:
+      case 503:
+      case 504:
+        throw new Error('Serviço temporariamente indisponível. Tente novamente.');
+      default:
+        throw new Error(errorMessage || `Erro ${res.status}: ${res.statusText}`);
+    }
   }
 }
 

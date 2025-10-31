@@ -14,6 +14,7 @@ import '../utils/toast_utils.dart';
 import '../utils/budget_pdf_generator.dart';
 import '../widgets/budget_filters.dart';
 import '../widgets/skeleton_loading.dart';
+import '../widgets/empty_state.dart';
 import 'budget_details_screen.dart';
 import 'add_budget_screen.dart';
 
@@ -287,28 +288,20 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   child: budgetProvider.isLoading
                       ? SkeletonLoading.list(itemCount: 5)
                       : filteredBudgets.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.description_outlined,
-                                    size: 80,
-                                    color: Colors.grey[400],
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                        ? l10n.budgetNoBudgetsFiltered
-                                        : l10n.budgetNoBudgets,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.grey[600],
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
+                          ? EmptyState(
+                              icon: Icons.description_outlined,
+                              message: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? l10n.budgetNoBudgetsFiltered
+                                  : l10n.budgetNoBudgets,
+                              description: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? l10n.budgetClearFiltersDesc
+                                  : null,
+                              actionLabel: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? l10n.budgetClearFilters
+                                  : null,
+                              onAction: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? _clearFilters
+                                  : null,
                             )
                           : Column(
                               children: [

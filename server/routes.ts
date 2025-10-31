@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storageFacade } from "./storage-facade";
-import { insertClientSchema, insertServiceOrderSchema, insertBudgetSchema, insertUserSchema, insertScheduleSchema, insertCompanySettingsSchema, insertInvoiceSchema } from "@shared/schema";
+import { insertClientSchema, insertServiceOrderSchema, insertBudgetSchema, insertUserSchema, insertScheduleSchema, insertCompanySettingsSchema, insertInvoiceSchema, serviceOrders, budgets, financialRecords, paymentRequests, clients, users } from "@shared/schema";
 import { registerReportRoutes } from "./routes/reports";
 import { publicRateLimiter } from "./middleware/rate-limit";
 import { createHash } from "crypto";
@@ -12,6 +12,9 @@ import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
 import { existsSync, readFileSync } from "fs";
 import { log as logger } from "./utils/logger";
+import { QueryBuilder, buildPaginatedQuery } from "./utils/query-builder";
+import { db } from "./db";
+import { eq, desc, inArray } from "drizzle-orm";
 
 // Type augmentation now handled in server/types/express.d.ts
 
@@ -294,22 +297,60 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      const clients = await storageFacade.getAllClients();
+      logger.debug('API: Fetching clients for user', { userId: req.user?.id, role: req.user?.role, query: req.query });
       
-      // Para gestores, filtrar apenas clientes com acesso
-      if (req.user!.role === 'manager') {
-        logger.debug('Manager user data', { userId: req.user.id, role: req.user.role });
-        const allowedClientIds = parseClientAccess(req.user!.clientAccess);
-        logger.debug('Parsed allowed client IDs', { allowedClientIds });
-        
-        logger.debug('All clients', { clientCount: clients.length });
-        const filteredClients = clients.filter(client => allowedClientIds.includes(client.id));
-        logger.debug('Filtered clients for manager', { filteredCount: filteredClients.length });
-        res.json(filteredClients);
-      } else {
-        res.json(clients);
+      // Build query using QueryBuilder with pagination
+      const qb = new QueryBuilder();
+      
+      // Apply search filter if provided
+      if (req.query.search) {
+        qb.addSearchFilter([clients.name, clients.location], req.query.search as string);
       }
+      
+      // Apply manager access control
+      if (req.user!.role === 'manager') {
+        let allowedClientIds: number[] = [];
+        try {
+          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
+            allowedClientIds = parseClientAccess(req.user!.clientAccess);
+          }
+        } catch (error) {
+          logger.warn('Error parsing clientAccess for manager', { 
+            error: error instanceof Error ? error.message : String(error) 
+          });
+        }
+        
+        if (allowedClientIds.length > 0) {
+          qb.addCustomFilter(inArray(clients.id, allowedClientIds));
+          logger.debug('Manager client access applied', { allowedClientIds });
+        } else {
+          // No access
+          return res.json([]);
+        }
+      }
+      
+      // Apply pagination
+      qb.addPagination(req.query.page as string, req.query.limit as string);
+      
+      // Build query
+      const { where, limit, offset } = qb.build();
+      
+      // Execute query
+      const clientsQuery = db.select()
+        .from(clients)
+        .orderBy(desc(clients.createdAt));
+      
+      const clientResults = where 
+        ? await clientsQuery.where(where).limit(limit).offset(offset)
+        : await clientsQuery.limit(limit).offset(offset);
+      
+      logger.debug('API: Clients fetched successfully', { count: clientResults.length, filtered: !!where });
+      res.json(clientResults);
     } catch (error) {
+      logger.error('API: Error fetching clients', { 
+        error: error instanceof Error ? error.message : String(error), 
+        stack: error instanceof Error ? error.stack : undefined 
+      });
       res.status(500).json({ message: "Failed to fetch clients" });
     }
   });
@@ -447,58 +488,86 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      logger.debug('API: Fetching service orders for user', { userId: req.user?.id, role: req.user?.role });
-      let serviceOrders;
+      logger.debug('API: Fetching service orders for user', { userId: req.user?.id, role: req.user?.role, query: req.query });
       
-      // Role-based access control
-      if (req.user!.role === 'technician') {
-        logger.debug('API: Fetching orders for technician', { technicianId: req.user!.id });
-        // Technicians can only see their own service orders
-        serviceOrders = await storageFacade.getServiceOrdersByTechnician(req.user!.id);
-        
-        // Hide admin value and add clientName/technicianName for technicians
-        serviceOrders = serviceOrders.map(order => ({
-          ...order,
-          adminValue: undefined,
-          clientName: order.client?.name,
-          technicianName: order.technician?.name,
-        }));
-      } else if (req.user!.role === 'manager') {
-        logger.debug('API: Fetching orders for manager with client access');
-        let allowedClientIds: number[] = [];
-        try {
-          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
-            allowedClientIds = parseClientAccess(req.user!.clientAccess);
-          }
-        } catch (error) {
-          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
-        }
-        
-        const allOrders = await storageFacade.getAllServiceOrders();
-        serviceOrders = allOrders.filter(order => allowedClientIds.includes(order.clientId));
-        
-        // Remover informações financeiras e adicionar clientName/technicianName para gestores
-        serviceOrders = serviceOrders.map(order => ({
-          ...order,
-          serviceValue: undefined,
-          adminValue: undefined,
-          clientName: order.client?.name,
-          technicianName: order.technician?.name,
-        }));
-      } else {
-        logger.debug('API: Fetching all orders for admin');
-        serviceOrders = await storageFacade.getAllServiceOrders();
-        
-        // Add clientName/technicianName for admins
-        serviceOrders = serviceOrders.map(order => ({
-          ...order,
-          clientName: order.client?.name,
-          technicianName: order.technician?.name,
-        }));
+      // Build paginated query with filters using helper (eliminates code duplication)
+      const { where, limit, offset, hasAccess } = buildPaginatedQuery(
+        {
+          status: serviceOrders.status,
+          clientId: serviceOrders.clientId,
+          date: serviceOrders.date,
+          technicianId: serviceOrders.technicianId,
+        },
+        req.user!,
+        req.query
+      );
+      
+      // Check if user has access
+      if (!hasAccess) {
+        return res.json([]);
       }
       
-      logger.debug('API: Service orders fetched successfully', { count: serviceOrders.length });
-      res.json(serviceOrders);
+      // Execute query with joins
+      const ordersQuery = db.select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        awCount: serviceOrders.awCount,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        notes: serviceOrders.notes,
+        createdAt: serviceOrders.createdAt,
+        technician: users,
+        client: clients,
+      })
+        .from(serviceOrders)
+        .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+        .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+        .orderBy(desc(serviceOrders.createdAt));
+      
+      // Apply where condition if exists
+      const orders = where 
+        ? await ordersQuery.where(where).limit(limit).offset(offset)
+        : await ordersQuery.limit(limit).offset(offset);
+      
+      // Map results and apply role-based data filtering
+      const mappedOrders = orders.map((row) => {
+        const { password: _, ...safeTech } = row.technician || { password: '' };
+        const baseOrder = {
+          ...row,
+          images: null, // Exclude images for performance
+          client: row.client,
+          technician: row.technician ? safeTech : null,
+          clientName: row.client?.name,
+          technicianName: row.technician?.name,
+        };
+        
+        // Remove financial data for managers and technicians
+        if (req.user!.role === 'manager') {
+          return {
+            ...baseOrder,
+            serviceValue: undefined,
+            adminValue: undefined,
+          };
+        } else if (req.user!.role === 'technician') {
+          return {
+            ...baseOrder,
+            adminValue: undefined,
+          };
+        }
+        
+        return baseOrder;
+      });
+      
+      logger.debug('API: Service orders fetched successfully', { count: mappedOrders.length, filtered: !!where });
+      res.json(mappedOrders);
     } catch (error) {
       logger.error('API: Error fetching service orders', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to fetch service orders", error: error instanceof Error ? error.message : String(error) });
@@ -1396,56 +1465,76 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      let budgets;
+      logger.debug('API: Fetching budgets for user', { userId: req.user?.id, role: req.user?.role, query: req.query });
       
-      // Role-based access control for budgets
-      if (req.user!.role === 'technician') {
-        // Technicians have full access to all budgets
-        logger.debug('Fetching all budgets for technician');
-        budgets = await storageFacade.getAllBudgets();
-        
-        // Add clientName for technicians
-        budgets = budgets.map(budget => ({
-          ...budget,
-          clientName: budget.client?.name,
-        }));
-      } else if (req.user!.role === 'manager') {
-        logger.debug('Fetching budgets for manager with client access');
-        let allowedClientIds: number[] = [];
-        try {
-          if (req.user!.clientAccess && req.user!.clientAccess !== 'client_access') {
-            allowedClientIds = parseClientAccess(req.user!.clientAccess);
-          }
-        } catch (error) {
-          logger.warn('Error parsing clientAccess for manager', { error: error instanceof Error ? error.message : String(error) });
-        }
-        
-        const allBudgets = await storageFacade.getAllBudgets();
-        budgets = allBudgets.filter(budget => allowedClientIds.includes(budget.clientId));
-        
-        // Remover informações financeiras e adicionar clientName para gestores
-        budgets = budgets.map(budget => ({
-          ...budget,
-          totalValue: undefined,
-          totalAW: undefined,
-          clientName: budget.client?.name,
-        }));
-      } else {
-        logger.debug('Fetching all budgets');
-        budgets = await storageFacade.getAllBudgets();
-        
-        // Add clientName for administrators
-        budgets = budgets.map(budget => ({
-          ...budget,
-          clientName: budget.client?.name,
-        }));
+      // Build paginated query with filters using helper (eliminates code duplication)
+      const { where, limit, offset, hasAccess } = buildPaginatedQuery(
+        {
+          status: budgets.status,
+          clientId: budgets.clientId,
+          date: budgets.date,
+        },
+        req.user!,
+        req.query
+      );
+      
+      // Check if user has access
+      if (!hasAccess) {
+        return res.json([]);
       }
       
-      logger.debug('Budgets fetched successfully', { count: budgets.length });
-      res.json(budgets);
+      // Execute query with joins (exclude heavy blob columns for performance)
+      const budgetsQuery = db.select({
+        id: budgets.id,
+        date: budgets.date,
+        clientId: budgets.clientId,
+        vehicle: budgets.vehicle,
+        plate: budgets.plate,
+        chassis: budgets.chassis,
+        vehicleDamage: budgets.vehicleDamage,
+        totalValue: budgets.totalValue,
+        totalAW: budgets.totalAW,
+        status: budgets.status,
+        publicToken: budgets.publicToken,
+        createdAt: budgets.createdAt,
+        client: clients,
+      })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .orderBy(desc(budgets.createdAt));
+      
+      // Apply where condition if exists
+      const budgetResults = where 
+        ? await budgetsQuery.where(where).limit(limit).offset(offset)
+        : await budgetsQuery.limit(limit).offset(offset);
+      
+      // Map results and apply role-based data filtering
+      const mappedBudgets = budgetResults.map((row) => {
+        const baseBudget = {
+          ...row,
+          vehicleImage: null, // Exclude for performance
+          images: null, // Exclude for performance
+          client: row.client,
+          clientName: row.client?.name,
+        };
+        
+        // Remove financial data for managers
+        if (req.user!.role === 'manager') {
+          return {
+            ...baseBudget,
+            totalValue: undefined,
+            totalAW: undefined,
+          };
+        }
+        
+        return baseBudget;
+      });
+      
+      logger.debug('API: Budgets fetched successfully', { count: mappedBudgets.length, filtered: !!where });
+      res.json(mappedBudgets);
     } catch (error) {
-      logger.error('Error fetching budgets', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
-      res.status(500).json({ message: "Failed to fetch budgets" });
+      logger.error('API: Error fetching budgets', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+      res.status(500).json({ message: "Failed to fetch budgets", error: error instanceof Error ? error.message : String(error) });
     }
   });
 
@@ -2367,19 +2456,86 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
+      // Technicians cannot see administrative financial records
       if (req.user!.role === 'technician') {
-        // Técnicos não podem ver registros financeiros administrativos
-        res.json([]);
-      } else {
-        // Apenas administradores podem ver todos os registros financeiros
-        const records = await storageFacade.getAllFinancialRecords();
-        logger.debug('Financial records found', { count: records.length });
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('Pragma', 'no-cache');
-        res.json(records);
+        return res.json([]);
       }
+      
+      logger.debug('API: Fetching financial records for user', { userId: req.user?.id, role: req.user?.role, query: req.query });
+      
+      // Build query using QueryBuilder with pagination and filters
+      const qb = new QueryBuilder();
+      
+      // Apply type filter (income/expense)
+      if (req.query.type) {
+        qb.addEnumFilter(financialRecords.type, req.query.type as string);
+      }
+      
+      // Apply category filter
+      if (req.query.category) {
+        qb.addEnumFilter(financialRecords.category, req.query.category as string);
+      }
+      
+      // Apply user filter
+      if (req.query.userId) {
+        qb.addRelationFilter(financialRecords.userId, req.query.userId as string);
+      }
+      
+      // Apply date range filter
+      if (req.query.from || req.query.to) {
+        qb.addDateFilter(financialRecords.date, req.query.from as string, req.query.to as string);
+      }
+      
+      // Apply search filter on description
+      if (req.query.search) {
+        qb.addSearchFilter(financialRecords.description, req.query.search as string);
+      }
+      
+      // Apply pagination
+      qb.addPagination(req.query.page as string, req.query.limit as string);
+      
+      // Build query
+      const { where, limit, offset } = qb.build();
+      
+      // Execute query with user join
+      const recordsQuery = db.select({
+        id: financialRecords.id,
+        type: financialRecords.type,
+        amount: financialRecords.amount,
+        description: financialRecords.description,
+        category: financialRecords.category,
+        userId: financialRecords.userId,
+        date: financialRecords.date,
+        createdAt: financialRecords.createdAt,
+        user: users,
+      })
+        .from(financialRecords)
+        .leftJoin(users, eq(financialRecords.userId, users.id))
+        .orderBy(desc(financialRecords.date));
+      
+      const recordResults = where 
+        ? await recordsQuery.where(where).limit(limit).offset(offset)
+        : await recordsQuery.limit(limit).offset(offset);
+      
+      // Map results to include user name
+      const mappedRecords = recordResults.map((row) => {
+        const { password: _, ...safeUser } = row.user || { password: '' };
+        return {
+          ...row,
+          user: row.user ? safeUser : null,
+          userName: row.user?.name,
+        };
+      });
+      
+      logger.debug('API: Financial records fetched successfully', { count: mappedRecords.length, filtered: !!where });
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.json(mappedRecords);
     } catch (error) {
-      logger.error('Error fetching financial records', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+      logger.error('API: Error fetching financial records', { 
+        error: error instanceof Error ? error.message : String(error), 
+        stack: error instanceof Error ? error.stack : undefined 
+      });
       res.status(500).json({ message: "Failed to fetch financial records" });
     }
   });
@@ -2551,19 +2707,79 @@ export function registerRoutes(app: Express): Server {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      if (req.user!.role === 'administrator') {
-        const requests = await storageFacade.getAllPaymentRequests();
-        res.json(requests);
-      } else if (req.user!.role === 'technician') {
-        // Técnicos podem ver apenas suas próprias solicitações
-        const requests = await storageFacade.getAllPaymentRequests();
-        const technicianRequests = requests.filter(request => request.technicianId === req.user!.id);
-        res.json(technicianRequests);
-      } else {
-        res.sendStatus(403);
+      logger.debug('API: Fetching payment requests for user', { userId: req.user?.id, role: req.user?.role, query: req.query });
+      
+      // Build query with QueryBuilder
+      const qb = new QueryBuilder();
+      
+      // Apply filters from query params
+      if (req.query.status) {
+        qb.addEnumFilter(paymentRequests.status, req.query.status as string);
       }
+      
+      // Approver filter (reviewedBy)
+      if (req.query.reviewedBy) {
+        qb.addRelationFilter(paymentRequests.reviewedBy, req.query.reviewedBy as string);
+      }
+      
+      // Date range filter (from/to on the requestDate field)
+      if (req.query.from || req.query.to) {
+        qb.addDateFilter(paymentRequests.requestDate, req.query.from as string, req.query.to as string);
+      }
+      
+      // Role-based access control - add to filters
+      if (req.user!.role === 'technician') {
+        // Technicians can only see their own payment requests
+        qb.addRelationFilter(paymentRequests.technicianId, req.user!.id);
+        logger.debug('API: Fetching payment requests for technician', { technicianId: req.user!.id });
+      } else if (req.user!.role !== 'administrator') {
+        // Only administrators and technicians can access payment requests
+        return res.sendStatus(403);
+      }
+      
+      // Add pagination
+      qb.addPagination(req.query.page as string, req.query.limit as string);
+      
+      // Build query
+      const { where, limit, offset } = qb.build();
+      
+      // Execute query with joins
+      const requestsQuery = db.select({
+        id: paymentRequests.id,
+        technicianId: paymentRequests.technicianId,
+        serviceOrderIds: paymentRequests.serviceOrderIds,
+        totalAmount: paymentRequests.totalAmount,
+        status: paymentRequests.status,
+        requestDate: paymentRequests.requestDate,
+        reviewedBy: paymentRequests.reviewedBy,
+        reviewDate: paymentRequests.reviewDate,
+        notes: paymentRequests.notes,
+        createdAt: paymentRequests.createdAt,
+        technician: users,
+      })
+        .from(paymentRequests)
+        .leftJoin(users, eq(paymentRequests.technicianId, users.id))
+        .orderBy(desc(paymentRequests.createdAt));
+      
+      // Apply where condition if exists
+      const requestResults = where 
+        ? await requestsQuery.where(where).limit(limit).offset(offset)
+        : await requestsQuery.limit(limit).offset(offset);
+      
+      // Map results
+      const mappedRequests = requestResults.map((row) => {
+        const { password: _, ...safeTech } = row.technician || { password: '' };
+        return {
+          ...row,
+          technician: row.technician ? safeTech : null,
+        };
+      });
+      
+      logger.debug('API: Payment requests fetched successfully', { count: mappedRequests.length, filtered: !!where });
+      res.json(mappedRequests);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch payment requests" });
+      logger.error('API: Error fetching payment requests', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+      res.status(500).json({ message: "Failed to fetch payment requests", error: error instanceof Error ? error.message : String(error) });
     }
   });
 

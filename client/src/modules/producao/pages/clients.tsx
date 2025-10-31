@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, MapPin, ChevronRight } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Search, Plus, MapPin, ChevronRight, Users } from "lucide-react";
 import { Link } from "wouter";
 import { AddClientModal } from "@/components/modals/add-client-modal";
 import { useAuth } from "@/hooks/use-auth";
@@ -84,22 +85,15 @@ export default function Clients() {
 
       {/* Clients List */}
       {filteredClients.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="text-muted-foreground">
-              {searchQuery ? t('clients.noClientsFound') : t('clients.noClientsRegistered')}
-            </div>
-            {!searchQuery && user?.role !== 'manager' && (
-              <Button 
-                onClick={() => setIsAddModalOpen(true)}
-                className="mt-4"
-                variant="outline"
-              >
-                {t('clients.addFirstClient')}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Users}
+          title={searchQuery ? t('clients.noClientsFound') : t('clients.noClientsRegistered')}
+          description={searchQuery ? t('clients.tryDifferentSearch') : t('clients.addFirstClientDesc')}
+          action={!searchQuery && user?.role !== 'manager' ? {
+            label: t('clients.addFirstClient'),
+            onClick: () => setIsAddModalOpen(true)
+          } : undefined}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
           {paginatedClients.map((client: any) => {

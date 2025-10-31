@@ -7,6 +7,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_spacing.dart';
+import '../utils/snackbar_helper.dart';
 
 class AddServiceOrderScreen extends StatefulWidget {
   const AddServiceOrderScreen({super.key});
@@ -114,8 +115,9 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
       setState(() => _isLoadingData = false);
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.soAddErrorLoadData(e.toString())), backgroundColor: Colors.red),
+        SnackbarHelper.showError(
+          context,
+          l10n.soAddErrorLoadData(e.toString()),
         );
       }
     }
@@ -148,9 +150,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
   Future<void> _pickImages() async {
     final l10n = AppLocalizations.of(context)!;
     if (_selectedImages.length >= 15) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorImagesMax)),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorImagesMax);
       return;
     }
 
@@ -172,18 +172,14 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorSelectImages(e.toString())), backgroundColor: Colors.red),
-      );
+      SnackbarHelper.showError(context, l10n.soAddErrorSelectImages(e.toString()));
     }
   }
 
   Future<void> _takePicture() async {
     final l10n = AppLocalizations.of(context)!;
     if (_selectedImages.length >= 15) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorImagesMax)),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorImagesMax);
       return;
     }
 
@@ -199,9 +195,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorCapturePhoto(e.toString())), backgroundColor: Colors.red),
-      );
+      SnackbarHelper.showError(context, l10n.soAddErrorCapturePhoto(e.toString()));
     }
   }
 
@@ -275,46 +269,34 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
 
     // Validations
     if (_selectedClientId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorSelectClient), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorSelectClient);
       return;
     }
 
     if (_vehicleController.text.trim().isEmpty || _serviceType.isEmpty || _serviceValueController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorRequiredFields), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorRequiredFields);
       return;
     }
 
     if (_plateController.text.trim().isEmpty && _chassisController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorPlateOrChassis), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorPlateOrChassis);
       return;
     }
 
     if (_serviceType == 'amassado' && _selectedParts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorSelectParts), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorSelectParts);
       return;
     }
 
     if (_selectedImages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorAddImage), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorAddImage);
       return;
     }
     
     // Validate service value
     final parsedServiceValue = double.tryParse(_serviceValueController.text.trim());
     if (parsedServiceValue == null || parsedServiceValue < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.soAddErrorInvalidValue), backgroundColor: Colors.orange),
-      );
+      SnackbarHelper.showWarning(context, l10n.soAddErrorInvalidValue);
       return;
     }
     
@@ -322,9 +304,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     if (_adminValueController.text.trim().isNotEmpty) {
       final parsedAdminValue = double.tryParse(_adminValueController.text.trim());
       if (parsedAdminValue == null || parsedAdminValue < 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.soAddErrorInvalidAdminValue), backgroundColor: Colors.orange),
-        );
+        SnackbarHelper.showWarning(context, l10n.soAddErrorInvalidAdminValue);
         return;
       }
     }
@@ -372,17 +352,13 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
 
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.soAddSuccessCreated), backgroundColor: Colors.green),
-        );
+        SnackbarHelper.showSuccess(context, l10n.soAddSuccessCreated);
         Navigator.pop(context, true); // Return true to refresh list
       }
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.soAddErrorCreateOs(e.toString())), backgroundColor: Colors.red),
-        );
+        SnackbarHelper.showError(context, l10n.soAddErrorCreateOs(e.toString()));
       }
     } finally{
       if (mounted) {

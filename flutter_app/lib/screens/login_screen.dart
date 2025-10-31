@@ -4,6 +4,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_spacing.dart';
 import '../utils/page_transitions.dart';
+import '../utils/snackbar_helper.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -50,12 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       
       final l = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l.loginErrorWithMessage(e.toString())),
-          backgroundColor: Colors.red,
-        ),
-      );
+      SnackbarHelper.showError(context, l.loginErrorWithMessage(e.toString()));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

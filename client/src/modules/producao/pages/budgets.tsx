@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Calculator, Plus, Eye, Car, Calendar, User as UserIcon, Download } from "lucide-react";
 import { AddBudgetModal } from "@/components/modals/add-budget-modal";
 import { AdvancedFilters } from "@/components/filters/advanced-filters";
@@ -363,28 +364,15 @@ export default function Budgets() {
       </div>
 
       {filteredAndSortedBudgets.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <Calculator className="h-8 w-8 text-gray-400" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              {budgets.length === 0 ? t('budgets.noBudgets') : 'Nenhum orçamento encontrado com os filtros aplicados'}
-            </h3>
-            <p className="text-gray-500 text-sm mb-4">
-              {budgets.length === 0 ? t('budgets.createBudget') : 'Tente ajustar os filtros para ver mais resultados.'}
-            </p>
-            {!isManager && budgets.length === 0 && (
-              <Button
-                onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                {t('budgets.addNew')}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Calculator}
+          title={budgets.length === 0 ? t('budgets.noBudgets') : t('budgets.noFilteredBudgets')}
+          description={budgets.length === 0 ? t('budgets.createBudget') : t('budgets.adjustFilters')}
+          action={!isManager && budgets.length === 0 ? {
+            label: t('budgets.addNew'),
+            onClick: () => setIsAddModalOpen(true)
+          } : undefined}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
           {paginatedBudgets.map((budget) => {

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
+import { EmptyState } from "@/components/ui/empty-state";
 import { 
   Euro, 
   Plus, 
@@ -29,7 +30,8 @@ import {
   RefreshCw,
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Receipt
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "react-i18next";
@@ -173,7 +175,7 @@ export default function FinancialRecords() {
       const response = await apiRequest('/api/finances/records', 'POST', data);
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.message || 'Erro ao criar registro financeiro');
+        throw new Error(error.message || t('finances.errors.createFailed'));
       }
       return response.json();
     },
@@ -196,7 +198,7 @@ export default function FinancialRecords() {
     onError: (error: Error) => {
       toast({
         title: t('common.error'),
-        description: error.message,
+        description: error.message || t('finances.errors.createFailed'),
         variant: "destructive",
       });
     }
@@ -361,6 +363,18 @@ export default function FinancialRecords() {
   };
 
   const filteredData = getFilteredData();
+
+  // Contador de filtros ativos
+  const activeFiltersCount = [
+    filters.type !== 'all',
+    filters.period !== 'month',
+    filters.category !== 'all',
+    filters.technician !== 'all',
+    filters.client !== 'all',
+    filters.minValue !== null,
+    filters.maxValue !== null,
+    filters.searchText !== ''
+  ].filter(Boolean).length;
 
   // Paginação
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
@@ -872,9 +886,16 @@ export default function FinancialRecords() {
               )}
               
               {/* Records List */}
-              <div className="space-y-4">
-                {paginatedData.length > 0 ? (
-                  paginatedData.map((record: any) => (
+              {paginatedData.length === 0 ? (
+                <EmptyState
+                  icon={Receipt}
+                  variant={activeFiltersCount > 0 ? 'no-results' : 'no-data'}
+                  title={activeFiltersCount > 0 ? t('finances.messages.noFilterResults') : t('finances.messages.noTransactions')}
+                  description={activeFiltersCount > 0 ? t('finances.messages.tryAdjustFilters') : t('finances.messages.noTransactionsDesc')}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {paginatedData.map((record: any) => (
                     <div 
                       key={record.id} 
                       className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
@@ -924,13 +945,9 @@ export default function FinancialRecords() {
                         </p>
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">{t('finances.messages.noTransactions')}</p>
-                  </div>
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
               
               {/* Pagination */}
               {totalPages > 1 && (

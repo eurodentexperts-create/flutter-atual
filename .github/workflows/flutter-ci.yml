@@ -116,7 +116,38 @@ jobs:
           path: flutter_app/coverage/
           if-no-files-found: ignore
       
-      # Step 11: Cache de dependências Gradle
+      # Step 11: Setup Node.js para testes do backend
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      # Step 12: Instalar dependências do backend
+      - name: Install backend dependencies
+        run: |
+          echo "📦 Instalando dependências do backend..."
+          npm install
+      
+      # Step 13: Executar testes do backend
+      - name: Run Backend Tests
+        run: |
+          echo "🧪 Executando testes unitários do backend..."
+          npx vitest run --reporter=verbose
+        env:
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+      
+      # Step 14: Upload de relatório de cobertura do backend
+      - name: Upload backend coverage report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+      
+      # Step 15: Cache de dependências Gradle
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
         with:
@@ -128,7 +159,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
       
-      # Step 12: Cache de Flutter pub
+      # Step 16: Cache de Flutter pub
       - name: Cache Flutter pub dependencies
         uses: actions/cache@v4
         with:
@@ -139,16 +170,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
       
-      # Step 13: Sumário de execução
+      # Step 17: Sumário de execução
       - name: Build summary
         if: always()
         run: |
           echo "## 📊 Flutter CI/CD Pipeline - Sumário" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "✅ **Status:** Pipeline executado" >> $GITHUB_STEP_SUMMARY
-          echo "📦 **Dependências:** Instaladas" >> $GITHUB_STEP_SUMMARY
+          echo "📦 **Dependências:** Instaladas (Flutter + Backend)" >> $GITHUB_STEP_SUMMARY
           echo "🌐 **Localização:** Gerada (gen-l10n)" >> $GITHUB_STEP_SUMMARY
           echo "🔍 **Análise:** Completa" >> $GITHUB_STEP_SUMMARY
-          echo "🧪 **Testes:** Executados" >> $GITHUB_STEP_SUMMARY
+          echo "🧪 **Testes Flutter:** Executados" >> $GITHUB_STEP_SUMMARY
+          echo "🧪 **Testes Backend:** Executados (Auth, Upload, Service Orders)" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "🎯 **Garantia:** Pipeline NUNCA falhará por falta de gen-l10n" >> $GITHUB_STEP_SUMMARY

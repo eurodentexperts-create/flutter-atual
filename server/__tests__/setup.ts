@@ -1,18 +1,9 @@
-import { beforeAll, afterAll, afterEach } from 'vitest';
-
-// Test database setup
-let testDb: any;
+import { beforeAll, afterAll } from 'vitest';
 
 beforeAll(async () => {
-  console.log('🧪 Setting up test environment...');
-});
-
-afterEach(async () => {
-  // Clean up after each test
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key';
+  process.env.NODE_ENV = 'test';
 });
 
 afterAll(async () => {
-  console.log('🧪 Cleaning up test environment...');
 });
-
-export { testDb };

@@ -14,6 +14,7 @@ import '../theme/app_spacing.dart';
 import '../utils/service_order_utils.dart';
 import '../widgets/service_order_filters.dart';
 import '../widgets/skeleton_loading.dart';
+import '../widgets/empty_state.dart';
 import 'service_order_details_screen.dart';
 import 'add_service_order_screen.dart';
 
@@ -325,28 +326,20 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                   child: serviceOrderProvider.isLoading
                       ? SkeletonLoading.list(itemCount: 5)
                       : filteredOrders.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.build_outlined,
-                                    size: 80,
-                                    color: Colors.grey[400],
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                        ? AppLocalizations.of(context).soNoOrdersFilters
-                                        : AppLocalizations.of(context).soNoOrders,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.grey[600],
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
+                          ? EmptyState(
+                              icon: Icons.build_outlined,
+                              message: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? AppLocalizations.of(context).soNoOrdersFilters
+                                  : AppLocalizations.of(context).soNoOrders,
+                              description: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? AppLocalizations.of(context).soClearFilters
+                                  : null,
+                              actionLabel: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? AppLocalizations.of(context).soClearFiltersBtn
+                                  : null,
+                              onAction: _searchQuery.isNotEmpty || _statusFilter != 'all'
+                                  ? _clearFilters
+                                  : null,
                             )
                           : RefreshIndicator(
                               onRefresh: () => serviceOrderProvider.fetchServiceOrders(),

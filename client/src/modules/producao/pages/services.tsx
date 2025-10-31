@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Plus, Wrench } from "lucide-react";
 import { Link } from "wouter";
 import { AddServiceModal } from "@/components/modals/add-service-modal";
 import { AdvancedFilters, type FilterState, type SortState } from "@/components/filters/advanced-filters";
@@ -313,22 +314,15 @@ export default function Services() {
       {/* Service Orders List - layout otimizado para desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6">
         {filteredAndSortedOrders.length === 0 ? (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <div className="text-gray-500">
-                {activeFiltersCount === 0 ? t('services.noOrders') : t('services.noFilteredOrders')}
-              </div>
-              {activeFiltersCount === 0 && !isManager && (
-                <Button 
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="mt-4"
-                  variant="outline"
-                >
-                  {t('services.createFirst')}
-                </Button>
-              )}
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={Wrench}
+            title={activeFiltersCount === 0 ? t('services.noOrders') : t('services.noFilteredOrders')}
+            description={activeFiltersCount === 0 ? t('services.noOrdersDesc') : t('services.noFilteredOrdersDesc')}
+            action={activeFiltersCount === 0 && !isManager ? {
+              label: t('services.createFirst'),
+              onClick: () => setIsAddModalOpen(true)
+            } : undefined}
+          />
         ) : (
           paginatedOrders.map((order: any) => {
             const isLocalOnly = order._isSynced === false;

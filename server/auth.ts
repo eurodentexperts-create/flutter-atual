@@ -5,6 +5,7 @@ import { storageFacade } from "./storage-facade";
 import crypto from "crypto";
 import { loginRateLimiter, checkAccountLockout, recordFailedLogin, resetFailedLogins } from "./middleware/rate-limit";
 import { log as logger } from "./utils/logger";
+import { withTokenLock } from "./utils/token-lock";
 
 // JWT Configuration
 if (!process.env.JWT_SECRET) {
@@ -177,7 +178,7 @@ export function setupAuth(app: Express) {
   });
 
   // Refresh token endpoint - generates new access token
-  // SECURITY: Now implements refresh token rotation
+  // SECURITY: Now implements refresh token rotation with race condition prevention
   app.post("/api/auth/refresh", async (req: Request, res: Response) => {
     try {
       // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
@@ -187,57 +188,68 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Refresh token is required" });
       }
 
-      // Find refresh token in database
-      const storedToken = await storageFacade.findRefreshToken(oldRefreshToken);
+      // SPRINT 2.3: Wrap critical section with token lock to prevent race conditions
+      // This ensures only one refresh operation per token at a time
+      const result = await withTokenLock(oldRefreshToken, async () => {
+        // Find refresh token in database
+        const storedToken = await storageFacade.findRefreshToken(oldRefreshToken);
 
-      if (!storedToken) {
-        return res.status(401).json({ message: "Invalid refresh token" });
-      }
+        if (!storedToken) {
+          throw new Error("INVALID_TOKEN");
+        }
 
-      // Check if token is expired
-      if (new Date() > new Date(storedToken.expiresAt)) {
-        // Delete expired token and clear cookie
+        // Check if token is expired
+        if (new Date() > new Date(storedToken.expiresAt)) {
+          // Delete expired token
+          await storageFacade.deleteRefreshToken(oldRefreshToken);
+          throw new Error("TOKEN_EXPIRED");
+        }
+
+        // Get user data
+        const user = await storageFacade.getUser(storedToken.userId);
+
+        if (!user) {
+          throw new Error("USER_NOT_FOUND");
+        }
+
+        // Generate new access token
+        const userData = {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          clientAccess: user.clientAccess,
+        };
+
+        const accessToken = generateAccessToken(userData);
+
+        // SECURITY: Implement refresh token rotation
+        // Generate new refresh token and invalidate old one
+        const newRefreshToken = generateRefreshToken();
+        const refreshExpiresAt = new Date();
+        refreshExpiresAt.setDate(refreshExpiresAt.getDate() + JWT_REFRESH_EXPIRY_DAYS);
+
+        // Store new refresh token
+        await storageFacade.createRefreshToken({
+          token: newRefreshToken,
+          userId: user.id,
+          expiresAt: refreshExpiresAt,
+        });
+
+        // Delete old refresh token (rotation - prevents reuse)
         await storageFacade.deleteRefreshToken(oldRefreshToken);
-        res.clearCookie('refreshToken', { path: '/' });
-        return res.status(401).json({ message: "Refresh token expired" });
-      }
 
-      // Get user data
-      const user = await storageFacade.getUser(storedToken.userId);
+        logger.info('[AUTH] Token refreshed and rotated for user', { username: user.username });
 
-      if (!user) {
-        return res.status(401).json({ message: "User not found" });
-      }
-
-      // Generate new access token
-      const userData = {
-        id: user.id,
-        username: user.username,
-        name: user.name,
-        role: user.role,
-        clientAccess: user.clientAccess,
-      };
-
-      const accessToken = generateAccessToken(userData);
-
-      // SECURITY: Implement refresh token rotation
-      // Generate new refresh token and invalidate old one
-      const newRefreshToken = generateRefreshToken();
-      const refreshExpiresAt = new Date();
-      refreshExpiresAt.setDate(refreshExpiresAt.getDate() + JWT_REFRESH_EXPIRY_DAYS);
-
-      // Store new refresh token
-      await storageFacade.createRefreshToken({
-        token: newRefreshToken,
-        userId: user.id,
-        expiresAt: refreshExpiresAt,
+        return {
+          accessToken,
+          newRefreshToken,
+          userData,
+        };
       });
 
-      // Delete old refresh token (rotation - prevents reuse)
-      await storageFacade.deleteRefreshToken(oldRefreshToken);
-
       // Update httpOnly cookie with new refresh token
-      res.cookie('refreshToken', newRefreshToken, {
+      res.cookie('refreshToken', result.newRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
@@ -245,14 +257,29 @@ export function setupAuth(app: Express) {
         path: '/',
       });
 
-      logger.info('[AUTH] Token refreshed and rotated for user', { username: user.username });
-
       return res.status(200).json({
-        accessToken,
-        refreshToken: newRefreshToken, // Return new token for mobile apps
+        accessToken: result.accessToken,
+        refreshToken: result.newRefreshToken, // Return new token for mobile apps
         expiresIn: 15 * 60, // 15 minutes in seconds
       });
     } catch (error) {
+      // Handle specific error cases
+      if (error instanceof Error) {
+        if (error.message === "INVALID_TOKEN") {
+          logger.warn('[AUTH] Invalid refresh token');
+          return res.status(401).json({ message: "Invalid refresh token" });
+        }
+        if (error.message === "TOKEN_EXPIRED") {
+          logger.warn('[AUTH] Refresh token expired');
+          res.clearCookie('refreshToken', { path: '/' });
+          return res.status(401).json({ message: "Refresh token expired" });
+        }
+        if (error.message === "USER_NOT_FOUND") {
+          logger.warn('[AUTH] User not found for refresh token');
+          return res.status(401).json({ message: "User not found" });
+        }
+      }
+      
       logger.error('[AUTH] Refresh token error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Token refresh failed" });
     }

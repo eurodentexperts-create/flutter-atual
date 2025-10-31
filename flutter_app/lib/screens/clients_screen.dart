@@ -7,6 +7,7 @@ import '../models/client.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/skeleton_loading.dart';
+import '../widgets/empty_state.dart';
 import 'client_details_screen.dart';
 
 class ClientsScreen extends StatefulWidget {
@@ -285,39 +286,22 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   child: clientProvider.isLoading
                       ? SkeletonLoading.list(itemCount: 5)
                       : filteredClients.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.people_outline,
-                                    size: 80,
-                                    color: Colors.grey[400],
-                                  ),
-                                  AppSpacing.vGapMd,
-                                  Text(
-                                    _searchQuery.isNotEmpty
-                                        ? l10n.clientsNoClientsFound
-                                        : l10n.clientsNoClientsRegistered,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.grey[600],
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  if (allClients.isEmpty) ...[
-                                    AppSpacing.vGapLg,
-                                    ElevatedButton.icon(
-                                      onPressed: () => _showClientDialog(),
-                                      icon: const Icon(Icons.add, size: 24),
-                                      label: Text(l10n.clientsAddFirstClient),
-                                      style: ElevatedButton.styleFrom(
-                                        minimumSize: const Size(0, 48),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
+                          ? EmptyState(
+                              icon: Icons.people_outline,
+                              message: _searchQuery.isNotEmpty
+                                  ? l10n.clientsNoClientsFound
+                                  : l10n.clientsNoClientsRegistered,
+                              description: _searchQuery.isNotEmpty
+                                  ? l10n.clientsClearSearch
+                                  : allClients.isEmpty 
+                                      ? l10n.clientsAddFirstClientDesc
+                                      : null,
+                              actionLabel: allClients.isEmpty
+                                  ? l10n.clientsAddFirstClient
+                                  : null,
+                              onAction: allClients.isEmpty
+                                  ? () => _showClientDialog()
+                                  : null,
                             )
                           : Column(
                               children: [

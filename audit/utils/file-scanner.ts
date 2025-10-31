@@ -1,8 +1,12 @@
 import { readdir, stat, readFile } from 'fs/promises';
 import { join, extname } from 'path';
+import { resolveFromRoot } from './project-root';
 
 /**
  * Recursively scan directory for files matching pattern
+ * 
+ * @param dir - Directory path relative to project root (e.g., 'server', 'client/src')
+ * @param options - Scan options
  */
 export async function scanDirectory(
   dir: string,
@@ -10,10 +14,14 @@ export async function scanDirectory(
     extensions?: string[];
     exclude?: string[];
     maxDepth?: number;
+    fromRoot?: boolean; // If true, resolve dir from project root
   } = {}
 ): Promise<string[]> {
-  const { extensions = [], exclude = [], maxDepth = 10 } = options;
+  const { extensions = [], exclude = [], maxDepth = 10, fromRoot = true } = options;
   const files: string[] = [];
+  
+  // Resolve directory from project root if requested
+  const startDir = fromRoot ? resolveFromRoot(dir) : dir;
   
   async function scan(currentDir: string, depth: number): Promise<void> {
     if (depth > maxDepth) return;
@@ -39,7 +47,7 @@ export async function scanDirectory(
     }
   }
   
-  await scan(dir, 0);
+  await scan(startDir, 0);
   return files;
 }
 

@@ -1,0 +1,85 @@
+{
+  "agentName": "qa-testing",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "high",
+      "problem": "Low server test coverage: 0.0% (0 tests for 0 files)",
+      "impact": "Backend code lacks test coverage. High risk of bugs in API endpoints, business logic, and data handling. Target: 80%, Warning: 60%.",
+      "solution": "Add tests for untested routes and services. Prioritize:\n1. Authentication and authorization\n2. Payment and financial logic\n3. Data creation and updates\n4. Business rule validation",
+      "files": [
+        "server/"
+      ],
+      "category": "test-coverage",
+      "metadata": {
+        "coverage": 0,
+        "testFiles": 0,
+        "sourceFiles": 0,
+        "target": 0.8
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Low client test coverage: 0.0% (0 tests for 0 files)",
+      "impact": "Frontend code lacks test coverage. Risk of UI bugs, broken user flows, and poor user experience. Target: 80%.",
+      "solution": "Add tests for critical user flows:\n1. Form submissions and validation\n2. Data fetching and loading states\n3. User interactions (buttons, filters)\n4. Error handling and edge cases",
+      "files": [
+        "client/src/"
+      ],
+      "category": "test-coverage",
+      "metadata": {
+        "coverage": 0,
+        "testFiles": 0,
+        "sourceFiles": 0,
+        "target": 0.8
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "No integration tests found",
+      "impact": "Unit tests verify individual functions, but integration tests verify that modules work together correctly. Missing integration tests means bugs in module interactions may not be caught.",
+      "solution": "Create integration tests that verify end-to-end flows:\n- Create service order → Update → Invoice → Payment\n- User registration → Login → Access protected routes\n- Budget creation → Approval → Conversion to service order",
+      "files": [
+        "server/__tests__/"
+      ],
+      "category": "test-coverage",
+      "metadata": {
+        "type": "integration"
+      },
+      "suggestedCode": "// Example integration test\ndescribe('Service Order Flow Integration', () => {\n  it('should create order, update status, and generate invoice', async () => {\n    // Create order\n    const order = await createServiceOrder(orderData);\n    expect(order.status).toBe('pending');\n    \n    // Update to in_progress\n    await updateOrderStatus(order.id, 'in_progress');\n    \n    // Complete and generate invoice\n    const invoice = await completeOrderAndInvoice(order.id);\n    expect(invoice.totalAmount).toBe(order.totalValue);\n  });\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "No E2E test directory found",
+      "impact": "E2E tests verify complete user workflows. Missing E2E tests means integration bugs between systems may not be caught before production.",
+      "solution": "Create tests/ directory and add E2E tests for critical flows using Playwright or Cypress.",
+      "files": [],
+      "category": "test-coverage",
+      "metadata": {
+        "type": "e2e"
+      }
+    }
+  ],
+  "executionTime": 5,
+  "stats": {
+    "critical": 0,
+    "high": 2,
+    "medium": 2,
+    "low": 0,
+    "info": 0,
+    "total": 4
+  },
+  "metadata": {
+    "serverTests": 0,
+    "clientTests": 0,
+    "flutterTests": 0,
+    "serverFiles": 0,
+    "clientFiles": 0,
+    "flutterFiles": 0,
+    "coverageRatio": {
+      "server": 0,
+      "client": 0,
+      "flutter": 0
+    }
+  }
+}

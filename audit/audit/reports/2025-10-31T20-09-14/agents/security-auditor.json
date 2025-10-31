@@ -1,0 +1,75 @@
+{
+  "agentName": "security-auditor",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "high",
+      "problem": "No user data deletion endpoint found (LGPD/GDPR right to erasure)",
+      "impact": "LGPD (Art. 18, V) and GDPR (Art. 17) require providing users the ability to delete their personal data. Non-compliance can result in fines up to 2% of revenue (LGPD) or €20M/4% revenue (GDPR).",
+      "solution": "Implement user data deletion endpoint that: 1) Authenticates the user, 2) Deletes all personal data, 3) Anonymizes data that must be retained for legal reasons, 4) Provides confirmation to the user.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 18",
+          "GDPR Art. 17"
+        ],
+        "regulatoryRisk": "high"
+      },
+      "references": [
+        "https://gdpr-info.eu/art-17-gdpr/",
+        "http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      ],
+      "suggestedCode": "app.delete('/api/user/delete-account', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  // Delete user data from all tables\n  await db.delete(users).where(eq(users.id, userId));\n  await db.delete(serviceOrders).where(eq(serviceOrders.userId, userId));\n  // ... delete from other tables\n  \n  // Anonymize data that must be retained\n  await db.update(invoices)\n    .set({ customerName: 'Deleted User', customerEmail: 'deleted@example.com' })\n    .where(eq(invoices.userId, userId));\n  \n  res.json({ message: 'Account deleted successfully' });\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "No user data export endpoint found (LGPD/GDPR data portability)",
+      "impact": "LGPD (Art. 18, V) and GDPR (Art. 20) require providing users their personal data in a portable format. This is required for regulatory compliance.",
+      "solution": "Implement user data export endpoint that provides all personal data in JSON or CSV format. Include all data stored about the user across all tables.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 18",
+          "GDPR Art. 20"
+        ]
+      },
+      "suggestedCode": "app.get('/api/user/export-data', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  const userData = {\n    profile: await db.query.users.findFirst({ where: eq(users.id, userId) }),\n    orders: await db.query.serviceOrders.findMany({ where: eq(serviceOrders.userId, userId) }),\n    invoices: await db.query.invoices.findMany({ where: eq(invoices.userId, userId) }),\n    // ... include all user data\n  };\n  \n  res.json(userData);\n  // Or: res.attachment('user-data.json').send(JSON.stringify(userData, null, 2));\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "No consent management system found",
+      "impact": "LGPD/GDPR require explicit consent for data processing. Without consent tracking, you cannot prove compliance in case of audit.",
+      "solution": "Implement consent management: 1) Record when users accept terms, 2) Track consent for different data processing purposes, 3) Allow users to withdraw consent, 4) Keep audit log of consent changes.",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 8",
+          "GDPR Art. 7"
+        ]
+      },
+      "suggestedCode": "// Add to schema.ts:\nexport const consents = pgTable('consents', {\n  id: serial('id').primaryKey(),\n  userId: integer('user_id').references(() => users.id).notNull(),\n  purpose: text('purpose').notNull(), // e.g., 'marketing', 'analytics'\n  granted: boolean('granted').notNull(),\n  grantedAt: timestamp('granted_at').notNull(),\n  ipAddress: text('ip_address'),\n  userAgent: text('user_agent'),\n});"
+    }
+  ],
+  "executionTime": 147,
+  "stats": {
+    "critical": 0,
+    "high": 1,
+    "medium": 2,
+    "low": 0,
+    "info": 0,
+    "total": 3
+  },
+  "metadata": {
+    "filesAnalyzed": 0,
+    "checksPerformed": 10
+  }
+}

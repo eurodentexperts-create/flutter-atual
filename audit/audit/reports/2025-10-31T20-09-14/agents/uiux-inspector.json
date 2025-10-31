@@ -1,0 +1,19 @@
+{
+  "agentName": "uiux-inspector",
+  "status": "success",
+  "findings": [],
+  "executionTime": 3,
+  "stats": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "metadata": {
+    "filesAnalyzed": 0,
+    "webFiles": 0,
+    "flutterFiles": 0
+  }
+}

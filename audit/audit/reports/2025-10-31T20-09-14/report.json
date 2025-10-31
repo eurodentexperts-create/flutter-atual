@@ -1,0 +1,681 @@
+{
+  "timestamp": "2025-10-31T20:09:14.679Z",
+  "commit": "321061a",
+  "branch": "main",
+  "score": 0,
+  "agents": [
+    {
+      "agentName": "code-reviewer",
+      "status": "success",
+      "findings": [
+        {
+          "severity": "medium",
+          "problem": "Large file detected: agents/code-reviewer.ts (835 lines)",
+          "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+          "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+          "files": [
+            "agents/code-reviewer.ts"
+          ],
+          "category": "maintainability",
+          "metadata": {
+            "lines": 835,
+            "threshold": 500,
+            "excess": 335
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "High cyclomatic complexity (17) in function 'patterns' (agents/code-reviewer.ts)",
+          "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+          "solution": "Refactor 'patterns' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+          "files": [
+            "agents/code-reviewer.ts"
+          ],
+          "category": "complexity",
+          "metadata": {
+            "complexity": 17,
+            "threshold": 10,
+            "functionName": "patterns",
+            "lineNumber": 294
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "High cyclomatic complexity (13) in function 'body' (agents/code-reviewer.ts)",
+          "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+          "solution": "Refactor 'body' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+          "files": [
+            "agents/code-reviewer.ts"
+          ],
+          "category": "complexity",
+          "metadata": {
+            "complexity": 13,
+            "threshold": 10,
+            "functionName": "body",
+            "lineNumber": 301
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "High cyclomatic complexity (17) in function 'patterns' (agents/code-reviewer.ts)",
+          "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+          "solution": "Refactor 'patterns' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+          "files": [
+            "agents/code-reviewer.ts"
+          ],
+          "category": "complexity",
+          "metadata": {
+            "complexity": 17,
+            "threshold": 10,
+            "functionName": "patterns",
+            "lineNumber": 312
+          }
+        },
+        {
+          "severity": "low",
+          "problem": "3 naming convention violations in agents/code-reviewer.ts",
+          "impact": "Inconsistent naming makes code harder to read and understand. Violates language idioms and best practices.",
+          "solution": "Follow TypeScript conventions: PascalCase for classes/types, camelCase for functions/variables, UPPER_CASE for constants",
+          "files": [
+            "agents/code-reviewer.ts"
+          ],
+          "category": "code-style",
+          "metadata": {
+            "violations": [
+              "names (should be PascalCase)",
+              "names (should be PascalCase)",
+              "name (should be PascalCase)"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "Large file detected: agents/uiux-inspector.ts (869 lines)",
+          "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+          "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+          "files": [
+            "agents/uiux-inspector.ts"
+          ],
+          "category": "maintainability",
+          "metadata": {
+            "lines": 869,
+            "threshold": 500,
+            "excess": 369
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "High cyclomatic complexity (11) in function 'Component' (agents/uiux-inspector.ts)",
+          "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+          "solution": "Refactor 'Component' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+          "files": [
+            "agents/uiux-inspector.ts"
+          ],
+          "category": "complexity",
+          "metadata": {
+            "complexity": 11,
+            "threshold": 10,
+            "functionName": "Component",
+            "lineNumber": 249
+          }
+        },
+        {
+          "severity": "low",
+          "problem": "3 naming convention violations in agents/uiux-inspector.ts",
+          "impact": "Inconsistent naming makes code harder to read and understand. Violates language idioms and best practices.",
+          "solution": "Follow TypeScript conventions: PascalCase for classes/types, camelCase for functions/variables, UPPER_CASE for constants",
+          "files": [
+            "agents/uiux-inspector.ts"
+          ],
+          "category": "code-style",
+          "metadata": {
+            "violations": [
+              "design (should be PascalCase)",
+              "design (should be PascalCase)",
+              "definitions (should be PascalCase)"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "Large file detected: agents/devops-monitor.ts (857 lines)",
+          "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+          "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+          "files": [
+            "agents/devops-monitor.ts"
+          ],
+          "category": "maintainability",
+          "metadata": {
+            "lines": 857,
+            "threshold": 500,
+            "excess": 357
+          }
+        },
+        {
+          "severity": "low",
+          "problem": "Potentially 2 unused imports in agents/devops-monitor.ts",
+          "impact": "Increases bundle size, clutters code, and may confuse other developers. Slows down compilation and build times.",
+          "solution": "Remove unused imports. Use IDE auto-import cleanup or linting tools to automatically detect and remove.",
+          "files": [
+            "agents/devops-monitor.ts"
+          ],
+          "category": "code-quality",
+          "metadata": {
+            "unusedImports": [
+              "AuditSeverity",
+              "fileContains"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "High cyclomatic complexity (12) in function 'scanDirectory' (utils/file-scanner.ts)",
+          "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+          "solution": "Refactor 'scanDirectory' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+          "files": [
+            "utils/file-scanner.ts"
+          ],
+          "category": "complexity",
+          "metadata": {
+            "complexity": 12,
+            "threshold": 10,
+            "functionName": "scanDirectory",
+            "lineNumber": 7
+          }
+        },
+        {
+          "severity": "low",
+          "problem": "Potentially 1 unused import in utils/report-generator.ts",
+          "impact": "Increases bundle size, clutters code, and may confuse other developers. Slows down compilation and build times.",
+          "solution": "Remove unused imports. Use IDE auto-import cleanup or linting tools to automatically detect and remove.",
+          "files": [
+            "utils/report-generator.ts"
+          ],
+          "category": "code-quality",
+          "metadata": {
+            "unusedImports": [
+              "AuditFinding"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "executionTime": 423,
+      "stats": {
+        "critical": 0,
+        "high": 0,
+        "medium": 8,
+        "low": 4,
+        "info": 0,
+        "total": 12
+      },
+      "metadata": {
+        "filesAnalyzed": 6,
+        "webFiles": 6,
+        "flutterFiles": 0
+      }
+    },
+    {
+      "agentName": "backend-auditor",
+      "status": "success",
+      "findings": [],
+      "executionTime": 11,
+      "stats": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0,
+        "total": 0
+      },
+      "metadata": {
+        "filesAnalyzed": 0
+      }
+    },
+    {
+      "agentName": "uiux-inspector",
+      "status": "success",
+      "findings": [],
+      "executionTime": 3,
+      "stats": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0,
+        "total": 0
+      },
+      "metadata": {
+        "filesAnalyzed": 0,
+        "webFiles": 0,
+        "flutterFiles": 0
+      }
+    },
+    {
+      "agentName": "qa-testing",
+      "status": "success",
+      "findings": [
+        {
+          "severity": "high",
+          "problem": "Low server test coverage: 0.0% (0 tests for 0 files)",
+          "impact": "Backend code lacks test coverage. High risk of bugs in API endpoints, business logic, and data handling. Target: 80%, Warning: 60%.",
+          "solution": "Add tests for untested routes and services. Prioritize:\n1. Authentication and authorization\n2. Payment and financial logic\n3. Data creation and updates\n4. Business rule validation",
+          "files": [
+            "server/"
+          ],
+          "category": "test-coverage",
+          "metadata": {
+            "coverage": 0,
+            "testFiles": 0,
+            "sourceFiles": 0,
+            "target": 0.8
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "Low client test coverage: 0.0% (0 tests for 0 files)",
+          "impact": "Frontend code lacks test coverage. Risk of UI bugs, broken user flows, and poor user experience. Target: 80%.",
+          "solution": "Add tests for critical user flows:\n1. Form submissions and validation\n2. Data fetching and loading states\n3. User interactions (buttons, filters)\n4. Error handling and edge cases",
+          "files": [
+            "client/src/"
+          ],
+          "category": "test-coverage",
+          "metadata": {
+            "coverage": 0,
+            "testFiles": 0,
+            "sourceFiles": 0,
+            "target": 0.8
+          }
+        },
+        {
+          "severity": "high",
+          "problem": "No integration tests found",
+          "impact": "Unit tests verify individual functions, but integration tests verify that modules work together correctly. Missing integration tests means bugs in module interactions may not be caught.",
+          "solution": "Create integration tests that verify end-to-end flows:\n- Create service order → Update → Invoice → Payment\n- User registration → Login → Access protected routes\n- Budget creation → Approval → Conversion to service order",
+          "files": [
+            "server/__tests__/"
+          ],
+          "category": "test-coverage",
+          "metadata": {
+            "type": "integration"
+          },
+          "suggestedCode": "// Example integration test\ndescribe('Service Order Flow Integration', () => {\n  it('should create order, update status, and generate invoice', async () => {\n    // Create order\n    const order = await createServiceOrder(orderData);\n    expect(order.status).toBe('pending');\n    \n    // Update to in_progress\n    await updateOrderStatus(order.id, 'in_progress');\n    \n    // Complete and generate invoice\n    const invoice = await completeOrderAndInvoice(order.id);\n    expect(invoice.totalAmount).toBe(order.totalValue);\n  });\n});"
+        },
+        {
+          "severity": "medium",
+          "problem": "No E2E test directory found",
+          "impact": "E2E tests verify complete user workflows. Missing E2E tests means integration bugs between systems may not be caught before production.",
+          "solution": "Create tests/ directory and add E2E tests for critical flows using Playwright or Cypress.",
+          "files": [],
+          "category": "test-coverage",
+          "metadata": {
+            "type": "e2e"
+          }
+        }
+      ],
+      "executionTime": 5,
+      "stats": {
+        "critical": 0,
+        "high": 2,
+        "medium": 2,
+        "low": 0,
+        "info": 0,
+        "total": 4
+      },
+      "metadata": {
+        "serverTests": 0,
+        "clientTests": 0,
+        "flutterTests": 0,
+        "serverFiles": 0,
+        "clientFiles": 0,
+        "flutterFiles": 0,
+        "coverageRatio": {
+          "server": 0,
+          "client": 0,
+          "flutter": 0
+        }
+      }
+    },
+    {
+      "agentName": "devops-monitor",
+      "status": "success",
+      "findings": [
+        {
+          "severity": "high",
+          "problem": "Missing critical deployment documentation: Deployment and rollback guide, Deployment instructions, Monitoring setup, Backup policy",
+          "impact": "Team cannot deploy safely without documentation. Missing docs lead to deployment errors, downtime, and knowledge silos. New team members cannot onboard effectively.",
+          "solution": "Create comprehensive documentation in docs/ directory:\n- Deployment and rollback guide\n- Deployment instructions\n- Monitoring setup\n- Backup policy\n\nEach doc should include:\n- Purpose and scope\n- Prerequisites\n- Step-by-step procedures\n- Troubleshooting\n- Emergency procedures",
+          "files": [
+            "docs/"
+          ],
+          "category": "documentation",
+          "metadata": {
+            "missingDocs": [
+              "Deployment and rollback guide",
+              "Deployment instructions",
+              "Monitoring setup",
+              "Backup policy"
+            ]
+          }
+        },
+        {
+          "severity": "high",
+          "problem": "No automated rollback script found (scripts/rollback.sh)",
+          "impact": "Cannot quickly rollback failed deployments. Manual rollbacks are slow (15-30 minutes), error-prone, and increase downtime during incidents.",
+          "solution": "Create scripts/rollback.sh with automated rollback procedure:\n1. Identify previous stable release\n2. Stop current services\n3. Restore previous version\n4. Restart services\n5. Run smoke tests\n6. Notify team\n\nTarget rollback time: <5 minutes",
+          "files": [],
+          "category": "deployment",
+          "metadata": {
+            "criticalityLevel": "high"
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "No .env.example template file",
+          "impact": "Developers don't know which environment variables are required. Setup is difficult, leading to configuration errors.",
+          "solution": "Create .env.example with all required variables (without values):\n# Database\nDATABASE_URL=\n\n# Sentry\nSENTRY_DSN=\n\n# API Keys\nAPI_KEY=",
+          "files": [],
+          "category": "documentation"
+        },
+        {
+          "severity": "high",
+          "problem": "Cannot verify health check endpoint - routes file not found",
+          "impact": "Unable to determine if health checks are configured.",
+          "solution": "Ensure server/routes.ts exists and includes health check endpoint.",
+          "files": [],
+          "category": "monitoring"
+        },
+        {
+          "severity": "high",
+          "problem": "No error tracking/monitoring configured (Sentry)",
+          "impact": "Production errors go unnoticed until users report them. No visibility into application health, error rates, or performance issues. Cannot proactively fix bugs.",
+          "solution": "Set up error tracking with Sentry:\n1. Create account at sentry.io\n2. Create server/config/sentry.ts\n3. Initialize in server/index.ts\n4. Configure environment variables (SENTRY_DSN)\n5. Add to frontend (client/src/main.tsx) and mobile (flutter_app/lib/main.dart)",
+          "files": [],
+          "category": "monitoring",
+          "metadata": {
+            "recommendedTools": [
+              "Sentry",
+              "Datadog",
+              "New Relic"
+            ]
+          }
+        },
+        {
+          "severity": "medium",
+          "problem": "No structured logging configured (Winston)",
+          "impact": "Using console.log() makes debugging production issues difficult. Cannot filter, search, or aggregate logs. No log levels, timestamps, or context.",
+          "solution": "Install and configure Winston logger:\n1. Install: bun add winston\n2. Create server/utils/logger.ts\n3. Configure transports (console, file)\n4. Add log rotation\n5. Use throughout application:\n\nimport logger from './utils/logger';\nlogger.info('User logged in', { userId: user.id });",
+          "files": [],
+          "category": "operations"
+        },
+        {
+          "severity": "low",
+          "problem": "No logs directory",
+          "impact": "Application logs may not be persisted. Cannot debug production issues or analyze historical data.",
+          "solution": "Create logs/ directory and add to .gitignore:\n\nmkdir -p logs\necho \"logs/\" >> .gitignore",
+          "files": [],
+          "category": "operations"
+        },
+        {
+          "severity": "critical",
+          "problem": "No backup procedures configured",
+          "impact": "No protection against data loss. Hardware failures, bugs, or malicious actions can result in permanent data loss. Critical business continuity issue.",
+          "solution": "Implement backup system:\n1. Create scripts/backup-rotation.sh for automated backups\n2. Create server/backup-scheduler.ts for scheduling\n3. Schedule daily backups at off-peak hours\n4. Implement retention policy (30 days daily, 12 months monthly)\n5. Test restore procedure monthly\n6. Document in docs/BACKUP_POLICY.md",
+          "files": [],
+          "category": "operations",
+          "metadata": {
+            "criticalityLevel": "critical",
+            "dataLossRisk": "High"
+          }
+        }
+      ],
+      "executionTime": 181,
+      "stats": {
+        "critical": 1,
+        "high": 4,
+        "medium": 2,
+        "low": 1,
+        "info": 0,
+        "total": 8
+      }
+    },
+    {
+      "agentName": "security-auditor",
+      "status": "success",
+      "findings": [
+        {
+          "severity": "high",
+          "problem": "No user data deletion endpoint found (LGPD/GDPR right to erasure)",
+          "impact": "LGPD (Art. 18, V) and GDPR (Art. 17) require providing users the ability to delete their personal data. Non-compliance can result in fines up to 2% of revenue (LGPD) or €20M/4% revenue (GDPR).",
+          "solution": "Implement user data deletion endpoint that: 1) Authenticates the user, 2) Deletes all personal data, 3) Anonymizes data that must be retained for legal reasons, 4) Provides confirmation to the user.",
+          "files": [
+            "server/routes.ts"
+          ],
+          "category": "compliance",
+          "metadata": {
+            "compliance": [
+              "LGPD Art. 18",
+              "GDPR Art. 17"
+            ],
+            "regulatoryRisk": "high"
+          },
+          "references": [
+            "https://gdpr-info.eu/art-17-gdpr/",
+            "http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+          ],
+          "suggestedCode": "app.delete('/api/user/delete-account', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  // Delete user data from all tables\n  await db.delete(users).where(eq(users.id, userId));\n  await db.delete(serviceOrders).where(eq(serviceOrders.userId, userId));\n  // ... delete from other tables\n  \n  // Anonymize data that must be retained\n  await db.update(invoices)\n    .set({ customerName: 'Deleted User', customerEmail: 'deleted@example.com' })\n    .where(eq(invoices.userId, userId));\n  \n  res.json({ message: 'Account deleted successfully' });\n});"
+        },
+        {
+          "severity": "medium",
+          "problem": "No user data export endpoint found (LGPD/GDPR data portability)",
+          "impact": "LGPD (Art. 18, V) and GDPR (Art. 20) require providing users their personal data in a portable format. This is required for regulatory compliance.",
+          "solution": "Implement user data export endpoint that provides all personal data in JSON or CSV format. Include all data stored about the user across all tables.",
+          "files": [
+            "server/routes.ts"
+          ],
+          "category": "compliance",
+          "metadata": {
+            "compliance": [
+              "LGPD Art. 18",
+              "GDPR Art. 20"
+            ]
+          },
+          "suggestedCode": "app.get('/api/user/export-data', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  const userData = {\n    profile: await db.query.users.findFirst({ where: eq(users.id, userId) }),\n    orders: await db.query.serviceOrders.findMany({ where: eq(serviceOrders.userId, userId) }),\n    invoices: await db.query.invoices.findMany({ where: eq(invoices.userId, userId) }),\n    // ... include all user data\n  };\n  \n  res.json(userData);\n  // Or: res.attachment('user-data.json').send(JSON.stringify(userData, null, 2));\n});"
+        },
+        {
+          "severity": "medium",
+          "problem": "No consent management system found",
+          "impact": "LGPD/GDPR require explicit consent for data processing. Without consent tracking, you cannot prove compliance in case of audit.",
+          "solution": "Implement consent management: 1) Record when users accept terms, 2) Track consent for different data processing purposes, 3) Allow users to withdraw consent, 4) Keep audit log of consent changes.",
+          "files": [
+            "shared/schema.ts"
+          ],
+          "category": "compliance",
+          "metadata": {
+            "compliance": [
+              "LGPD Art. 8",
+              "GDPR Art. 7"
+            ]
+          },
+          "suggestedCode": "// Add to schema.ts:\nexport const consents = pgTable('consents', {\n  id: serial('id').primaryKey(),\n  userId: integer('user_id').references(() => users.id).notNull(),\n  purpose: text('purpose').notNull(), // e.g., 'marketing', 'analytics'\n  granted: boolean('granted').notNull(),\n  grantedAt: timestamp('granted_at').notNull(),\n  ipAddress: text('ip_address'),\n  userAgent: text('user_agent'),\n});"
+        }
+      ],
+      "executionTime": 147,
+      "stats": {
+        "critical": 0,
+        "high": 1,
+        "medium": 2,
+        "low": 0,
+        "info": 0,
+        "total": 3
+      },
+      "metadata": {
+        "filesAnalyzed": 0,
+        "checksPerformed": 10
+      }
+    }
+  ],
+  "summary": {
+    "totalFindings": 27,
+    "criticalCount": 1,
+    "highCount": 7,
+    "mediumCount": 14,
+    "lowCount": 5,
+    "infoCount": 0,
+    "agentsRun": 6,
+    "agentsFailed": 0,
+    "executionTime": 955
+  },
+  "topIssues": [
+    {
+      "severity": "critical",
+      "problem": "No backup procedures configured",
+      "impact": "No protection against data loss. Hardware failures, bugs, or malicious actions can result in permanent data loss. Critical business continuity issue.",
+      "solution": "Implement backup system:\n1. Create scripts/backup-rotation.sh for automated backups\n2. Create server/backup-scheduler.ts for scheduling\n3. Schedule daily backups at off-peak hours\n4. Implement retention policy (30 days daily, 12 months monthly)\n5. Test restore procedure monthly\n6. Document in docs/BACKUP_POLICY.md",
+      "files": [],
+      "category": "operations",
+      "metadata": {
+        "criticalityLevel": "critical",
+        "dataLossRisk": "High"
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "Low server test coverage: 0.0% (0 tests for 0 files)",
+      "impact": "Backend code lacks test coverage. High risk of bugs in API endpoints, business logic, and data handling. Target: 80%, Warning: 60%.",
+      "solution": "Add tests for untested routes and services. Prioritize:\n1. Authentication and authorization\n2. Payment and financial logic\n3. Data creation and updates\n4. Business rule validation",
+      "files": [
+        "server/"
+      ],
+      "category": "test-coverage",
+      "metadata": {
+        "coverage": 0,
+        "testFiles": 0,
+        "sourceFiles": 0,
+        "target": 0.8
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "No integration tests found",
+      "impact": "Unit tests verify individual functions, but integration tests verify that modules work together correctly. Missing integration tests means bugs in module interactions may not be caught.",
+      "solution": "Create integration tests that verify end-to-end flows:\n- Create service order → Update → Invoice → Payment\n- User registration → Login → Access protected routes\n- Budget creation → Approval → Conversion to service order",
+      "files": [
+        "server/__tests__/"
+      ],
+      "category": "test-coverage",
+      "metadata": {
+        "type": "integration"
+      },
+      "suggestedCode": "// Example integration test\ndescribe('Service Order Flow Integration', () => {\n  it('should create order, update status, and generate invoice', async () => {\n    // Create order\n    const order = await createServiceOrder(orderData);\n    expect(order.status).toBe('pending');\n    \n    // Update to in_progress\n    await updateOrderStatus(order.id, 'in_progress');\n    \n    // Complete and generate invoice\n    const invoice = await completeOrderAndInvoice(order.id);\n    expect(invoice.totalAmount).toBe(order.totalValue);\n  });\n});"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing critical deployment documentation: Deployment and rollback guide, Deployment instructions, Monitoring setup, Backup policy",
+      "impact": "Team cannot deploy safely without documentation. Missing docs lead to deployment errors, downtime, and knowledge silos. New team members cannot onboard effectively.",
+      "solution": "Create comprehensive documentation in docs/ directory:\n- Deployment and rollback guide\n- Deployment instructions\n- Monitoring setup\n- Backup policy\n\nEach doc should include:\n- Purpose and scope\n- Prerequisites\n- Step-by-step procedures\n- Troubleshooting\n- Emergency procedures",
+      "files": [
+        "docs/"
+      ],
+      "category": "documentation",
+      "metadata": {
+        "missingDocs": [
+          "Deployment and rollback guide",
+          "Deployment instructions",
+          "Monitoring setup",
+          "Backup policy"
+        ]
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "No automated rollback script found (scripts/rollback.sh)",
+      "impact": "Cannot quickly rollback failed deployments. Manual rollbacks are slow (15-30 minutes), error-prone, and increase downtime during incidents.",
+      "solution": "Create scripts/rollback.sh with automated rollback procedure:\n1. Identify previous stable release\n2. Stop current services\n3. Restore previous version\n4. Restart services\n5. Run smoke tests\n6. Notify team\n\nTarget rollback time: <5 minutes",
+      "files": [],
+      "category": "deployment",
+      "metadata": {
+        "criticalityLevel": "high"
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "Cannot verify health check endpoint - routes file not found",
+      "impact": "Unable to determine if health checks are configured.",
+      "solution": "Ensure server/routes.ts exists and includes health check endpoint.",
+      "files": [],
+      "category": "monitoring"
+    },
+    {
+      "severity": "high",
+      "problem": "No error tracking/monitoring configured (Sentry)",
+      "impact": "Production errors go unnoticed until users report them. No visibility into application health, error rates, or performance issues. Cannot proactively fix bugs.",
+      "solution": "Set up error tracking with Sentry:\n1. Create account at sentry.io\n2. Create server/config/sentry.ts\n3. Initialize in server/index.ts\n4. Configure environment variables (SENTRY_DSN)\n5. Add to frontend (client/src/main.tsx) and mobile (flutter_app/lib/main.dart)",
+      "files": [],
+      "category": "monitoring",
+      "metadata": {
+        "recommendedTools": [
+          "Sentry",
+          "Datadog",
+          "New Relic"
+        ]
+      }
+    },
+    {
+      "severity": "high",
+      "problem": "No user data deletion endpoint found (LGPD/GDPR right to erasure)",
+      "impact": "LGPD (Art. 18, V) and GDPR (Art. 17) require providing users the ability to delete their personal data. Non-compliance can result in fines up to 2% of revenue (LGPD) or €20M/4% revenue (GDPR).",
+      "solution": "Implement user data deletion endpoint that: 1) Authenticates the user, 2) Deletes all personal data, 3) Anonymizes data that must be retained for legal reasons, 4) Provides confirmation to the user.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 18",
+          "GDPR Art. 17"
+        ],
+        "regulatoryRisk": "high"
+      },
+      "references": [
+        "https://gdpr-info.eu/art-17-gdpr/",
+        "http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      ],
+      "suggestedCode": "app.delete('/api/user/delete-account', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  // Delete user data from all tables\n  await db.delete(users).where(eq(users.id, userId));\n  await db.delete(serviceOrders).where(eq(serviceOrders.userId, userId));\n  // ... delete from other tables\n  \n  // Anonymize data that must be retained\n  await db.update(invoices)\n    .set({ customerName: 'Deleted User', customerEmail: 'deleted@example.com' })\n    .where(eq(invoices.userId, userId));\n  \n  res.json({ message: 'Account deleted successfully' });\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "Large file detected: agents/code-reviewer.ts (835 lines)",
+      "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+      "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "maintainability",
+      "metadata": {
+        "lines": 835,
+        "threshold": 500,
+        "excess": 335
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (17) in function 'patterns' (agents/code-reviewer.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'patterns' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 17,
+        "threshold": 10,
+        "functionName": "patterns",
+        "lineNumber": 294
+      }
+    }
+  ]
+}

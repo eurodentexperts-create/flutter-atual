@@ -1,0 +1,214 @@
+{
+  "agentName": "code-reviewer",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "medium",
+      "problem": "Large file detected: agents/code-reviewer.ts (835 lines)",
+      "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+      "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "maintainability",
+      "metadata": {
+        "lines": 835,
+        "threshold": 500,
+        "excess": 335
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (17) in function 'patterns' (agents/code-reviewer.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'patterns' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 17,
+        "threshold": 10,
+        "functionName": "patterns",
+        "lineNumber": 294
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (13) in function 'body' (agents/code-reviewer.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'body' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 13,
+        "threshold": 10,
+        "functionName": "body",
+        "lineNumber": 301
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (17) in function 'patterns' (agents/code-reviewer.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'patterns' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 17,
+        "threshold": 10,
+        "functionName": "patterns",
+        "lineNumber": 312
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "3 naming convention violations in agents/code-reviewer.ts",
+      "impact": "Inconsistent naming makes code harder to read and understand. Violates language idioms and best practices.",
+      "solution": "Follow TypeScript conventions: PascalCase for classes/types, camelCase for functions/variables, UPPER_CASE for constants",
+      "files": [
+        "agents/code-reviewer.ts"
+      ],
+      "category": "code-style",
+      "metadata": {
+        "violations": [
+          "names (should be PascalCase)",
+          "names (should be PascalCase)",
+          "name (should be PascalCase)"
+        ],
+        "count": 3
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Large file detected: agents/uiux-inspector.ts (869 lines)",
+      "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+      "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+      "files": [
+        "agents/uiux-inspector.ts"
+      ],
+      "category": "maintainability",
+      "metadata": {
+        "lines": 869,
+        "threshold": 500,
+        "excess": 369
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (11) in function 'Component' (agents/uiux-inspector.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'Component' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "agents/uiux-inspector.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 11,
+        "threshold": 10,
+        "functionName": "Component",
+        "lineNumber": 249
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "3 naming convention violations in agents/uiux-inspector.ts",
+      "impact": "Inconsistent naming makes code harder to read and understand. Violates language idioms and best practices.",
+      "solution": "Follow TypeScript conventions: PascalCase for classes/types, camelCase for functions/variables, UPPER_CASE for constants",
+      "files": [
+        "agents/uiux-inspector.ts"
+      ],
+      "category": "code-style",
+      "metadata": {
+        "violations": [
+          "design (should be PascalCase)",
+          "design (should be PascalCase)",
+          "definitions (should be PascalCase)"
+        ],
+        "count": 3
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Large file detected: agents/devops-monitor.ts (857 lines)",
+      "impact": "Hard to maintain and navigate, increases cognitive load and reduces code comprehension. Large files often indicate poor separation of concerns.",
+      "solution": "Split into smaller, focused modules. Extract reusable components and utilities. Target: <500 lines per file.",
+      "files": [
+        "agents/devops-monitor.ts"
+      ],
+      "category": "maintainability",
+      "metadata": {
+        "lines": 857,
+        "threshold": 500,
+        "excess": 357
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 2 unused imports in agents/devops-monitor.ts",
+      "impact": "Increases bundle size, clutters code, and may confuse other developers. Slows down compilation and build times.",
+      "solution": "Remove unused imports. Use IDE auto-import cleanup or linting tools to automatically detect and remove.",
+      "files": [
+        "agents/devops-monitor.ts"
+      ],
+      "category": "code-quality",
+      "metadata": {
+        "unusedImports": [
+          "AuditSeverity",
+          "fileContains"
+        ],
+        "count": 2
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "High cyclomatic complexity (12) in function 'scanDirectory' (utils/file-scanner.ts)",
+      "impact": "Complex functions are hard to test, understand, and maintain. Increases bug likelihood and reduces code reliability.",
+      "solution": "Refactor 'scanDirectory' into smaller functions. Extract logic into separate, testable units. Target complexity: <10.",
+      "files": [
+        "utils/file-scanner.ts"
+      ],
+      "category": "complexity",
+      "metadata": {
+        "complexity": 12,
+        "threshold": 10,
+        "functionName": "scanDirectory",
+        "lineNumber": 7
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 1 unused import in utils/report-generator.ts",
+      "impact": "Increases bundle size, clutters code, and may confuse other developers. Slows down compilation and build times.",
+      "solution": "Remove unused imports. Use IDE auto-import cleanup or linting tools to automatically detect and remove.",
+      "files": [
+        "utils/report-generator.ts"
+      ],
+      "category": "code-quality",
+      "metadata": {
+        "unusedImports": [
+          "AuditFinding"
+        ],
+        "count": 1
+      }
+    }
+  ],
+  "executionTime": 423,
+  "stats": {
+    "critical": 0,
+    "high": 0,
+    "medium": 8,
+    "low": 4,
+    "info": 0,
+    "total": 12
+  },
+  "metadata": {
+    "filesAnalyzed": 6,
+    "webFiles": 6,
+    "flutterFiles": 0
+  }
+}

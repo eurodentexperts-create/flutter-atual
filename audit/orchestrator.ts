@@ -22,6 +22,7 @@ import {
   createReportDirectory,
   saveAgentReport,
 } from './utils/report-generator';
+import { resolveFromRoot } from './utils/project-root';
 import { CodeReviewerAgent } from './agents/code-reviewer';
 import { BackendAuditorAgent } from './agents/backend-auditor';
 import { UiUxInspectorAgent } from './agents/uiux-inspector';
@@ -138,7 +139,8 @@ async function runAudit(): Promise<AuditReport> {
  */
 async function saveReport(report: AuditReport): Promise<string> {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
-  const reportDir = await createReportDirectory(config.outputDir!, timestamp);
+  const outputDir = resolveFromRoot(config.outputDir!);
+  const reportDir = await createReportDirectory(outputDir, timestamp);
   
   // Save consolidated reports
   if (config.generateMarkdown) {
@@ -160,7 +162,8 @@ async function saveReport(report: AuditReport): Promise<string> {
   
   // Create "latest" symlink
   try {
-    const latestPath = join(config.outputDir!, 'latest');
+    const outputDir = resolveFromRoot(config.outputDir!);
+    const latestPath = join(outputDir, 'latest');
     await execAsync(`rm -f "${latestPath}" && ln -s "${timestamp}" "${latestPath}"`);
   } catch (error) {
     // Ignore symlink errors (Windows doesn't support symlinks well)

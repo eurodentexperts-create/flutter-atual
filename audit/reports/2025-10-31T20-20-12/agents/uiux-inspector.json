@@ -1,0 +1,1244 @@
+{
+  "agentName": "uiux-inspector",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/components/ui/input.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/components/ui/input.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/components/ui/image-capture.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/components/ui/image-capture.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 2
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "low",
+      "problem": "9 color classes without dark mode variants in client/src/components/ui/image-capture.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/ui/image-capture.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 9
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/components/ui/multiple-image-upload.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 2
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/components/ui/multiple-image-upload.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-300 on white backgrounds in client/src/components/ui/multiple-image-upload.tsx (2.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-700 or text-gray-800 for normal text. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "2.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-300 on white backgrounds\n<div className=\"text-gray-300\">\n\n// Good: text-gray-700 or text-gray-800 for normal text\n<div className=\"text-gray-700 or text-gray-800 for normal text\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 4 small touch targets (<44px) in client/src/components/ui/multiple-image-upload.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 4,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "7 color classes without dark mode variants in client/src/components/ui/multiple-image-upload.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 7
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 5 small touch targets (<44px) in client/src/components/ui/skeleton-card.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/components/ui/skeleton-card.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 5,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "6 color classes without dark mode variants in client/src/components/modals/add-service-modal.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/modals/add-service-modal.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 6
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/components/modals/add-budget-modal.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/components/modals/add-budget-modal.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "low",
+      "problem": "19 color classes without dark mode variants in client/src/components/modals/add-budget-modal.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/modals/add-budget-modal.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 19
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/components/filters/advanced-filters.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/components/filters/advanced-filters.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 2,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "11 color classes without dark mode variants in client/src/components/filters/advanced-filters.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/filters/advanced-filters.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 11
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "8 color classes without dark mode variants in client/src/components/global-search.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/global-search.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 8
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "7 color classes without dark mode variants in client/src/components/SplashScreen.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/components/SplashScreen.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 7
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "List rendering without empty state in client/src/pages/dashboard.tsx",
+      "impact": "Poor UX. Users see blank area when no data, unclear if loading failed or truly empty.",
+      "solution": "Add empty state:\n\n{items.length === 0 ? (\n  <EmptyState message=\"No items found\" />\n) : (\n  items.map(...)\n)}",
+      "files": [
+        "client/src/pages/dashboard.tsx"
+      ],
+      "category": "user-experience",
+      "suggestedCode": "{data?.length === 0 ? (\n  <EmptyState \n    icon={<Inbox />}\n    title=\"No items yet\"\n    description=\"Get started by adding your first item\"\n    action={<Button>Add Item</Button>}\n  />\n) : (\n  data?.map(item => <ItemCard key={item.id} {...item} />)\n)}"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 6 small touch targets (<44px) in client/src/pages/dashboard.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/pages/dashboard.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 6,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "61 color classes without dark mode variants in client/src/pages/dashboard.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/dashboard.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 61
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "6 color classes without dark mode variants in client/src/pages/auth-page.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/auth-page.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 6
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "41 potentially untranslated strings in client/src/pages/invoices.tsx",
+      "impact": "Incomplete i18n coverage. Some UI elements may not be translated for international users.",
+      "solution": "Review hardcoded strings and migrate to i18n keys. Run i18n coverage analysis.",
+      "files": [
+        "client/src/pages/invoices.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallyMissing": 41,
+        "examples": [
+          "FT - Fatura",
+          "Documento de venda padrão",
+          "FR - Fatura-Recibo"
+        ]
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/pages/invoices.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/pages/invoices.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-300 on white backgrounds in client/src/pages/invoices.tsx (2.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-700 or text-gray-800 for normal text. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/pages/invoices.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 4,
+        "contrastRatio": "2.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-300 on white backgrounds\n<div className=\"text-gray-300\">\n\n// Good: text-gray-700 or text-gray-800 for normal text\n<div className=\"text-gray-700 or text-gray-800 for normal text\">"
+    },
+    {
+      "severity": "low",
+      "problem": "64 color classes without dark mode variants in client/src/pages/invoices.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/invoices.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 64
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 3 small touch targets (<44px) in client/src/pages/public-budget-view.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/pages/public-budget-view.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 3,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "28 color classes without dark mode variants in client/src/pages/public-budget-view.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/public-budget-view.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 28
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "8 color classes without dark mode variants in client/src/pages/debug-logs.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/debug-logs.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 8
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "86 potentially untranslated strings in client/src/pages/settings.tsx",
+      "impact": "Incomplete i18n coverage. Some UI elements may not be translated for international users.",
+      "solution": "Review hardcoded strings and migrate to i18n keys. Run i18n coverage analysis.",
+      "files": [
+        "client/src/pages/settings.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallyMissing": 86,
+        "examples": [
+          "Configurações",
+          "Gerencie seu perfil e usuários do sistema",
+          "Meu Perfil"
+        ]
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "34 color classes without dark mode variants in client/src/pages/settings.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/pages/settings.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 34
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "List rendering without empty state in client/src/modules/producao/pages/scheduling.tsx",
+      "impact": "Poor UX. Users see blank area when no data, unclear if loading failed or truly empty.",
+      "solution": "Add empty state:\n\n{items.length === 0 ? (\n  <EmptyState message=\"No items found\" />\n) : (\n  items.map(...)\n)}",
+      "files": [
+        "client/src/modules/producao/pages/scheduling.tsx"
+      ],
+      "category": "user-experience",
+      "suggestedCode": "{data?.length === 0 ? (\n  <EmptyState \n    icon={<Inbox />}\n    title=\"No items yet\"\n    description=\"Get started by adding your first item\"\n    action={<Button>Add Item</Button>}\n  />\n) : (\n  data?.map(item => <ItemCard key={item.id} {...item} />)\n)}"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 3 small touch targets (<44px) in client/src/modules/producao/pages/scheduling.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/producao/pages/scheduling.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 3,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "21 color classes without dark mode variants in client/src/modules/producao/pages/scheduling.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/scheduling.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 21
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "32 color classes without dark mode variants in client/src/modules/producao/pages/client-details.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/client-details.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 32
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "12 potentially untranslated strings in client/src/modules/producao/pages/budget-details.tsx",
+      "impact": "Incomplete i18n coverage. Some UI elements may not be translated for international users.",
+      "solution": "Review hardcoded strings and migrate to i18n keys. Run i18n coverage analysis.",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallyMissing": 12,
+        "examples": [
+          "Clique para adicionar",
+          "imagem do veículo",
+          "✅ O que é compartilhado:"
+        ]
+      }
+    },
+    {
+      "severity": "low",
+      "problem": "List rendering without empty state in client/src/modules/producao/pages/budget-details.tsx",
+      "impact": "Poor UX. Users see blank area when no data, unclear if loading failed or truly empty.",
+      "solution": "Add empty state:\n\n{items.length === 0 ? (\n  <EmptyState message=\"No items found\" />\n) : (\n  items.map(...)\n)}",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "user-experience",
+      "suggestedCode": "{data?.length === 0 ? (\n  <EmptyState \n    icon={<Inbox />}\n    title=\"No items yet\"\n    description=\"Get started by adding your first item\"\n    action={<Button>Add Item</Button>}\n  />\n) : (\n  data?.map(item => <ItemCard key={item.id} {...item} />)\n)}"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/modules/producao/pages/budget-details.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 2
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/producao/pages/budget-details.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-300 on white backgrounds in client/src/modules/producao/pages/budget-details.tsx (2.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-700 or text-gray-800 for normal text. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "2.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-300 on white backgrounds\n<div className=\"text-gray-300\">\n\n// Good: text-gray-700 or text-gray-800 for normal text\n<div className=\"text-gray-700 or text-gray-800 for normal text\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 3 small touch targets (<44px) in client/src/modules/producao/pages/budget-details.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 3,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "30 color classes without dark mode variants in client/src/modules/producao/pages/budget-details.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/budget-details.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 30
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/modules/producao/pages/service-details.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/modules/producao/pages/service-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 9 small touch targets (<44px) in client/src/modules/producao/pages/service-details.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/producao/pages/service-details.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 9,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "49 color classes without dark mode variants in client/src/modules/producao/pages/service-details.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/service-details.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 49
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/producao/pages/services.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/producao/pages/services.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 2,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "18 color classes without dark mode variants in client/src/modules/producao/pages/services.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/services.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 18
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "19 color classes without dark mode variants in client/src/modules/producao/pages/budgets.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/budgets.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 19
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "8 color classes without dark mode variants in client/src/modules/producao/pages/clients.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/producao/pages/clients.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 8
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "21 potentially untranslated strings in client/src/modules/financeiro/pages/finances.tsx",
+      "impact": "Incomplete i18n coverage. Some UI elements may not be translated for international users.",
+      "solution": "Review hardcoded strings and migrate to i18n keys. Run i18n coverage analysis.",
+      "files": [
+        "client/src/modules/financeiro/pages/finances.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallyMissing": 21,
+        "examples": [
+          "Todo período",
+          "Ordem de Serviço",
+          "Nenhuma ordem de serviço encontrada"
+        ]
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/modules/financeiro/pages/finances.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/modules/financeiro/pages/finances.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/financeiro/pages/finances.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/financeiro/pages/finances.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 1,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "86 color classes without dark mode variants in client/src/modules/financeiro/pages/finances.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/financeiro/pages/finances.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 86
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/financeiro/pages/payment-management.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/financeiro/pages/payment-management.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 6,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 4 small touch targets (<44px) in client/src/modules/financeiro/pages/payment-management.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/financeiro/pages/payment-management.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 4,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "83 color classes without dark mode variants in client/src/modules/financeiro/pages/payment-management.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/financeiro/pages/payment-management.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 83
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "16 color classes without dark mode variants in client/src/modules/financeiro/pages/financial-records.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/financeiro/pages/financial-records.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 16
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/relatorios/pages/audit-logs.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/relatorios/pages/audit-logs.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 2,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "18 color classes without dark mode variants in client/src/modules/relatorios/pages/audit-logs.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/relatorios/pages/audit-logs.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 18
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Form inputs missing proper labels in client/src/modules/relatorios/pages/audit-trail.tsx",
+      "impact": "Critical accessibility violation. Screen readers cannot identify input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2, 3.3.2).",
+      "solution": "Add proper labels to all inputs:\n\n1. Use <label htmlFor=\"inputId\">Label</label>\n2. Or use aria-label=\"Label text\"\n3. Or use FormField component which handles this automatically",
+      "files": [
+        "client/src/modules/relatorios/pages/audit-trail.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "inputsWithoutLabels": 0,
+        "inputsWithoutAriaLabel": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html",
+        "https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html"
+      ],
+      "suggestedCode": "<div>\n  <label htmlFor=\"email\">Email address</label>\n  <input id=\"email\" type=\"email\" name=\"email\" />\n</div>\n\n// Or use shadcn Form components:\n<FormField\n  control={form.control}\n  name=\"email\"\n  render={({ field }) => (\n    <FormItem>\n      <FormLabel>Email</FormLabel>\n      <FormControl>\n        <Input {...field} />\n      </FormControl>\n    </FormItem>\n  )}\n/>"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 5 small touch targets (<44px) in client/src/modules/relatorios/pages/audit-trail.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/relatorios/pages/audit-trail.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 5,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "59 color classes without dark mode variants in client/src/modules/relatorios/pages/audit-trail.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/relatorios/pages/audit-trail.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 59
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Poor color contrast: text-gray-400 on white/light backgrounds in client/src/modules/relatorios/pages/reports.tsx (3.0:1, needs 4.5:1 for WCAG AA)",
+      "impact": "Fails WCAG AA accessibility standards. Text is hard to read for users with low vision or color blindness. Affects ~300 million people worldwide.",
+      "solution": "Use darker colors for better contrast: text-gray-600 or text-gray-700 for AA compliance. WCAG AA requires 4.5:1 for normal text, 3:1 for large text (18pt+).",
+      "files": [
+        "client/src/modules/relatorios/pages/reports.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "occurrences": 2,
+        "contrastRatio": "3.0:1",
+        "required": "4.5:1"
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+      ],
+      "suggestedCode": "// Bad: text-gray-400 on white/light backgrounds\n<div className=\"text-gray-400\">\n\n// Good: text-gray-600 or text-gray-700 for AA compliance\n<div className=\"text-gray-600 or text-gray-700 for AA compliance\">"
+    },
+    {
+      "severity": "low",
+      "problem": "Potentially 7 small touch targets (<44px) in client/src/modules/relatorios/pages/reports.tsx",
+      "impact": "May fail WCAG 2.1 Level AAA (2.5.5). Small buttons are difficult to tap on mobile, especially for users with motor impairments.",
+      "solution": "Ensure interactive elements are at least 44x44px. Use proper button sizing classes like 'h-10 w-10' or larger.",
+      "files": [
+        "client/src/modules/relatorios/pages/reports.tsx"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "potentiallySmallTargets": 7,
+        "minimum": 44
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/target-size.html"
+      ],
+      "suggestedCode": "// Bad: Too small\n<button className=\"w-6 h-6\">X</button>\n\n// Good: Minimum 44x44px\n<button className=\"w-11 h-11\">X</button>\n// Or use proper Button component with default sizing"
+    },
+    {
+      "severity": "low",
+      "problem": "55 color classes without dark mode variants in client/src/modules/relatorios/pages/reports.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/relatorios/pages/reports.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 55
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "67 color classes without dark mode variants in client/src/modules/relatorios/pages/detailed-reports.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/relatorios/pages/detailed-reports.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 67
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "low",
+      "problem": "40 color classes without dark mode variants in client/src/modules/relatorios/pages/analytics-dashboard.tsx",
+      "impact": "Poor dark mode support. UI elements may have wrong colors in dark mode, harming readability and user experience.",
+      "solution": "Add dark: variants to all background and text color classes:\n\nclassName=\"bg-white dark:bg-gray-900 text-black dark:text-white\"",
+      "files": [
+        "client/src/modules/relatorios/pages/analytics-dashboard.tsx"
+      ],
+      "category": "user-experience",
+      "metadata": {
+        "missingDarkVariants": 40
+      },
+      "suggestedCode": "// Bad: No dark mode support\n<div className=\"bg-white text-gray-900\">\n\n// Good: Full dark mode support\n<div className=\"bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100\">"
+    },
+    {
+      "severity": "high",
+      "problem": "2 Image widgets without Semantics in flutter_app/lib/screens/add_budget_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/screens/add_budget_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 2
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "high",
+      "problem": "1 TextField without labels in flutter_app/lib/screens/add_budget_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot announce input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2).",
+      "solution": "Add labelText or hintText to all TextFields:\n\nTextField(\n  decoration: InputDecoration(\n    labelText: \"Email address\",\n    hintText: \"Enter your email\"\n  ),\n)",
+      "files": [
+        "flutter_app/lib/screens/add_budget_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "missingLabels": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html"
+      ]
+    },
+    {
+      "severity": "high",
+      "problem": "3 Image widgets without Semantics in flutter_app/lib/screens/service_order_details_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/screens/service_order_details_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 3
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "low",
+      "problem": "ListView without empty state check in flutter_app/lib/screens/reports_module_screen.dart",
+      "impact": "Poor UX. Users see blank screen when list is empty instead of helpful message.",
+      "solution": "Add empty state check:\n\nif (items.isEmpty) {\n  return Center(\n    child: Column(\n      children: [\n        Icon(Icons.inbox, size: 64),\n        Text(\"No items yet\"),\n      ],\n    ),\n  );\n}",
+      "files": [
+        "flutter_app/lib/screens/reports_module_screen.dart"
+      ],
+      "category": "user-experience",
+      "suggestedCode": "if (items.isEmpty) {\n  return EmptyStateWidget(\n    icon: Icons.inbox,\n    message: 'No items to display',\n    action: 'Add your first item',\n  );\n}\nreturn ListView.builder(...);"
+    },
+    {
+      "severity": "high",
+      "problem": "1 Image widget without Semantics in flutter_app/lib/screens/splash_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/screens/splash_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "high",
+      "problem": "4 Image widgets without Semantics in flutter_app/lib/screens/budget_details_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/screens/budget_details_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 4
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "high",
+      "problem": "1 Image widget without Semantics in flutter_app/lib/screens/add_service_order_screen.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/screens/add_service_order_screen.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "high",
+      "problem": "1 Image widget without Semantics in flutter_app/lib/widgets/image_gallery_viewer.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot describe images to visually impaired users, violating WCAG 2.1 Level A.",
+      "solution": "Wrap Image widgets with Semantics widget providing label:\n\nSemantics(\n  label: \"Description of image\",\n  child: Image.asset(...)\n)",
+      "files": [
+        "flutter_app/lib/widgets/image_gallery_viewer.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "imagesWithoutAlt": 1
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ],
+      "suggestedCode": "Semantics(\n  label: 'User profile photo',\n  child: Image.network(user.photoUrl),\n)"
+    },
+    {
+      "severity": "high",
+      "problem": "5 TextFields without labels in flutter_app/lib/widgets/service_order_filters.dart",
+      "impact": "Critical accessibility issue. Screen readers cannot announce input purpose. Violates WCAG 2.1 Level A (1.3.1, 4.1.2).",
+      "solution": "Add labelText or hintText to all TextFields:\n\nTextField(\n  decoration: InputDecoration(\n    labelText: \"Email address\",\n    hintText: \"Enter your email\"\n  ),\n)",
+      "files": [
+        "flutter_app/lib/widgets/service_order_filters.dart"
+      ],
+      "category": "accessibility",
+      "metadata": {
+        "missingLabels": 5
+      },
+      "references": [
+        "https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions.html"
+      ]
+    },
+    {
+      "severity": "medium",
+      "problem": "Page lacks responsive design classes in client/src/pages/debug-logs.tsx",
+      "impact": "Poor mobile experience. Layout may break or be hard to use on different screen sizes.",
+      "solution": "Add responsive Tailwind classes:\n\n- Use sm:, md:, lg: prefixes\n- Use grid-cols-1 md:grid-cols-2 lg:grid-cols-3\n- Use flex-col md:flex-row\n- Test on mobile, tablet, desktop",
+      "files": [
+        "client/src/pages/debug-logs.tsx"
+      ],
+      "category": "responsive-design",
+      "suggestedCode": "// Bad: Not responsive\n<div className=\"grid grid-cols-4 gap-4\">\n\n// Good: Responsive grid\n<div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">"
+    },
+    {
+      "severity": "medium",
+      "problem": "Page lacks responsive design classes in client/src/modules/producao/pages/client-details.tsx",
+      "impact": "Poor mobile experience. Layout may break or be hard to use on different screen sizes.",
+      "solution": "Add responsive Tailwind classes:\n\n- Use sm:, md:, lg: prefixes\n- Use grid-cols-1 md:grid-cols-2 lg:grid-cols-3\n- Use flex-col md:flex-row\n- Test on mobile, tablet, desktop",
+      "files": [
+        "client/src/modules/producao/pages/client-details.tsx"
+      ],
+      "category": "responsive-design",
+      "suggestedCode": "// Bad: Not responsive\n<div className=\"grid grid-cols-4 gap-4\">\n\n// Good: Responsive grid\n<div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">"
+    }
+  ],
+  "executionTime": 8070,
+  "stats": {
+    "critical": 0,
+    "high": 8,
+    "medium": 22,
+    "low": 46,
+    "info": 0,
+    "total": 76
+  },
+  "metadata": {
+    "filesAnalyzed": 139,
+    "webFiles": 102,
+    "flutterFiles": 37
+  }
+}

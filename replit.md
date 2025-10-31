@@ -4,6 +4,16 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
 ## Recent Updates (October 31, 2025)
+- **Audit System Implemented**: Professional multi-agent code audit system with 6 specialized agents:
+  - **Code Reviewer**: Quality, maintainability, anti-patterns (duplicates, complexity, documentation)
+  - **Backend Auditor**: API patterns, N+1 queries, database indexes, route organization
+  - **UI/UX Inspector**: Accessibility (WCAG AA), responsive design, dark mode, loading states
+  - **QA & Testing**: Test coverage, critical untested modules, test quality
+  - **DevOps Monitor**: CI/CD, secrets management, monitoring, backup schedules
+  - **Security Auditor**: OWASP Top 10, auth flows, input validation, XSS/CSRF protection
+  - Orchestrator coordinates all agents, generates consolidated reports (Markdown + JSON)
+  - Execution: `bun run audit/orchestrator.ts` or individual agents
+  - Documentation: docs/audit-system.md, audit/README.md
 - **CI/CD Pipeline Enhanced**: 
   - Added `flutter gen-l10n` step to CodeMagic build process
   - Implemented dependency caching for Flutter SDK and Gradle
@@ -61,8 +71,9 @@ Preferred communication style: Simple, everyday language.
 - **Downloads**: Web-native downloads for PDFs, Excel, and backups.
 - **Compliance**: SAF-T XML export and ATCUD support for Portuguese tax compliance.
 - **Mobile Features**: HTML5 file input for camera access, browser geolocation.
-- **Logging**: In-app debug logging with search, filter, and export.
+- **Logging**: In-app debug logging with search, filter, and export. Winston structured logging backend-wide (303+ uses).
 - **Testing**: Vitest for regression testing, focusing on data preservation.
+- **Audit System**: Multi-agent code audit system with 6 specialized agents (Code Review, Backend, UI/UX, QA, DevOps, Security). Generates consolidated reports analyzing quality, performance, accessibility, security, and compliance.
 - **Security**: 
   - **Core**: Rate limiting, brute-force protection with account lockout, Zod input validation, refresh token rotation, payload limits, log sanitization, environment-based CORS, proxy trust.
   - **Security Headers** (Active in Production): 

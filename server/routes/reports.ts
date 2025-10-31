@@ -3,6 +3,7 @@ import { Express } from "express";
 import { storageFacade } from "../storage-facade";
 import { format, parseISO, differenceInDays, eachDayOfInterval, addDays } from 'date-fns';
 import { parseClientAccess } from "../utils/parse-client-access";
+import { log as logger } from "../utils/logger";
 
 // Estendendo o tipo Request para incluir propriedades de autenticação
 interface Request extends ExpressRequest {
@@ -35,7 +36,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
@@ -106,7 +107,7 @@ export function registerReportRoutes(app: Express) {
       
       res.json(mappedOrders);
     } catch (error) {
-      console.error('Erro ao recuperar ordens de serviço para relatório:', error);
+      logger.error('Erro ao recuperar ordens de serviço para relatório', { error });
       res.status(500).json({ message: 'Erro ao gerar relatório de ordens de serviço' });
     }
   });
@@ -274,7 +275,7 @@ export function registerReportRoutes(app: Express) {
         res.json(result);
       }
     } catch (error) {
-      console.error('Erro ao gerar relatório de receita:', error);
+      logger.error('Erro ao gerar relatório de receita:', { error });
       res.status(500).json({ message: 'Erro ao gerar relatório de receita' });
     }
   });
@@ -371,7 +372,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         
         // Filtrar ordens apenas para clientes permitidos
@@ -416,7 +417,7 @@ export function registerReportRoutes(app: Express) {
         res.sendStatus(403);
       }
     } catch (error) {
-      console.error('Erro ao gerar relatório de técnicos:', error);
+      logger.error('Erro ao gerar relatório de técnicos:', { error });
       res.status(500).json({ message: 'Erro ao gerar relatório de técnicos' });
     }
   });
@@ -452,7 +453,7 @@ export function registerReportRoutes(app: Express) {
       // Enviar dados para o cliente, que fará o processamento do lado do cliente
       res.json(reportData);
     } catch (error) {
-      console.error('Erro ao exportar relatório:', error);
+      console.error('Erro ao exportar relatório:', { error });
       res.status(500).json({ message: 'Erro ao exportar relatório' });
     }
   });
@@ -499,7 +500,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
@@ -650,7 +651,7 @@ export function registerReportRoutes(app: Express) {
         popularServices
       });
     } catch (error) {
-      console.error('Erro ao gerar dashboard analytics:', error);
+      logger.error('Erro ao gerar dashboard analytics:', { error });
       res.status(500).json({ message: 'Erro ao gerar dashboard analytics' });
     }
   });
@@ -687,7 +688,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
@@ -735,7 +736,7 @@ export function registerReportRoutes(app: Express) {
       
       res.json({ dailyRevenue });
     } catch (error) {
-      console.error('Erro ao gerar análise de tendências:', error);
+      logger.error('Erro ao gerar análise de tendências:', { error });
       res.status(500).json({ message: 'Erro ao gerar análise de tendências' });
     }
   });
@@ -772,7 +773,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
@@ -854,7 +855,7 @@ export function registerReportRoutes(app: Express) {
       
       res.json({ metrics, topTechnicians });
     } catch (error) {
-      console.error('Erro ao gerar performance de técnicos:', error);
+      logger.error('Erro ao gerar performance de técnicos:', { error });
       res.status(500).json({ message: 'Erro ao gerar performance de técnicos' });
     }
   });
@@ -920,7 +921,7 @@ export function registerReportRoutes(app: Express) {
             allowedClientIds = parseClientAccess(req.user!.clientAccess);
           }
         } catch (error) {
-          console.warn('Error parsing clientAccess for manager:', error);
+          logger.warn('Error parsing clientAccess for manager', { error });
         }
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
@@ -1040,7 +1041,7 @@ export function registerReportRoutes(app: Express) {
         topClient
       });
     } catch (error) {
-      console.error('Erro ao gerar resumo de relatórios:', error);
+      logger.error('Erro ao gerar resumo de relatórios:', { error });
       res.status(500).json({ message: 'Erro ao gerar resumo de relatórios' });
     }
   });

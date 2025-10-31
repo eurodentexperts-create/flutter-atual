@@ -6,7 +6,6 @@ export function initializeSentry() {
 
   // Only initialize Sentry in production with a valid DSN
   if (environment !== 'production' || !dsn) {
-    console.log('[Sentry] Skipping initialization (environment:', environment, ', DSN provided:', !!dsn, ')');
     return;
   }
 
@@ -41,8 +40,6 @@ export function initializeSentry() {
       return event;
     },
   });
-
-  console.log('[Sentry] Initialized successfully for environment:', environment);
 }
 
 export { Sentry };

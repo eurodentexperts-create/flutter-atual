@@ -2,13 +2,14 @@ import { db } from "./db";
 import { auditLogs } from "@shared/schema";
 import type { InsertAuditLog } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { log as logger } from "./utils/logger";
 
 export async function createAuditLog(logData: InsertAuditLog) {
   try {
     const result = await db.insert(auditLogs).values(logData).returning();
     return result[0];
   } catch (error) {
-    console.error("Error creating audit log:", error);
+    logger.error("Error creating audit log", { error });
     throw error;
   }
 }
@@ -35,7 +36,7 @@ export async function getAuditLogsForEntity(entityType: string, entityId: number
     
     return logs;
   } catch (error) {
-    console.error("Error fetching audit logs:", error);
+    logger.error("Error fetching audit logs", { error });
     throw error;
   }
 }
@@ -59,7 +60,7 @@ export async function getAllAuditLogs(limit = 100) {
     
     return logs;
   } catch (error) {
-    console.error("Error fetching all audit logs:", error);
+    logger.error("Error fetching all audit logs", { error });
     throw error;
   }
 }

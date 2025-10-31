@@ -4,6 +4,7 @@ import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { storageFacade } from './storage-facade';
+import { log as logger } from './utils/logger';
 
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
@@ -48,7 +49,7 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
   
   const stats = await fs.stat(filepath);
   
-  console.log(`Backup created: ${filename} (${stats.size} bytes)`);
+  logger.info('Backup created', { filename, size: stats.size });
   
   return {
     filename,
@@ -63,13 +64,13 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
  */
 async function rotateBackups(): Promise<void> {
   try {
-    console.log('Running backup rotation...');
+    logger.info('Running backup rotation');
     
     // Check if rotation script exists
     try {
       await fs.access(ROTATION_SCRIPT);
     } catch {
-      console.warn('Backup rotation script not found at:', ROTATION_SCRIPT);
+      logger.warn('Backup rotation script not found', { path: ROTATION_SCRIPT });
       return;
     }
     
@@ -77,16 +78,16 @@ async function rotateBackups(): Promise<void> {
     const { stdout, stderr } = await execAsync(`bash "${ROTATION_SCRIPT}"`);
     
     if (stdout) {
-      console.log('Backup rotation output:', stdout);
+      logger.info('Backup rotation output', { stdout });
     }
     
     if (stderr) {
-      console.warn('Backup rotation warnings:', stderr);
+      logger.warn('Backup rotation warnings', { stderr });
     }
     
-    console.log('Backup rotation completed');
+    logger.info('Backup rotation completed');
   } catch (error) {
-    console.error('Error during backup rotation:', error);
+    logger.error('Error during backup rotation', { error });
     // Don't throw - rotation failure shouldn't stop the system
   }
 }
@@ -95,18 +96,18 @@ export function initializeBackupScheduler() {
   // Daily backup at 23:30 (Brazil timezone)
   cron.schedule('30 23 * * *', async () => {
     try {
-      console.log('Running scheduled backup at 23:30...');
+      logger.info('Running scheduled backup at 23:30');
       await createBackup();
-      console.log('Scheduled backup completed successfully');
+      logger.info('Scheduled backup completed successfully');
       
       // Run rotation after backup to clean up old files
       await rotateBackups();
     } catch (error) {
-      console.error('Error during scheduled backup:', error);
+      logger.error('Error during scheduled backup', { error });
     }
   }, {
     timezone: 'America/Sao_Paulo'
   });
   
-  console.log('Backup scheduler initialized - daily backups at 23:30');
+  logger.info('Backup scheduler initialized - daily backups at 23:30');
 }

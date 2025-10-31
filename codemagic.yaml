@@ -9,6 +9,12 @@ workflows:
         - google_play
       vars:
         PACKAGE_NAME: "com.eurodent.gsa"
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
+        - flutter_app/.dart_tool
+        - flutter_app/build
     triggering:
       events:
         - push
@@ -34,6 +40,17 @@ workflows:
         script: |
           cd flutter_app
           flutter packages pub get
+      - name: Generate localizations
+        script: |
+          cd flutter_app
+          flutter gen-l10n
+      - name: Run backend tests
+        script: |
+          bun vitest run --reporter=verbose
+      - name: Run frontend tests
+        script: |
+          cd flutter_app
+          flutter test
       - name: Analyze code
         script: |
           cd flutter_app
@@ -59,6 +76,12 @@ workflows:
     instance_type: mac_mini_m1
     environment:
       flutter: 3.16.7
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
+        - flutter_app/.dart_tool
+        - flutter_app/build
     triggering:
       events:
         - pull_request
@@ -70,6 +93,17 @@ workflows:
         script: |
           cd flutter_app
           flutter packages pub get
+      - name: Generate localizations
+        script: |
+          cd flutter_app
+          flutter gen-l10n
+      - name: Run backend tests
+        script: |
+          bun vitest run --reporter=verbose
+      - name: Run frontend tests
+        script: |
+          cd flutter_app
+          flutter test
       - name: Analyze code
         script: |
           cd flutter_app
@@ -97,6 +131,12 @@ workflows:
         BUNDLE_ID: "com.eurodent.gsa"
         XCODE_WORKSPACE: "Runner.xcworkspace"
         XCODE_SCHEME: "Runner"
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - flutter_app/.dart_tool
+        - flutter_app/build
+        - flutter_app/ios/Pods
     triggering:
       events:
         - push
@@ -113,10 +153,21 @@ workflows:
         script: |
           cd flutter_app
           flutter packages pub get
+      - name: Generate localizations
+        script: |
+          cd flutter_app
+          flutter gen-l10n
       - name: Install pods
         script: |
           cd flutter_app/ios
           pod install
+      - name: Run backend tests
+        script: |
+          bun vitest run --reporter=verbose
+      - name: Run frontend tests
+        script: |
+          cd flutter_app
+          flutter test
       - name: Analyze code
         script: |
           cd flutter_app

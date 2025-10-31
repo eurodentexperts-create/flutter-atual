@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import { log as logger } from '../utils/logger';
 
 /**
  * SECURITY: Rate limiting middleware to prevent brute-force attacks
@@ -112,7 +113,7 @@ setInterval(() => {
   keysToDelete.forEach(key => lockoutMap.delete(key));
   
   if (keysToDelete.length > 0) {
-    console.log(`[SECURITY] Cleaned up ${keysToDelete.length} old lockout entries`);
+    logger.info('SECURITY: Cleaned up old lockout entries', { count: keysToDelete.length });
   }
 }, CLEANUP_INTERVAL_MS);
 
@@ -162,7 +163,7 @@ export function recordFailedLogin(username: string): void {
   
   if (entry.failedAttempts >= MAX_FAILED_ATTEMPTS) {
     entry.lockedUntil = now + LOCKOUT_DURATION_MS;
-    console.log(`[SECURITY] Account locked: ${username} (${entry.failedAttempts} failed attempts)`);
+    logger.warn('SECURITY: Account locked', { username, failedAttempts: entry.failedAttempts });
   }
   
   lockoutMap.set(username, entry);

@@ -1016,7 +1016,12 @@
       "noRejectedRequests": "Keine abgelehnten Anfragen",
       "noRequests": "Keine Anfragen gefunden",
       "createRequestHint": "Erstellen Sie eine neue Zahlungsanfrage",
-      "noCompletedOrders": "Keine abgeschlossenen Aufträge verfügbar"
+      "noCompletedOrders": "Keine abgeschlossenen Aufträge verfügbar",
+      "rejectReason": "Geben Sie den Grund für die Ablehnung der Zahlungsanfrage ein:",
+      "recordCreated": "Eintrag erfolgreich erstellt",
+      "recordCreatedDesc": "Der Finanzeintrag wurde hinzugefügt",
+      "dataRefreshed": "Daten aktualisiert",
+      "creationFailed": "Erstellung fehlgeschlagen"
     },
     "table": {
       "date": "Datum",
@@ -1148,27 +1153,6 @@
     },
     "dialogs": {
       "rejectRequest": "Zahlungsanfrage ablehnen"
-    },
-    "messages": {
-      "rejectReason": "Geben Sie den Grund für die Ablehnung der Zahlungsanfrage ein:",
-      "recordCreated": "Eintrag erfolgreich erstellt",
-      "recordCreatedDesc": "Der Finanzeintrag wurde hinzugefügt",
-      "dataRefreshed": "Daten aktualisiert",
-      "creationFailed": "Erstellung fehlgeschlagen",
-      "approveRequest": "Anfrage genehmigt",
-      "noTransactions": "Keine Transaktionen gefunden",
-      "transactionsWillAppear": "Transaktionen werden hier angezeigt, sobald sie erstellt werden",
-      "noData": "Keine Daten verfügbar",
-      "noPendingRequests": "Keine ausstehenden Anfragen",
-      "noApprovedRequests": "Keine genehmigten Anfragen",
-      "noInvoicedRequests": "Keine fakturierten Anfragen",
-      "noPaidRequests": "Keine bezahlten Anfragen",
-      "noRejectedRequests": "Keine abgelehnten Anfragen",
-      "noRequests": "Keine Anfragen gefunden",
-      "createRequestHint": "Neue Zahlungsanfrage erstellen",
-      "noCompletedOrders": "Keine erledigten Aufträge verfügbar",
-      "requestCreated": "Anfrage erstellt",
-      "requestCreatedDesc": "Ihre Anfrage wurde zur Genehmigung gesendet"
     },
     "toast": {
       "recordCreated": "Eintrag erstellt",
@@ -1491,7 +1475,10 @@
       "topActions": "Häufigste Aktionen",
       "topEntities": "Häufigste Entitäten",
       "recentAlerts": "Letzte Warnungen"
-    }
+    },
+    "accessDenied": "Zugriff verweigert",
+    "accessDeniedDesc": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen",
+    "noLogs": "Keine Audit-Einträge gefunden"
   },
   "analytics": {
     "title": "Analytics Dashboard",

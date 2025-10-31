@@ -1415,7 +1415,7 @@ export default function Settings() {
                       {t('backup.nextBackup')}
                     </p>
                   </div>
-                  <Badge variant="outline" className="bg-green-50 text-green-700">
+                  <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                     Ativo
                   </Badge>
                 </div>

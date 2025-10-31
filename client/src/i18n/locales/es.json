@@ -176,6 +176,7 @@
     "reports": "Informes",
     "audit": "Auditoría",
     "payments": "Pagos",
+    "invoices": "Facturación",
     "logout": "Cerrar Sesión",
     "settings": "Configuración",
     "production": "Producción",
@@ -1531,6 +1532,20 @@
       "topActions": "Acciones Más Frecuentes",
       "topEntities": "Entidades Más Frecuentes",
       "recentAlerts": "Alertas Recientes"
+    },
+    "accessDenied": "Acceso denegado",
+    "accessDeniedDesc": "No tienes permiso para acceder a esta página",
+    "noLogs": "No se encontraron registros de auditoría",
+    "fields": {
+      "clientId": "ID de Cliente",
+      "technicianId": "ID de Técnico",
+      "vehicle": "Vehículo",
+      "plate": "Placa",
+      "chassis": "Chasis",
+      "serviceType": "Tipo de Servicio",
+      "serviceValue": "Valor del Servicio",
+      "date": "Fecha",
+      "images": "Imágenes"
     }
   },
   "analytics": {
@@ -1578,22 +1593,6 @@
       "month": "Mes",
       "quarter": "Trimestre",
       "year": "Año"
-    }
-  },
-  "audit": {
-    "accessDenied": "Acceso denegado",
-    "accessDeniedDesc": "No tienes permiso para acceder a esta página",
-    "noLogs": "No se encontraron registros de auditoría",
-    "fields": {
-      "clientId": "ID de Cliente",
-      "technicianId": "ID de Técnico",
-      "vehicle": "Vehículo",
-      "plate": "Placa",
-      "chassis": "Chasis",
-      "serviceType": "Tipo de Servicio",
-      "serviceValue": "Valor del Servicio",
-      "date": "Fecha",
-      "images": "Imágenes"
     }
   },
   "success": {

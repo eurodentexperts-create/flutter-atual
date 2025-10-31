@@ -153,7 +153,7 @@ ${logsText}`;
             <Badge variant="secondary" className="justify-center py-2">
               Logs: {stats.logs}
             </Badge>
-            <Badge variant="outline" className="justify-center py-2 border-yellow-500 text-yellow-600">
+            <Badge variant="outline" className="justify-center py-2 border-yellow-600 text-yellow-700 dark:text-yellow-500">
               Avisos: {stats.warnings}
             </Badge>
             <Badge variant="destructive" className="justify-center py-2">

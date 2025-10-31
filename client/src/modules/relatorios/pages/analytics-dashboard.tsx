@@ -532,7 +532,7 @@ export default function AnalyticsDashboard() {
           <CardContent className="p-4">
             <div className="flex flex-wrap items-center gap-2">
               {statusFilters.length === 0 ? (
-                <Badge variant="outline" className="text-sm bg-green-100 text-green-800 border-green-300">
+                <Badge variant="outline" className="text-sm bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-200 dark:border-green-700">
                   📋 {t("reports.filters.allStatuses", "Todos os Status")}
                 </Badge>
               ) : (

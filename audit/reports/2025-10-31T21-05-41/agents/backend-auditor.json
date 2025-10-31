@@ -1,0 +1,281 @@
+{
+  "agentName": "backend-auditor",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "high",
+      "problem": "Missing database index on service_orders/budgets/schedules.clientId foreign key column",
+      "impact": "Slow queries when filtering by client (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the clientId column definition in schema.ts:\n\nclientId: integer(\"clientId\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "clientId",
+        "table": "service_orders/budgets/schedules",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "clientId: integer(\"clientId\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing database index on service_orders/payment_requests/schedules.technicianId foreign key column",
+      "impact": "Slow queries when filtering by technician (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the technicianId column definition in schema.ts:\n\ntechnicianId: integer(\"technicianId\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "technicianId",
+        "table": "service_orders/payment_requests/schedules",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "technicianId: integer(\"technicianId\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing database index on financial_records/audit_logs/refresh_tokens.userId foreign key column",
+      "impact": "Slow queries when filtering by user (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the userId column definition in schema.ts:\n\nuserId: integer(\"userId\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "userId",
+        "table": "financial_records/audit_logs/refresh_tokens",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "userId: integer(\"userId\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing database index on invoices.managerId foreign key column",
+      "impact": "Slow queries when filtering by manager (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the managerId column definition in schema.ts:\n\nmanagerId: integer(\"managerId\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "managerId",
+        "table": "invoices",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "managerId: integer(\"managerId\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing database index on schedules/invoices.createdBy foreign key column",
+      "impact": "Slow queries when filtering by creator (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the createdBy column definition in schema.ts:\n\ncreatedBy: integer(\"createdBy\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "createdBy",
+        "table": "schedules/invoices",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "createdBy: integer(\"createdBy\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "high",
+      "problem": "Missing database index on payment_requests.reviewedBy foreign key column",
+      "impact": "Slow queries when filtering by reviewer (500ms+ on datasets >10k rows). This affects list pages, filters, and reports.",
+      "solution": "Add .index() to the reviewedBy column definition in schema.ts:\n\nreviewedBy: integer(\"reviewedBy\").references(() => ...).notNull().index()",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "column": "reviewedBy",
+        "table": "payment_requests",
+        "estimatedImpact": "500ms+ query time on large datasets"
+      },
+      "suggestedCode": "reviewedBy: integer(\"reviewedBy\").references(() => ...).notNull().index()"
+    },
+    {
+      "severity": "medium",
+      "problem": "Missing composite index on service_orders(status, date)",
+      "impact": "Slower query performance. Reports filter by status and date range frequently.",
+      "solution": "Add composite index in schema.ts using: (t) => ({ idx: index().on(t.status, t.date) })",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "table": "service_orders",
+        "columns": [
+          "status",
+          "date"
+        ]
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Missing composite index on audit_logs(entityType, entityId)",
+      "impact": "Slower query performance. Audit trail lookups by entity.",
+      "solution": "Add composite index in schema.ts using: (t) => ({ idx: index().on(t.entityType, t.entityId) })",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "table": "audit_logs",
+        "columns": [
+          "entityType",
+          "entityId"
+        ]
+      }
+    },
+    {
+      "severity": "medium",
+      "problem": "Large route file: server/routes/reports.ts (1049 lines, 8 endpoints)",
+      "impact": "Hard to maintain and navigate. Route files should be thin controllers that delegate to services. Complex business logic in routes reduces testability and reusability.",
+      "solution": "Extract business logic into service modules. Route handlers should only handle HTTP concerns (validation, auth, response formatting). Create service modules in server/services/ directory.",
+      "files": [
+        "server/routes/reports.ts"
+      ],
+      "category": "architecture",
+      "metadata": {
+        "lines": 1049,
+        "endpoints": 8
+      },
+      "suggestedCode": "// In route file:\nconst result = await serviceOrderService.createOrder(validatedData);\nres.json(result);\n\n// Business logic in service file:\nexport class ServiceOrderService {\n  async createOrder(data) {\n    // Complex logic here\n  }\n}"
+    },
+    {
+      "severity": "medium",
+      "problem": "Large route file: server/routes.ts (4640 lines, 81 endpoints)",
+      "impact": "Hard to maintain and navigate. Route files should be thin controllers that delegate to services. Complex business logic in routes reduces testability and reusability.",
+      "solution": "Extract business logic into service modules. Route handlers should only handle HTTP concerns (validation, auth, response formatting). Create service modules in server/services/ directory.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "architecture",
+      "metadata": {
+        "lines": 4640,
+        "endpoints": 81
+      },
+      "suggestedCode": "// In route file:\nconst result = await serviceOrderService.createOrder(validatedData);\nres.json(result);\n\n// Business logic in service file:\nexport class ServiceOrderService {\n  async createOrder(data) {\n    // Complex logic here\n  }\n}"
+    },
+    {
+      "severity": "medium",
+      "problem": "Complex logic detected in route handlers (server/routes.ts)",
+      "impact": "Business logic in routes is hard to test, reuse, and maintain. Violates separation of concerns.",
+      "solution": "Move complex logic (loops, multiple database calls, business rules) to service modules. Keep route handlers thin - they should only validate input, call services, and format responses.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "architecture"
+    },
+    {
+      "severity": "critical",
+      "problem": "Potential N+1 query problem in server/routes/reports.ts: Database query inside for loop",
+      "impact": "Severe performance degradation. For N items, this executes N+1 database queries instead of 1-2. On 100 items, this means 101 queries (potentially 10s+ response time). This is a critical bottleneck.",
+      "solution": "Use JOIN queries, eager loading, or batch queries. Drizzle ORM supports .with() for eager loading. Alternative: collect IDs and use .where(inArray()) to fetch related data in a single query.",
+      "files": [
+        "server/routes/reports.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "pattern": "Database query inside for loop",
+        "estimatedImpact": "10s+ response time with 100+ items"
+      },
+      "suggestedCode": "// BAD (N+1):\nfor (const order of orders) {\n  const client = await db.query.clients.findFirst({ where: eq(clients.id, order.clientId) });\n}\n\n// GOOD (1 query with JOIN):\nconst ordersWithClients = await db.query.serviceOrders.findMany({\n  with: { client: true }\n});\n\n// GOOD (2 queries total):\nconst clientIds = orders.map(o => o.clientId);\nconst clients = await db.query.clients.findMany({ where: inArray(clients.id, clientIds) });"
+    },
+    {
+      "severity": "critical",
+      "problem": "Potential N+1 query problem in server/index.ts: Database query inside for loop",
+      "impact": "Severe performance degradation. For N items, this executes N+1 database queries instead of 1-2. On 100 items, this means 101 queries (potentially 10s+ response time). This is a critical bottleneck.",
+      "solution": "Use JOIN queries, eager loading, or batch queries. Drizzle ORM supports .with() for eager loading. Alternative: collect IDs and use .where(inArray()) to fetch related data in a single query.",
+      "files": [
+        "server/index.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "pattern": "Database query inside for loop",
+        "estimatedImpact": "10s+ response time with 100+ items"
+      },
+      "suggestedCode": "// BAD (N+1):\nfor (const order of orders) {\n  const client = await db.query.clients.findFirst({ where: eq(clients.id, order.clientId) });\n}\n\n// GOOD (1 query with JOIN):\nconst ordersWithClients = await db.query.serviceOrders.findMany({\n  with: { client: true }\n});\n\n// GOOD (2 queries total):\nconst clientIds = orders.map(o => o.clientId);\nconst clients = await db.query.clients.findMany({ where: inArray(clients.id, clientIds) });"
+    },
+    {
+      "severity": "critical",
+      "problem": "Potential N+1 query problem in server/routes.ts: Database query inside for loop",
+      "impact": "Severe performance degradation. For N items, this executes N+1 database queries instead of 1-2. On 100 items, this means 101 queries (potentially 10s+ response time). This is a critical bottleneck.",
+      "solution": "Use JOIN queries, eager loading, or batch queries. Drizzle ORM supports .with() for eager loading. Alternative: collect IDs and use .where(inArray()) to fetch related data in a single query.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "performance",
+      "metadata": {
+        "pattern": "Database query inside for loop",
+        "estimatedImpact": "10s+ response time with 100+ items"
+      },
+      "suggestedCode": "// BAD (N+1):\nfor (const order of orders) {\n  const client = await db.query.clients.findFirst({ where: eq(clients.id, order.clientId) });\n}\n\n// GOOD (1 query with JOIN):\nconst ordersWithClients = await db.query.serviceOrders.findMany({\n  with: { client: true }\n});\n\n// GOOD (2 queries total):\nconst clientIds = orders.map(o => o.clientId);\nconst clients = await db.query.clients.findMany({ where: inArray(clients.id, clientIds) });"
+    },
+    {
+      "severity": "low",
+      "problem": "Inconsistent error response formats in server/routes.ts",
+      "impact": "Makes frontend error handling complex and unreliable. Clients must handle multiple response formats. Poor developer experience.",
+      "solution": "Standardize error response format across all endpoints. Use a consistent structure like: { message: string, errors?: ValidationError[] }",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "api-design",
+      "metadata": {
+        "formats": [
+          "message",
+          "errors",
+          "error"
+        ]
+      },
+      "suggestedCode": "// Standardized error format:\ninterface ErrorResponse {\n  message: string;\n  errors?: Array<{ field: string; message: string }>;\n}\n\n// Usage:\nres.status(400).json({ \n  message: 'Validation failed',\n  errors: [{ field: 'email', message: 'Invalid email format' }]\n});"
+    },
+    {
+      "severity": "low",
+      "problem": "Using res.send() instead of res.json() in server/routes.ts",
+      "impact": "Inconsistent response types. res.json() automatically sets Content-Type: application/json and handles serialization correctly.",
+      "solution": "Use res.json() for all API endpoints returning data. Reserve res.send() only for plain text responses.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "api-design"
+    },
+    {
+      "severity": "low",
+      "problem": "35 undocumented API endpoints in server/routes.ts",
+      "impact": "Lack of API documentation makes it hard for other developers to understand endpoint purpose, parameters, and responses. Slows down development and increases bugs.",
+      "solution": "Add JSDoc comments above each route describing: purpose, authentication requirements, request parameters, response format, and possible error codes.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "documentation",
+      "metadata": {
+        "undocumentedRoutes": 35,
+        "totalRoutes": 81,
+        "examples": [
+          "GET /health",
+          "POST /api/upload-image",
+          "GET /api/users"
+        ]
+      },
+      "suggestedCode": "/**\n * Get all service orders\n * @route GET /api/service-orders\n * @auth Required - all roles\n * @query {string} status - Filter by status (optional)\n * @query {number} clientId - Filter by client (optional)\n * @returns {ServiceOrder[]} List of service orders\n * @throws {401} Not authenticated\n * @throws {500} Server error\n */\napp.get('/api/service-orders', async (req, res) => {\n  // implementation\n});"
+    }
+  ],
+  "executionTime": 799,
+  "stats": {
+    "critical": 3,
+    "high": 6,
+    "medium": 5,
+    "low": 3,
+    "info": 0,
+    "total": 17
+  },
+  "metadata": {
+    "filesAnalyzed": 46
+  }
+}

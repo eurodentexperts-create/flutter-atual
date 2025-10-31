@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { mockDb } from './mocks/database.mock';
-import type { User, InsertRefreshToken } from '@shared/schema';
+import type { User, InsertRefreshToken } from '../../shared/schema';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key';
 
@@ -151,7 +152,7 @@ describe('Authentication Unit Tests', () => {
 
   describe('Logout e invalidação de tokens', () => {
     it('deve gerar token revogável com identificador único', () => {
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       expect(refreshToken).toBeDefined();
       expect(refreshToken.length).toBe(128);
@@ -159,8 +160,8 @@ describe('Authentication Unit Tests', () => {
     });
 
     it('deve garantir tokens únicos para cada sessão', () => {
-      const token1 = crypto.randomBytes(64).toString('hex');
-      const token2 = crypto.randomBytes(64).toString('hex');
+      const token1 = randomBytes(64).toString('hex');
+      const token2 = randomBytes(64).toString('hex');
 
       expect(token1).not.toBe(token2);
       expect(token1.length).toBe(token2.length);
@@ -321,7 +322,7 @@ describe('Authentication Unit Tests', () => {
         { expiresIn: '15m' }
       );
 
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -352,7 +353,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -389,7 +390,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const expiredDate = new Date();
       expiredDate.setDate(expiredDate.getDate() - 1);
 
@@ -421,7 +422,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const oldRefreshToken = crypto.randomBytes(64).toString('hex');
+      const oldRefreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -431,7 +432,7 @@ describe('Authentication Unit Tests', () => {
         expiresAt: refreshExpiresAt,
       });
 
-      const newRefreshToken = crypto.randomBytes(64).toString('hex');
+      const newRefreshToken = randomBytes(64).toString('hex');
       mockDb.createRefreshToken({
         token: newRefreshToken,
         userId: user.id,
@@ -460,7 +461,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -490,9 +491,9 @@ describe('Authentication Unit Tests', () => {
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
-      const token1 = crypto.randomBytes(64).toString('hex');
-      const token2 = crypto.randomBytes(64).toString('hex');
-      const token3 = crypto.randomBytes(64).toString('hex');
+      const token1 = randomBytes(64).toString('hex');
+      const token2 = randomBytes(64).toString('hex');
+      const token3 = randomBytes(64).toString('hex');
 
       mockDb.createRefreshToken({ token: token1, userId: user.id, expiresAt: refreshExpiresAt });
       mockDb.createRefreshToken({ token: token2, userId: user.id, expiresAt: refreshExpiresAt });
@@ -549,7 +550,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -578,7 +579,7 @@ describe('Authentication Unit Tests', () => {
       const { withTokenLock } = await import('../utils/token-lock');
       
       let executionCount = 0;
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       const simulateRefresh = async () => {
         return withTokenLock(refreshToken, async () => {
@@ -603,9 +604,9 @@ describe('Authentication Unit Tests', () => {
     it('deve retornar o mesmo token para todos os requests concorrentes', async () => {
       const { withTokenLock } = await import('../utils/token-lock');
       
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
       const newAccessToken = `token-${Date.now()}`;
-      const newRefreshToken = crypto.randomBytes(64).toString('hex');
+      const newRefreshToken = randomBytes(64).toString('hex');
 
       const simulateRefresh = async () => {
         return withTokenLock(refreshToken, async () => {
@@ -666,7 +667,7 @@ describe('Authentication Unit Tests', () => {
     it('deve liberar lock após execução bem-sucedida', async () => {
       const { withTokenLock, getLockStats } = await import('../utils/token-lock');
       
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       const result = await withTokenLock(refreshToken, async () => {
         const statsDuring = getLockStats();
@@ -683,7 +684,7 @@ describe('Authentication Unit Tests', () => {
     it('deve liberar lock após execução com erro', async () => {
       const { withTokenLock, getLockStats } = await import('../utils/token-lock');
       
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       await expect(
         withTokenLock(refreshToken, async () => {
@@ -698,7 +699,7 @@ describe('Authentication Unit Tests', () => {
     it('deve timeout após 5 segundos (prevenir deadlock)', async () => {
       const { withTokenLock } = await import('../utils/token-lock');
       
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       const slowFunction = async () => {
         return withTokenLock(refreshToken, async () => {
@@ -714,7 +715,7 @@ describe('Authentication Unit Tests', () => {
       const { withTokenLock } = await import('../utils/token-lock');
       
       let executionCount = 0;
-      const refreshToken = crypto.randomBytes(64).toString('hex');
+      const refreshToken = randomBytes(64).toString('hex');
 
       const simulateRefresh = async (iteration: number) => {
         return withTokenLock(refreshToken, async () => {
@@ -745,7 +746,7 @@ describe('Authentication Unit Tests', () => {
         clientAccess: null,
       });
 
-      const oldRefreshToken = crypto.randomBytes(64).toString('hex');
+      const oldRefreshToken = randomBytes(64).toString('hex');
       const refreshExpiresAt = new Date();
       refreshExpiresAt.setDate(refreshExpiresAt.getDate() + 30);
 
@@ -768,7 +769,7 @@ describe('Authentication Unit Tests', () => {
             throw new Error('TOKEN_EXPIRED');
           }
 
-          const userData = mockDb.getUser(storedToken.userId);
+          const userData = mockDb.getUserById(storedToken.userId);
           if (!userData) {
             throw new Error('USER_NOT_FOUND');
           }
@@ -781,7 +782,7 @@ describe('Authentication Unit Tests', () => {
             { expiresIn: '15m' }
           );
 
-          const newRefreshToken = crypto.randomBytes(64).toString('hex');
+          const newRefreshToken = randomBytes(64).toString('hex');
 
           mockDb.createRefreshToken({
             token: newRefreshToken,

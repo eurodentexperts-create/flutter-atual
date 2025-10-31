@@ -589,8 +589,9 @@ export function registerReportRoutes(app: Express) {
       // 5. Top Clientes (por valor total gasto)
       const clientStats = new Map<number, { name: string, totalSpent: number, totalOrders: number, location: string }>();
       
+      // FIX N+1: Use eager-loaded client data from order.client instead of array.find()
       for (const order of currentPeriodCompleted) {
-        const client = allClients.find(c => c.id === order.clientId);
+        const client = order.client;
         if (client) {
           const value = isManager ? 0 : (useAdminValue ? (order.adminValue ?? order.serviceValue ?? 0) : (order.serviceValue ?? 0));
           const existing = clientStats.get(order.clientId);

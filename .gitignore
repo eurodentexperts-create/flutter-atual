@@ -7,6 +7,13 @@ vite.config.ts.*
 backups/
 attached_assets/backup-*.json
 
+# Environment variables - NEVER commit secrets!
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
 # Capacitor native platforms (gerados no build)
 # Permitir pasta android/app/src/main/res para ícones e recursos personalizados
 android/app/build/

@@ -57,7 +57,12 @@ export function HeaderMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="btn-hover-effect rounded-lg p-2.5 bg-white/10 hover:bg-white/20">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="btn-hover-effect rounded-lg p-2.5 bg-white/10 hover:bg-white/20"
+          aria-label={t('navigation.menu')}
+        >
           <MoreVertical className="h-5 w-5" />
         </Button>
       </DropdownMenuTrigger>

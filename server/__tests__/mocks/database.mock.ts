@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { User, Client, ServiceOrder, InsertUser, InsertClient, InsertServiceOrder, RefreshToken, InsertRefreshToken } from '@shared/schema';
+import type { User, Client, ServiceOrder, InsertUser, InsertClient, InsertServiceOrder, RefreshToken, InsertRefreshToken } from '../../../shared/schema';
 
 export class MockDatabase {
   private users: Map<number, User> = new Map();
@@ -22,8 +22,19 @@ export class MockDatabase {
 
   createUser(data: InsertUser): User {
     const user: User = {
-      ...data,
       id: this.userIdCounter++,
+      username: data.username,
+      password: data.password,
+      name: data.name,
+      role: data.role,
+      clientAccess: data.clientAccess ?? null,
+      fiscalName: data.fiscalName ?? null,
+      nif: data.nif ?? null,
+      fiscalAddress: data.fiscalAddress ?? null,
+      postalCode: data.postalCode ?? null,
+      city: data.city ?? null,
+      country: data.country ?? null,
+      invoiceEmail: data.invoiceEmail ?? null,
       createdAt: new Date(),
     };
     this.users.set(user.id, user);
@@ -85,8 +96,11 @@ export class MockDatabase {
 
   createRefreshToken(data: InsertRefreshToken): RefreshToken {
     const token: RefreshToken = {
-      ...data,
       id: Math.floor(Math.random() * 1000000),
+      userId: data.userId,
+      token: data.token,
+      expiresAt: data.expiresAt,
+      revokedAt: data.revokedAt ?? null,
       createdAt: new Date(),
     };
     this.refreshTokens.set(data.token, token);
@@ -104,6 +118,10 @@ export class MockDatabase {
   revokeAllUserRefreshTokens(userId: number): void {
     const tokens = Array.from(this.refreshTokens.values()).filter(t => t.userId === userId);
     tokens.forEach(t => this.refreshTokens.delete(t.token));
+  }
+
+  getUser(username: string): User | undefined {
+    return this.getUserByUsername(username);
   }
 }
 

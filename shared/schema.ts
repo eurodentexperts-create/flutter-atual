@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -45,7 +45,11 @@ export const serviceOrders = sqliteTable("service_orders", {
   images: text("images"), // JSON string
   notes: text("notes"), // Observações/notas sobre a OS
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  clientIdIdx: index('client_id_idx').on(t.clientId),
+  technicianIdIdx: index('technician_id_idx').on(t.technicianId),
+  statusDateIdx: index('status_date_idx').on(t.status, t.date)
+}));
 
 export const budgets = sqliteTable("budgets", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -62,7 +66,9 @@ export const budgets = sqliteTable("budgets", {
   status: text("status").notNull().default('draft'), // 'draft', 'sent', 'approved', 'rejected'
   publicToken: text("public_token"), // Unique token for public sharing (no auth required)
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  clientIdIdx: index('client_id_idx').on(t.clientId)
+}));
 
 export const financialRecords = sqliteTable("financial_records", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -73,7 +79,9 @@ export const financialRecords = sqliteTable("financial_records", {
   userId: integer("user_id").references(() => users.id).notNull(), // quem criou o registro
   date: integer("date", { mode: 'timestamp' }).notNull(),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  userIdIdx: index('user_id_idx').on(t.userId)
+}));
 
 export const paymentRequests = sqliteTable("payment_requests", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -86,7 +94,10 @@ export const paymentRequests = sqliteTable("payment_requests", {
   reviewDate: integer("review_date", { mode: 'timestamp' }),
   notes: text("notes"),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  technicianIdIdx: index('technician_id_idx').on(t.technicianId),
+  reviewedByIdx: index('reviewed_by_idx').on(t.reviewedBy)
+}));
 
 export const auditLogs = sqliteTable("audit_logs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -97,7 +108,10 @@ export const auditLogs = sqliteTable("audit_logs", {
   changes: text("changes"), // JSON string with old/new values
   description: text("description").notNull(),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  userIdIdx: index('user_id_idx').on(t.userId),
+  entityTypeIdIdx: index('entity_type_id_idx').on(t.entityType, t.entityId)
+}));
 
 export const schedules = sqliteTable("schedules", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -114,7 +128,11 @@ export const schedules = sqliteTable("schedules", {
   createdBy: integer("created_by").references(() => users.id).notNull(), // quem criou o agendamento
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  clientIdIdx: index('client_id_idx').on(t.clientId),
+  technicianIdIdx: index('technician_id_idx').on(t.technicianId),
+  createdByIdx: index('created_by_idx').on(t.createdBy)
+}));
 
 export const companySettings = sqliteTable("company_settings", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -204,7 +222,10 @@ export const invoices = sqliteTable("invoices", {
   createdBy: integer("created_by").references(() => users.id).notNull(),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-});
+}, (t) => ({
+  managerIdIdx: index('manager_id_idx').on(t.managerId),
+  createdByIdx: index('created_by_idx').on(t.createdBy)
+}));
 
 export const financialRecordsRelations = relations(financialRecords, ({ one }) => ({
   user: one(users, {
@@ -423,7 +444,9 @@ export const refreshTokens = sqliteTable("refresh_tokens", {
   expiresAt: integer("expires_at", { mode: 'timestamp' }).notNull(),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   revokedAt: integer("revoked_at", { mode: 'timestamp' }),
-});
+}, (t) => ({
+  userIdIdx: index('user_id_idx').on(t.userId)
+}));
 
 export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
   user: one(users, {

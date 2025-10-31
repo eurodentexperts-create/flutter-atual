@@ -2142,13 +2142,19 @@ export function registerRoutes(app: Express): Server {
       
       const logs = await storageFacade.getAuditLogsForEntity('budget', id);
       
-      // Enrich logs with user names
-      const enrichedLogs = await Promise.all(logs.map(async (log) => {
-        const user = await storageFacade.getUser(log.userId);
-        return {
-          ...log,
-          userName: user ? user.name : 'Sistema'
-        };
+      // FIX N+1: Batch-fetch all users in a single query
+      const uniqueUserIds = [...new Set(logs.map(log => log.userId))];
+      const usersResult = uniqueUserIds.length > 0 
+        ? await db.select().from(users).where(inArray(users.id, uniqueUserIds))
+        : [];
+      
+      // Create Map for O(1) lookup
+      const userMap = new Map(usersResult.map(u => [u.id, u]));
+      
+      // Enrich logs with user names using the map
+      const enrichedLogs = logs.map((log) => ({
+        ...log,
+        userName: userMap.get(log.userId)?.name || 'Sistema'
       }));
       
       res.json(enrichedLogs);

@@ -59,6 +59,8 @@ export function BottomNavigation() {
                     ? "gradient-primary text-primary-foreground shadow-md" 
                     : "text-muted-foreground hover:bg-secondary/50"
                 }`}
+                aria-label={`${t('navigation.goTo')} ${displayLabel}`}
+                aria-current={isActive ? "page" : undefined}
               >
                 <Icon className={`h-4 w-4 mb-1 flex-shrink-0 ${isActive ? "animate-bounce-in" : ""}`} />
                 <span className={`text-[10px] font-medium leading-tight text-center ${isActive ? "font-semibold" : ""}`}>{displayLabel}</span>

@@ -1,0 +1,414 @@
+{
+  "agentName": "security-auditor",
+  "status": "success",
+  "findings": [
+    {
+      "severity": "medium",
+      "problem": "Use of dangerouslySetInnerHTML in client/src/components/ui/chart.tsx without clear sanitization",
+      "impact": "XSS vulnerability allows attackers to inject malicious scripts into the page. This can lead to session hijacking, credential theft, defacement, or malware distribution. Critical security risk.",
+      "solution": "Verify DOMPurify.sanitize() is properly applied to all HTML content. Ensure sanitization happens before dangerouslySetInnerHTML.",
+      "files": [
+        "client/src/components/ui/chart.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-79",
+        "owasp": "A03:2021 - Injection",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "matchCount": 1,
+        "hasSanitization": true
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/79.html",
+        "https://owasp.org/www-community/attacks/xss/"
+      ],
+      "suggestedCode": "// Install DOMPurify: npm install dompurify @types/dompurify\nimport DOMPurify from 'dompurify';\n\n// BAD:\n<div dangerouslySetInnerHTML={{ __html: userContent }} />\n\n// GOOD:\n<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userContent) }} />\n\n// BEST (avoid if possible):\n<div>{userContent}</div>"
+    },
+    {
+      "severity": "critical",
+      "problem": "Insecure password hashing (MD5/SHA) detected in server/routes.ts",
+      "impact": "MD5 and SHA algorithms are not suitable for password hashing. They are fast, which allows attackers to crack passwords quickly. Compromised password databases can be broken in hours.",
+      "solution": "Use bcrypt or argon2 for password hashing. These are specifically designed for passwords with built-in salting and configurable work factor.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-327",
+        "owasp": "A02:2021 - Cryptographic Failures",
+        "compliance": [
+          "LGPD",
+          "GDPR",
+          "PCI-DSS"
+        ]
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/327.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+      ],
+      "suggestedCode": "import bcrypt from 'bcryptjs';\n\n// Hash password:\nconst hashedPassword = await bcrypt.hash(password, 10);\n\n// Verify password:\nconst isValid = await bcrypt.compare(password, hashedPassword);"
+    },
+    {
+      "severity": "info",
+      "problem": "Regular dependency vulnerability scanning recommended",
+      "impact": "New vulnerabilities are discovered regularly. Periodic scanning helps catch security issues early.",
+      "solution": "Run \"npm audit\" regularly (weekly recommended). Set up automated dependency scanning in CI/CD pipeline. Consider using Dependabot or Snyk.",
+      "files": [
+        "package.json"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-1104"
+      },
+      "suggestedCode": "# Run in terminal:\nnpm audit\nnpm audit fix\n\n# Or install npm-check-updates:\nnpm install -g npm-check-updates\nncu -u"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in server/utils/token-lock.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "server/utils/token-lock.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "low",
+      "problem": "Potential password logging in server/services/user/user.service.ts",
+      "impact": "Logging sensitive data like password exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Verify password is properly sanitized before logging",
+      "files": [
+        "server/services/user/user.service.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "password",
+        "hasSanitization": true
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "low",
+      "problem": "Potential token logging in server/services/budget/budget.service.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Verify token is properly sanitized before logging",
+      "files": [
+        "server/services/budget/budget.service.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": true
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in server/services/refresh-token/refresh-token.service.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "server/services/refresh-token/refresh-token.service.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in server/auth.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "server/auth.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "low",
+      "problem": "Potential token logging in server/index.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Verify token is properly sanitized before logging",
+      "files": [
+        "server/index.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": true
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "low",
+      "problem": "Potential token logging in server/routes.ts",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Verify token is properly sanitized before logging",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": true
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in client/src/components/ui/multiple-image-upload.tsx",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in client/src/components/ui/multiple-image-upload.tsx",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "client/src/components/ui/multiple-image-upload.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in client/src/hooks/use-auth.tsx",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "client/src/hooks/use-auth.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential token logging in client/src/hooks/use-auth.tsx",
+      "impact": "Logging sensitive data like token exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove token from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "client/src/hooks/use-auth.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "token",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "Potential password logging in client/src/pages/auth-page.tsx",
+      "impact": "Logging sensitive data like password exposes credentials in log files. Logs are often stored unencrypted and may be accessible to unauthorized personnel. This violates LGPD/GDPR data minimization principles.",
+      "solution": "Remove password from logs or sanitize using a log sanitizer. Never log passwords, tokens, or API keys. Use placeholders like '[REDACTED]' for debugging.",
+      "files": [
+        "client/src/pages/auth-page.tsx"
+      ],
+      "category": "security",
+      "metadata": {
+        "cwe": "CWE-532",
+        "compliance": [
+          "LGPD",
+          "GDPR"
+        ],
+        "sensitiveData": "password",
+        "hasSanitization": false
+      },
+      "references": [
+        "https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "suggestedCode": "// BAD:\nconsole.log('User login:', { username, password });\n\n// GOOD:\nconsole.log('User login:', { username, password: '[REDACTED]' });\n\n// BETTER (use log sanitizer):\nimport { sanitizeForLog } from './utils/log-sanitizer';\nlogger.info('User login', sanitizeForLog({ username, password }));"
+    },
+    {
+      "severity": "high",
+      "problem": "No user data deletion endpoint found (LGPD/GDPR right to erasure)",
+      "impact": "LGPD (Art. 18, V) and GDPR (Art. 17) require providing users the ability to delete their personal data. Non-compliance can result in fines up to 2% of revenue (LGPD) or €20M/4% revenue (GDPR).",
+      "solution": "Implement user data deletion endpoint that: 1) Authenticates the user, 2) Deletes all personal data, 3) Anonymizes data that must be retained for legal reasons, 4) Provides confirmation to the user.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 18",
+          "GDPR Art. 17"
+        ],
+        "regulatoryRisk": "high"
+      },
+      "references": [
+        "https://gdpr-info.eu/art-17-gdpr/",
+        "http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+      ],
+      "suggestedCode": "app.delete('/api/user/delete-account', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  // Delete user data from all tables\n  await db.delete(users).where(eq(users.id, userId));\n  await db.delete(serviceOrders).where(eq(serviceOrders.userId, userId));\n  // ... delete from other tables\n  \n  // Anonymize data that must be retained\n  await db.update(invoices)\n    .set({ customerName: 'Deleted User', customerEmail: 'deleted@example.com' })\n    .where(eq(invoices.userId, userId));\n  \n  res.json({ message: 'Account deleted successfully' });\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "No user data export endpoint found (LGPD/GDPR data portability)",
+      "impact": "LGPD (Art. 18, V) and GDPR (Art. 20) require providing users their personal data in a portable format. This is required for regulatory compliance.",
+      "solution": "Implement user data export endpoint that provides all personal data in JSON or CSV format. Include all data stored about the user across all tables.",
+      "files": [
+        "server/routes.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 18",
+          "GDPR Art. 20"
+        ]
+      },
+      "suggestedCode": "app.get('/api/user/export-data', isAuthenticated, async (req, res) => {\n  const userId = req.user.id;\n  \n  const userData = {\n    profile: await db.query.users.findFirst({ where: eq(users.id, userId) }),\n    orders: await db.query.serviceOrders.findMany({ where: eq(serviceOrders.userId, userId) }),\n    invoices: await db.query.invoices.findMany({ where: eq(invoices.userId, userId) }),\n    // ... include all user data\n  };\n  \n  res.json(userData);\n  // Or: res.attachment('user-data.json').send(JSON.stringify(userData, null, 2));\n});"
+    },
+    {
+      "severity": "medium",
+      "problem": "No consent management system found",
+      "impact": "LGPD/GDPR require explicit consent for data processing. Without consent tracking, you cannot prove compliance in case of audit.",
+      "solution": "Implement consent management: 1) Record when users accept terms, 2) Track consent for different data processing purposes, 3) Allow users to withdraw consent, 4) Keep audit log of consent changes.",
+      "files": [
+        "shared/schema.ts"
+      ],
+      "category": "compliance",
+      "metadata": {
+        "compliance": [
+          "LGPD Art. 8",
+          "GDPR Art. 7"
+        ]
+      },
+      "suggestedCode": "// Add to schema.ts:\nexport const consents = pgTable('consents', {\n  id: serial('id').primaryKey(),\n  userId: integer('user_id').references(() => users.id).notNull(),\n  purpose: text('purpose').notNull(), // e.g., 'marketing', 'analytics'\n  granted: boolean('granted').notNull(),\n  grantedAt: timestamp('granted_at').notNull(),\n  ipAddress: text('ip_address'),\n  userAgent: text('user_agent'),\n});"
+    }
+  ],
+  "executionTime": 3584,
+  "stats": {
+    "critical": 1,
+    "high": 9,
+    "medium": 3,
+    "low": 4,
+    "info": 1,
+    "total": 18
+  },
+  "metadata": {
+    "filesAnalyzed": 173,
+    "checksPerformed": 10
+  }
+}

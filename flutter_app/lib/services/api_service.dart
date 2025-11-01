@@ -522,4 +522,54 @@ class ApiService {
       return null;
     }
   }
+
+  /// Upload image to Cloudinary via API
+  static Future<http.Response> uploadImage(
+    File imageFile, {
+    String folder = 'gsa_uploads',
+  }) async {
+    return await _executeWithRetry(() async {
+      final uri = Uri.parse('$baseUrl/api/upload-image');
+      final request = http.MultipartRequest('POST', uri);
+      
+      // Add headers (auth + CSRF)
+      final headers = await getHeaders(includeAuth: true, includeCsrf: true);
+      request.headers.addAll(headers);
+      
+      // Add folder field
+      request.fields['folder'] = folder;
+      
+      // Add image file
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'image',
+          imageFile.path,
+        ),
+      );
+      
+      Logger.log('Uploading image to $folder', tag: 'API');
+      
+      final streamedResponse = await request.send().timeout(_timeout);
+      final response = await http.Response.fromStream(streamedResponse);
+      
+      // Handle 401 - try to refresh token
+      if (response.statusCode == 401) {
+        final refreshed = await refreshAccessToken();
+        if (refreshed) {
+          // Retry with new token
+          final newHeaders = await getHeaders(includeAuth: true, includeCsrf: true);
+          final retryRequest = http.MultipartRequest('POST', uri);
+          retryRequest.headers.addAll(newHeaders);
+          retryRequest.fields['folder'] = folder;
+          retryRequest.files.add(
+            await http.MultipartFile.fromPath('image', imageFile.path),
+          );
+          final retryStreamedResponse = await retryRequest.send().timeout(_timeout);
+          return await http.Response.fromStream(retryStreamedResponse);
+        }
+      }
+      
+      return response;
+    });
+  }
 }

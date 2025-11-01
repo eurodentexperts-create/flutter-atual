@@ -498,7 +498,7 @@ export function registerRoutes(app: Express): Server {
           date: serviceOrders.date,
           technicianId: serviceOrders.technicianId,
         },
-        req.user!,
+        req.user! as any,
         req.query
       );
       
@@ -1520,7 +1520,7 @@ export function registerRoutes(app: Express): Server {
           clientId: budgets.clientId,
           date: budgets.date,
         },
-        req.user!,
+        req.user! as any,
         req.query
       );
       
@@ -2189,7 +2189,7 @@ export function registerRoutes(app: Express): Server {
       const logs = await storageFacade.getAuditLogsForEntity('budget', id);
       
       // FIX N+1: Batch-fetch all users in a single query
-      const uniqueUserIds = [...new Set(logs.map(log => log.userId))];
+      const uniqueUserIds = Array.from(new Set(logs.map(log => log.userId)));
       const usersResult = uniqueUserIds.length > 0 
         ? await db.select().from(users).where(inArray(users.id, uniqueUserIds))
         : [];

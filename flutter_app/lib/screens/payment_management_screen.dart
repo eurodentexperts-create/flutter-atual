@@ -7,6 +7,8 @@ import '../models/user.dart';
 import '../services/api_service.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class PaymentManagementScreen extends StatefulWidget {
   const PaymentManagementScreen({super.key});
@@ -49,6 +51,16 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   String _rejectNotes = '';
   final _rejectNotesController = TextEditingController();
   
+  bool _isPaymentModalOpen = false;
+  int? _payingRequestId;
+  DateTime _paymentDate = DateTime.now();
+  String _paymentMethod = 'transfer';
+  String? _paymentProof;
+  String _paymentNotes = '';
+  final _paymentNotesController = TextEditingController();
+  bool _uploadingProof = false;
+  File? _proofImageFile;
+  
   String? _errorMessage;
   bool _hasUserLoadError = false;
   
@@ -66,6 +78,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     _tabController?.dispose();
     _searchController.dispose();
     _rejectNotesController.dispose();
+    _paymentNotesController.dispose();
     super.dispose();
   }
   
@@ -451,19 +464,219 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     }
   }
   
-  Future<void> _payRequest(int requestId) async {
+  void _showPaymentModal(int requestId) {
+    setState(() {
+      _payingRequestId = requestId;
+      _paymentDate = DateTime.now();
+      _paymentMethod = 'transfer';
+      _paymentProof = null;
+      _paymentNotes = '';
+      _paymentNotesController.clear();
+      _proofImageFile = null;
+      _uploadingProof = false;
+    });
+    
+    showDialog(
+      context: context,
+      builder: (context) => _buildPaymentDialog(),
+    );
+  }
+
+  Future<void> _payRequest(int requestId, {
+    required DateTime paymentDate,
+    required String paymentMethod,
+    String? paymentProof,
+    String? paymentNotes,
+  }) async {
     final loc = AppLocalizations.of(context)!;
     
     try {
-      final response = await ApiService.put('/api/payment-requests/$requestId/pay', {});
+      final response = await ApiService.put(
+        '/api/payment-requests/$requestId/pay',
+        {
+          'paymentDate': paymentDate.toIso8601String(),
+          'paymentMethod': paymentMethod,
+          'paymentProof': paymentProof,
+          'paymentNotes': paymentNotes,
+        },
+      );
       
       if (response.statusCode == 200) {
         ToastUtils.showSuccess(loc.requestPaidSuccess);
+        Navigator.of(context).pop();
         _loadData();
       }
     } catch (e) {
       ToastUtils.showError('${loc.error}: $e');
     }
+  }
+
+  Future<void> _pickAndUploadProof() async {
+    setState(() => _uploadingProof = true);
+    
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1920,
+        maxHeight: 1080,
+        imageQuality: 85,
+      );
+      
+      if (image == null) {
+        setState(() => _uploadingProof = false);
+        return;
+      }
+      
+      File imageFile = File(image.path);
+      
+      final response = await ApiService.uploadImage(
+        imageFile,
+        folder: 'gsa_payment_proofs',
+      );
+      
+      if (response.statusCode == 200) {
+        final data = ApiService.extractData(response);
+        final String url = data['url'];
+        
+        setState(() {
+          _paymentProof = url;
+          _proofImageFile = imageFile;
+          _uploadingProof = false;
+        });
+        
+        if (mounted) {
+          ToastUtils.showSuccess('Comprovante anexado com sucesso');
+        }
+      } else {
+        throw Exception('Erro ao fazer upload do comprovante');
+      }
+    } catch (e) {
+      setState(() => _uploadingProof = false);
+      if (mounted) {
+        ToastUtils.showError('Erro ao anexar comprovante: $e');
+      }
+    }
+  }
+
+  Widget _buildPaymentDialog() {
+    final loc = AppLocalizations.of(context)!;
+    
+    return AlertDialog(
+      title: Text(loc.processPayment),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(loc.paymentDate, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            ListTile(
+              title: Text(DateFormat('dd/MM/yyyy').format(_paymentDate)),
+              leading: const Icon(Icons.calendar_today),
+              onTap: () async {
+                final DateTime? picked = await showDatePicker(
+                  context: context,
+                  initialDate: _paymentDate,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime.now(),
+                );
+                if (picked != null) {
+                  setState(() => _paymentDate = picked);
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            
+            Text(loc.paymentMethod, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: _paymentMethod,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              items: [
+                DropdownMenuItem(value: 'transfer', child: Text(loc.paymentMethodTransfer)),
+                DropdownMenuItem(value: 'pix', child: Text(loc.paymentMethodPix)),
+                DropdownMenuItem(value: 'cash', child: Text(loc.paymentMethodCash)),
+                DropdownMenuItem(value: 'check', child: Text(loc.paymentMethodCheck)),
+                DropdownMenuItem(value: 'other', child: Text(loc.paymentMethodOther)),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _paymentMethod = value);
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            
+            Text(loc.paymentProof, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            ElevatedButton.icon(
+              onPressed: _uploadingProof ? null : _pickAndUploadProof,
+              icon: _uploadingProof 
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.attach_file),
+              label: Text(_paymentProof != null ? loc.proofAttached : loc.attachProof),
+            ),
+            if (_proofImageFile != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                height: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Image.file(_proofImageFile!, fit: BoxFit.cover),
+              ),
+            ],
+            const SizedBox(height: 16),
+            
+            Text('${loc.paymentNotes} (${loc.optional})', style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _paymentNotesController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                hintText: loc.paymentNotesPlaceholder,
+              ),
+              onChanged: (value) => _paymentNotes = value,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(loc.cancel),
+        ),
+        ElevatedButton.icon(
+          onPressed: () {
+            if (_payingRequestId != null) {
+              _payRequest(
+                _payingRequestId!,
+                paymentDate: _paymentDate,
+                paymentMethod: _paymentMethod,
+                paymentProof: _paymentProof,
+                paymentNotes: _paymentNotes.isEmpty ? null : _paymentNotes,
+              );
+            }
+          },
+          icon: const Icon(Icons.check),
+          label: Text(loc.confirmPayment),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ],
+    );
   }
   
   @override
@@ -1013,7 +1226,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                       if (canPay)
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () => _payRequest(request.id),
+                            onPressed: () => _showPaymentModal(request.id),
                             icon: const Icon(Icons.payments, size: 24),
                             label: Text(loc.payRequest),
                             style: ElevatedButton.styleFrom(

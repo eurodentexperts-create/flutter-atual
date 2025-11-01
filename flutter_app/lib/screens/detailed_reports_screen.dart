@@ -62,10 +62,12 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
   List<String> get _statuses {
     final loc = AppLocalizations.of(context)!;
     return [
+      loc.statusPending,
       loc.statusInProgress,
+      loc.statusPendingApproval,
+      loc.statusApproved,
       loc.statusCompleted,
       loc.statusCancelled,
-      loc.statusApproved,
       loc.statusInvoiced,
       loc.statusPaid,
     ];
@@ -81,10 +83,12 @@ class _DetailedReportsScreenState extends State<DetailedReportsScreen>
 
   String _mapLocalizedToInternalStatus(String localizedStatus) {
     final loc = AppLocalizations.of(context)!;
+    if (localizedStatus == loc.statusPending) return 'pending';
     if (localizedStatus == loc.statusInProgress) return 'in_progress';
+    if (localizedStatus == loc.statusPendingApproval) return 'pending_approval';
+    if (localizedStatus == loc.statusApproved) return 'approved';
     if (localizedStatus == loc.statusCompleted) return 'completed';
     if (localizedStatus == loc.statusCancelled) return 'cancelled';
-    if (localizedStatus == loc.statusApproved) return 'approved';
     if (localizedStatus == loc.statusInvoiced) return 'invoiced';
     if (localizedStatus == loc.statusPaid) return 'paid';
     return localizedStatus;

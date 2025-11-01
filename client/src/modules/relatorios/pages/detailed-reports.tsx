@@ -105,10 +105,12 @@ interface ReportSummary {
 const STATUS_ICONS = {
   pending: <Clock className="h-4 w-4 text-yellow-500" />,
   in_progress: <AlertCircle className="h-4 w-4 text-blue-500" />,
+  pending_approval: <Clock className="h-4 w-4 text-orange-500" />,
+  approved: <CheckCircle className="h-4 w-4 text-cyan-500" />,
   completed: <CheckCircle className="h-4 w-4 text-green-500" />,
   cancelled: <XCircle className="h-4 w-4 text-red-500" />,
-  paid: <CheckCircle className="h-4 w-4 text-emerald-500" />,
   invoiced: <FileText className="h-4 w-4 text-purple-500" />,
+  paid: <CheckCircle className="h-4 w-4 text-emerald-500" />,
 };
 
 const SERVICE_TYPE_COLORS = {
@@ -807,10 +809,12 @@ export default function DetailedReports() {
                     options={[
                       { label: t("status.pending"), value: "pending" },
                       { label: t("status.in_progress"), value: "in_progress" },
+                      { label: t("serviceOrders.status.pending_approval"), value: "pending_approval" },
+                      { label: t("serviceOrders.status.approved"), value: "approved" },
                       { label: t("status.completed"), value: "completed" },
                       { label: t("status.cancelled"), value: "cancelled" },
-                      { label: t("status.paid"), value: "paid" },
-                      { label: t("status.invoiced"), value: "invoiced" },
+                      { label: t("serviceOrders.status.invoiced"), value: "invoiced" },
+                      { label: t("serviceOrders.status.paid"), value: "paid" },
                     ]}
                     selected={filters.statuses}
                     onChange={(selected) => setFilters({ ...filters, statuses: selected })}

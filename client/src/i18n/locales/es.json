@@ -1020,6 +1020,21 @@
       "rejectionReason": "Motivo del Rechazo",
       "selectClient": "Seleccionar cliente"
     },
+    "payment": {
+      "title": "Procesar Pago",
+      "date": "Fecha de Pago",
+      "method": "Método de Pago",
+      "proof": "Comprobante de Pago",
+      "notes": "Observaciones del Pago",
+      "confirm": "Confirmar Pago",
+      "methods": {
+        "transfer": "Transferencia Bancaria",
+        "pix": "PIX",
+        "cash": "Efectivo",
+        "check": "Cheque",
+        "other": "Otro"
+      }
+    },
     "actions": {
       "approve": "Aprobar",
       "reject": "Rechazar",

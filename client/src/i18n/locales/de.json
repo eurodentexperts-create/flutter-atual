@@ -888,6 +888,21 @@
       "orderSingular": "Auftrag",
       "orderPlural": "Aufträge"
     },
+    "payment": {
+      "title": "Zahlung verarbeiten",
+      "date": "Zahlungsdatum",
+      "method": "Zahlungsmethode",
+      "proof": "Zahlungsnachweis",
+      "notes": "Zahlungshinweise",
+      "confirm": "Zahlung bestätigen",
+      "methods": {
+        "transfer": "Banküberweisung",
+        "pix": "PIX",
+        "cash": "Bargeld",
+        "check": "Scheck",
+        "other": "Andere"
+      }
+    },
     "actions": {
       "approve": "Genehmigen",
       "reject": "Ablehnen",

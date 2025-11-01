@@ -35,7 +35,8 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  Info
+  Info,
+  Loader2
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "react-i18next";
@@ -86,6 +87,15 @@ export default function PaymentManagement() {
   const [activeTab, setActiveTab] = useState(user?.role === 'technician' ? 'my-requests' : 'pending');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [payingRequestId, setPayingRequestId] = useState<number | null>(null);
+  const [paymentFormData, setPaymentFormData] = useState({
+    paymentDate: format(new Date(), 'yyyy-MM-dd'),
+    paymentMethod: 'transfer',
+    paymentProof: '',
+    paymentNotes: ''
+  });
+  const [uploadingProof, setUploadingProof] = useState(false);
   
   // Filtros
   const [filters, setFilters] = useState<PaymentFilters>({
@@ -246,8 +256,8 @@ export default function PaymentManagement() {
   });
 
   const payPaymentRequestMutation = useMutation({
-    mutationFn: async (requestId: number) => {
-      const response = await apiRequest(`/api/payment-requests/${requestId}/pay`, 'PUT');
+    mutationFn: async (data: { requestId: number; paymentData: typeof paymentFormData }) => {
+      const response = await apiRequest(`/api/payment-requests/${data.requestId}/pay`, 'PUT', data.paymentData);
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || t('finances.errors.payRequest'));
@@ -258,6 +268,14 @@ export default function PaymentManagement() {
       toast({
         title: t('finances.toast.paymentProcessed'),
         description: t('finances.toast.paymentProcessedDesc'),
+      });
+      setIsPaymentModalOpen(false);
+      setPayingRequestId(null);
+      setPaymentFormData({
+        paymentDate: format(new Date(), 'yyyy-MM-dd'),
+        paymentMethod: 'transfer',
+        paymentProof: '',
+        paymentNotes: ''
       });
       queryClient.invalidateQueries({ queryKey: ['/api/payment-requests'] });
       queryClient.invalidateQueries({ queryKey: ['/api/finances/service-orders'] });
@@ -272,6 +290,62 @@ export default function PaymentManagement() {
       });
     }
   });
+
+  // Funções de upload de comprovante
+  const uploadPaymentProof = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('folder', 'gsa_payment_proofs');
+    
+    setUploadingProof(true);
+    try {
+      const token = localStorage.getItem('accessToken');
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch('/api/upload-image', {
+        method: 'POST',
+        headers,
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao fazer upload do comprovante');
+      }
+
+      const data = await response.json();
+      if (!data.url) {
+        throw new Error('Resposta do servidor não contém URL do comprovante');
+      }
+      
+      return data.url;
+    } finally {
+      setUploadingProof(false);
+    }
+  };
+
+  const handleProofFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    try {
+      const url = await uploadPaymentProof(file);
+      setPaymentFormData(prev => ({ ...prev, paymentProof: url }));
+      toast({
+        title: t('common.success'),
+        description: 'Comprovante anexado com sucesso',
+      });
+    } catch (error) {
+      toast({
+        title: t('common.error'),
+        description: error instanceof Error ? error.message : 'Erro ao anexar comprovante',
+        variant: 'destructive'
+      });
+    }
+  };
 
   // Funções auxiliares
   const getFilteredServiceOrders = () => {
@@ -559,7 +633,10 @@ export default function PaymentManagement() {
                 <Button
                   size="sm"
                   className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                  onClick={() => payPaymentRequestMutation.mutate(request.id)}
+                  onClick={() => {
+                    setPayingRequestId(request.id);
+                    setIsPaymentModalOpen(true);
+                  }}
                   disabled={payPaymentRequestMutation.isPending}
                 >
                   <Banknote className="h-3 w-3 mr-1" />
@@ -1192,7 +1269,8 @@ export default function PaymentManagement() {
                     <Button
                       className="bg-green-600 hover:bg-green-700 text-white"
                       onClick={() => {
-                        payPaymentRequestMutation.mutate(selectedPaymentRequest.id);
+                        setPayingRequestId(selectedPaymentRequest.id);
+                        setIsPaymentModalOpen(true);
                         setIsPaymentDetailOpen(false);
                       }}
                     >
@@ -1256,6 +1334,121 @@ export default function PaymentManagement() {
                 }}
               >
                 {t('finances.actions.reject')}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Pagamento */}
+      <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
+        <DialogContent className="max-w-lg" data-testid="dialog-payment">
+          <DialogHeader>
+            <DialogTitle data-testid="title-payment-modal">
+              {t('finances.payment.title')}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="paymentDate" data-testid="label-payment-date">
+                {t('finances.payment.date')}
+              </Label>
+              <Input
+                id="paymentDate"
+                type="date"
+                value={paymentFormData.paymentDate}
+                onChange={(e) => setPaymentFormData(prev => ({ ...prev, paymentDate: e.target.value }))}
+                data-testid="input-payment-date"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="paymentMethod" data-testid="label-payment-method">
+                {t('finances.payment.method')}
+              </Label>
+              <Select
+                value={paymentFormData.paymentMethod}
+                onValueChange={(value) => setPaymentFormData(prev => ({ ...prev, paymentMethod: value }))}
+              >
+                <SelectTrigger id="paymentMethod" data-testid="select-payment-method">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="transfer" data-testid="option-transfer">{t('finances.payment.methods.transfer')}</SelectItem>
+                  <SelectItem value="pix" data-testid="option-pix">{t('finances.payment.methods.pix')}</SelectItem>
+                  <SelectItem value="cash" data-testid="option-cash">{t('finances.payment.methods.cash')}</SelectItem>
+                  <SelectItem value="check" data-testid="option-check">{t('finances.payment.methods.check')}</SelectItem>
+                  <SelectItem value="other" data-testid="option-other">{t('finances.payment.methods.other')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="paymentProof" data-testid="label-payment-proof">
+                {t('finances.payment.proof')}
+              </Label>
+              <div className="flex gap-2 items-center">
+                <Input
+                  id="paymentProof"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProofFileChange}
+                  disabled={uploadingProof}
+                  data-testid="input-payment-proof"
+                />
+                {uploadingProof && <Loader2 className="h-4 w-4 animate-spin" />}
+              </div>
+              {paymentFormData.paymentProof && (
+                <div className="mt-2">
+                  <img 
+                    src={paymentFormData.paymentProof} 
+                    alt="Comprovante" 
+                    className="max-h-32 rounded border" 
+                    data-testid="img-payment-proof-preview"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="paymentNotes" data-testid="label-payment-notes">
+                {t('finances.payment.notes')} ({t('common.optional')})
+              </Label>
+              <Textarea
+                id="paymentNotes"
+                value={paymentFormData.paymentNotes}
+                onChange={(e) => setPaymentFormData(prev => ({ ...prev, paymentNotes: e.target.value }))}
+                rows={3}
+                data-testid="textarea-payment-notes"
+              />
+            </div>
+
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setIsPaymentModalOpen(false)}
+                disabled={payPaymentRequestMutation.isPending}
+                data-testid="button-cancel-payment"
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                onClick={() => {
+                  if (payingRequestId) {
+                    payPaymentRequestMutation.mutate({
+                      requestId: payingRequestId,
+                      paymentData: paymentFormData
+                    });
+                  }
+                }}
+                disabled={payPaymentRequestMutation.isPending}
+                className="bg-green-600 hover:bg-green-700 text-white"
+                data-testid="button-confirm-payment"
+              >
+                {payPaymentRequestMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                <Banknote className="h-4 w-4 mr-2" />
+                {t('finances.payment.confirm')}
               </Button>
             </div>
           </div>

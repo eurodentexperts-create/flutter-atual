@@ -884,6 +884,21 @@
       "orderSingular": "ordem",
       "orderPlural": "ordens"
     },
+    "payment": {
+      "title": "Processar Pagamento",
+      "date": "Data do Pagamento",
+      "method": "Método de Pagamento",
+      "proof": "Comprovante de Pagamento",
+      "notes": "Observações do Pagamento",
+      "confirm": "Confirmar Pagamento",
+      "methods": {
+        "transfer": "Transferência Bancária",
+        "pix": "PIX",
+        "cash": "Dinheiro",
+        "check": "Cheque",
+        "other": "Outro"
+      }
+    },
     "actions": {
       "approve": "Aprovar",
       "reject": "Rejeitar",

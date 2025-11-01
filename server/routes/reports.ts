@@ -657,6 +657,7 @@ export function registerReportRoutes(app: Express) {
         lastPeriodRevenue,
         totalOrders: currentPeriodOrders.length,
         lastPeriodOrders: lastPeriodOrders.length,
+        avgOrderValue: parseFloat(avgOrderValue.toFixed(2)),
         avgOrderValueChange: parseFloat(avgOrderValueChange.toFixed(2)),
         completionRate,
         completionRateChange,

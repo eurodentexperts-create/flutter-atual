@@ -261,7 +261,7 @@ export default function AnalyticsDashboard() {
       },
       {
         label: t("analytics.kpis.avgOrderValue"),
-        value: currentOrders > 0 ? `€${(currentRevenue / currentOrders).toFixed(2)}` : "€0",
+        value: `€${(dashboardData.avgOrderValue || 0).toFixed(2)}`,
         change: Number((dashboardData.avgOrderValueChange || 0).toFixed(2)),
         trend: dashboardData.avgOrderValueChange > 0 ? "up" : "down",
         icon: <Target className="h-5 w-5" />,

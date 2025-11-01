@@ -744,37 +744,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 maxX: (_revenueData!.length - 1).toDouble(),
                                 minY: 0,
                                 lineBarsData: [
-                              LineChartBarData(
-                                spots: _revenueData!.asMap().entries.map((entry) {
-                                  return FlSpot(
-                                    entry.key.toDouble(),
-                                    (entry.value['value'] ?? 0).toDouble(),
-                                  );
-                                }).toList(),
-                                isCurved: true,
-                                color: revenueColor,
-                                barWidth: 3,
-                                isStrokeCapRound: true,
-                                dotData: FlDotData(
-                                  show: true,
-                                  getDotPainter: (spot, percent, barData, index) {
-                                    return FlDotCirclePainter(
-                                      radius: 4,
-                                      color: revenueColor,
-                                      strokeWidth: 2,
-                                      strokeColor: Colors.white,
-                                    );
-                                  },
-                                ),
-                                belowBarData: BarAreaData(
-                                  show: true,
-                                  color: revenueColor.withOpacity(0.1),
-                                ),
+                                  LineChartBarData(
+                                    spots: _revenueData!.asMap().entries.map((entry) {
+                                      return FlSpot(
+                                        entry.key.toDouble(),
+                                        (entry.value['value'] ?? 0).toDouble(),
+                                      );
+                                    }).toList(),
+                                    isCurved: true,
+                                    color: revenueColor,
+                                    barWidth: 3,
+                                    isStrokeCapRound: true,
+                                    dotData: FlDotData(
+                                      show: true,
+                                      getDotPainter: (spot, percent, barData, index) {
+                                        return FlDotCirclePainter(
+                                          radius: 4,
+                                          color: revenueColor,
+                                          strokeWidth: 2,
+                                          strokeColor: Colors.white,
+                                        );
+                                      },
+                                    ),
+                                    belowBarData: BarAreaData(
+                                      show: true,
+                                      color: revenueColor.withOpacity(0.1),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-            ),
           ],
         ),
       ),

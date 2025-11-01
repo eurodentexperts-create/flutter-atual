@@ -1086,6 +1086,7 @@
     "stats": {
       "pending": "Ausstehend",
       "approved": "Genehmigt",
+      "invoiced": "Abgerechnet",
       "paid": "Bezahlt",
       "rejected": "Abgelehnt",
       "total": "Gesamt"

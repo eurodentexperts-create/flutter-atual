@@ -485,17 +485,20 @@ export default function PaymentManagement() {
   const getStatistics = () => {
     const total = filteredRequests.length;
     const pending = pendingRequests.length;
-    const approved = approvedRequests.length + invoicedRequests.length;
+    const approved = approvedRequests.length;
+    const invoiced = invoicedRequests.length;
     const paid = paidRequests.length;
     const rejected = rejectedRequests.length;
     
     const totalValue = filteredRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const pendingValue = pendingRequests.reduce((sum, req) => sum + req.totalAmount, 0);
+    const invoicedValue = invoicedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const paidValue = paidRequests.reduce((sum, req) => sum + req.totalAmount, 0);
+    const rejectedValue = rejectedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     
     return {
-      counts: { total, pending, approved, paid, rejected },
-      values: { total: totalValue, pending: pendingValue, paid: paidValue }
+      counts: { total, pending, approved, invoiced, paid, rejected },
+      values: { total: totalValue, pending: pendingValue, invoiced: invoicedValue, paid: paidValue, rejected: rejectedValue }
     };
   };
 
@@ -690,7 +693,7 @@ export default function PaymentManagement() {
 
       {/* Statistics Cards */}
       {user?.role === 'administrator' && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <Card className="border-0 shadow-md">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -713,11 +716,14 @@ export default function PaymentManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {t('finances.stats.approved')}
+                    {t('finances.stats.invoiced')}
                   </p>
-                  <p className="text-2xl font-bold">{stats.counts.approved}</p>
+                  <p className="text-2xl font-bold">{stats.counts.invoiced}</p>
+                  <p className="text-sm text-purple-600">
+                    €{stats.values.invoiced.toFixed(2)}
+                  </p>
                 </div>
-                <CheckCircle className="h-8 w-8 text-blue-500 opacity-50" />
+                <Receipt className="h-8 w-8 text-purple-500 opacity-50" />
               </div>
             </CardContent>
           </Card>
@@ -735,6 +741,23 @@ export default function PaymentManagement() {
                   </p>
                 </div>
                 <Banknote className="h-8 w-8 text-green-500 opacity-50" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t('finances.stats.rejected')}
+                  </p>
+                  <p className="text-2xl font-bold">{stats.counts.rejected}</p>
+                  <p className="text-sm text-red-600">
+                    €{stats.values.rejected.toFixed(2)}
+                  </p>
+                </div>
+                <XCircle className="h-8 w-8 text-red-500 opacity-50" />
               </div>
             </CardContent>
           </Card>

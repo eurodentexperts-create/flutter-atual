@@ -929,6 +929,7 @@
     "stats": {
       "pending": "Pendientes",
       "approved": "Aprobados",
+      "invoiced": "Facturados",
       "paid": "Pagados",
       "rejected": "Rechazados",
       "total": "Total"

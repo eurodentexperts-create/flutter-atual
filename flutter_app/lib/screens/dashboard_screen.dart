@@ -619,6 +619,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   
   Widget _buildRevenueChart() {
     final l10n = AppLocalizations.of(context)!;
+    final dataLength = _revenueData?.length ?? 0;
+    final chartWidth = _revenuePeriod == '7' ? double.infinity : dataLength * 40.0;
+    
     return Card(
       elevation: 2,
       child: Padding(
@@ -679,55 +682,67 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ? const Center(child: CircularProgressIndicator())
                   : _revenueData == null || _revenueData!.isEmpty
                       ? Center(child: Text(l10n.noRevenueData))
-                      : LineChart(
-                          LineChartData(
-                            gridData: FlGridData(
-                              show: true,
-                              drawVerticalLine: false,
-                              horizontalInterval: 1000,
-                              getDrawingHorizontalLine: (value) {
-                                return FlLine(
-                                  color: Colors.grey[300]!,
-                                  strokeWidth: 1,
-                                  dashArray: [5, 5],
-                                );
-                              },
-                            ),
-                            titlesData: FlTitlesData(
-                              leftTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false),
-                              ),
-                              topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false),
-                              ),
-                              rightTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false),
-                              ),
-                              bottomTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                                  showTitles: true,
-                                  getTitlesWidget: (value, meta) {
-                                    final index = value.toInt();
-                                    if (index >= 0 && index < _revenueData!.length) {
-                                      final day = _revenueData![index]['day'];
-                                      return Padding(
-                                        padding: const EdgeInsets.only(top: 8.0),
-                                        child: Text(
-                                          day.toString(),
-                                          style: const TextStyle(fontSize: 10),
-                                        ),
-                                      );
-                                    }
-                                    return const Text('');
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                            width: chartWidth,
+                            height: 200,
+                            child: LineChart(
+                              LineChartData(
+                                gridData: FlGridData(
+                                  show: true,
+                                  drawVerticalLine: false,
+                                  horizontalInterval: 1000,
+                                  getDrawingHorizontalLine: (value) {
+                                    return FlLine(
+                                      color: Colors.grey[300]!,
+                                      strokeWidth: 1,
+                                      dashArray: [5, 5],
+                                    );
                                   },
-                                  interval: 1,
                                 ),
-                              ),
-                            ),
-                            borderData: FlBorderData(show: false),
-                            minX: 0,
-                            maxX: (_revenueData!.length - 1).toDouble(),
-                            minY: 0,
+                                titlesData: FlTitlesData(
+                                  leftTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      getTitlesWidget: (value, meta) {
+                                        final index = value.toInt();
+                                        if (index >= 0 && index < _revenueData!.length) {
+                                          final day = _revenueData![index]['day'];
+                                          final dayCode = _revenueData![index]['dayCode'];
+                                          
+                                          String label = day.toString();
+                                          if (_revenuePeriod == '7' && dayCode != null) {
+                                            label = _translateDayCode(dayCode, l10n);
+                                          }
+                                          
+                                          return Padding(
+                                            padding: const EdgeInsets.only(top: 8.0),
+                                            child: Text(
+                                              label,
+                                              style: const TextStyle(fontSize: 10),
+                                            ),
+                                          );
+                                        }
+                                        return const Text('');
+                                      },
+                                      interval: 1,
+                                    ),
+                                  ),
+                                ),
+                                borderData: FlBorderData(show: false),
+                                minX: 0,
+                                maxX: (_revenueData!.length - 1).toDouble(),
+                                minY: 0,
                             lineBarsData: [
                               LineChartBarData(
                                 spots: _revenueData!.asMap().entries.map((entry) {
@@ -1314,6 +1329,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return weekdays[date.weekday % 7];
   }
   
+  String _translateDayCode(String dayCode, AppLocalizations l10n) {
+    switch (dayCode) {
+      case 'sun':
+        return l10n.weekdaySunShort;
+      case 'mon':
+        return l10n.weekdayMonShort;
+      case 'tue':
+        return l10n.weekdayTueShort;
+      case 'wed':
+        return l10n.weekdayWedShort;
+      case 'thu':
+        return l10n.weekdayThuShort;
+      case 'fri':
+        return l10n.weekdayFriShort;
+      case 'sat':
+        return l10n.weekdaySatShort;
+      default:
+        return dayCode;
+    }
+  }
+
   String _getPeriodLabel(String? period) {
     final l10n = AppLocalizations.of(context)!;
     switch (period) {

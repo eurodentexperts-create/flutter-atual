@@ -14,7 +14,7 @@ import '../models/client.dart';
 import '../models/user.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gsa_automotive/l10n/app_localizations.dart';
 import '../widgets/skeleton_loading.dart';
 
 class DetailedReportsScreen extends StatefulWidget {

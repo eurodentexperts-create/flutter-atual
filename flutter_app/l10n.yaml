@@ -1,9 +1,11 @@
 # F-I1 & F-I2 FIX: Flutter Localization Configuration
 # Generates type-safe localization classes from .arb files
-# Uses synthetic package (flutter_gen) for imports: package:flutter_gen/gen_l10n/app_localizations.dart
+# IMPORTANT: synthetic-package set to false (recommended by Flutter 3.16+)
+# Import using: package:gsa_automotive/l10n/app_localizations.dart
 
 arb-dir: lib/l10n
 template-arb-file: app_pt.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
+synthetic-package: false
 untranslated-messages-file: untranslated_messages.json

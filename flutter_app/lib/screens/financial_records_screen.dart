@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gsa_automotive/l10n/app_localizations.dart';
 import '../models/financial_record.dart';
 import '../services/api_service.dart';
 import '../utils/toast_utils.dart';

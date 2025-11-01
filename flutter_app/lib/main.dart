@@ -16,7 +16,7 @@ import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gsa_automotive/l10n/app_localizations.dart';
 
 // F-S1 FIX: Load environment variables before app initialization
 Future<void> main() async {

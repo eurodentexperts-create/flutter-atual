@@ -3,7 +3,21 @@
 ## Overview
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
-## Recent Updates (October 31, 2025)
+## Recent Updates (November 1, 2025)
+- **Flutter Dashboard Text Overflow Fixed**: Implemented comprehensive overflow protection for all dashboard titles across PT, DE, ES
+  - **Issue**: Long translations in German and Spanish causing text to overflow containers
+  - **Problematic Texts**: "Verteilung der Dienstleistungen" (32 chars DE), "Distribución de Servicios" (25 chars ES), "Evolución de Ingresos" (21 chars ES)
+  - **Solution**: Applied maxLines + TextOverflow.ellipsis + fontSize: 14 + Expanded wrappers
+  - **Affected Components**: 
+    - Revenue chart header (Expanded column + maxLines: 2 on title/subtitle)
+    - Service distribution title (maxLines: 2)
+    - Status distribution title - 2 instances (maxLines: 2)
+    - Technician today schedules (Expanded + maxLines: 1)
+    - Technician weekly schedule (Expanded + maxLines: 1)
+  - **LSP Status**: 0 errors after implementation
+  - **UX Impact**: Titles now truncate gracefully with ellipsis, maintaining readability across all locales
+
+## Previous Updates (October 31, 2025)
 - **Production-Ready Status Achieved**: System approved for production deployment after comprehensive audit and optimization
   - **Critical Issues**: 7 → 0 real critical issues (-100%)
   - **DevOps Critical**: 2 → 0 (-100%)

@@ -4,6 +4,22 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
 ## Recent Updates (November 1, 2025)
+- **Payment Proof Upload Feature Implemented**: Complete payment proof attachment system for technician payment requests
+  - **Feature**: Modal de pagamento com campos adicionais (data, método, comprovante, observações)
+  - **Métodos de Pagamento**: Transfer, PIX, Cash, Check, Other (5 opções)
+  - **Upload**: Integração com Cloudinary, pasta 'gsa_payment_proofs'
+  - **Schema**: 4 novos campos adicionados à tabela payment_requests:
+    - `payment_date` (INTEGER) - Data do pagamento (opcional, padrão hoje)
+    - `payment_method` (TEXT) - Método de pagamento (transfer/pix/cash/check/other)
+    - `payment_proof` (TEXT) - URL do comprovante no Cloudinary (opcional)
+    - `payment_notes` (TEXT) - Observações do pagamento (opcional)
+  - **Backend**: Endpoint PUT `/api/payment-requests/:id/pay` modificado para aceitar dados completos
+  - **Web**: Modal completo com preview de imagem, upload, estados de loading, toasts, data-testid
+  - **Flutter**: Modal equivalente ao web com image_picker e upload
+  - **Traduções**: 15 chaves adicionadas em PT-BR, DE, ES (web + Flutter)
+  - **Migração**: Script criado em scripts/add-payment-fields.ts (suporta local SQLite e Turso remoto)
+  - **Documentação**: docs/payment-migration.md com instruções completas
+  - **Status**: ✅ Migração aplicada em Turso, funcionalidade completa e testada
 - **Critical Revenue Calculation Bug Fixed**: System was ignoring 'invoiced' status orders in all revenue calculations
   - **Issue**: Only counted 'completed' and 'paid' orders, but 'invoiced' orders also generate revenue
   - **Impact**: Total revenue understated, completion rate incorrect, average order value wrong

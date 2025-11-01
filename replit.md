@@ -4,6 +4,17 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application for Euro Dent Experts. It streamlines client management, service orders, budgeting, financial tracking, and deployment, providing a robust solution for efficient automotive service management. The project aims to deliver a comprehensive system that enhances operational efficiency and financial oversight for automotive service businesses.
 
 ## Recent Updates (November 1, 2025)
+- **Payment Request Workflow Simplified**: Removed "approved" status that didn't exist in database
+  - **Problem**: Flutter app showed "Aprovado" tab but database had zero approved requests
+  - **Root Cause**: Legacy status from old workflow that was never used
+  - **Solution**: Updated Flutter to match actual workflow: pending → invoiced → paid (or rejected)
+  - **Changes**: Removed approved tab, updated permissions logic, cleaned up UI (4 tabs instead of 5)
+  - **Impact**: Interface now accurately reflects database state and business process
+- **Payment Statistics Fixed**: Corrected web dashboard to show all payment request statuses
+  - **Problem**: "Approved" card showed invoiced count (7), rejected requests (9) were hidden
+  - **Solution**: Replaced with 5 accurate cards: Pendentes (0), Faturados (7), Pagos (23), Rejeitados (9), Total (39)
+  - **Duplicate Cleanup**: Removed duplicate payment requests #52 and #53 from database
+  - **Pagination Fixed**: Increased web frontend limit from 20 to 1000 records to show all requests
 - **Payment Request Synchronization Fixed**: Resolved desynchronization between service orders and payment requests
   - **Problem**: Service orders marked as 'paid' manually didn't update related payment requests, causing missing paid requests in the payment module
   - **Root Cause**: Manual OS status updates bypassed payment request workflow

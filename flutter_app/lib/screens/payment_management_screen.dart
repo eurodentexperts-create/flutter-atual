@@ -100,7 +100,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
         });
         
         _tabController = TabController(
-          length: _currentUser?.role == 'technician' ? 1 : 5,
+          length: _currentUser?.role == 'technician' ? 1 : 4,
           vsync: this,
         );
         
@@ -176,8 +176,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     switch (status) {
       case 'pending':
         return loc.statusPending;
-      case 'approved':
-        return loc.statusApproved;
       case 'invoiced':
         return loc.statusInvoiced;
       case 'paid':
@@ -193,8 +191,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     switch (status) {
       case 'pending':
         return Colors.orange;
-      case 'approved':
-        return Colors.blue;
       case 'invoiced':
         return Colors.purple;
       case 'paid':
@@ -210,8 +206,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     switch (status) {
       case 'pending':
         return Icons.schedule;
-      case 'approved':
-        return Icons.check_circle;
       case 'invoiced':
         return Icons.receipt;
       case 'paid':
@@ -300,7 +294,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     return {
       'total': filtered.length,
       'pending': filtered.where((r) => r.status == 'pending').length,
-      'approved': filtered.where((r) => r.status == 'approved').length,
       'invoiced': filtered.where((r) => r.status == 'invoiced').length,
       'paid': filtered.where((r) => r.status == 'paid').length,
       'rejected': filtered.where((r) => r.status == 'rejected').length,
@@ -405,21 +398,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       }
     } catch (e) {
       ToastUtils.showError('${loc.createError}: $e');
-    }
-  }
-  
-  Future<void> _approveRequest(int requestId) async {
-    final loc = AppLocalizations.of(context)!;
-    
-    try {
-      final response = await ApiService.put('/api/payment-requests/$requestId/approve', {});
-      
-      if (response.statusCode == 200) {
-        ToastUtils.showSuccess(loc.requestApprovedSuccess);
-        _loadData();
-      }
-    } catch (e) {
-      ToastUtils.showError('${loc.error}: $e');
     }
   }
   
@@ -792,7 +770,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 isScrollable: true,
                 tabs: [
                   Tab(text: loc.pendingRequests),
-                  Tab(text: loc.approvedRequests),
                   Tab(text: loc.invoicedRequests),
                   Tab(text: loc.paidRequests),
                   Tab(text: loc.rejectedRequests),
@@ -807,7 +784,6 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                   controller: _tabController,
                   children: [
                     _buildTabContent('pending'),
-                    _buildTabContent('approved'),
                     _buildTabContent('invoiced'),
                     _buildTabContent('paid'),
                     _buildTabContent('rejected'),
@@ -1058,10 +1034,9 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     final loc = AppLocalizations.of(context)!;
     final orders = _getServiceOrdersForRequest(request.serviceOrderIds);
     
-    final canApprove = _currentUser?.role == 'administrator' && request.status == 'pending';
+    final canInvoice = _currentUser?.role == 'administrator' && request.status == 'pending';
     final canReject = _currentUser?.role == 'administrator' && 
-        (request.status == 'pending' || request.status == 'approved');
-    final canInvoice = _currentUser?.role == 'administrator' && request.status == 'approved';
+        (request.status == 'pending' || request.status == 'invoiced');
     final canPay = _currentUser?.role == 'administrator' && request.status == 'invoiced';
     
     // Get first client name from orders for display
@@ -1176,25 +1151,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
                 ],
               ),
               if (_currentUser?.role == 'administrator' && 
-                  (canApprove || canReject || canInvoice || canPay))
+                  (canReject || canInvoice || canPay))
                 ...[
                   const Divider(height: 24),
                   Row(
                     children: [
-                      if (canApprove)
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _approveRequest(request.id),
-                            icon: const Icon(Icons.check, size: 24),
-                            label: Text(loc.approveRequest),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(48, 48),
-                            ),
-                          ),
-                        ),
-                      if (canApprove && canReject) const SizedBox(width: 8),
                       if (canReject)
                         Expanded(
                           child: ElevatedButton.icon(

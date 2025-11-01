@@ -106,9 +106,11 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
         
         if (_currentUser?.role == 'administrator') {
           _tabListener = () {
-            setState(() {
-              _currentPage = 1;
-            });
+            if (_tabController?.indexIsChanging ?? false) {
+              setState(() {
+                _currentPage = 1;
+              });
+            }
           };
           _tabController?.addListener(_tabListener!);
         }

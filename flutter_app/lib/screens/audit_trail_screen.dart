@@ -1119,7 +1119,7 @@ class _AuditTrailScreenState extends State<AuditTrailScreen> {
             
             // Page indicator
             Text(
-              '${loc.page ?? 'Página'} $currentPageDisplay ${loc.of ?? 'de'} $totalPages',
+              '${loc.page ?? 'Página'} $currentPageDisplay ${loc.ofPreposition ?? 'de'} $totalPages',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             

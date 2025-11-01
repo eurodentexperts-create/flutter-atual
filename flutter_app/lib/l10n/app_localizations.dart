@@ -3743,11 +3743,11 @@ abstract class AppLocalizations {
   /// **'Nenhum log disponível'**
   String get noAuditLogs;
 
-  /// No description provided for @of.
+  /// No description provided for @ofPreposition.
   ///
   /// In pt, this message translates to:
   /// **'de'**
-  String get of;
+  String get ofPreposition;
 
   /// No description provided for @page.
   ///

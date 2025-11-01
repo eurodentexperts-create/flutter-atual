@@ -1847,7 +1847,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noAuditLogs => 'Keine Logs verfügbar';
 
   @override
-  String get of => 'von';
+  String get ofPreposition => 'von';
 
   @override
   String get page => 'Seite';

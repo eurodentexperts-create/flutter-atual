@@ -57,7 +57,7 @@ interface PaymentRequest {
   technician?: { name: string };
   serviceOrderIds: string;
   totalAmount: number;
-  status: 'pending' | 'invoiced' | 'paid' | 'rejected';
+  status: 'pending' | 'approved' | 'invoiced' | 'paid' | 'rejected';
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -108,6 +108,7 @@ export default function PaymentManagement() {
   // Traduções
   const statusLabels = {
     pending: t('finances.status.pending'),
+    approved: t('finances.status.approved'),
     invoiced: t('finances.status.invoiced'),
     paid: t('finances.status.paid'),
     rejected: t('finances.status.rejected')
@@ -464,6 +465,7 @@ export default function PaymentManagement() {
 
   // Separar por status para as abas
   const pendingRequests = filteredRequests.filter(r => r.status === 'pending');
+  const approvedRequests = filteredRequests.filter(r => r.status === 'approved');
   const invoicedRequests = filteredRequests.filter(r => r.status === 'invoiced');
   const paidRequests = filteredRequests.filter(r => r.status === 'paid');
   const rejectedRequests = filteredRequests.filter(r => r.status === 'rejected');
@@ -483,19 +485,21 @@ export default function PaymentManagement() {
   const getStatistics = () => {
     const total = filteredRequests.length;
     const pending = pendingRequests.length;
+    const approved = approvedRequests.length;
     const invoiced = invoicedRequests.length;
     const paid = paidRequests.length;
     const rejected = rejectedRequests.length;
     
     const totalValue = filteredRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const pendingValue = pendingRequests.reduce((sum, req) => sum + req.totalAmount, 0);
+    const approvedValue = approvedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const invoicedValue = invoicedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const paidValue = paidRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const rejectedValue = rejectedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     
     return {
-      counts: { total, pending, invoiced, paid, rejected },
-      values: { total: totalValue, pending: pendingValue, invoiced: invoicedValue, paid: paidValue, rejected: rejectedValue }
+      counts: { total, pending, approved, invoiced, paid, rejected },
+      values: { total: totalValue, pending: pendingValue, approved: approvedValue, invoiced: invoicedValue, paid: paidValue, rejected: rejectedValue }
     };
   };
 
@@ -507,6 +511,8 @@ export default function PaymentManagement() {
       switch (status) {
         case 'pending':
           return <Clock className="h-4 w-4 text-yellow-500" />;
+        case 'approved':
+          return <CheckCircle className="h-4 w-4 text-blue-500" />;
         case 'invoiced':
           return <Receipt className="h-4 w-4 text-purple-500" />;
         case 'paid':
@@ -522,6 +528,8 @@ export default function PaymentManagement() {
       switch (status) {
         case 'pending':
           return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+        case 'approved':
+          return 'bg-blue-100 text-blue-800 border-blue-200';
         case 'invoiced':
           return 'bg-purple-100 text-purple-800 border-purple-200';
         case 'paid':
@@ -534,8 +542,9 @@ export default function PaymentManagement() {
     };
 
     const orders = getServiceOrdersForRequest(request.serviceOrderIds);
-    const canInvoice = user?.role === 'administrator' && request.status === 'pending';
-    const canReject = user?.role === 'administrator' && (request.status === 'pending' || request.status === 'invoiced');
+    const canApprove = user?.role === 'administrator' && request.status === 'pending';
+    const canInvoice = user?.role === 'administrator' && request.status === 'approved';
+    const canReject = user?.role === 'administrator' && (request.status === 'pending' || request.status === 'approved');
     const canPay = user?.role === 'administrator' && request.status === 'invoiced';
 
     return (
@@ -804,6 +813,7 @@ export default function PaymentManagement() {
               <SelectContent>
                 <SelectItem value="all">{t('common.all')}</SelectItem>
                 <SelectItem value="pending">{t('finances.status.pending')}</SelectItem>
+                <SelectItem value="approved">{t('finances.status.approved')}</SelectItem>
                 <SelectItem value="invoiced">{t('finances.status.invoiced')}</SelectItem>
                 <SelectItem value="paid">{t('finances.status.paid')}</SelectItem>
                 <SelectItem value="rejected">{t('finances.status.rejected')}</SelectItem>
@@ -852,7 +862,7 @@ export default function PaymentManagement() {
       {/* Requests Tabs */}
       {user?.role === 'administrator' ? (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="pending" className="relative">
               <Clock className="h-4 w-4 mr-1" />
               {t('finances.status.pending')}
@@ -861,6 +871,10 @@ export default function PaymentManagement() {
                   {pendingRequests.length}
                 </span>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="approved">
+              <CheckCircle className="h-4 w-4 mr-1" />
+              {t('finances.status.approved')}
             </TabsTrigger>
             <TabsTrigger value="invoiced">
               <Receipt className="h-4 w-4 mr-1" />
@@ -887,6 +901,22 @@ export default function PaymentManagement() {
                 <div className="col-span-full text-center py-12">
                   <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-muted-foreground">{t('finances.messages.noPendingRequests')}</p>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Approved Tab */}
+          <TabsContent value="approved" className="mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {approvedRequests.length > 0 ? (
+                approvedRequests.map(request => (
+                  <PaymentRequestCard key={request.id} request={request} />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <CheckCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-muted-foreground">{t('finances.messages.noApprovedRequests')}</p>
                 </div>
               )}
             </div>
@@ -1212,6 +1242,30 @@ export default function PaymentManagement() {
               {user?.role === 'administrator' && (
                 <div className="flex justify-end gap-2">
                   {selectedPaymentRequest.status === 'pending' && (
+                    <>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setRejectingRequestId(selectedPaymentRequest.id);
+                          setIsRejectModalOpen(true);
+                          setIsPaymentDetailOpen(false);
+                        }}
+                      >
+                        <ThumbsDown className="h-4 w-4 mr-2" />
+                        {t('finances.actions.reject')}
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          approvePaymentRequestMutation.mutate(selectedPaymentRequest.id);
+                          setIsPaymentDetailOpen(false);
+                        }}
+                      >
+                        <ThumbsUp className="h-4 w-4 mr-2" />
+                        {t('finances.actions.approve')}
+                      </Button>
+                    </>
+                  )}
+                  {selectedPaymentRequest.status === 'approved' && (
                     <>
                       <Button
                         variant="outline"

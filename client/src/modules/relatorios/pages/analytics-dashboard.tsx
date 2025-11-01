@@ -109,7 +109,7 @@ export default function AnalyticsDashboard() {
   const currentLocale = i18n.language === "de" ? de : ptBR;
 
   // Estados para período selecionado
-  const [selectedPeriod, setSelectedPeriod] = useState("month");
+  const [selectedPeriod, setSelectedPeriod] = useState("all");
   const [refreshing, setRefreshing] = useState(false);
   
   // Estados para filtros
@@ -132,6 +132,11 @@ export default function AnalyticsDashboard() {
     let dateFrom, dateTo;
 
     switch (selectedPeriod) {
+      case "all":
+        return {
+          dateFrom: "",
+          dateTo: "",
+        };
       case "week":
         dateFrom = startOfWeek(today, { locale: currentLocale });
         dateTo = endOfWeek(today, { locale: currentLocale });

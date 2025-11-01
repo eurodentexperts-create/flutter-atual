@@ -470,22 +470,34 @@ export function registerReportRoutes(app: Express) {
     try {
       const { dateFrom, dateTo } = req.query;
       
-      // Validar e converter as datas
-      let fromDate = dateFrom ? parseISO(dateFrom as string) : new Date();
-      fromDate.setHours(0, 0, 0, 0);
+      // Validar e converter as datas (se não fornecidas ou vazias, não aplica filtro)
+      let fromDate: Date | null = null;
+      let toDate: Date | null = null;
       
-      let toDate = dateTo ? parseISO(dateTo as string) : new Date();
-      toDate.setHours(23, 59, 59, 999);
+      if (dateFrom && dateFrom !== '') {
+        fromDate = parseISO(dateFrom as string);
+        fromDate.setHours(0, 0, 0, 0);
+      }
       
-      // Calcular período anterior (mesma duração)
-      const periodDuration = differenceInDays(toDate, fromDate);
-      const lastPeriodEnd = new Date(fromDate);
-      lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 1);
-      lastPeriodEnd.setHours(23, 59, 59, 999);
+      if (dateTo && dateTo !== '') {
+        toDate = parseISO(dateTo as string);
+        toDate.setHours(23, 59, 59, 999);
+      }
       
-      const lastPeriodStart = new Date(lastPeriodEnd);
-      lastPeriodStart.setDate(lastPeriodStart.getDate() - periodDuration);
-      lastPeriodStart.setHours(0, 0, 0, 0);
+      // Calcular período anterior (mesma duração) - só se houver filtro de data
+      let lastPeriodStart: Date | null = null;
+      let lastPeriodEnd: Date | null = null;
+      
+      if (fromDate && toDate) {
+        const periodDuration = differenceInDays(toDate, fromDate);
+        lastPeriodEnd = new Date(fromDate);
+        lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 1);
+        lastPeriodEnd.setHours(23, 59, 59, 999);
+        
+        lastPeriodStart = new Date(lastPeriodEnd);
+        lastPeriodStart.setDate(lastPeriodStart.getDate() - periodDuration);
+        lastPeriodStart.setHours(0, 0, 0, 0);
+      }
       
       // Obter todas as ordens de serviço
       let serviceOrders = await storageFacade.getAllServiceOrders();
@@ -505,21 +517,25 @@ export function registerReportRoutes(app: Express) {
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
       
-      // Filtrar ordens do período atual
-      const currentPeriodOrders = serviceOrders.filter(order => {
-        const orderDate = new Date(order.date);
-        return orderDate >= fromDate && orderDate <= toDate;
-      });
+      // Filtrar ordens do período atual (se houver filtro de data)
+      const currentPeriodOrders = fromDate && toDate 
+        ? serviceOrders.filter(order => {
+            const orderDate = new Date(order.date);
+            return orderDate >= fromDate && orderDate <= toDate;
+          })
+        : serviceOrders; // Se não houver filtro, usa todas as ordens
       
       const currentPeriodCompleted = currentPeriodOrders.filter(order => 
         order.status === 'completed' || order.status === 'paid'
       );
       
-      // Filtrar ordens do período anterior
-      const lastPeriodOrders = serviceOrders.filter(order => {
-        const orderDate = new Date(order.date);
-        return orderDate >= lastPeriodStart && orderDate <= lastPeriodEnd;
-      });
+      // Filtrar ordens do período anterior (se houver)
+      const lastPeriodOrders = lastPeriodStart && lastPeriodEnd
+        ? serviceOrders.filter(order => {
+            const orderDate = new Date(order.date);
+            return orderDate >= lastPeriodStart && orderDate <= lastPeriodEnd;
+          })
+        : [];
       
       const lastPeriodCompleted = lastPeriodOrders.filter(order => 
         order.status === 'completed' || order.status === 'paid'
@@ -568,12 +584,14 @@ export function registerReportRoutes(app: Express) {
         avgCompletionTime = Math.round(completionTimes.reduce((sum, time) => sum + time, 0) / completionTimes.length);
       }
       
-      // 2. Novos clientes no período
+      // 2. Novos clientes no período (se houver filtro de data)
       const allClients = await storageFacade.getAllClients();
-      const newClients = allClients.filter(client => {
-        const clientCreated = new Date(client.createdAt);
-        return clientCreated >= fromDate && clientCreated <= toDate;
-      }).length;
+      const newClients = fromDate && toDate 
+        ? allClients.filter(client => {
+            const clientCreated = new Date(client.createdAt);
+            return clientCreated >= fromDate && clientCreated <= toDate;
+          }).length
+        : 0; // Sem filtro de data, não calcula novos clientes
       
       // 3. Taxa de retorno (clientes com mais de uma ordem)
       const clientOrderCounts = new Map<number, number>();
@@ -871,21 +889,28 @@ export function registerReportRoutes(app: Express) {
     res.set('Expires', '0');
     
     try {
-      const { period, startDate, endDate } = req.query;
+      const { period, startDate, endDate, dateFrom, dateTo } = req.query;
       
       // Calcular datas com base no período
-      let fromDate: Date;
-      let toDate = new Date();
-      toDate.setHours(23, 59, 59, 999);
+      let fromDate: Date | null = null;
+      let toDate: Date | null = null;
       
-      if (startDate && endDate) {
-        // Usar datas customizadas se fornecidas
+      // Prioridade: dateFrom/dateTo (web) > startDate/endDate (flutter) > period
+      if (dateFrom && dateFrom !== '' && dateTo && dateTo !== '') {
+        fromDate = parseISO(dateFrom as string);
+        fromDate.setHours(0, 0, 0, 0);
+        toDate = parseISO(dateTo as string);
+        toDate.setHours(23, 59, 59, 999);
+      } else if (startDate && startDate !== '' && endDate && endDate !== '') {
+        // Usar datas customizadas se fornecidas (Flutter)
         fromDate = parseISO(startDate as string);
         fromDate.setHours(0, 0, 0, 0);
         toDate = parseISO(endDate as string);
         toDate.setHours(23, 59, 59, 999);
-      } else {
+      } else if (period && period !== 'all') {
         // Calcular com base no período
+        toDate = new Date();
+        toDate.setHours(23, 59, 59, 999);
         fromDate = new Date();
         fromDate.setHours(0, 0, 0, 0);
         
@@ -903,11 +928,11 @@ export function registerReportRoutes(app: Express) {
             fromDate.setFullYear(fromDate.getFullYear() - 1);
             break;
           case 'day':
-          default:
             // Último dia (hoje)
             break;
         }
       }
+      // Se nenhum filtro foi aplicado, fromDate e toDate ficam null = retorna tudo
       
       // Obter todas as ordens de serviço
       let serviceOrders = await storageFacade.getAllServiceOrders();
@@ -927,11 +952,13 @@ export function registerReportRoutes(app: Express) {
         serviceOrders = serviceOrders.filter(order => allowedClientIds.includes(order.clientId));
       }
       
-      // Filtrar ordens do período
-      const periodOrders = serviceOrders.filter(order => {
-        const orderDate = new Date(order.date);
-        return orderDate >= fromDate && orderDate <= toDate;
-      });
+      // Filtrar ordens do período (se houver filtro de data)
+      const periodOrders = fromDate && toDate
+        ? serviceOrders.filter(order => {
+            const orderDate = new Date(order.date);
+            return orderDate >= fromDate && orderDate <= toDate;
+          })
+        : serviceOrders; // Se não houver filtro, usa todas as ordens
       
       const completedOrders = periodOrders.filter(order => 
         order.status === 'completed' || order.status === 'paid'

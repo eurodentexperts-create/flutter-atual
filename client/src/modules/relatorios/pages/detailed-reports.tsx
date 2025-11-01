@@ -142,8 +142,8 @@ export default function DetailedReports() {
 
   // Filtros
   const [filters, setFilters] = useState<ReportFilters>({
-    dateFrom: format(startOfMonth(new Date()), "yyyy-MM-dd"),
-    dateTo: format(endOfMonth(new Date()), "yyyy-MM-dd"),
+    dateFrom: "",
+    dateTo: "",
     technicianIds: [],
     clientIds: [],
     serviceTypes: [],

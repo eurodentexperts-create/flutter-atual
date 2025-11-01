@@ -103,8 +103,8 @@ describe('Form Component - Validation & Structure', () => {
     });
 
     it('deve trackear dirty state', () => {
-      const initialValue = 'initial';
-      const currentValue = 'modified';
+      let initialValue: string = 'initial';
+      let currentValue: string = 'modified';
       const isDirty = initialValue !== currentValue;
 
       expect(isDirty).toBe(true);

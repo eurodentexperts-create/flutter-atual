@@ -263,7 +263,7 @@ export default function Settings() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertUser> & { clientAccess?: string } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
       const response = await apiRequest(`/api/users/${id}`, 'PUT', data);
       return response.json();
     },
@@ -583,11 +583,11 @@ export default function Settings() {
       return;
     }
 
-    const updateData: Partial<InsertUser> & { clientAccess?: string } = {
+    const updateData: Partial<InsertUser> = {
       name: managerForm.name,
       username: managerForm.username,
       role: managerForm.role,
-      clientAccess: JSON.stringify(managerForm.clientIds),
+      clientAccess: JSON.stringify(managerForm.clientIds) || undefined,
       fiscalName: managerForm.fiscalName,
       nif: managerForm.nif,
       fiscalAddress: managerForm.fiscalAddress,

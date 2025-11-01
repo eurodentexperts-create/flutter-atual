@@ -480,7 +480,10 @@ export function buildFilters(
 
       case 'search':
         if (query.search && columnMap.searchColumns) {
-          qb.addSearchFilter(columnMap.searchColumns as Column[], query.search as string);
+          const searchCols = Array.isArray(columnMap.searchColumns) 
+            ? columnMap.searchColumns 
+            : [columnMap.searchColumns];
+          qb.addSearchFilter(searchCols, query.search as string);
         }
         break;
     }

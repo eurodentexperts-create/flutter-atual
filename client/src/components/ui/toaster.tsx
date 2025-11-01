@@ -12,7 +12,7 @@ import { CheckCircle2, XCircle, Info, AlertTriangle } from "lucide-react"
 export function Toaster() {
   const { toasts } = useToast()
 
-  const getToastIcon = (variant?: string) => {
+  const getToastIcon = (variant?: string | null) => {
     switch (variant) {
       case "default":
       case "success":

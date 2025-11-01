@@ -809,12 +809,12 @@ export default function DetailedReports() {
                     options={[
                       { label: t("status.pending"), value: "pending" },
                       { label: t("status.in_progress"), value: "in_progress" },
-                      { label: t("serviceOrders.status.pending_approval"), value: "pending_approval" },
-                      { label: t("serviceOrders.status.approved"), value: "approved" },
+                      { label: t("services.status.pending_approval"), value: "pending_approval" },
+                      { label: t("services.status.approved"), value: "approved" },
                       { label: t("status.completed"), value: "completed" },
                       { label: t("status.cancelled"), value: "cancelled" },
-                      { label: t("serviceOrders.status.invoiced"), value: "invoiced" },
-                      { label: t("serviceOrders.status.paid"), value: "paid" },
+                      { label: t("services.status.invoiced"), value: "invoiced" },
+                      { label: t("services.status.paid"), value: "paid" },
                     ]}
                     selected={filters.statuses}
                     onChange={(selected) => setFilters({ ...filters, statuses: selected })}

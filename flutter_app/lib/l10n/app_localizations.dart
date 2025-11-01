@@ -4684,6 +4684,1368 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Falha ao excluir backup'**
   String get settingsBackupDeleteFailed;
+
+  /// No description provided for @allClients.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os Clientes'**
+  String get allClients;
+
+  /// No description provided for @allInvoices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as Faturas'**
+  String get allInvoices;
+
+  /// No description provided for @amount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get amount;
+
+  /// No description provided for @approvedRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações Aprovadas'**
+  String get approvedRequests;
+
+  /// No description provided for @approveRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar Solicitação'**
+  String get approveRequest;
+
+  /// No description provided for @balance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo'**
+  String get balance;
+
+  /// No description provided for @budgetClearFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar Filtros'**
+  String get budgetClearFilters;
+
+  /// No description provided for @budgetClearFiltersDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover todos os filtros aplicados'**
+  String get budgetClearFiltersDesc;
+
+  /// No description provided for @cancelInvoiceAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar Fatura'**
+  String get cancelInvoiceAction;
+
+  /// No description provided for @cancelInvoiceWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza que deseja cancelar esta fatura?'**
+  String get cancelInvoiceWarning;
+
+  /// No description provided for @category.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get category;
+
+  /// No description provided for @categoryBonus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bônus'**
+  String get categoryBonus;
+
+  /// No description provided for @categoryDisplacement.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deslocamento'**
+  String get categoryDisplacement;
+
+  /// No description provided for @categoryEquipment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipamento'**
+  String get categoryEquipment;
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentação'**
+  String get categoryFood;
+
+  /// No description provided for @categoryFuel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combustível'**
+  String get categoryFuel;
+
+  /// No description provided for @categoryInsurance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguro'**
+  String get categoryInsurance;
+
+  /// No description provided for @categoryMaintenance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manutenção'**
+  String get categoryMaintenance;
+
+  /// No description provided for @categoryMarketing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marketing'**
+  String get categoryMarketing;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get categoryOther;
+
+  /// No description provided for @categoryRent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aluguel'**
+  String get categoryRent;
+
+  /// No description provided for @categorySalary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salário'**
+  String get categorySalary;
+
+  /// No description provided for @categoryServiceOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de Serviço'**
+  String get categoryServiceOrder;
+
+  /// No description provided for @categorySupplies.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suprimentos'**
+  String get categorySupplies;
+
+  /// No description provided for @categoryTaxes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Impostos'**
+  String get categoryTaxes;
+
+  /// No description provided for @categoryTransport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Transporte'**
+  String get categoryTransport;
+
+  /// No description provided for @categoryTravel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viagem'**
+  String get categoryTravel;
+
+  /// No description provided for @categoryUtilities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilidades'**
+  String get categoryUtilities;
+
+  /// No description provided for @chartByCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por Categoria'**
+  String get chartByCategory;
+
+  /// No description provided for @chartMonthlyComparison.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comparação Mensal'**
+  String get chartMonthlyComparison;
+
+  /// No description provided for @chartTrend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência'**
+  String get chartTrend;
+
+  /// No description provided for @clientsAddFirstClientDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comece adicionando seu primeiro cliente'**
+  String get clientsAddFirstClientDesc;
+
+  /// No description provided for @clientsClearSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar Busca'**
+  String get clientsClearSearch;
+
+  /// No description provided for @confirmCancelInvoice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Cancelamento de Fatura'**
+  String get confirmCancelInvoice;
+
+  /// No description provided for @createDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Rascunho'**
+  String get createDraft;
+
+  /// No description provided for @createError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao Criar'**
+  String get createError;
+
+  /// No description provided for @createInvoice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Fatura'**
+  String get createInvoice;
+
+  /// No description provided for @createInvoiceDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Nova Fatura'**
+  String get createInvoiceDialogTitle;
+
+  /// No description provided for @createPaymentRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Solicitação de Pagamento'**
+  String get createPaymentRequest;
+
+  /// No description provided for @createRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Registro'**
+  String get createRecord;
+
+  /// No description provided for @description.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get description;
+
+  /// No description provided for @documentType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Documento'**
+  String get documentType;
+
+  /// No description provided for @documentTypeFr.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura-Recibo (FR)'**
+  String get documentTypeFr;
+
+  /// No description provided for @documentTypeFt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura (FT)'**
+  String get documentTypeFt;
+
+  /// No description provided for @documentTypeNc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota de Crédito (NC)'**
+  String get documentTypeNc;
+
+  /// No description provided for @documentTypeNd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota de Débito (ND)'**
+  String get documentTypeNd;
+
+  /// No description provided for @downloadPdfAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baixar PDF'**
+  String get downloadPdfAction;
+
+  /// No description provided for @draftSavedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rascunho salvo com sucesso'**
+  String get draftSavedSuccess;
+
+  /// No description provided for @editInvoiceDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar Fatura'**
+  String get editInvoiceDialogTitle;
+
+  /// No description provided for @errorCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao criar'**
+  String get errorCreate;
+
+  /// No description provided for @errorUpdating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar'**
+  String get errorUpdating;
+
+  /// No description provided for @exportSaftAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar SAF-T'**
+  String get exportSaftAction;
+
+  /// No description provided for @exportSaftDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar SAF-T (PT)'**
+  String get exportSaftDialogTitle;
+
+  /// No description provided for @filterBySearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por Busca'**
+  String get filterBySearch;
+
+  /// No description provided for @filterSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar...'**
+  String get filterSearch;
+
+  /// No description provided for @filterType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Filtro'**
+  String get filterType;
+
+  /// No description provided for @generalBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo Geral'**
+  String get generalBalance;
+
+  /// No description provided for @getVehiclePartLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obter Etiqueta da Peça'**
+  String get getVehiclePartLabel;
+
+  /// No description provided for @includedOrders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordens Incluídas'**
+  String get includedOrders;
+
+  /// No description provided for @issueInvoiceAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emitir Fatura'**
+  String get issueInvoiceAction;
+
+  /// No description provided for @loadingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando...'**
+  String get loadingMessage;
+
+  /// No description provided for @logoutDialogCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get logoutDialogCancel;
+
+  /// No description provided for @logoutDialogConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get logoutDialogConfirm;
+
+  /// No description provided for @logoutDialogMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza que deseja sair?'**
+  String get logoutDialogMessage;
+
+  /// No description provided for @logoutDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar Saída'**
+  String get logoutDialogTitle;
+
+  /// No description provided for @managerNif.
+  ///
+  /// In pt, this message translates to:
+  /// **'NIF do Gestor'**
+  String get managerNif;
+
+  /// No description provided for @maxValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Máximo'**
+  String get maxValue;
+
+  /// No description provided for @minValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Mínimo'**
+  String get minValue;
+
+  /// No description provided for @navFinancial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Financeiro'**
+  String get navFinancial;
+
+  /// No description provided for @navHome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início'**
+  String get navHome;
+
+  /// No description provided for @navProduction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produção'**
+  String get navProduction;
+
+  /// No description provided for @navProductionBudgets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamentos'**
+  String get navProductionBudgets;
+
+  /// No description provided for @navProductionClients.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get navProductionClients;
+
+  /// No description provided for @navProductionScheduling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendamento'**
+  String get navProductionScheduling;
+
+  /// No description provided for @navProductionServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get navProductionServices;
+
+  /// No description provided for @navReports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios'**
+  String get navReports;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get navSettings;
+
+  /// No description provided for @noCompletedOrders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma ordem concluída'**
+  String get noCompletedOrders;
+
+  /// No description provided for @noDataAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum dado disponível'**
+  String get noDataAvailable;
+
+  /// No description provided for @noInvoicesFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma fatura encontrada'**
+  String get noInvoicesFound;
+
+  /// No description provided for @noPaymentRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma solicitação de pagamento'**
+  String get noPaymentRequests;
+
+  /// No description provided for @noRecordsFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum registro encontrado'**
+  String get noRecordsFound;
+
+  /// No description provided for @noRevenueData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem dados de receita'**
+  String get noRevenueData;
+
+  /// No description provided for @noServiceOrdersAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma ordem de serviço disponível'**
+  String get noServiceOrdersAvailable;
+
+  /// No description provided for @notes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notas'**
+  String get notes;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notas (opcional)'**
+  String get notesOptional;
+
+  /// No description provided for @paidRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações Pagas'**
+  String get paidRequests;
+
+  /// No description provided for @payRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar Solicitação'**
+  String get payRequest;
+
+  /// No description provided for @pdfDownloadSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF baixado com sucesso'**
+  String get pdfDownloadSuccess;
+
+  /// No description provided for @pendingRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações Pendentes'**
+  String get pendingRequests;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo o Período'**
+  String get periodAll;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês'**
+  String get periodMonth;
+
+  /// No description provided for @periodToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get periodToday;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana'**
+  String get periodWeek;
+
+  /// No description provided for @privacyModeDisabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Privacidade Desativado'**
+  String get privacyModeDisabled;
+
+  /// No description provided for @privacyModeEnabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Privacidade Ativado'**
+  String get privacyModeEnabled;
+
+  /// No description provided for @privacyModeHide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar Valores'**
+  String get privacyModeHide;
+
+  /// No description provided for @privacyModeShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar Valores'**
+  String get privacyModeShow;
+
+  /// No description provided for @provideRejectionReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Forneça um motivo de rejeição'**
+  String get provideRejectionReason;
+
+  /// No description provided for @recordCreatedDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registro criado com sucesso'**
+  String get recordCreatedDesc;
+
+  /// No description provided for @refreshing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizando...'**
+  String get refreshing;
+
+  /// No description provided for @rejectedRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações Rejeitadas'**
+  String get rejectedRequests;
+
+  /// No description provided for @rejectionReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo da Rejeição'**
+  String get rejectionReason;
+
+  /// No description provided for @rejectRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rejeitar Solicitação'**
+  String get rejectRequest;
+
+  /// No description provided for @requestApprovedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação aprovada com sucesso'**
+  String get requestApprovedSuccess;
+
+  /// No description provided for @requestCreatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação criada com sucesso'**
+  String get requestCreatedSuccess;
+
+  /// No description provided for @requestInformation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informações da Solicitação'**
+  String get requestInformation;
+
+  /// No description provided for @requestInvoicedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação faturada com sucesso'**
+  String get requestInvoicedSuccess;
+
+  /// No description provided for @requestPaidSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação paga com sucesso'**
+  String get requestPaidSuccess;
+
+  /// No description provided for @requestRejectedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitação rejeitada com sucesso'**
+  String get requestRejectedSuccess;
+
+  /// No description provided for @revenueVsExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita vs Despesas'**
+  String get revenueVsExpenses;
+
+  /// No description provided for @saftEndDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data Final'**
+  String get saftEndDate;
+
+  /// No description provided for @saftExportButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get saftExportButton;
+
+  /// No description provided for @saftExportedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'SAF-T exportado com sucesso'**
+  String get saftExportedSuccess;
+
+  /// No description provided for @saftSelectManager.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione o Gestor'**
+  String get saftSelectManager;
+
+  /// No description provided for @saftSelectStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione o Status'**
+  String get saftSelectStatus;
+
+  /// No description provided for @saftStartDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data Inicial'**
+  String get saftStartDate;
+
+  /// No description provided for @sameManagerRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'O mesmo gestor é obrigatório'**
+  String get sameManagerRequired;
+
+  /// No description provided for @search.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar'**
+  String get search;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar Todos'**
+  String get selectAll;
+
+  /// No description provided for @selectAtLeastOneOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione pelo menos uma ordem'**
+  String get selectAtLeastOneOrder;
+
+  /// No description provided for @selectAtLeastOneOrderInvoice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione pelo menos uma ordem para faturar'**
+  String get selectAtLeastOneOrderInvoice;
+
+  /// No description provided for @selected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionado'**
+  String get selected;
+
+  /// No description provided for @selectServiceOrdersAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar Ordens de Serviço'**
+  String get selectServiceOrdersAction;
+
+  /// No description provided for @serviceOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de Serviço'**
+  String get serviceOrder;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Escuro'**
+  String get settingsDarkMode;
+
+  /// No description provided for @settingsLanguageAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático'**
+  String get settingsLanguageAuto;
+
+  /// No description provided for @settingsLanguageDe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alemão'**
+  String get settingsLanguageDe;
+
+  /// No description provided for @settingsLanguageEs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espanhol'**
+  String get settingsLanguageEs;
+
+  /// No description provided for @settingsLanguagePt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Português'**
+  String get settingsLanguagePt;
+
+  /// No description provided for @soAddAdminValueLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Admin'**
+  String get soAddAdminValueLabel;
+
+  /// No description provided for @soAddAwHelper.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço será calculado automaticamente'**
+  String get soAddAwHelper;
+
+  /// No description provided for @soAddAwHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número de AW'**
+  String get soAddAwHint;
+
+  /// No description provided for @soAddAwLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'AW (Granizo)'**
+  String get soAddAwLabel;
+
+  /// No description provided for @soAddButtonCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar Ordem de Serviço'**
+  String get soAddButtonCreate;
+
+  /// No description provided for @soAddButtonCreating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criando...'**
+  String get soAddButtonCreating;
+
+  /// No description provided for @soAddChassisHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'VIN'**
+  String get soAddChassisHint;
+
+  /// No description provided for @soAddChassisLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chassi'**
+  String get soAddChassisLabel;
+
+  /// No description provided for @soAddClientDefault.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente Padrão'**
+  String get soAddClientDefault;
+
+  /// No description provided for @soAddClientLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get soAddClientLabel;
+
+  /// No description provided for @soAddDateLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get soAddDateLabel;
+
+  /// No description provided for @soAddErrorAddImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao adicionar imagem'**
+  String get soAddErrorAddImage;
+
+  /// No description provided for @soAddErrorCapturePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao capturar foto'**
+  String get soAddErrorCapturePhoto;
+
+  /// No description provided for @soAddErrorCreateFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha ao criar ordem de serviço'**
+  String get soAddErrorCreateFailed;
+
+  /// No description provided for @soAddErrorCreateOs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao criar OS'**
+  String get soAddErrorCreateOs;
+
+  /// No description provided for @soAddErrorImagesMax.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máximo de imagens atingido'**
+  String get soAddErrorImagesMax;
+
+  /// No description provided for @soAddErrorInvalidAdminValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor administrativo inválido'**
+  String get soAddErrorInvalidAdminValue;
+
+  /// No description provided for @soAddErrorInvalidValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor inválido'**
+  String get soAddErrorInvalidValue;
+
+  /// No description provided for @soAddErrorLoadData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar dados'**
+  String get soAddErrorLoadData;
+
+  /// No description provided for @soAddErrorPlateOrChassis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha placa ou chassi'**
+  String get soAddErrorPlateOrChassis;
+
+  /// No description provided for @soDetailsAwCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'AW Count'**
+  String get soDetailsAwCount;
+
+  /// No description provided for @soDetailsBaseValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Base'**
+  String get soDetailsBaseValue;
+
+  /// No description provided for @soDetailsChangeButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar'**
+  String get soDetailsChangeButton;
+
+  /// No description provided for @soDetailsChangeDialog.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar Status'**
+  String get soDetailsChangeDialog;
+
+  /// No description provided for @soDetailsChassis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chassi'**
+  String get soDetailsChassis;
+
+  /// No description provided for @soDetailsClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get soDetailsClient;
+
+  /// No description provided for @soDetailsCreatedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criado em'**
+  String get soDetailsCreatedAt;
+
+  /// No description provided for @soDetailsCurrentStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status Atual'**
+  String get soDetailsCurrentStatus;
+
+  /// No description provided for @soDetailsDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get soDetailsDate;
+
+  /// No description provided for @soDetailsDeletedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de serviço excluída com sucesso'**
+  String get soDetailsDeletedSuccess;
+
+  /// No description provided for @soDetailsDeleteMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem certeza que deseja excluir esta ordem de serviço?'**
+  String get soDetailsDeleteMessage;
+
+  /// No description provided for @soDetailsDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir Ordem de Serviço'**
+  String get soDetailsDeleteTitle;
+
+  /// No description provided for @soDetailsDeleteTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get soDetailsDeleteTooltip;
+
+  /// No description provided for @soDetailsEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar Ordem de Serviço'**
+  String get soDetailsEditTitle;
+
+  /// No description provided for @soDetailsEditTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get soDetailsEditTooltip;
+
+  /// No description provided for @soDetailsErrorDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao excluir'**
+  String get soDetailsErrorDelete;
+
+  /// No description provided for @soDetailsErrorLoad.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar'**
+  String get soDetailsErrorLoad;
+
+  /// No description provided for @soDetailsErrorStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar status'**
+  String get soDetailsErrorStatus;
+
+  /// No description provided for @soDetailsErrorUpdate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao atualizar'**
+  String get soDetailsErrorUpdate;
+
+  /// No description provided for @soDetailsNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de serviço não encontrada'**
+  String get soDetailsNotFound;
+
+  /// No description provided for @soDetailsPlate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Placa'**
+  String get soDetailsPlate;
+
+  /// No description provided for @soDetailsSaveChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar Alterações'**
+  String get soDetailsSaveChanges;
+
+  /// No description provided for @soDetailsSectionImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagens'**
+  String get soDetailsSectionImages;
+
+  /// No description provided for @soDetailsSectionNotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observações'**
+  String get soDetailsSectionNotes;
+
+  /// No description provided for @soDetailsSectionParts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peças Trabalhadas'**
+  String get soDetailsSectionParts;
+
+  /// No description provided for @soDetailsSectionPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas'**
+  String get soDetailsSectionPeople;
+
+  /// No description provided for @soDetailsSectionService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço'**
+  String get soDetailsSectionService;
+
+  /// No description provided for @soDetailsSectionVehicle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veículo'**
+  String get soDetailsSectionVehicle;
+
+  /// No description provided for @soDetailsServiceType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Serviço'**
+  String get soDetailsServiceType;
+
+  /// No description provided for @soDetailsStatusUpdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status atualizado com sucesso'**
+  String get soDetailsStatusUpdated;
+
+  /// No description provided for @soDetailsTechnician.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico'**
+  String get soDetailsTechnician;
+
+  /// No description provided for @soDetailsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes da Ordem de Serviço'**
+  String get soDetailsTitle;
+
+  /// No description provided for @soDetailsTryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar Novamente'**
+  String get soDetailsTryAgain;
+
+  /// No description provided for @soDetailsUpdatedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de serviço atualizada com sucesso'**
+  String get soDetailsUpdatedSuccess;
+
+  /// No description provided for @soDetailsVehicle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veículo'**
+  String get soDetailsVehicle;
+
+  /// No description provided for @soPagination.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paginação'**
+  String get soPagination;
+
+  /// No description provided for @status.
+  ///
+  /// In pt, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pendente'**
+  String get statusPending;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rejeitado'**
+  String get statusRejected;
+
+  /// No description provided for @submitRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar Solicitação'**
+  String get submitRequest;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Total'**
+  String get totalAmount;
+
+  /// No description provided for @typeExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa'**
+  String get typeExpense;
+
+  /// No description provided for @typeIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita'**
+  String get typeIncome;
+
+  /// No description provided for @weekdayFriShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sex'**
+  String get weekdayFriShort;
+
+  /// No description provided for @weekdayMonShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seg'**
+  String get weekdayMonShort;
+
+  /// No description provided for @weekdaySatShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sáb'**
+  String get weekdaySatShort;
+
+  /// No description provided for @weekdaySunShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dom'**
+  String get weekdaySunShort;
+
+  /// No description provided for @weekdayThuShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qui'**
+  String get weekdayThuShort;
+
+  /// No description provided for @weekdayTueShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ter'**
+  String get weekdayTueShort;
+
+  /// No description provided for @weekdayWedShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qua'**
+  String get weekdayWedShort;
+
+  /// No description provided for @soAddErrorRequiredFields.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha todos os campos obrigatórios'**
+  String get soAddErrorRequiredFields;
+
+  /// No description provided for @soAddErrorSelectClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione um cliente'**
+  String get soAddErrorSelectClient;
+
+  /// No description provided for @soAddErrorSelectImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicione pelo menos uma imagem'**
+  String get soAddErrorSelectImages;
+
+  /// No description provided for @soAddErrorSelectParts.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione as peças trabalhadas'**
+  String get soAddErrorSelectParts;
+
+  /// No description provided for @soAddGalleryTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Galeria'**
+  String get soAddGalleryTooltip;
+
+  /// No description provided for @soAddImagesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma imagem adicionada'**
+  String get soAddImagesEmpty;
+
+  /// No description provided for @soAddImagesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagens'**
+  String get soAddImagesTitle;
+
+  /// No description provided for @soAddNotesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notas adicionais sobre esta ordem de serviço'**
+  String get soAddNotesHint;
+
+  /// No description provided for @soAddNotesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Observações'**
+  String get soAddNotesLabel;
+
+  /// No description provided for @soAddPartsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peças Trabalhadas'**
+  String get soAddPartsLabel;
+
+  /// No description provided for @soAddPartsPlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar peças...'**
+  String get soAddPartsPlaceholder;
+
+  /// No description provided for @soAddPartsSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'peças selecionadas'**
+  String get soAddPartsSelected;
+
+  /// No description provided for @soAddPhotoTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get soAddPhotoTooltip;
+
+  /// No description provided for @soAddPlateHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'AA-00-BB'**
+  String get soAddPlateHint;
+
+  /// No description provided for @soAddPlateLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Placa'**
+  String get soAddPlateLabel;
+
+  /// No description provided for @soAddServiceTypeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de Serviço'**
+  String get soAddServiceTypeLabel;
+
+  /// No description provided for @soAddSuccessCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem de serviço criada com sucesso'**
+  String get soAddSuccessCreated;
+
+  /// No description provided for @soAddTechnicianLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico Responsável'**
+  String get soAddTechnicianLabel;
+
+  /// No description provided for @soAddTechnicianRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione um técnico'**
+  String get soAddTechnicianRequired;
+
+  /// No description provided for @soAddTechnicianYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'(Você)'**
+  String get soAddTechnicianYou;
+
+  /// No description provided for @soAddTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova Ordem de Serviço'**
+  String get soAddTitle;
+
+  /// No description provided for @soAddValueHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'0.00'**
+  String get soAddValueHint;
+
+  /// No description provided for @soAddValueLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor do Serviço (€)'**
+  String get soAddValueLabel;
+
+  /// No description provided for @soAddVehicleHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex: BMW X5 2020'**
+  String get soAddVehicleHint;
+
+  /// No description provided for @soAddVehicleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veículo'**
+  String get soAddVehicleLabel;
+
+  /// No description provided for @soDetailsAddImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar Imagens'**
+  String get soDetailsAddImages;
+
+  /// No description provided for @soDetailsAdminValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor Admin'**
+  String get soDetailsAdminValue;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

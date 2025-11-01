@@ -84,4 +84,28 @@ class ServiceOrderUtils {
   static bool isPendingStatus(String status) {
     return !['completed', 'invoiced', 'paid'].contains(status);
   }
+
+  /// Retorna o nome localizado de uma peça do veículo
+  static String getVehiclePartLabel(BuildContext context, String partKey) {
+    final l10n = AppLocalizations.of(context)!;
+    
+    // Map part keys to localized strings
+    switch (partKey) {
+      case 'budgetPartFrontFenderLeft': return l10n.budgetPartFrontFenderLeft;
+      case 'budgetPartHood': return l10n.budgetPartHood;
+      case 'budgetPartFrontFenderRight': return l10n.budgetPartFrontFenderRight;
+      case 'budgetPartPillarLeft': return l10n.budgetPartPillarLeft;
+      case 'budgetPartRoof': return l10n.budgetPartRoof;
+      case 'budgetPartPillarRight': return l10n.budgetPartPillarRight;
+      case 'budgetPartFrontDoorLeft': return l10n.budgetPartFrontDoorLeft;
+      case 'budgetPartFrontDoorRight': return l10n.budgetPartFrontDoorRight;
+      case 'budgetPartRearDoorLeft': return l10n.budgetPartRearDoorLeft;
+      case 'budgetPartTrunkUpper': return l10n.budgetPartTrunkUpper;
+      case 'budgetPartRearDoorRight': return l10n.budgetPartRearDoorRight;
+      case 'budgetPartSideLeft': return l10n.budgetPartSideLeft;
+      case 'budgetPartTrunkLower': return l10n.budgetPartTrunkLower;
+      case 'budgetPartSideRight': return l10n.budgetPartSideRight;
+      default: return partKey;
+    }
+  }
 }

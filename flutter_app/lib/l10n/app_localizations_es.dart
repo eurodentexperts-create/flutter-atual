@@ -2316,4 +2316,685 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsBackupDeleteFailed => 'Error al eliminar la copia de seguridad';
+
+  @override
+  String get allClients => 'Todos los Clientes';
+
+  @override
+  String get allInvoices => 'Todas las Facturas';
+
+  @override
+  String get amount => 'Monto';
+
+  @override
+  String get approvedRequests => 'Solicitudes Aprobadas';
+
+  @override
+  String get approveRequest => 'Aprobar Solicitud';
+
+  @override
+  String get balance => 'Saldo';
+
+  @override
+  String get budgetClearFilters => 'Limpiar Filtros';
+
+  @override
+  String get budgetClearFiltersDesc => 'Eliminar todos los filtros aplicados';
+
+  @override
+  String get cancelInvoiceAction => 'Cancelar Factura';
+
+  @override
+  String get cancelInvoiceWarning => '¿Está seguro de que desea cancelar esta factura?';
+
+  @override
+  String get category => 'Categoría';
+
+  @override
+  String get categoryBonus => 'Bonificación';
+
+  @override
+  String get categoryDisplacement => 'Desplazamiento';
+
+  @override
+  String get categoryEquipment => 'Equipo';
+
+  @override
+  String get categoryFood => 'Alimentación';
+
+  @override
+  String get categoryFuel => 'Combustible';
+
+  @override
+  String get categoryInsurance => 'Seguro';
+
+  @override
+  String get categoryMaintenance => 'Mantenimiento';
+
+  @override
+  String get categoryMarketing => 'Marketing';
+
+  @override
+  String get categoryOther => 'Otros';
+
+  @override
+  String get categoryRent => 'Alquiler';
+
+  @override
+  String get categorySalary => 'Salario';
+
+  @override
+  String get categoryServiceOrder => 'Orden de Servicio';
+
+  @override
+  String get categorySupplies => 'Suministros';
+
+  @override
+  String get categoryTaxes => 'Impuestos';
+
+  @override
+  String get categoryTransport => 'Transporte';
+
+  @override
+  String get categoryTravel => 'Viaje';
+
+  @override
+  String get categoryUtilities => 'Servicios Públicos';
+
+  @override
+  String get chartByCategory => 'Por Categoría';
+
+  @override
+  String get chartMonthlyComparison => 'Comparación Mensual';
+
+  @override
+  String get chartTrend => 'Tendencia';
+
+  @override
+  String get clientsAddFirstClientDesc => 'Comience agregando su primer cliente';
+
+  @override
+  String get clientsClearSearch => 'Limpiar Búsqueda';
+
+  @override
+  String get confirmCancelInvoice => 'Confirmar Cancelación de Factura';
+
+  @override
+  String get createDraft => 'Crear Borrador';
+
+  @override
+  String get createError => 'Error al Crear';
+
+  @override
+  String get createInvoice => 'Crear Factura';
+
+  @override
+  String get createInvoiceDialogTitle => 'Crear Nueva Factura';
+
+  @override
+  String get createPaymentRequest => 'Crear Solicitud de Pago';
+
+  @override
+  String get createRecord => 'Crear Registro';
+
+  @override
+  String get description => 'Descripción';
+
+  @override
+  String get documentType => 'Tipo de Documento';
+
+  @override
+  String get documentTypeFr => 'Factura-Recibo (FR)';
+
+  @override
+  String get documentTypeFt => 'Factura (FT)';
+
+  @override
+  String get documentTypeNc => 'Nota de Crédito (NC)';
+
+  @override
+  String get documentTypeNd => 'Nota de Débito (ND)';
+
+  @override
+  String get downloadPdfAction => 'Descargar PDF';
+
+  @override
+  String get draftSavedSuccess => 'Borrador guardado con éxito';
+
+  @override
+  String get editInvoiceDialogTitle => 'Editar Factura';
+
+  @override
+  String get errorCreate => 'Error al crear';
+
+  @override
+  String get errorUpdating => 'Error al actualizar';
+
+  @override
+  String get exportSaftAction => 'Exportar SAF-T';
+
+  @override
+  String get exportSaftDialogTitle => 'Exportar SAF-T (PT)';
+
+  @override
+  String get filterBySearch => 'Filtrar por Búsqueda';
+
+  @override
+  String get filterSearch => 'Buscar...';
+
+  @override
+  String get filterType => 'Tipo de Filtro';
+
+  @override
+  String get generalBalance => 'Saldo General';
+
+  @override
+  String get getVehiclePartLabel => 'Obtener Etiqueta de Pieza';
+
+  @override
+  String get includedOrders => 'Órdenes Incluidas';
+
+  @override
+  String get issueInvoiceAction => 'Emitir Factura';
+
+  @override
+  String get loadingMessage => 'Cargando...';
+
+  @override
+  String get logoutDialogCancel => 'Cancelar';
+
+  @override
+  String get logoutDialogConfirm => 'Cerrar Sesión';
+
+  @override
+  String get logoutDialogMessage => '¿Está seguro de que desea cerrar sesión?';
+
+  @override
+  String get logoutDialogTitle => 'Confirmar Cierre de Sesión';
+
+  @override
+  String get managerNif => 'NIF del Gestor';
+
+  @override
+  String get maxValue => 'Valor Máximo';
+
+  @override
+  String get minValue => 'Valor Mínimo';
+
+  @override
+  String get navFinancial => 'Financiero';
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navProduction => 'Producción';
+
+  @override
+  String get navProductionBudgets => 'Presupuestos';
+
+  @override
+  String get navProductionClients => 'Clientes';
+
+  @override
+  String get navProductionScheduling => 'Programación';
+
+  @override
+  String get navProductionServices => 'Servicios';
+
+  @override
+  String get navReports => 'Informes';
+
+  @override
+  String get navSettings => 'Configuración';
+
+  @override
+  String get noCompletedOrders => 'No hay órdenes completadas';
+
+  @override
+  String get noDataAvailable => 'No hay datos disponibles';
+
+  @override
+  String get noInvoicesFound => 'No se encontraron facturas';
+
+  @override
+  String get noPaymentRequests => 'No hay solicitudes de pago';
+
+  @override
+  String get noRecordsFound => 'No se encontraron registros';
+
+  @override
+  String get noRevenueData => 'Sin datos de ingresos';
+
+  @override
+  String get noServiceOrdersAvailable => 'No hay órdenes de servicio disponibles';
+
+  @override
+  String get notes => 'Notas';
+
+  @override
+  String get notesOptional => 'Notas (opcional)';
+
+  @override
+  String get paidRequests => 'Solicitudes Pagadas';
+
+  @override
+  String get payRequest => 'Pagar Solicitud';
+
+  @override
+  String get pdfDownloadSuccess => 'PDF descargado con éxito';
+
+  @override
+  String get pendingRequests => 'Solicitudes Pendientes';
+
+  @override
+  String get periodAll => 'Todo el Período';
+
+  @override
+  String get periodMonth => 'Mes';
+
+  @override
+  String get periodToday => 'Hoy';
+
+  @override
+  String get periodWeek => 'Semana';
+
+  @override
+  String get privacyModeDisabled => 'Modo Privacidad Desactivado';
+
+  @override
+  String get privacyModeEnabled => 'Modo Privacidad Activado';
+
+  @override
+  String get privacyModeHide => 'Ocultar Valores';
+
+  @override
+  String get privacyModeShow => 'Mostrar Valores';
+
+  @override
+  String get provideRejectionReason => 'Proporcione un motivo de rechazo';
+
+  @override
+  String get recordCreatedDesc => 'Registro creado con éxito';
+
+  @override
+  String get refreshing => 'Actualizando...';
+
+  @override
+  String get rejectedRequests => 'Solicitudes Rechazadas';
+
+  @override
+  String get rejectionReason => 'Motivo del Rechazo';
+
+  @override
+  String get rejectRequest => 'Rechazar Solicitud';
+
+  @override
+  String get requestApprovedSuccess => 'Solicitud aprobada con éxito';
+
+  @override
+  String get requestCreatedSuccess => 'Solicitud creada con éxito';
+
+  @override
+  String get requestInformation => 'Información de la Solicitud';
+
+  @override
+  String get requestInvoicedSuccess => 'Solicitud facturada con éxito';
+
+  @override
+  String get requestPaidSuccess => 'Solicitud pagada con éxito';
+
+  @override
+  String get requestRejectedSuccess => 'Solicitud rechazada con éxito';
+
+  @override
+  String get revenueVsExpenses => 'Ingresos vs Gastos';
+
+  @override
+  String get saftEndDate => 'Fecha Final';
+
+  @override
+  String get saftExportButton => 'Exportar';
+
+  @override
+  String get saftExportedSuccess => 'SAF-T exportado con éxito';
+
+  @override
+  String get saftSelectManager => 'Seleccione el Gestor';
+
+  @override
+  String get saftSelectStatus => 'Seleccione el Estado';
+
+  @override
+  String get saftStartDate => 'Fecha Inicial';
+
+  @override
+  String get sameManagerRequired => 'Se requiere el mismo gestor';
+
+  @override
+  String get search => 'Buscar';
+
+  @override
+  String get selectAll => 'Seleccionar Todos';
+
+  @override
+  String get selectAtLeastOneOrder => 'Seleccione al menos una orden';
+
+  @override
+  String get selectAtLeastOneOrderInvoice => 'Seleccione al menos una orden para facturar';
+
+  @override
+  String get selected => 'Seleccionado';
+
+  @override
+  String get selectServiceOrdersAction => 'Seleccionar Órdenes de Servicio';
+
+  @override
+  String get serviceOrder => 'Orden de Servicio';
+
+  @override
+  String get settingsDarkMode => 'Modo Oscuro';
+
+  @override
+  String get settingsLanguageAuto => 'Automático';
+
+  @override
+  String get settingsLanguageDe => 'Alemán';
+
+  @override
+  String get settingsLanguageEs => 'Español';
+
+  @override
+  String get settingsLanguagePt => 'Portugués';
+
+  @override
+  String get soAddAdminValueLabel => 'Valor Admin';
+
+  @override
+  String get soAddAwHelper => 'El precio se calculará automáticamente';
+
+  @override
+  String get soAddAwHint => 'Número de AW';
+
+  @override
+  String get soAddAwLabel => 'AW (Granizo)';
+
+  @override
+  String get soAddButtonCreate => 'Crear Orden de Servicio';
+
+  @override
+  String get soAddButtonCreating => 'Creando...';
+
+  @override
+  String get soAddChassisHint => 'VIN';
+
+  @override
+  String get soAddChassisLabel => 'Chasis';
+
+  @override
+  String get soAddClientDefault => 'Cliente Predeterminado';
+
+  @override
+  String get soAddClientLabel => 'Cliente';
+
+  @override
+  String get soAddDateLabel => 'Fecha';
+
+  @override
+  String get soAddErrorAddImage => 'Error al agregar imagen';
+
+  @override
+  String get soAddErrorCapturePhoto => 'Error al capturar foto';
+
+  @override
+  String get soAddErrorCreateFailed => 'Error al crear orden de servicio';
+
+  @override
+  String get soAddErrorCreateOs => 'Error al crear orden';
+
+  @override
+  String get soAddErrorImagesMax => 'Número máximo de imágenes alcanzado';
+
+  @override
+  String get soAddErrorInvalidAdminValue => 'Valor administrativo inválido';
+
+  @override
+  String get soAddErrorInvalidValue => 'Valor inválido';
+
+  @override
+  String get soAddErrorLoadData => 'Error al cargar datos';
+
+  @override
+  String get soAddErrorPlateOrChassis => 'Complete matrícula o chasis';
+
+  @override
+  String get soDetailsAwCount => 'Cantidad AW';
+
+  @override
+  String get soDetailsBaseValue => 'Valor Base';
+
+  @override
+  String get soDetailsChangeButton => 'Cambiar';
+
+  @override
+  String get soDetailsChangeDialog => 'Cambiar Estado';
+
+  @override
+  String get soDetailsChassis => 'Chasis';
+
+  @override
+  String get soDetailsClient => 'Cliente';
+
+  @override
+  String get soDetailsCreatedAt => 'Creado el';
+
+  @override
+  String get soDetailsCurrentStatus => 'Estado Actual';
+
+  @override
+  String get soDetailsDate => 'Fecha';
+
+  @override
+  String get soDetailsDeletedSuccess => 'Orden de servicio eliminada con éxito';
+
+  @override
+  String get soDetailsDeleteMessage => '¿Está seguro de que desea eliminar esta orden de servicio?';
+
+  @override
+  String get soDetailsDeleteTitle => 'Eliminar Orden de Servicio';
+
+  @override
+  String get soDetailsDeleteTooltip => 'Eliminar';
+
+  @override
+  String get soDetailsEditTitle => 'Editar Orden de Servicio';
+
+  @override
+  String get soDetailsEditTooltip => 'Editar';
+
+  @override
+  String get soDetailsErrorDelete => 'Error al eliminar';
+
+  @override
+  String get soDetailsErrorLoad => 'Error al cargar';
+
+  @override
+  String get soDetailsErrorStatus => 'Error al actualizar estado';
+
+  @override
+  String get soDetailsErrorUpdate => 'Error al actualizar';
+
+  @override
+  String get soDetailsNotFound => 'Orden de servicio no encontrada';
+
+  @override
+  String get soDetailsPlate => 'Matrícula';
+
+  @override
+  String get soDetailsSaveChanges => 'Guardar Cambios';
+
+  @override
+  String get soDetailsSectionImages => 'Imágenes';
+
+  @override
+  String get soDetailsSectionNotes => 'Observaciones';
+
+  @override
+  String get soDetailsSectionParts => 'Piezas Trabajadas';
+
+  @override
+  String get soDetailsSectionPeople => 'Personas';
+
+  @override
+  String get soDetailsSectionService => 'Servicio';
+
+  @override
+  String get soDetailsSectionVehicle => 'Vehículo';
+
+  @override
+  String get soDetailsServiceType => 'Tipo de Servicio';
+
+  @override
+  String get soDetailsStatusUpdated => 'Estado actualizado con éxito';
+
+  @override
+  String get soDetailsTechnician => 'Técnico';
+
+  @override
+  String get soDetailsTitle => 'Detalles de la Orden de Servicio';
+
+  @override
+  String get soDetailsTryAgain => 'Intentar Nuevamente';
+
+  @override
+  String get soDetailsUpdatedSuccess => 'Orden de servicio actualizada con éxito';
+
+  @override
+  String get soDetailsVehicle => 'Vehículo';
+
+  @override
+  String get soPagination => 'Paginación';
+
+  @override
+  String get status => 'Estado';
+
+  @override
+  String get statusPending => 'Pendiente';
+
+  @override
+  String get statusRejected => 'Rechazado';
+
+  @override
+  String get submitRequest => 'Enviar Solicitud';
+
+  @override
+  String get totalAmount => 'Monto Total';
+
+  @override
+  String get typeExpense => 'Gasto';
+
+  @override
+  String get typeIncome => 'Ingreso';
+
+  @override
+  String get weekdayFriShort => 'Vie';
+
+  @override
+  String get weekdayMonShort => 'Lun';
+
+  @override
+  String get weekdaySatShort => 'Sáb';
+
+  @override
+  String get weekdaySunShort => 'Dom';
+
+  @override
+  String get weekdayThuShort => 'Jue';
+
+  @override
+  String get weekdayTueShort => 'Mar';
+
+  @override
+  String get weekdayWedShort => 'Mié';
+
+  @override
+  String get soAddErrorRequiredFields => 'Complete todos los campos obligatorios';
+
+  @override
+  String get soAddErrorSelectClient => 'Seleccione un cliente';
+
+  @override
+  String get soAddErrorSelectImages => 'Agregue al menos una imagen';
+
+  @override
+  String get soAddErrorSelectParts => 'Seleccione las piezas trabajadas';
+
+  @override
+  String get soAddGalleryTooltip => 'Galería';
+
+  @override
+  String get soAddImagesEmpty => 'Ninguna imagen agregada';
+
+  @override
+  String get soAddImagesTitle => 'Imágenes';
+
+  @override
+  String get soAddNotesHint => 'Notas adicionales sobre esta orden de servicio';
+
+  @override
+  String get soAddNotesLabel => 'Observaciones';
+
+  @override
+  String get soAddPartsLabel => 'Piezas Trabajadas';
+
+  @override
+  String get soAddPartsPlaceholder => 'Seleccionar piezas...';
+
+  @override
+  String get soAddPartsSelected => 'piezas seleccionadas';
+
+  @override
+  String get soAddPhotoTooltip => 'Tomar foto';
+
+  @override
+  String get soAddPlateHint => 'AA-00-BB';
+
+  @override
+  String get soAddPlateLabel => 'Matrícula';
+
+  @override
+  String get soAddServiceTypeLabel => 'Tipo de Servicio';
+
+  @override
+  String get soAddSuccessCreated => 'Orden de servicio creada con éxito';
+
+  @override
+  String get soAddTechnicianLabel => 'Técnico Responsable';
+
+  @override
+  String get soAddTechnicianRequired => 'Seleccione un técnico';
+
+  @override
+  String get soAddTechnicianYou => '(Usted)';
+
+  @override
+  String get soAddTitle => 'Nueva Orden de Servicio';
+
+  @override
+  String get soAddValueHint => '0.00';
+
+  @override
+  String get soAddValueLabel => 'Valor del Servicio (€)';
+
+  @override
+  String get soAddVehicleHint => 'Ej: BMW X5 2020';
+
+  @override
+  String get soAddVehicleLabel => 'Vehículo';
+
+  @override
+  String get soDetailsAddImages => 'Agregar Imágenes';
+
+  @override
+  String get soDetailsAdminValue => 'Valor Admin';
 }

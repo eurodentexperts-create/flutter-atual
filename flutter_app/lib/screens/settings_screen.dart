@@ -1284,50 +1284,32 @@ class _ManagersTabState extends State<ManagersTab> {
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
+                                        TextButton.icon(
+                                          onPressed: () {
                                             debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
                                             debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
                                             _showManagerForm(manager: manager);
                                           },
-                                          child: Container(
+                                          icon: const Icon(Icons.edit, size: 18),
+                                          label: Text(l.settingsManagersEdit),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Colors.blue,
+                                            backgroundColor: Colors.blue.withOpacity(0.1),
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.blue.withOpacity(0.1),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(Icons.edit, size: 18, color: Colors.blue),
-                                                SizedBox(width: 4),
-                                                Text(l.settingsManagersEdit, style: TextStyle(color: Colors.blue)),
-                                              ],
-                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
+                                        TextButton.icon(
+                                          onPressed: () {
                                             debugPrint('[DEBUG] Excluir gestor clicado: ${manager['name']}');
                                             _deleteManager(manager['id']);
                                           },
-                                          child: Container(
+                                          icon: const Icon(Icons.delete, size: 18),
+                                          label: Text(l.settingsUsersDelete),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Colors.red,
+                                            backgroundColor: Colors.red.withOpacity(0.1),
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.red.withOpacity(0.1),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(Icons.delete, size: 18, color: Colors.red),
-                                                SizedBox(width: 4),
-                                                Text(l.settingsUsersDelete, style: TextStyle(color: Colors.red)),
-                                              ],
-                                            ),
                                           ),
                                         ),
                                       ],

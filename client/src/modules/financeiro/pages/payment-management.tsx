@@ -483,19 +483,20 @@ export default function PaymentManagement() {
 
   // Estatísticas
   const getStatistics = () => {
-    const total = filteredRequests.length;
     const pending = pendingRequests.length;
     const approved = approvedRequests.length;
     const invoiced = invoicedRequests.length;
     const paid = paidRequests.length;
     const rejected = rejectedRequests.length;
+    const total = pending + approved + invoiced + paid + rejected;
     
-    const totalValue = filteredRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const pendingValue = pendingRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const approvedValue = approvedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const invoicedValue = invoicedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const paidValue = paidRequests.reduce((sum, req) => sum + req.totalAmount, 0);
     const rejectedValue = rejectedRequests.reduce((sum, req) => sum + req.totalAmount, 0);
+    // Total considera apenas receita (exclui rejeitados)
+    const totalValue = pendingValue + approvedValue + invoicedValue + paidValue;
     
     return {
       counts: { total, pending, approved, invoiced, paid, rejected },

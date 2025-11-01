@@ -128,7 +128,7 @@ export default function PaymentManagement() {
   const { data: paymentRequests = [], isLoading: requestsLoading } = useQuery<PaymentRequest[]>({
     queryKey: ['/api/payment-requests'],
     queryFn: async () => {
-      const response = await apiRequest('/api/payment-requests', "GET");
+      const response = await apiRequest('/api/payment-requests?limit=1000', "GET");
       return response.json();
     },
     staleTime: 30000,

@@ -40,7 +40,8 @@ if [ -f lib/l10n/app_localizations.dart ]; then
   echo "✅ Cache de localização encontrado, verificando se está atualizado..."
   
   # Verificar se arquivos .arb foram modificados mais recentemente que os gerados
-  if [ lib/l10n/*.arb -nt lib/l10n/app_localizations.dart ]; then
+  # Usa find para evitar erro "too many arguments" com glob
+  if [ -n "$(find lib/l10n -name '*.arb' -newer lib/l10n/app_localizations.dart 2>/dev/null)" ]; then
     echo "⚠️  Arquivos .arb foram modificados, regenerando..."
     SKIP_GEN_L10N=false
   else

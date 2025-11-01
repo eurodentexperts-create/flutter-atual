@@ -4,6 +4,14 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
 ## Recent Updates (November 1, 2025)
+- **Analytics Average Order Value Bug Fixed**: Corrected calculation of "Valor Médio da Ordem" in Analytics Dashboard
+  - **Issue**: Frontend was dividing total revenue by ALL orders (268) instead of only completed orders, showing incorrect average
+  - **Impact**: Average order value was understated (e.g., €337.72 instead of actual ~€450+)
+  - **Root Cause**: Frontend recalculated manually using `totalRevenue / totalOrders` instead of using backend's correct value
+  - **Solution**: Backend now returns `avgOrderValue` field; frontend uses this value directly
+  - **Backend**: Already calculated correctly as `totalRevenue / completedOrders.length` (line 558)
+  - **Frontend**: Changed from manual calculation to `dashboardData.avgOrderValue` (line 267)
+  - **Files Changed**: server/routes/reports.ts, client/src/modules/relatorios/pages/analytics-dashboard.tsx
 - **Flutter Dashboard Text Overflow Fixed**: Implemented comprehensive overflow protection for all dashboard titles across PT, DE, ES
   - **Issue**: Long translations in German and Spanish causing text to overflow containers
   - **Problematic Texts**: "Verteilung der Dienstleistungen" (32 chars DE), "Distribución de Servicios" (25 chars ES), "Evolución de Ingresos" (21 chars ES)

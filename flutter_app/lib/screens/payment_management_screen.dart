@@ -134,7 +134,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     setState(() => _isLoading = true);
     
     try {
-      final requestsResponse = await ApiService.get('/api/payment-requests');
+      final requestsResponse = await ApiService.get('/api/payment-requests?limit=1000');
       final requestsData = ApiService.handleResponse(requestsResponse);
       final requestsList = ApiService.extractList(requestsData);
       

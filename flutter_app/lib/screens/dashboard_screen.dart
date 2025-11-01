@@ -743,7 +743,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 minX: 0,
                                 maxX: (_revenueData!.length - 1).toDouble(),
                                 minY: 0,
-                            lineBarsData: [
+                                lineBarsData: [
                               LineChartBarData(
                                 spots: _revenueData!.asMap().entries.map((entry) {
                                   return FlSpot(

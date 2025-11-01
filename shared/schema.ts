@@ -93,6 +93,10 @@ export const paymentRequests = sqliteTable("payment_requests", {
   reviewedBy: integer("reviewed_by").references(() => users.id),
   reviewDate: integer("review_date", { mode: 'timestamp' }),
   notes: text("notes"),
+  paymentDate: integer("payment_date", { mode: 'timestamp' }),
+  paymentMethod: text("payment_method"), // 'transfer', 'cash', 'check', 'pix', 'other'
+  paymentProof: text("payment_proof"), // Cloudinary URL do comprovante
+  paymentNotes: text("payment_notes"),
   createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 }, (t) => ({
   technicianIdIdx: index('technician_id_idx').on(t.technicianId),

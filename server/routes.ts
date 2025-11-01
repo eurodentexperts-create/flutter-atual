@@ -2896,8 +2896,14 @@ export function registerRoutes(app: Express): Server {
     
     try {
       const requestId = parseInt(req.params.id);
+      const { paymentDate, paymentMethod, paymentProof, paymentNotes } = req.body;
+      
       const paymentRequest = await storageFacade.updatePaymentRequest(requestId, {
-        status: 'paid'
+        status: 'paid',
+        paymentDate: paymentDate ? new Date(paymentDate) : new Date(),
+        paymentMethod: paymentMethod || null,
+        paymentProof: paymentProof || null,
+        paymentNotes: paymentNotes || null
       });
       
       if (!paymentRequest) {
@@ -2926,7 +2932,7 @@ export function registerRoutes(app: Express): Server {
         amount: totalTechnicianValue,
         description: `Pagamento ao técnico - Solicitação #${requestId}`,
         category: 'other',
-        date: new Date(),
+        date: paymentDate ? new Date(paymentDate) : new Date(),
         userId: req.user!.id
       });
 
@@ -2936,7 +2942,7 @@ export function registerRoutes(app: Express): Server {
         amount: totalAdminValue,
         description: `Receita administrativa - Solicitação #${requestId}`,
         category: 'other',
-        date: new Date(),
+        date: paymentDate ? new Date(paymentDate) : new Date(),
         userId: req.user!.id
       });
       

@@ -41,7 +41,7 @@ jobs:
           echo "# Auto-generated during build" >> .env
           echo "" >> .env
           echo "# API Configuration" >> .env
-          echo "API_BASE_URL=https://flutterappgsa.replit.app" >> .env
+          echo "API_BASE_URL=https://eurodentexpert.replit.app" >> .env
           echo "" >> .env
           echo "# Environment" >> .env
           echo "APP_ENV=production" >> .env
@@ -59,12 +59,13 @@ jobs:
           echo "🌐 Gerando arquivos de internacionalização..."
           flutter gen-l10n
           
-          # Verificar se os arquivos foram gerados
-          if [ -d .dart_tool/flutter_gen/gen_l10n ]; then
+          # Verificar se os arquivos foram gerados (synthetic-package: false → lib/l10n/)
+          if [ -f lib/l10n/app_localizations.dart ]; then
             echo "✅ Arquivos de localização gerados com sucesso"
-            ls -la .dart_tool/flutter_gen/gen_l10n/
+            ls -la lib/l10n/app_localizations*.dart
           else
             echo "❌ ERRO: Arquivos de localização não foram gerados!"
+            echo "Esperado: lib/l10n/app_localizations.dart"
             exit 1
           fi
       

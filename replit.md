@@ -4,6 +4,21 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application designed for Euro Dent Experts. It aims to streamline client management, service orders, budgeting, financial tracking, and supports deployment, providing a robust solution for efficient automotive service management.
 
 ## Recent Updates (November 1, 2025)
+- **Critical Revenue Calculation Bug Fixed**: System was ignoring 'invoiced' status orders in all revenue calculations
+  - **Issue**: Only counted 'completed' and 'paid' orders, but 'invoiced' orders also generate revenue
+  - **Impact**: Total revenue understated, completion rate incorrect, average order value wrong
+  - **Root Cause**: Missing 'invoiced' status in all filter conditions across backend
+  - **Solution**: Updated ALL revenue filters to include 3 status: `completed || invoiced || paid`
+  - **Endpoints Fixed** (11 locations):
+    - `/api/reports/dashboard` - Analytics web (2 filters)
+    - `/api/reports/revenue` - Revenue charts (1 filter)
+    - `/api/reports/metrics` - Metrics endpoint (1 filter)
+    - `/api/reports/summary` - Summary endpoint (1 filter)
+    - `/api/reports/technicians` - Technician reports (3 filters)
+    - `/api/dashboard-stats` - Flutter dashboard (3 filters: revenueOrders, completedOrders, completedThisWeek)
+  - **Files Changed**: server/routes/reports.ts (7 fixes), server/routes.ts (4 fixes)
+  - **Before**: Receita €90,508.70 (só completed+paid), Média €337.72 (€90,508.70 / 268 todas ordens)
+  - **After**: Receita correta (completed+invoiced+paid), Média correta (receita / apenas ordens com receita)
 - **Analytics Average Order Value Bug Fixed**: Corrected calculation of "Valor Médio da Ordem" in Analytics Dashboard
   - **Issue**: Frontend was dividing total revenue by ALL orders (268) instead of only completed orders, showing incorrect average
   - **Impact**: Average order value was understated (e.g., €337.72 instead of actual ~€450+)

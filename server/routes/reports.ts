@@ -131,10 +131,10 @@ export function registerReportRoutes(app: Express) {
       let toDate = dateTo ? parseISO(dateTo as string) : new Date();
       toDate.setHours(23, 59, 59, 999);
       
-      // Obter todas as ordens de serviço concluídas
+      // Obter todas as ordens de serviço concluídas (completed, invoiced, paid)
       const serviceOrders = await storageFacade.getAllServiceOrders();
       const completedOrders = serviceOrders.filter(order => 
-        order.status === 'completed' && 
+        (order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid') && 
         new Date(order.date) >= fromDate && 
         new Date(order.date) <= toDate
       );
@@ -312,7 +312,7 @@ export function registerReportRoutes(app: Express) {
         const techData = technicians.filter(tech => tech.id === req.user!.id).map(tech => {
           // Filtrar ordens do técnico
           const techOrders = serviceOrders.filter(order => order.technicianId === tech.id);
-          const completedOrders = techOrders.filter(order => order.status === 'completed');
+          const completedOrders = techOrders.filter(order => order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid');
           
           // Calcular total de receita (valor do técnico)
           const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.serviceValue ?? 0), 0);
@@ -340,7 +340,7 @@ export function registerReportRoutes(app: Express) {
         const techData = technicians.map(tech => {
           // Filtrar ordens do técnico
           const techOrders = serviceOrders.filter(order => order.technicianId === tech.id);
-          const completedOrders = techOrders.filter(order => order.status === 'completed');
+          const completedOrders = techOrders.filter(order => order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid');
           
           // Calcular total de receita (valor administrativo se disponível)
           const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.adminValue ?? order.serviceValue ?? 0), 0);
@@ -389,7 +389,7 @@ export function registerReportRoutes(app: Express) {
           .map(tech => {
             // Filtrar ordens do técnico
             const techOrders = filteredOrders.filter(order => order.technicianId === tech.id);
-            const completedOrders = techOrders.filter(order => order.status === 'completed');
+            const completedOrders = techOrders.filter(order => order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid');
             
             // Ocultar valores financeiros para gerentes
             const totalRevenue = 0; // Gerentes não veem valores financeiros
@@ -526,7 +526,7 @@ export function registerReportRoutes(app: Express) {
         : serviceOrders; // Se não houver filtro, usa todas as ordens
       
       const currentPeriodCompleted = currentPeriodOrders.filter(order => 
-        order.status === 'completed' || order.status === 'paid'
+        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
       );
       
       // Filtrar ordens do período anterior (se houver)
@@ -538,7 +538,7 @@ export function registerReportRoutes(app: Express) {
         : [];
       
       const lastPeriodCompleted = lastPeriodOrders.filter(order => 
-        order.status === 'completed' || order.status === 'paid'
+        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
       );
       
       // Calcular receita (usar adminValue para admins, serviceValue para técnicos, zero para gestores)
@@ -805,7 +805,7 @@ export function registerReportRoutes(app: Express) {
       });
       
       const completedOrders = periodOrders.filter(order => 
-        order.status === 'completed' || order.status === 'paid'
+        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
       );
       
       // Usar adminValue para admins, serviceValue para técnicos, zero para gestores
@@ -962,7 +962,7 @@ export function registerReportRoutes(app: Express) {
         : serviceOrders; // Se não houver filtro, usa todas as ordens
       
       const completedOrders = periodOrders.filter(order => 
-        order.status === 'completed' || order.status === 'paid'
+        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
       );
       
       // Calcular receita (usar adminValue para admins, serviceValue para técnicos, zero para gestores)

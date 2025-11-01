@@ -2237,7 +2237,7 @@ export function registerRoutes(app: Express): Server {
           totalOrders: serviceOrders.length,
           pendingOrders: inProgressCount, // Mantido para compatibilidade com web
           inProgressOrders: inProgressCount, // Novo campo mais descritivo
-          completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
+          completedOrders: serviceOrders.filter(order => order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid').length,
           totalRevenue: 0, // Ocultar para gestores
           avgTicket: 0,    // Ocultar para gestores
           serviceTypes: {
@@ -2281,8 +2281,13 @@ export function registerRoutes(app: Express): Server {
         return value;
       };
 
-      const totalRevenue = serviceOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
-      const avgTicket = serviceOrders.length > 0 ? totalRevenue / serviceOrders.length : 0;
+      // Filtrar apenas ordens que geraram receita (completed, invoiced, paid)
+      const revenueOrders = serviceOrders.filter(order => 
+        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
+      );
+      
+      const totalRevenue = revenueOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
+      const avgTicket = revenueOrders.length > 0 ? totalRevenue / revenueOrders.length : 0;
 
       // Dados específicos para técnicos
       let technicianStats = {};
@@ -2292,7 +2297,7 @@ export function registerRoutes(app: Express): Server {
         startOfWeek.setHours(0, 0, 0, 0);
         
         const completedThisWeek = serviceOrders.filter(order => 
-          order.status === 'completed' && 
+          (order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid') && 
           new Date(order.createdAt) >= startOfWeek
         ).length;
 
@@ -2308,7 +2313,7 @@ export function registerRoutes(app: Express): Server {
         totalOrders: serviceOrders.length,
         pendingOrders: inProgressCount, // Mantido para compatibilidade com web
         inProgressOrders: inProgressCount, // Novo campo mais descritivo
-        completedOrders: serviceOrders.filter(order => order.status === 'completed').length,
+        completedOrders: serviceOrders.filter(order => order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid').length,
         totalRevenue,
         avgTicket,
         serviceTypes: {

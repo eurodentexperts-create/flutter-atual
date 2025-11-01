@@ -1,0 +1,12 @@
+{
+  "timestamp": "2025-11-01T09:09:29Z",
+  "step": "flutter_pub_get",
+  "duration_seconds": 7,
+  "duration_formatted": "7s",
+  "status": "success",
+  "command": "flutter pub get",
+  "is_slow": false,
+  "threshold_seconds": 60,
+  "hostname": "b06b7ed28415",
+  "user": "runner"
+}

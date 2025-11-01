@@ -35,11 +35,12 @@ else
 fi
 
 # Check se gen-l10n já foi executado (cache check)
-if [ -d .dart_tool/flutter_gen/gen_l10n ] && [ -f .dart_tool/flutter_gen/gen_l10n/app_localizations.dart ]; then
+# Com synthetic-package: false, arquivos são gerados em lib/l10n/
+if [ -f lib/l10n/app_localizations.dart ]; then
   echo "✅ Cache de localização encontrado, verificando se está atualizado..."
   
   # Verificar se arquivos .arb foram modificados mais recentemente que os gerados
-  if [ lib/l10n/*.arb -nt .dart_tool/flutter_gen/gen_l10n/app_localizations.dart ]; then
+  if [ lib/l10n/*.arb -nt lib/l10n/app_localizations.dart ]; then
     echo "⚠️  Arquivos .arb foram modificados, regenerando..."
     SKIP_GEN_L10N=false
   else
@@ -61,8 +62,10 @@ if [ "$SKIP_GEN_L10N" = false ]; then
   track_step "flutter_gen_l10n" "flutter gen-l10n"
   
   # Verificar se gen-l10n foi bem-sucedido
-  if [ ! -d .dart_tool/flutter_gen/gen_l10n ] || [ ! -f .dart_tool/flutter_gen/gen_l10n/app_localizations.dart ]; then
-    echo "❌ ERRO: flutter gen-l10n falhou!"
+  # Com synthetic-package: false, arquivos são gerados em lib/l10n/
+  if [ ! -f lib/l10n/app_localizations.dart ]; then
+    echo "❌ ERRO: Arquivos de localização não foram gerados!"
+    echo "Esperado: lib/l10n/app_localizations.dart"
     exit 1
   fi
   echo "✅ Arquivos de localização gerados com sucesso"

@@ -725,73 +725,80 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     }
     
     return Scaffold(
-      appBar: AppBar(
-        title: _isSearchVisible
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: loc.search,
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(color: Colors.grey[400]),
-                ),
-                style: const TextStyle(color: Colors.white),
-                onChanged: (value) {
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            pinned: false,
+            title: _isSearchVisible
+                ? TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: loc.search,
+                      border: InputBorder.none,
+                      hintStyle: TextStyle(color: Colors.grey[400]),
+                    ),
+                    style: const TextStyle(color: Colors.white),
+                    onChanged: (value) {
+                      setState(() {
+                        _searchText = value;
+                        _currentPage = 1;
+                      });
+                    },
+                  )
+                : Text(loc.paymentManagement),
+            actions: [
+              IconButton(
+                icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
+                onPressed: () {
                   setState(() {
-                    _searchText = value;
-                    _currentPage = 1;
+                    _isSearchVisible = !_isSearchVisible;
+                    if (!_isSearchVisible) {
+                      _searchController.clear();
+                      _searchText = '';
+                      _currentPage = 1;
+                    }
                   });
                 },
-              )
-            : Text(loc.paymentManagement),
-        actions: [
-          IconButton(
-            icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
-            onPressed: () {
-              setState(() {
-                _isSearchVisible = !_isSearchVisible;
-                if (!_isSearchVisible) {
-                  _searchController.clear();
-                  _searchText = '';
-                  _currentPage = 1;
-                }
-              });
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadData,
-          ),
-        ],
-        bottom: _currentUser?.role == 'technician'
-            ? null
-            : TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabs: [
-                  Tab(text: loc.pendingRequests),
-                  Tab(text: loc.invoicedRequests),
-                  Tab(text: loc.paidRequests),
-                  Tab(text: loc.rejectedRequests),
-                ],
               ),
-      ),
-      body: Stack(
-        children: [
-          _currentUser?.role == 'technician'
-              ? _buildTechnicianView()
-              : TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildTabContent('pending'),
-                    _buildTabContent('invoiced'),
-                    _buildTabContent('paid'),
-                    _buildTabContent('rejected'),
-                  ],
-                ),
-          if (_isCreateRequestOpen) _buildCreateRequestDialog(),
-          if (_isDetailDialogOpen && _selectedPaymentRequest != null) _buildDetailDialog(),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _loadData,
+              ),
+            ],
+            bottom: _currentUser?.role == 'technician'
+                ? null
+                : TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    tabs: [
+                      Tab(text: loc.pendingRequests),
+                      Tab(text: loc.invoicedRequests),
+                      Tab(text: loc.paidRequests),
+                      Tab(text: loc.rejectedRequests),
+                    ],
+                  ),
+          ),
         ],
+        body: Stack(
+          children: [
+            _currentUser?.role == 'technician'
+                ? _buildTechnicianView()
+                : TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildTabContent('pending'),
+                      _buildTabContent('invoiced'),
+                      _buildTabContent('paid'),
+                      _buildTabContent('rejected'),
+                    ],
+                  ),
+            if (_isCreateRequestOpen) _buildCreateRequestDialog(),
+            if (_isDetailDialogOpen && _selectedPaymentRequest != null) _buildDetailDialog(),
+          ],
+        ),
       ),
       floatingActionButton: _currentUser?.role == 'technician'
           ? FloatingActionButton.extended(

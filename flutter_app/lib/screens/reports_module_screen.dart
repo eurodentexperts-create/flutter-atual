@@ -143,25 +143,32 @@ class _ReportsModuleScreenState extends State<ReportsModuleScreen> {
     final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          loc.reports,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        toolbarHeight: 48,
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.primaryForeground,
-        elevation: 2,
-      ),
       drawer: _buildDrawer(),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          const AnalyticsDashboardScreen(),
-          const DetailedReportsScreen(),
-          if (_isAdmin)
-            const AuditTrailScreen(),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            pinned: false,
+            title: Text(
+              loc.reports,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            toolbarHeight: 48,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.primaryForeground,
+            elevation: 2,
+          ),
         ],
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            const AnalyticsDashboardScreen(),
+            const DetailedReportsScreen(),
+            if (_isAdmin)
+              const AuditTrailScreen(),
+          ],
+        ),
       ),
     );
   }

@@ -551,49 +551,56 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.financialRecordsTitle),
-        actions: [
-          IconButton(
-            icon: Icon(_privacyMode ? Icons.visibility_off : Icons.visibility),
-            onPressed: _togglePrivacyMode,
-            tooltip: _privacyMode 
-                ? loc.privacyModeHide
-                : loc.privacyModeShow,
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadRecords,
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.dashboard),
-              text: loc.financialOverview,
-            ),
-            Tab(
-              icon: const Icon(Icons.list),
-              text: loc.financialHistory,
-            ),
-            Tab(
-              icon: const Icon(Icons.bar_chart),
-              text: loc.financialAnalytics,
-            ),
-          ],
-        ),
-      ),
-      body: _isLoading
-          ? SkeletonLoading.list(itemCount: 5)
-          : TabBarView(
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            pinned: false,
+            title: Text(loc.financialRecordsTitle),
+            actions: [
+              IconButton(
+                icon: Icon(_privacyMode ? Icons.visibility_off : Icons.visibility),
+                onPressed: _togglePrivacyMode,
+                tooltip: _privacyMode 
+                    ? loc.privacyModeHide
+                    : loc.privacyModeShow,
+              ),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _loadRecords,
+              ),
+            ],
+            bottom: TabBar(
               controller: _tabController,
-              children: [
-                _buildOverviewTab(),
-                _buildListTab(),
-                _buildChartsTab(),
+              tabs: [
+                Tab(
+                  icon: const Icon(Icons.dashboard),
+                  text: loc.financialOverview,
+                ),
+                Tab(
+                  icon: const Icon(Icons.list),
+                  text: loc.financialHistory,
+                ),
+                Tab(
+                  icon: const Icon(Icons.bar_chart),
+                  text: loc.financialAnalytics,
+                ),
               ],
             ),
+          ),
+        ],
+        body: _isLoading
+            ? SkeletonLoading.list(itemCount: 5)
+            : TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildOverviewTab(),
+                  _buildListTab(),
+                  _buildChartsTab(),
+                ],
+              ),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreateRecordDialog(),
         child: const Icon(Icons.add),

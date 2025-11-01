@@ -2873,7 +2873,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soDetailsVehicle => 'Vehículo';
 
   @override
-  String get soPagination => 'Paginación';
+  String soPagination(int currentPage, int totalPages, int total) {
+    return 'Página $currentPage de $totalPages ($total total)';
+  }
 
   @override
   String get status => 'Estado';

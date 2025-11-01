@@ -78,7 +78,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = AppLocalizations.of(context)!.soDetailsErrorLoad(e.toString());
+        _errorMessage = AppLocalizations.of(context)!.soDetailsErrorLoad;
       });
     }
   }
@@ -121,7 +121,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorDelete(e.toString()));
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorDelete);
       }
     }
   }
@@ -143,7 +143,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorStatus(e.toString()));
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorStatus);
       }
     }
   }
@@ -260,7 +260,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context)!.soDetailsTitle(widget.serviceOrderId.toString().padLeft(3, '0'))),
+          title: Text('${AppLocalizations.of(context)!.soDetailsTitle} #${widget.serviceOrderId.toString().padLeft(3, '0')}'),
           actions: [
             if (_serviceOrder != null && userRole != 'manager')
               IconButton(
@@ -407,7 +407,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
                 const Icon(Icons.photo_library, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context)!.soDetailsSectionImages(_imageUrls.length),
+                  '${AppLocalizations.of(context)!.soDetailsSectionImages} (${_imageUrls.length})',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -489,7 +489,7 @@ class _ServiceOrderDetailsScreenState extends State<ServiceOrderDetailsScreen> {
   }
 
   Widget _buildServiceInfoCard(bool isAdmin) {
-    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(_serviceOrder!.serviceType);
+    final serviceTypeName = ServiceOrderUtils.getServiceTypeName(context, _serviceOrder!.serviceType);
 
     return Card(
       child: Padding(
@@ -922,7 +922,7 @@ class _ServiceOrderEditDialogState extends State<ServiceOrderEditDialog> {
       }
     } catch (e) {
       if (mounted) {
-        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorUpdate(e.toString()));
+        ToastUtils.showError(AppLocalizations.of(context)!.soDetailsErrorUpdate);
       }
     } finally {
       if (mounted) {

@@ -1015,7 +1015,20 @@
   "soDetailsTryAgain": "Erneut versuchen",
   "soDetailsUpdatedSuccess": "Serviceauftrag erfolgreich aktualisiert",
   "soDetailsVehicle": "Fahrzeug",
-  "soPagination": "Paginierung",
+  "soPagination": "Seite {currentPage} von {totalPages} ({total} gesamt)",
+  "@soPagination": {
+    "placeholders": {
+      "currentPage": {
+        "type": "int"
+      },
+      "totalPages": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "status": "Status",
   "statusPending": "Ausstehend",
   "statusRejected": "Abgelehnt",

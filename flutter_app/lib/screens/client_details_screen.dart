@@ -271,7 +271,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    ServiceOrderUtils.getServiceTypeName(order.serviceType),
+                    ServiceOrderUtils.getServiceTypeName(context, order.serviceType),
                     style: TextStyle(
                       color: ServiceOrderUtils.getServiceTypeColor(order.serviceType),
                       fontSize: 12,
@@ -290,7 +290,7 @@ class _ClientDetailsScreenState extends State<ClientDetailsScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    ServiceOrderUtils.getStatusName(order.status),
+                    ServiceOrderUtils.getStatusName(context, order.status),
                     style: TextStyle(
                       color: ServiceOrderUtils.getStatusColor(order.status),
                       fontSize: 12,

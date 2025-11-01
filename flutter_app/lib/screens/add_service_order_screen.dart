@@ -117,7 +117,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
         final l10n = AppLocalizations.of(context)!;
         SnackbarHelper.showError(
           context,
-          l10n.soAddErrorLoadData(e.toString()),
+          l10n.soAddErrorLoadData,
         );
       }
     }
@@ -172,7 +172,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      SnackbarHelper.showError(context, l10n.soAddErrorSelectImages(e.toString()));
+      SnackbarHelper.showError(context, l10n.soAddErrorSelectImages);
     }
   }
 
@@ -195,7 +195,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      SnackbarHelper.showError(context, l10n.soAddErrorCapturePhoto(e.toString()));
+      SnackbarHelper.showError(context, l10n.soAddErrorCapturePhoto);
     }
   }
 
@@ -358,7 +358,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        SnackbarHelper.showError(context, l10n.soAddErrorCreateOs(e.toString()));
+        SnackbarHelper.showError(context, l10n.soAddErrorCreateOs);
       }
     } finally{
       if (mounted) {
@@ -526,7 +526,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                             child: Text(
                               _selectedParts.isEmpty 
                                   ? l10n.soAddPartsPlaceholder 
-                                  : l10n.soAddPartsSelected(_selectedParts.length),
+                                  : '${_selectedParts.length} ${l10n.soAddPartsSelected}',
                               style: TextStyle(
                                 color: _selectedParts.isEmpty ? Colors.grey : null,
                               ),
@@ -670,7 +670,7 @@ class _AddServiceOrderScreenState extends State<AddServiceOrderScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          l10n.soAddImagesTitle(_selectedImages.length),
+                          '${l10n.soAddImagesTitle} (${_selectedImages.length})',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                         Row(

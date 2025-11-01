@@ -329,13 +329,13 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                           ? EmptyState(
                               icon: Icons.build_outlined,
                               message: _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                  ? AppLocalizations.of(context).soNoOrdersFilters
-                                  : AppLocalizations.of(context).soNoOrders,
+                                  ? AppLocalizations.of(context)!.soNoOrdersFilters
+                                  : AppLocalizations.of(context)!.soNoOrders,
                               description: _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                  ? AppLocalizations.of(context).soClearFilters
+                                  ? AppLocalizations.of(context)!.soClearFilters
                                   : null,
                               actionLabel: _searchQuery.isNotEmpty || _statusFilter != 'all'
-                                  ? AppLocalizations.of(context).soClearFiltersBtn
+                                  ? AppLocalizations.of(context)!.soClearFilters
                                   : null,
                               onAction: _searchQuery.isNotEmpty || _statusFilter != 'all'
                                   ? _clearFilters
@@ -364,11 +364,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            AppLocalizations.of(context).soPagination(
-                                              _currentPage,
-                                              totalPages,
-                                              filteredOrders.length,
-                                            ),
+                                            AppLocalizations.of(context)!.soPagination(_currentPage, totalPages, filteredOrders.length),
                                             style: const TextStyle(fontSize: 12),
                                           ),
                                           Row(
@@ -430,7 +426,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     final statusName = ServiceOrderUtils.getStatusName(context, order.status);
     final serviceTypeColor = ServiceOrderUtils.getServiceTypeColor(order.serviceType);
     final serviceTypeName = ServiceOrderUtils.getServiceTypeName(context, order.serviceType);
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final displayValue = userRole == 'administrator' && order.adminValue > 0
         ? order.adminValue

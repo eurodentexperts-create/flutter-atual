@@ -5798,8 +5798,8 @@ abstract class AppLocalizations {
   /// No description provided for @soPagination.
   ///
   /// In pt, this message translates to:
-  /// **'Paginação'**
-  String get soPagination;
+  /// **'Página {currentPage} de {totalPages} ({total} total)'**
+  String soPagination(int currentPage, int totalPages, int total);
 
   /// No description provided for @status.
   ///

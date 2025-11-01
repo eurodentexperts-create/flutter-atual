@@ -259,7 +259,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate()),
+                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate().toString()),
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(
@@ -428,7 +428,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   value: _stats?['completedOrders']?.toString() ?? '0',
                   icon: Icons.check_circle,
                   color: financialColor,
-                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate()),
+                  subtitle: l10n.dashboardCompletionRate(_calculateCompletionRate().toString()),
                   onTap: () => _navigateToServiceOrders(status: 'completed'),
                 ),
                 _buildMetricCard(

@@ -1015,7 +1015,20 @@
   "soDetailsTryAgain": "Intentar Nuevamente",
   "soDetailsUpdatedSuccess": "Orden de servicio actualizada con éxito",
   "soDetailsVehicle": "Vehículo",
-  "soPagination": "Paginación",
+  "soPagination": "Página {currentPage} de {totalPages} ({total} total)",
+  "@soPagination": {
+    "placeholders": {
+      "currentPage": {
+        "type": "int"
+      },
+      "totalPages": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "status": "Estado",
   "statusPending": "Pendiente",
   "statusRejected": "Rechazado",

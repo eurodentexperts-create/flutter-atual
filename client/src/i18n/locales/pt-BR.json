@@ -114,6 +114,7 @@
     "images": "Imagens",
     "success": "Sucesso",
     "error": "Erro",
+    "optional": "opcional",
     "roles": {
       "administrator": "Administrador",
       "technician": "Técnico",

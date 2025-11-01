@@ -16,6 +16,7 @@
     "loading": "Cargando...",
     "error": "Error",
     "success": "Éxito",
+    "optional": "opcional",
     "cancel": "Cancelar",
     "save": "Guardar", 
     "delete": "Eliminar",

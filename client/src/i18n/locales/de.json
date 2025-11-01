@@ -119,6 +119,7 @@
     "success": "Erfolgreich",
     "error": "Fehler",
     "unknown": "Unbekannt",
+    "optional": "optional",
     "roles": {
       "administrator": "Administrator",
       "technician": "Techniker",

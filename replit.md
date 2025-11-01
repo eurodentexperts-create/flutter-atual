@@ -16,7 +16,8 @@ The GSA (Gestão de Serviços Automotivos) is a full-stack web application desig
   - **Backend**: Endpoint PUT `/api/payment-requests/:id/pay` modificado para aceitar dados completos
   - **Web**: Modal completo com preview de imagem, upload, estados de loading, toasts, data-testid
   - **Flutter**: Modal equivalente ao web com image_picker e upload
-  - **Traduções**: 15 chaves adicionadas em PT-BR, DE, ES (web + Flutter)
+  - **Traduções**: 16 chaves adicionadas em PT-BR, DE, ES (web + Flutter)
+    - Incluindo correção da chave `common.optional` que estava sendo exibida literalmente
   - **Migração**: Script criado em scripts/add-payment-fields.ts (suporta local SQLite e Turso remoto)
   - **Documentação**: docs/payment-migration.md com instruções completas
   - **Status**: ✅ Migração aplicada em Turso, funcionalidade completa e testada

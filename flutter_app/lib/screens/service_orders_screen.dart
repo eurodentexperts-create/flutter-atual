@@ -461,6 +461,7 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                 children: [
                   // Left: OS number + status badge
                   Expanded(
+                    flex: 3,
                     child: Row(
                       children: [
                         Text(
@@ -471,50 +472,63 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: statusColor.withOpacity(0.3)),
-                          ),
-                          child: Text(
-                            statusName,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: statusColor,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: statusColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: statusColor.withOpacity(0.3)),
+                            ),
+                            child: Text(
+                              statusName,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: statusColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   
                   // Right: Value
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.euro, size: 14, color: AppColors.success),
-                          const SizedBox(width: 2),
-                          Text(
-                            displayValue.toStringAsFixed(2),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: AppColors.success,
-                            ),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            children: [
+                              const Icon(Icons.euro, size: 14, color: AppColors.success),
+                              const SizedBox(width: 2),
+                              Text(
+                                displayValue.toStringAsFixed(2),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: AppColors.success,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      if (userRole == 'administrator' && order.adminValue > 0 && order.serviceValue != null)
-                        Text(
-                          '${l10n.soBaseValue}: €${order.serviceValue!.toStringAsFixed(2)}',
-                          style: const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
-                    ],
+                        if (userRole == 'administrator' && order.adminValue > 0 && order.serviceValue != null)
+                          Text(
+                            '${l10n.soBaseValue}: €${order.serviceValue!.toStringAsFixed(2)}',
+                            style: const TextStyle(fontSize: 10, color: Colors.grey),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -527,6 +541,8 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
 
@@ -537,6 +553,8 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                   fontSize: 13,
                   color: Colors.grey[600],
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
 
@@ -544,31 +562,42 @@ class _ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: serviceTypeColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: serviceTypeColor.withOpacity(0.3)),
-                        ),
-                        child: Text(
-                          serviceTypeName,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: serviceTypeColor,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: serviceTypeColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: serviceTypeColor.withOpacity(0.3)),
+                            ),
+                            child: Text(
+                              serviceTypeName,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: serviceTypeColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        order.technicianName ?? '',
-                        style: const TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            order.technicianName ?? '',
+                            style: const TextStyle(fontSize: 11, color: Colors.grey),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     DateFormat('dd/MM/yyyy').format(order.date),
                     style: const TextStyle(fontSize: 11, color: Colors.grey),

@@ -436,6 +436,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               children: [
                 // Left: Budget number + status badge
                 Expanded(
+                  flex: 3,
                   child: Row(
                     children: [
                       Text(
@@ -446,46 +447,57 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: statusColor.withOpacity(0.3)),
-                        ),
-                        child: Text(
-                          statusName,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: statusColor,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: statusColor.withOpacity(0.3)),
+                          ),
+                          child: Text(
+                            statusName,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: statusColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
 
                 // Right: Value
                 if (budget.totalValue != null && !isManager)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.euro, size: 14, color: AppColors.success),
-                          const SizedBox(width: 2),
-                          Text(
-                            budget.totalValue!.toStringAsFixed(2),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: AppColors.success,
-                            ),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            children: [
+                              const Icon(Icons.euro, size: 14, color: AppColors.success),
+                              const SizedBox(width: 2),
+                              Text(
+                                budget.totalValue!.toStringAsFixed(2),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: AppColors.success,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -498,6 +510,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
 
@@ -508,6 +522,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 fontSize: 13,
                 color: Colors.grey[600],
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             
             // Chassis if available
@@ -521,6 +537,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     color: Colors.grey[500],
                     fontFamily: 'monospace',
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             

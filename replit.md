@@ -3,6 +3,19 @@
 ## Overview
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application for Euro Dent Experts. It streamlines client management, service orders, budgeting, financial tracking, and deployment, providing a robust solution for efficient automotive service management. The project aims to deliver a comprehensive system that enhances operational efficiency and financial oversight for automotive service businesses.
 
+## Recent Updates (November 1, 2025)
+- **Payment Request Synchronization Fixed**: Resolved desynchronization between service orders and payment requests
+  - **Problem**: Service orders marked as 'paid' manually didn't update related payment requests, causing missing paid requests in the payment module
+  - **Root Cause**: Manual OS status updates bypassed payment request workflow
+  - **Solution**: Added automatic payment request sync when OS status changes to 'paid' (server/routes.ts lines 1025-1046, 1301-1322)
+  - **Migration Script**: Created `scripts/sync-payment-requests.ts` to fix historical desynchronized data
+  - **Impact**: Payment module now correctly shows all paid requests (web + Flutter)
+- **Flutter Revenue Chart Improvements**: Fixed translation and UX issues in dashboard revenue chart
+  - **Translation Fixed**: Days of the week now display in correct language (PT-BR, DE, ES) instead of English
+  - **Scroll Added**: Periods of 15 and 30 days now have horizontal scroll to prevent date crowding
+  - **Implementation**: `_translateDayCode` function translates day codes (sun, mon, tue, etc.)
+  - **Chart Width**: Dynamic width calculation (7 days = full width, 15/30 days = 40px per data point)
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 

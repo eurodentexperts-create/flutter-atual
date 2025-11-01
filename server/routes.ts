@@ -1018,6 +1018,29 @@ export function registerRoutes(app: Express): Server {
         } else {
           logger.debug('Financial records already exist for order, skipping creation', { orderId: id });
         }
+        
+        // SINCRONIZAÇÃO: Atualizar Payment Request relacionada quando OS é marcada como 'paid' manualmente
+        const allPaymentRequests = await storageFacade.getAllPaymentRequests();
+        const relatedRequest = allPaymentRequests.find(request => {
+          try {
+            const orderIds = JSON.parse(request.serviceOrderIds);
+            return orderIds.includes(id) && request.status !== 'paid';
+          } catch {
+            return false;
+          }
+        });
+        
+        if (relatedRequest) {
+          logger.info('Found related payment request, updating status to paid', { 
+            paymentRequestId: relatedRequest.id, 
+            orderId: id 
+          });
+          await storageFacade.updatePaymentRequest(relatedRequest.id, { 
+            status: 'paid',
+            paymentDate: new Date()
+          });
+          logger.info('Payment request updated successfully', { paymentRequestId: relatedRequest.id });
+        }
       }
       
       // Create audit log - always try to create one
@@ -1270,6 +1293,29 @@ export function registerRoutes(app: Express): Server {
           }
         } else {
           logger.debug('Financial records already exist for order, skipping creation', { orderId: id });
+        }
+        
+        // SINCRONIZAÇÃO: Atualizar Payment Request relacionada quando OS é marcada como 'paid' manualmente
+        const allPaymentRequests = await storageFacade.getAllPaymentRequests();
+        const relatedRequest = allPaymentRequests.find(request => {
+          try {
+            const orderIds = JSON.parse(request.serviceOrderIds);
+            return orderIds.includes(id) && request.status !== 'paid';
+          } catch {
+            return false;
+          }
+        });
+        
+        if (relatedRequest) {
+          logger.info('Found related payment request, updating status to paid', { 
+            paymentRequestId: relatedRequest.id, 
+            orderId: id 
+          });
+          await storageFacade.updatePaymentRequest(relatedRequest.id, { 
+            status: 'paid',
+            paymentDate: new Date()
+          });
+          logger.info('Payment request updated successfully', { paymentRequestId: relatedRequest.id });
         }
       }
       

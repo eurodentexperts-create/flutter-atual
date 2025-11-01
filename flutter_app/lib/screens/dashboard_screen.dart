@@ -629,23 +629,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.dashboardAdminRevenueChart,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.dashboardAdminRevenueChart,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    Text(
-                      l10n.dashboardAdminRevenueChartSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.mutedForeground,
+                      Text(
+                        l10n.dashboardAdminRevenueChartSubtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.mutedForeground,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                AppSpacing.hGapSm,
                 DropdownButton<String>(
                   value: _revenuePeriod,
                   items: [
@@ -780,7 +788,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               l10n.dashboardServiceDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
+                fontSize: 14,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             AppSpacing.vGapMd,
             if (total == 0)
@@ -912,7 +923,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 l10n.dashboardStatusDistribution,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  fontSize: 14,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               AppSpacing.vGapMd,
               Center(
@@ -940,7 +954,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               l10n.dashboardStatusDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
+                fontSize: 14,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             AppSpacing.vGapMd,
             SizedBox(
@@ -1035,11 +1052,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Icon(Icons.alarm, color: ordersColor),
                 AppSpacing.hGapSm,
-                Text(
-                  l10n.dashboardTechnicianTodaySchedules,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: ordersColor,
+                Expanded(
+                  child: Text(
+                    l10n.dashboardTechnicianTodaySchedules,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: ordersColor,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -1095,10 +1116,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Icon(Icons.calendar_today, color: AppColors.primary),
                 AppSpacing.hGapSm,
-                Text(
-                  l10n.dashboardTechnicianWeeklySchedule,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    l10n.dashboardTechnicianWeeklySchedule,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

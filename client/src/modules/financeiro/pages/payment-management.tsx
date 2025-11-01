@@ -694,7 +694,7 @@ export default function PaymentManagement() {
 
       {/* Statistics Cards */}
       {user?.role === 'administrator' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <Card className="border-0 shadow-md">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -708,6 +708,23 @@ export default function PaymentManagement() {
                   </p>
                 </div>
                 <Clock className="h-8 w-8 text-yellow-500 opacity-50" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t('finances.stats.approved')}
+                  </p>
+                  <p className="text-2xl font-bold">{stats.counts.approved}</p>
+                  <p className="text-sm text-blue-600">
+                    €{stats.values.approved.toFixed(2)}
+                  </p>
+                </div>
+                <CheckCircle className="h-8 w-8 text-blue-500 opacity-50" />
               </div>
             </CardContent>
           </Card>

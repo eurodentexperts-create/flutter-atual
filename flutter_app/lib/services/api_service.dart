@@ -528,7 +528,7 @@ class ApiService {
     File imageFile, {
     String folder = 'gsa_uploads',
   }) async {
-    return await _executeWithRetry(() async {
+    return await _retryRequest(() async {
       final uri = Uri.parse('$baseUrl/api/upload-image');
       final request = http.MultipartRequest('POST', uri);
       

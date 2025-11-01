@@ -419,7 +419,7 @@ echo "⚠️  Remember to investigate what went wrong in $CURRENT_TAG"
 
 3. **Validar aplicação**
    ```bash
-   curl https://eurodentexperts.replit.app/health
+   curl https://eurodentexpert.replit.app/health
    ```
 
 4. **Investigar causa raiz**
@@ -974,7 +974,7 @@ Adicionar smoke tests básicos executados após deploy
 
 set -e
 
-BASE_URL="${1:-https://eurodentexperts.replit.app}"
+BASE_URL="${1:-https://eurodentexpert.replit.app}"
 
 echo "🧪 Running smoke tests against $BASE_URL..."
 
@@ -1038,7 +1038,7 @@ workflows:
       - name: Smoke tests
         script: |
           chmod +x scripts/smoke-test.sh
-          ./scripts/smoke-test.sh https://eurodentexperts.replit.app
+          ./scripts/smoke-test.sh https://eurodentexpert.replit.app
 ```
 
 **Prioridade**: 🟡 **MÉDIA** - Detecta problemas early

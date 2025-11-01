@@ -339,8 +339,8 @@ Antes de fazer commit/push:
 
 | Variável | Exemplo | Descrição |
 |----------|---------|-----------|
-| API_BASE_URL | https://eurodentexperts.replit.app | URL da API backend |
-| WEB_BASE_URL | https://eurodentexperts.replit.app | URL do frontend web |
+| API_BASE_URL | https://eurodentexpert.replit.app | URL da API backend |
+| WEB_BASE_URL | https://eurodentexpert.replit.app | URL do frontend web |
 | APP_ENV | production | Ambiente (development/production) |
 
 ### Criadas automaticamente no CI/CD:

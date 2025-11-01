@@ -51,7 +51,7 @@ flutter build appbundle --release
 O app usa o arquivo `.env` para configuração:
 
 ```env
-API_BASE_URL=https://eurodentexperts.replit.app
+API_BASE_URL=https://eurodentexpert.replit.app
 APP_ENV=production
 ```
 
@@ -93,7 +93,7 @@ Após executar o build, verifique:
    ```
 
 3. ✅ Conexão com API configurada:
-   - Verificar que `.env` tem `API_BASE_URL=https://eurodentexperts.replit.app`
+   - Verificar que `.env` tem `API_BASE_URL=https://eurodentexpert.replit.app`
 
 ## 🐛 Troubleshooting
 
@@ -136,8 +136,8 @@ flutter gen-l10n
 
 | Variável | Valor Produção | Descrição |
 |----------|----------------|-----------|
-| API_BASE_URL | https://eurodentexperts.replit.app | URL do backend |
-| WEB_BASE_URL | https://eurodentexperts.replit.app | URL do frontend web |
+| API_BASE_URL | https://eurodentexpert.replit.app | URL do backend |
+| WEB_BASE_URL | https://eurodentexpert.replit.app | URL do frontend web |
 | APP_ENV | production | Ambiente (development/production) |
 
 ---

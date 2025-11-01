@@ -8,7 +8,7 @@
 - ✅ **Imports atualizados**: Todos usando `package:flutter_gen/gen_l10n/app_localizations.dart`
 
 ### 2. URLs de Produção
-Todos os arquivos atualizados para: `https://eurodentexperts.replit.app`
+Todos os arquivos atualizados para: `https://eurodentexpert.replit.app`
 - flutter_app/.env
 - flutter_app/.env.example
 - flutter_app/lib/services/api_service.dart

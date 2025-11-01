@@ -21,12 +21,12 @@ class ApiService {
   static String get baseUrl {
     try {
       if (dotenv.isInitialized) {
-        return dotenv.env['API_BASE_URL'] ?? 'https://eurodentexperts.replit.app';
+        return dotenv.env['API_BASE_URL'] ?? 'https://eurodentexpert.replit.app';
       }
     } catch (e) {
       // Fallback if dotenv is not initialized
     }
-    return 'https://eurodentexperts.replit.app';
+    return 'https://eurodentexpert.replit.app';
   }
   static const Duration _timeout = Duration(seconds: 15);
   static const int _maxRetries = 3;

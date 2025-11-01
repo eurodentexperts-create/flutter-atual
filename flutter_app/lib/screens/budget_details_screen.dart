@@ -254,7 +254,7 @@ class _BudgetDetailsScreenState extends State<BudgetDetailsScreen> {
         }
         
         // 3. Use validated default as last resort
-        webBaseUrl ??= 'https://eurodentexperts.replit.app';
+        webBaseUrl ??= 'https://eurodentexpert.replit.app';
         
         // Validate that it's an HTTPS URL
         if (!webBaseUrl.startsWith('https://')) {

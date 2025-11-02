@@ -11,7 +11,7 @@ import { budgetService } from './services';
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
 const ROTATION_SCRIPT = path.join(process.cwd(), 'scripts/backup-rotation.sh');
-const BATCH_SIZE = 50;
+const BATCH_SIZE = 10;
 
 export async function createBackup(): Promise<{ filename: string; size: number; timestamp: string }> {
   await fs.mkdir(BACKUPS_DIR, { recursive: true });

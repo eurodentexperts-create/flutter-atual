@@ -8,6 +8,46 @@ import { createPaginatedResponse } from "../types/pagination";
 export class BudgetService extends BaseService {
   async getAll(): Promise<BudgetWithClient[]> {
     try {
+      // Exclude heavy blob columns (vehicleImage, images) for performance (use getAllForBackup for complete data)
+      const allBudgets = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          publicToken: budgets.publicToken,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .orderBy(desc(budgets.createdAt));
+
+      return allBudgets.map(budget => ({
+        ...budget,
+        vehicleImage: null,
+        images: null,
+        client: budget.client
+      }));
+    } catch (error) {
+      this.logError('Error getting all budgets', error);
+      throw error;
+    }
+  }
+
+  async getAllForBackup(): Promise<BudgetWithClient[]> {
+    try {
       // Include all fields including images (Cloudinary URLs) for complete backup
       const allBudgets = await this.db
         .select({
@@ -41,7 +81,7 @@ export class BudgetService extends BaseService {
         client: budget.client
       }));
     } catch (error) {
-      this.logError('Error getting all budgets', error);
+      this.logError('Error getting all budgets for backup', error);
       throw error;
     }
   }

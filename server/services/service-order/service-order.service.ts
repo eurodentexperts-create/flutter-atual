@@ -8,6 +8,57 @@ import { createPaginatedResponse } from "../types/pagination";
 export class ServiceOrderService extends BaseService {
   async getAll(): Promise<ServiceOrderWithRelations[]> {
     try {
+      // Exclude images field to avoid memory issues (use getAllForBackup for complete data)
+      const orders = await this.db.select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        awCount: serviceOrders.awCount,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        notes: serviceOrders.notes,
+        createdAt: serviceOrders.createdAt,
+        technician: users,
+        client: clients,
+      }).from(serviceOrders)
+        .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+        .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+        .orderBy(desc(serviceOrders.createdAt));
+
+      return orders.map((row) => {
+        if (!row.technician || !row.client) {
+          const { technician, client, ...orderData } = row;
+          return {
+            ...orderData,
+            images: null,
+            technician: null,
+            client: null,
+          };
+        }
+        const { password, ...safeTech } = row.technician;
+        const { technician, client, ...orderData } = row;
+        return {
+          ...orderData,
+          images: null,
+          technician: safeTech as any,
+          client: row.client,
+        };
+      });
+    } catch (error) {
+      this.logError('Error getting all service orders', error);
+      throw error;
+    }
+  }
+
+  async getAllForBackup(): Promise<ServiceOrderWithRelations[]> {
+    try {
       // Include all fields including images (Cloudinary URLs) for complete backup
       const orders = await this.db.select({
         id: serviceOrders.id,
@@ -51,7 +102,7 @@ export class ServiceOrderService extends BaseService {
         };
       });
     } catch (error) {
-      this.logError('Error getting all service orders', error);
+      this.logError('Error getting all service orders for backup', error);
       throw error;
     }
   }

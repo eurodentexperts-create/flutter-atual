@@ -8,7 +8,7 @@ import { createPaginatedResponse } from "../types/pagination";
 export class BudgetService extends BaseService {
   async getAll(): Promise<BudgetWithClient[]> {
     try {
-      // Exclude heavy blob columns (vehicleImage, images) for performance
+      // Include all fields including images (Cloudinary URLs) for complete backup
       const allBudgets = await this.db
         .select({
           id: budgets.id,
@@ -18,6 +18,8 @@ export class BudgetService extends BaseService {
           plate: budgets.plate,
           chassis: budgets.chassis,
           vehicleDamage: budgets.vehicleDamage,
+          vehicleImage: budgets.vehicleImage,
+          images: budgets.images,
           totalValue: budgets.totalValue,
           totalAW: budgets.totalAW,
           status: budgets.status,
@@ -36,8 +38,6 @@ export class BudgetService extends BaseService {
 
       return allBudgets.map(budget => ({
         ...budget,
-        vehicleImage: null,
-        images: null,
         client: budget.client
       }));
     } catch (error) {

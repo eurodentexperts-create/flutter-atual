@@ -8,7 +8,7 @@ import { createPaginatedResponse } from "../types/pagination";
 export class ServiceOrderService extends BaseService {
   async getAll(): Promise<ServiceOrderWithRelations[]> {
     try {
-      // Exclude images field to avoid memory issues
+      // Include all fields including images (Cloudinary URLs) for complete backup
       const orders = await this.db.select({
         id: serviceOrders.id,
         clientId: serviceOrders.clientId,
@@ -25,6 +25,7 @@ export class ServiceOrderService extends BaseService {
         date: serviceOrders.date,
         notes: serviceOrders.notes,
         createdAt: serviceOrders.createdAt,
+        images: serviceOrders.images,
         technician: users,
         client: clients,
       }).from(serviceOrders)
@@ -37,7 +38,6 @@ export class ServiceOrderService extends BaseService {
           const { technician, client, ...orderData } = row;
           return {
             ...orderData,
-            images: null,
             technician: null,
             client: null,
           };
@@ -46,7 +46,6 @@ export class ServiceOrderService extends BaseService {
         const { technician, client, ...orderData } = row;
         return {
           ...orderData,
-          images: null,
           technician: safeTech as any,
           client: row.client,
         };

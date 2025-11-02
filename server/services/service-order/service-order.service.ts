@@ -224,6 +224,27 @@ export class ServiceOrderService extends BaseService {
         return existing || undefined;
       }
       
+      // SECURITY FIX: Preserve images field if not explicitly being updated
+      // This prevents accidental deletion when frontend sends empty/null images
+      if ('images' in sanitizedData) {
+        const imageValue = sanitizedData.images;
+        // If images is null, empty array, or empty string, fetch existing value
+        if (imageValue === null || imageValue === '[]' || imageValue === '') {
+          this.log('Detected potential accidental images deletion - preserving existing images', { id });
+          const [existing] = await this.db.select({ images: serviceOrders.images })
+            .from(serviceOrders)
+            .where(eq(serviceOrders.id, id));
+          
+          if (existing?.images) {
+            // Preserve existing images instead of overwriting with null/empty
+            sanitizedData.images = existing.images;
+          } else {
+            // No existing images, allow the null/empty update
+            delete sanitizedData.images;
+          }
+        }
+      }
+      
       const [updated] = await this.db.update(serviceOrders).set(sanitizedData)
         .where(eq(serviceOrders.id, id)).returning();
 

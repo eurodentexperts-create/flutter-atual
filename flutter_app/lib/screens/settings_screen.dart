@@ -1217,6 +1217,30 @@ class _ManagersTabState extends State<ManagersTab> {
     );
   }
 
+  void _showManagerDetailsModal(Map<String, dynamic> manager) {
+    final l = AppLocalizations.of(context)!;
+    final clientAccess = _parseClientAccess(manager['clientAccess']);
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _ManagerDetailsModal(
+        manager: manager,
+        clients: _clients,
+        clientAccess: clientAccess,
+        onEdit: () {
+          Navigator.pop(context);
+          _showManagerForm(manager: manager);
+        },
+        onDelete: () {
+          Navigator.pop(context);
+          _deleteManager(manager['id']);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -1252,96 +1276,328 @@ class _ManagersTabState extends State<ManagersTab> {
                       itemCount: _managers.length,
                       itemBuilder: (context, index) {
                         final manager = _managers[index];
-                        final clientAccess = _parseClientAccess(manager['clientAccess']);
                         
                         return Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: ExpansionTile(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          elevation: 1,
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             leading: CircleAvatar(
-                              child: Text(manager['name'][0].toUpperCase()),
-                            ),
-                            title: Text(manager['name']),
-                            subtitle: Text(manager['username']),
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('NIF: ${manager['nif'] ?? l.settingsUsersNA}'),
-                                    Text('Razão Social: ${manager['fiscalName'] ?? l.settingsUsersNA}'),
-                                    Text('Morada: ${manager['fiscalAddress'] ?? l.settingsUsersNA}'),
-                                    Text('Cidade: ${manager['city'] ?? l.settingsUsersNA}'),
-                                    Text('Email Faturas: ${manager['invoiceEmail'] ?? l.settingsUsersNA}'),
-                                    Text('Telefone: ${manager['phone'] ?? l.settingsUsersNA}'),
-                                    
-                                    if (clientAccess.isNotEmpty) ...[
-                                      const SizedBox(height: 12),
-                                      Text('Acesso aos clientes:', 
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                      const SizedBox(height: 4),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
-                                        children: clientAccess.map((clientId) {
-                                          final client = _clients.firstWhere(
-                                            (c) => c['id'] == clientId,
-                                            orElse: () => {'name': 'Cliente #$clientId'},
-                                          );
-                                          return Chip(
-                                            label: Text(client['name'] ?? l.settingsUsersNA,
-                                              style: const TextStyle(fontSize: 11)),
-                                            visualDensity: VisualDensity.compact,
-                                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ],
-                                    
-                                    const SizedBox(height: 12),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            debugPrint('[DEBUG] Editar gestor clicado: ${manager['name']}');
-                                            debugPrint('[DEBUG] Manager data: ${jsonEncode(manager)}');
-                                            _showManagerForm(manager: manager);
-                                          },
-                                          icon: const Icon(Icons.edit, size: 18),
-                                          label: Text(l.settingsManagersEdit),
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: Colors.blue,
-                                            backgroundColor: Colors.blue.withOpacity(0.1),
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            debugPrint('[DEBUG] Excluir gestor clicado: ${manager['name']}');
-                                            _deleteManager(manager['id']);
-                                          },
-                                          icon: const Icon(Icons.delete, size: 18),
-                                          label: Text(l.settingsUsersDelete),
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: Colors.red,
-                                            backgroundColor: Colors.red.withOpacity(0.1),
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                              backgroundColor: const Color(0xFF2563EB),
+                              child: Text(
+                                manager['name'][0].toUpperCase(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ],
+                            ),
+                            title: Text(
+                              manager['name'],
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              manager['username'],
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey[600],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: ElevatedButton.icon(
+                              onPressed: () => _showManagerDetailsModal(manager),
+                              icon: const Icon(Icons.visibility, size: 18),
+                              label: const Text('Visualizar'),
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              ),
+                            ),
                           ),
                         );
                       },
                     ),
         ),
       ],
+    );
+  }
+}
+
+class _ManagerDetailsModal extends StatefulWidget {
+  final Map<String, dynamic> manager;
+  final List<Map<String, dynamic>> clients;
+  final List<int> clientAccess;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _ManagerDetailsModal({
+    required this.manager,
+    required this.clients,
+    required this.clientAccess,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  State<_ManagerDetailsModal> createState() => _ManagerDetailsModalState();
+}
+
+class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (context, scrollController) {
+          return Column(
+            children: [
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+
+              // Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Detalhes do Gestor',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+
+              const Divider(),
+
+              // Content
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Manager avatar and name
+                      Center(
+                        child: Column(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: const Color(0xFF2563EB),
+                              radius: 40,
+                              child: Text(
+                                widget.manager['name'][0].toUpperCase(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              widget.manager['name'],
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.manager['username'],
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
+
+                      // Fiscal Information
+                      const Text(
+                        'Informações Fiscais',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      
+                      _buildInfoRow('NIF', widget.manager['nif'] ?? l.settingsUsersNA),
+                      _buildInfoRow('Razão Social', widget.manager['fiscalName'] ?? l.settingsUsersNA),
+                      _buildInfoRow('Morada', widget.manager['fiscalAddress'] ?? l.settingsUsersNA),
+                      _buildInfoRow('Código Postal', widget.manager['postalCode'] ?? l.settingsUsersNA),
+                      _buildInfoRow('Cidade', widget.manager['city'] ?? l.settingsUsersNA),
+                      _buildInfoRow('País', widget.manager['country'] ?? l.settingsUsersNA),
+
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
+
+                      // Contact Information
+                      const Text(
+                        'Informações de Contato',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      
+                      _buildInfoRow('Email Faturas', widget.manager['invoiceEmail'] ?? l.settingsUsersNA),
+                      _buildInfoRow('Telefone', widget.manager['phone'] ?? l.settingsUsersNA),
+
+                      if (widget.clientAccess.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        const Divider(),
+                        const SizedBox(height: 16),
+
+                        const Text(
+                          'Acesso aos Clientes',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: widget.clientAccess.map((clientId) {
+                            final client = widget.clients.firstWhere(
+                              (c) => c['id'] == clientId,
+                              orElse: () => {'name': 'Cliente #$clientId'},
+                            );
+                            return Chip(
+                              label: Text(client['name'] ?? l.settingsUsersNA),
+                              backgroundColor: const Color(0xFF2563EB).withOpacity(0.1),
+                              labelStyle: const TextStyle(
+                                color: Color(0xFF2563EB),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+
+              // Action buttons
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  border: Border(
+                    top: BorderSide(color: Colors.grey[200]!),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: widget.onEdit,
+                        icon: const Icon(Icons.edit),
+                        label: Text(l.settingsManagersEdit),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          side: const BorderSide(color: Color(0xFF2563EB)),
+                          foregroundColor: const Color(0xFF2563EB),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: widget.onDelete,
+                        icon: const Icon(Icons.delete),
+                        label: Text(l.settingsUsersDelete),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          side: const BorderSide(color: Colors.red),
+                          foregroundColor: Colors.red,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(
+              '$label:',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[700],
+                fontSize: 14,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

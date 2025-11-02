@@ -773,7 +773,7 @@ export default function Invoices() {
                                 {generatePreviewDescription(so)}
                               </p>
                               <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency(so.adminValue.toString())}
+                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
                               </p>
                             </div>
                           </div>
@@ -795,7 +795,7 @@ export default function Invoices() {
                         .map(so => (
                           <div key={so.id} className="flex justify-between">
                             <span>{generatePreviewDescription(so)}</span>
-                            <span className="font-medium">{formatCurrency(so.adminValue.toString())}</span>
+                            <span className="font-medium">{formatCurrency((so.adminValue || 0).toString())}</span>
                           </div>
                         ))
                       }
@@ -805,7 +805,7 @@ export default function Invoices() {
                           {formatCurrency(
                             approvedServiceOrders
                               .filter(so => selectedServiceOrders.includes(so.id))
-                              .reduce((sum, so) => sum + so.adminValue, 0)
+                              .reduce((sum, so) => sum + (so.adminValue || 0), 0)
                               .toString()
                           )}
                         </span>
@@ -944,7 +944,7 @@ export default function Invoices() {
                                 {generatePreviewDescription(so)}
                               </p>
                               <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency(so.adminValue.toString())}
+                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
                               </p>
                             </div>
                           </div>
@@ -966,7 +966,7 @@ export default function Invoices() {
                         .map(so => (
                           <div key={so.id} className="flex justify-between">
                             <span>{generatePreviewDescription(so)}</span>
-                            <span className="font-medium">{formatCurrency(so.adminValue.toString())}</span>
+                            <span className="font-medium">{formatCurrency((so.adminValue || 0).toString())}</span>
                           </div>
                         ))
                       }
@@ -976,7 +976,7 @@ export default function Invoices() {
                           {formatCurrency(
                             editableServiceOrders
                               .filter(so => selectedServiceOrders.includes(so.id))
-                              .reduce((sum, so) => sum + so.adminValue, 0)
+                              .reduce((sum, so) => sum + (so.adminValue || 0), 0)
                               .toString()
                           )}
                         </span>

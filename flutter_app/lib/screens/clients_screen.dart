@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/skeleton_loading.dart';
 import '../widgets/empty_state.dart';
+import 'client_details_screen.dart';
 
 class ClientsScreen extends StatefulWidget {
   const ClientsScreen({super.key});
@@ -17,11 +18,9 @@ class ClientsScreen extends StatefulWidget {
 }
 
 class _ClientsScreenState extends State<ClientsScreen> {
-  // Filter states
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   
-  // Pagination
   final int _itemsPerPage = 20;
   int _currentPage = 1;
 
@@ -42,7 +41,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   List<Client> _getFilteredClients(List<Client> clients) {
-    // Apply search filter
     if (_searchQuery.isEmpty) {
       return clients;
     }
@@ -224,13 +222,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
       builder: (context, clientProvider, child) {
         final allClients = clientProvider.clients;
         
-        // Apply filters
         final filteredClients = _getFilteredClients(allClients);
         
-        // Apply pagination with page clamping
         final totalPages = filteredClients.isEmpty ? 1 : (filteredClients.length / _itemsPerPage).ceil();
         
-        // Clamp current page to valid range to prevent RangeError
         if (_currentPage > totalPages && totalPages > 0) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _currentPage > totalPages) {
@@ -252,7 +247,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
           children: [
             Column(
               children: [
-                // Search bar
                 Padding(
                   padding: AppSpacing.paddingMd,
                   child: TextField(
@@ -280,7 +274,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   ),
                 ),
 
-                // Client list
                 Expanded(
                   child: clientProvider.isLoading
                       ? SkeletonLoading.list(itemCount: 5)
@@ -318,7 +311,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
                                   ),
                                 ),
 
-                                // Pagination controls
                                 if (totalPages > 1)
                                   Padding(
                                     padding: const EdgeInsets.all(16),
@@ -360,7 +352,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
               ],
             ),
 
-            // FAB
             Positioned(
               right: 16,
               bottom: 80,
@@ -375,294 +366,126 @@ class _ClientsScreenState extends State<ClientsScreen> {
     );
   }
 
-  void _showClientDetailsModal(Client client) {
+  Widget _buildClientCard(Client client, AppLocalizations l10n) {
     final dateFormat = DateFormat('dd/MM/yyyy');
     final createdDate = dateFormat.format(client.createdAt);
-    
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _ClientDetailsModal(
-        client: client,
-        createdDate: createdDate,
-        onEdit: () {
-          Navigator.pop(context);
-          _showClientDialog(client: client);
-        },
-        onDelete: () {
-          Navigator.pop(context);
-          _deleteClient(client);
-        },
-      ),
-    );
-  }
 
-  Widget _buildClientCard(Client client, AppLocalizations l10n) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: AppColors.primary,
-          child: Text(
-            client.name[0].toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ClientDetailsScreen(clientId: client.id),
             ),
-          ),
-        ),
-        title: Text(
-          client.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          client.location,
-          style: TextStyle(
-            fontSize: 13,
-            color: Colors.grey[600],
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: ElevatedButton.icon(
-          onPressed: () => _showClientDetailsModal(client),
-          icon: const Icon(Icons.visibility, size: 18),
-          label: const Text('Visualizar'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ClientDetailsModal extends StatelessWidget {
-  final Client client;
-  final String createdDate;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _ClientDetailsModal({
-    required this.client,
-    required this.createdDate,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-      ),
-      child: DraggableScrollableSheet(
-        initialChildSize: 0.6,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        expand: false,
-        builder: (context, scrollController) {
-          return Column(
-            children: [
-              // Handle bar
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-
-              // Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Detalhes do Cliente',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-              ),
-
-              const Divider(),
-
-              // Content
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Client avatar and name
-                      Center(
-                        child: Column(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: AppColors.primary,
-                              radius: 40,
-                              child: Text(
-                                client.name[0].toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 32,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              client.name,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-                      const Divider(),
-                      const SizedBox(height: 16),
-
-                      // Information sections
-                      _buildInfoRow(
-                        icon: Icons.location_on,
-                        label: l10n.clientsLocation,
-                        value: client.location,
-                      ),
-                      
-                      const SizedBox(height: 16),
-                      
-                      _buildInfoRow(
-                        icon: Icons.calendar_today,
-                        label: '${l10n.clientsClientSince}',
-                        value: createdDate,
-                      ),
-
-                      const SizedBox(height: 16),
-                      
-                      _buildInfoRow(
-                        icon: Icons.badge,
-                        label: 'ID',
-                        value: client.id.toString(),
-                      ),
-
-                      const SizedBox(height: 32),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Action buttons
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  border: Border(
-                    top: BorderSide(color: Colors.grey[300]!),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: onDelete,
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        label: Text(
-                          l10n.delete,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: Colors.red),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: onEdit,
-                        icon: const Icon(Icons.edit),
-                        label: Text(l10n.edit),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildInfoRow({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 20, color: AppColors.primary),
-        const SizedBox(width: 12),
-        Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: AppColors.primary,
+                    child: Text(
+                      client.name[0].toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          client.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              size: 14,
+                              color: Colors.grey[600],
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                client.location,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey[600],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, size: 24),
+                        onPressed: () => _showClientDialog(client: client),
+                        tooltip: l10n.edit,
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, size: 24, color: Colors.red),
+                        onPressed: () => _deleteClient(client),
+                        tooltip: l10n.delete,
+                        iconSize: 24,
+                        padding: const EdgeInsets.all(12),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+              
+              const SizedBox(height: 8),
+              Divider(color: Colors.grey[300], height: 1),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today,
+                    size: 14,
+                    color: Colors.grey[600],
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${l10n.clientsClientSince}: $createdDate',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

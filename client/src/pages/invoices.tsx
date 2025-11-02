@@ -773,7 +773,7 @@ export default function Invoices() {
                                 {generatePreviewDescription(so)}
                               </p>
                               <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician.name} • Valor: {formatCurrency(so.adminValue.toString())}
+                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency(so.adminValue.toString())}
                               </p>
                             </div>
                           </div>
@@ -944,7 +944,7 @@ export default function Invoices() {
                                 {generatePreviewDescription(so)}
                               </p>
                               <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician.name} • Valor: {formatCurrency(so.adminValue.toString())}
+                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency(so.adminValue.toString())}
                               </p>
                             </div>
                           </div>

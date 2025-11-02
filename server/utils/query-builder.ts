@@ -31,7 +31,7 @@ import type { User } from "@shared/schema";
  */
 export class QueryBuilder {
   private filters: SQL[] = [];
-  private limitValue: number = 20; // Default limit
+  private limitValue: number = 999999; // Default: no limit (frontend paginates)
   private offsetValue: number = 0;
 
   /**
@@ -142,19 +142,26 @@ export class QueryBuilder {
   /**
    * Add pagination settings
    * @param page - Page number (1-indexed), defaults to 1
-   * @param limit - Items per page, defaults to 20, max 100
+   * @param limit - Items per page, defaults to null (no limit), max 1000
    * @returns this for method chaining
    */
   addPagination(page?: string | number, limit?: string | number): this {
+    // Parse and validate limit (max 1000 for safety)
+    const limitNum = typeof limit === 'string' ? parseInt(limit, 10) : limit;
+    
+    // If no limit is provided, return all items (frontend will paginate)
+    if (!limitNum || isNaN(limitNum) || limitNum <= 0) {
+      this.limitValue = 999999; // Effectively no limit
+      this.offsetValue = 0;
+      logger.debug('[QueryBuilder] No pagination (return all items)');
+      return this;
+    }
+    
+    const validLimit = Math.min(limitNum, 1000);
+    
     // Parse and validate page
     const pageNum = typeof page === 'string' ? parseInt(page, 10) : page;
     const validPage = pageNum && !isNaN(pageNum) && pageNum > 0 ? pageNum : 1;
-
-    // Parse and validate limit (max 100 for safety)
-    const limitNum = typeof limit === 'string' ? parseInt(limit, 10) : limit;
-    const validLimit = limitNum && !isNaN(limitNum) && limitNum > 0 
-      ? Math.min(limitNum, 100) 
-      : 20;
 
     this.limitValue = validLimit;
     this.offsetValue = (validPage - 1) * validLimit;

@@ -50,18 +50,11 @@ const CRITICAL_ENV_VARS: EnvVarConfig[] = [
     errorMessage: 'JWT_SECRET must be at least 32 characters long'
   },
   {
-    key: 'TURSO_DATABASE_URL',
-    description: 'Turso database connection URL (libsql://...)',
+    key: 'SUPABASE_DATABASE_URL',
+    description: 'Supabase PostgreSQL connection URL (postgresql://...)',
     required: true,
-    validator: (value) => value.startsWith('libsql://') || value.startsWith('http://') || value.startsWith('https://'),
-    errorMessage: 'TURSO_DATABASE_URL must be a valid Turso connection URL'
-  },
-  {
-    key: 'TURSO_AUTH_TOKEN',
-    description: 'Turso database authentication token',
-    required: true,
-    validator: (value) => value.length > 0,
-    errorMessage: 'TURSO_AUTH_TOKEN cannot be empty'
+    validator: (value) => value.startsWith('postgresql://') || value.startsWith('postgres://'),
+    errorMessage: 'SUPABASE_DATABASE_URL must be a valid PostgreSQL connection URL'
   },
   {
     key: 'CLOUDINARY_CLOUD_NAME',

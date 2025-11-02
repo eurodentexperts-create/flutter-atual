@@ -23,7 +23,8 @@ export function DataPagination({
   showInfo = false,
   totalItems,
 }: DataPaginationProps) {
-  if (totalPages <= 1) return null;
+  // Always show pagination info, hide buttons only if 0 pages
+  if (totalPages === 0) return null;
 
   const generatePageNumbers = () => {
     const pages: (number | string)[] = [];

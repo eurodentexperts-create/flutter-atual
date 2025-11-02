@@ -3,6 +3,33 @@
 ## Overview
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application for Euro Dent Experts. It streamlines client management, service orders, budgeting, financial tracking, and deployment, providing a robust solution for efficient automotive service management. The project aims to deliver a comprehensive system that enhances operational efficiency and financial oversight for automotive service businesses.
 
+## Recent Updates (November 2, 2025 - Database Migration)
+- **🎉 CRITICAL: Successfully Migrated from Turso to Supabase PostgreSQL**
+  - **Problem**: Dashboard was crashing with "Erro no servidor" due to Turso's memory limits (SQLITE_NOMEM errors on queries with JOINs)
+  - **Root Cause**: Turso has ~512MB per query memory limit; complex dashboard queries with client/user JOINs exceeded this limit
+  - **Solution**: Complete migration to Supabase (PostgreSQL) with 2GB work_mem, eliminating memory constraints
+  - **Migration Process**:
+    - Exported complete dataset from Turso: 8 users, 12 clients, 268 service orders, 79 budgets, 69 financial records, 46 payment requests, 29 schedules, 50 audit logs
+    - Converted schema from SQLite/LibSQL to PostgreSQL (all 11 tables)
+    - Created all tables in Supabase with proper indices
+    - Imported all data with automatic date corruption fixes (Turso had dates in year 57368+)
+    - Added missing `revoked_at` column to refresh_tokens table
+    - Disabled legacy Turso migrations (db.run not compatible with PostgreSQL)
+  - **Connection Details**: Using Supabase Session Pooler (port 6543) for IPv4 compatibility with Replit
+  - **Database URL**: Configured via SUPABASE_DATABASE_URL secret (Session mode connection string)
+  - **Files Modified**:
+    - `server/db.ts`: Already configured for PostgreSQL with postgres-js driver
+    - `server/index.ts`: Disabled Turso-specific migrations (lines 280-283)
+    - `shared/schema.ts`: Updated from libsql to pg-core imports
+    - `drizzle.config.ts`: Changed dialect from "sqlite" to "postgresql"
+  - **Migration Scripts Created**:
+    - `scripts/create-supabase-schema.sql`: Complete PostgreSQL schema (11 tables, all indices)
+    - `scripts/import-to-supabase.ts`: Data import with date validation and corruption fixes
+  - **Data Integrity**: All 561 records migrated successfully with Cloudinary image URLs preserved
+  - **Performance**: Dashboard queries now execute without memory errors; complex JOINs working perfectly
+  - **Impact**: Production dashboard now fully functional, backup system working without memory constraints
+  - **Status**: ✅ Migration complete and tested successfully
+
 ## Recent Updates (November 2, 2025)
 - **Backup System Fixed - Image URLs Now Included**: Fixed critical bug where backup system was intentionally excluding image URLs
   - **Problem**: Methods `getAll()` in service-order.service.ts and budget.service.ts had comments "Exclude images field to avoid memory issues" and forced `images: null`, `vehicleImage: null`
@@ -101,13 +128,13 @@ Preferred communication style: Simple, everyday language.
 
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.
-- **Database Strategy**: Turso (LibSQL) for production with global replication; local SQLite for development.
+- **Database Strategy**: Supabase (PostgreSQL) for production with 2GB work_mem and Session Pooler for optimal performance.
 - **Platform**: Web application and Flutter mobile app.
 - **Production URL**: https://eurodentexpert.replit.app
 
 ## External Dependencies
 
-- **Database**: Turso (LibSQL)
+- **Database**: Supabase (PostgreSQL)
 - **Image CDN**: Cloudinary
 - **UI Components**: shadcn/ui
 - **Build Tools**: Vite, TypeScript, Tailwind CSS

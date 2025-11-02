@@ -274,10 +274,10 @@ async function runATCUDMigration() {
       log(`✓ Server successfully started on ${host}:${port}`);
       log(`✓ Environment: ${app.get("env")}`);
       
-      // Run migrations AFTER server starts (non-blocking for health checks)
-      runATCUDMigration().catch(error => {
-        logger.error('ATCUD migration failed (non-fatal)', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
-      });
+      // ATCUD migrations disabled - schema already created in Supabase
+      // runATCUDMigration().catch(error => {
+      //   logger.error('ATCUD migration failed (non-fatal)', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+      // });
       
       try {
         initializeBackupScheduler();

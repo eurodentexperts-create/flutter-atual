@@ -349,7 +349,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _showInvoiceDetailsModal(context, invoice),
                   icon: const Icon(Icons.visibility, size: 18),
-                  label: Text(loc.view ?? 'Ver Detalhes'),
+                  label: const Text('Ver Detalhes'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -1220,7 +1220,7 @@ class _InvoiceDetailsModal extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       // Information sections
-                      _buildSectionTitle(loc.invoiceDetails ?? "Detalhes"),
+                      _buildSectionTitle("Detalhes"),
                       const SizedBox(height: 12),
                       
                       _buildDetailRow(
@@ -1231,17 +1231,17 @@ class _InvoiceDetailsModal extends StatelessWidget {
                       
                       _buildDetailRow(
                         icon: Icons.calendar_today,
-                        label: loc.invoiceIssueDate ?? "Data de Emissão",
+                        label: "Data de Emissão",
                         value: DateFormat("dd/MM/yyyy").format(invoice.issueDate),
                       ),
 
                       const SizedBox(height: 24),
-                      _buildSectionTitle(loc.managerInfo ?? "Informações do Gestor"),
+                      _buildSectionTitle("Informações do Gestor"),
                       const SizedBox(height: 12),
                       
                       _buildDetailRow(
                         icon: Icons.person,
-                        label: loc.managerName ?? "Nome",
+                        label: "Nome",
                         value: invoice.managerFiscalName,
                       ),
                       
@@ -1252,7 +1252,7 @@ class _InvoiceDetailsModal extends StatelessWidget {
                       ),
 
                       const SizedBox(height: 24),
-                      _buildSectionTitle(loc.invoiceBreakdown ?? "Detalhamento"),
+                      _buildSectionTitle("Detalhamento"),
                       const SizedBox(height: 12),
                       
                       _buildDetailRow(

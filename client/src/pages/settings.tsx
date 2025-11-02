@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Settings as SettingsIcon, User, Users, Shield, Key, Trash2, Edit, Plus, UserCheck, Database, Download, Building2 } from "lucide-react";
+import { Settings as SettingsIcon, User, Users, Shield, Key, Trash2, Edit, Plus, UserCheck, Database, Download, Building2, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -64,6 +64,9 @@ export default function Settings() {
   const [editingUser, setEditingUser] = useState<UserWithClientAccess | null>(null);
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isEditManagerModalOpen, setIsEditManagerModalOpen] = useState(false);
+  const [isViewManagerModalOpen, setIsViewManagerModalOpen] = useState(false);
+  const [isEditingManager, setIsEditingManager] = useState(false);
+  const [selectedManager, setSelectedManager] = useState<UserWithClientAccess | null>(null);
 
   const [companyForm, setCompanyForm] = useState<Partial<InsertCompanySettings>>({
     companyName: '',
@@ -119,7 +122,7 @@ export default function Settings() {
 
   const { data: clients = [] } = useQuery<Client[]>({
     queryKey: ['/api/clients'],
-    enabled: isManagerModalOpen || isEditManagerModalOpen,
+    enabled: isManagerModalOpen || isEditManagerModalOpen || isViewManagerModalOpen,
   });
 
   const { data: backups = [], isLoading: backupsLoading } = useQuery<Array<{ filename: string; date: string; size: number }>>({
@@ -605,6 +608,65 @@ export default function Settings() {
     updateUserMutation.mutate({ id: editingUser.id, data: updateData });
   };
 
+  const handleViewManager = (manager: UserWithClientAccess) => {
+    setSelectedManager(manager);
+    setManagerForm({
+      name: manager.name,
+      username: manager.username,
+      password: '',
+      role: manager.role,
+      clientIds: manager.clientAccess || [],
+      fiscalName: manager.fiscalName || '',
+      nif: manager.nif || '',
+      fiscalAddress: manager.fiscalAddress || '',
+      postalCode: manager.postalCode || '',
+      city: manager.city || '',
+      country: manager.country || 'PT',
+      invoiceEmail: manager.invoiceEmail || '',
+    });
+    setIsEditingManager(false);
+    setIsViewManagerModalOpen(true);
+  };
+
+  const handleSaveManager = () => {
+    if (!selectedManager) return;
+
+    if (!managerForm.name || !managerForm.username || 
+        !managerForm.fiscalName || !managerForm.nif || !managerForm.fiscalAddress || 
+        !managerForm.postalCode || !managerForm.city || !managerForm.country || 
+        !managerForm.invoiceEmail) {
+      toast({
+        title: "Erro",
+        description: "Preencha todos os campos obrigatórios",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const updateData: Partial<InsertUser> = {
+      name: managerForm.name,
+      username: managerForm.username,
+      role: managerForm.role,
+      clientAccess: JSON.stringify(managerForm.clientIds) || undefined,
+      fiscalName: managerForm.fiscalName,
+      nif: managerForm.nif,
+      fiscalAddress: managerForm.fiscalAddress,
+      postalCode: managerForm.postalCode,
+      city: managerForm.city,
+      country: managerForm.country,
+      invoiceEmail: managerForm.invoiceEmail,
+    };
+
+    if (managerForm.password && managerForm.password.trim() !== '') {
+      updateData.password = managerForm.password;
+    }
+
+    updateUserMutation.mutate({ id: selectedManager.id, data: updateData });
+    setIsViewManagerModalOpen(false);
+    setIsEditingManager(false);
+    setSelectedManager(null);
+  };
+
   const handleDeleteUser = (userId: number) => {
     if (window.confirm('Tem certeza que deseja excluir este usuário?')) {
       deleteUserMutation.mutate(userId);
@@ -1071,54 +1133,270 @@ export default function Settings() {
             {users.filter(u => u.role === 'manager').map((manager) => (
               <Card key={manager.id} className="modern-card">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <div className="flex items-center space-x-2 mb-1">
-                        <h4 className="font-semibold">{manager.name}</h4>
-                        <Badge className={getRoleColor(manager.role)}>
-                          {getRoleLabel(manager.role)}
-                        </Badge>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <User className="h-5 w-5 text-green-600" />
                       </div>
-                      <p className="text-sm text-muted-foreground">@{manager.username}</p>
+                      <div>
+                        <h4 className="font-semibold">{manager.name}</h4>
+                        <p className="text-sm text-muted-foreground">@{manager.username}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center gap-2">
                       <Button 
-                        variant="ghost" 
+                        variant="outline" 
                         size="sm"
-                        onClick={() => handleEditUser(manager)}
+                        onClick={() => handleViewManager(manager)}
+                        data-testid={`button-view-manager-${manager.id}`}
                       >
-                        <Edit className="h-4 w-4" />
+                        <Eye className="h-4 w-4 mr-2" />
+                        Visualizar
                       </Button>
                       <Button 
                         variant="ghost" 
                         size="sm"
                         onClick={() => handleDeleteUser(manager.id)}
                         disabled={deleteUserMutation.isPending}
+                        data-testid={`button-delete-manager-${manager.id}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
-                  
-                  {manager.clientAccess && Array.isArray(manager.clientAccess) && manager.clientAccess.length > 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground mb-2">Acesso aos clientes:</p>
-                      <div className="flex flex-wrap gap-1">
-                        {manager.clientAccess.map((clientId: number) => {
-                          const client = clients.find(c => c.id === clientId);
-                          return client ? (
-                            <Badge key={clientId} variant="outline" className="text-xs">
-                              {client.name}
-                            </Badge>
-                          ) : null;
-                        })}
-                      </div>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
             ))}
           </div>
+
+          {/* Modal de Visualização/Edição de Gestor */}
+          <Dialog open={isViewManagerModalOpen} onOpenChange={(open) => {
+            setIsViewManagerModalOpen(open);
+            if (!open) {
+              setIsEditingManager(false);
+              setSelectedManager(null);
+            }
+          }}>
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center justify-between">
+                  <span>{isEditingManager ? 'Editar Gestor' : 'Detalhes do Gestor'}</span>
+                  {!isEditingManager && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsEditingManager(true)}
+                      data-testid="button-enable-edit-manager"
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Editar
+                    </Button>
+                  )}
+                </DialogTitle>
+              </DialogHeader>
+
+              <div className="space-y-6">
+                {/* Dados de Acesso */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm text-muted-foreground">Dados de Acesso</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="view-name">Nome *</Label>
+                      <Input
+                        id="view-name"
+                        value={managerForm.name || ''}
+                        onChange={(e) => setManagerForm(prev => ({ ...prev, name: e.target.value }))}
+                        disabled={!isEditingManager}
+                        data-testid="input-view-manager-name"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="view-username">Username *</Label>
+                      <Input
+                        id="view-username"
+                        value={managerForm.username || ''}
+                        onChange={(e) => setManagerForm(prev => ({ ...prev, username: e.target.value }))}
+                        disabled={!isEditingManager}
+                        data-testid="input-view-manager-username"
+                      />
+                    </div>
+                  </div>
+
+                  {isEditingManager && (
+                    <div>
+                      <Label htmlFor="view-password">Nova Senha (deixe vazio para manter)</Label>
+                      <Input
+                        id="view-password"
+                        type="password"
+                        value={managerForm.password || ''}
+                        onChange={(e) => setManagerForm(prev => ({ ...prev, password: e.target.value }))}
+                        placeholder="Digite uma nova senha ou deixe vazio"
+                        data-testid="input-view-manager-password"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Dados Fiscais */}
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="font-semibold text-sm text-muted-foreground">Dados Fiscais</h3>
+                  
+                  <div>
+                    <Label htmlFor="view-fiscalName">Nome Fiscal *</Label>
+                    <Input
+                      id="view-fiscalName"
+                      value={managerForm.fiscalName || ''}
+                      onChange={(e) => setManagerForm(prev => ({ ...prev, fiscalName: e.target.value }))}
+                      disabled={!isEditingManager}
+                      data-testid="input-view-manager-fiscal-name"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="view-nif">NIF *</Label>
+                    <Input
+                      id="view-nif"
+                      value={managerForm.nif || ''}
+                      onChange={(e) => setManagerForm(prev => ({ ...prev, nif: e.target.value }))}
+                      disabled={!isEditingManager}
+                      data-testid="input-view-manager-nif"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="view-fiscalAddress">Morada Fiscal *</Label>
+                    <Input
+                      id="view-fiscalAddress"
+                      value={managerForm.fiscalAddress || ''}
+                      onChange={(e) => setManagerForm(prev => ({ ...prev, fiscalAddress: e.target.value }))}
+                      disabled={!isEditingManager}
+                      data-testid="input-view-manager-fiscal-address"
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="view-postalCode">Código Postal *</Label>
+                      <Input
+                        id="view-postalCode"
+                        value={managerForm.postalCode || ''}
+                        onChange={(e) => setManagerForm(prev => ({ ...prev, postalCode: e.target.value }))}
+                        disabled={!isEditingManager}
+                        data-testid="input-view-manager-postal-code"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="view-city">Cidade *</Label>
+                      <Input
+                        id="view-city"
+                        value={managerForm.city || ''}
+                        onChange={(e) => setManagerForm(prev => ({ ...prev, city: e.target.value }))}
+                        disabled={!isEditingManager}
+                        data-testid="input-view-manager-city"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="view-country">País *</Label>
+                    <Select
+                      value={managerForm.country || 'PT'}
+                      onValueChange={(value) => setManagerForm(prev => ({ ...prev, country: value }))}
+                      disabled={!isEditingManager}
+                    >
+                      <SelectTrigger id="view-country" data-testid="select-view-manager-country">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PT">Portugal</SelectItem>
+                        <SelectItem value="DE">Alemanha</SelectItem>
+                        <SelectItem value="ES">Espanha</SelectItem>
+                        <SelectItem value="FR">França</SelectItem>
+                        <SelectItem value="IT">Itália</SelectItem>
+                        <SelectItem value="CH">Suíça</SelectItem>
+                        <SelectItem value="BE">Bélgica</SelectItem>
+                        <SelectItem value="NL">Holanda</SelectItem>
+                        <SelectItem value="AT">Áustria</SelectItem>
+                        <SelectItem value="LU">Luxemburgo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="view-invoiceEmail">Email para Faturas *</Label>
+                    <Input
+                      id="view-invoiceEmail"
+                      type="email"
+                      value={managerForm.invoiceEmail || ''}
+                      onChange={(e) => setManagerForm(prev => ({ ...prev, invoiceEmail: e.target.value }))}
+                      disabled={!isEditingManager}
+                      data-testid="input-view-manager-invoice-email"
+                    />
+                  </div>
+                </div>
+
+                {/* Acesso aos Clientes */}
+                <div className="border-t pt-4">
+                  <h3 className="font-semibold text-sm text-muted-foreground mb-3">Acesso aos Clientes</h3>
+                  <div className="space-y-2 max-h-48 overflow-y-auto border rounded-lg p-3">
+                    {clients.map((client) => (
+                      <div key={client.id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`view-client-${client.id}`}
+                          checked={managerForm.clientIds.includes(client.id)}
+                          onCheckedChange={(checked) => {
+                            if (isEditingManager) {
+                              handleClientToggle(client.id, checked as boolean);
+                            }
+                          }}
+                          disabled={!isEditingManager}
+                        />
+                        <Label htmlFor={`view-client-${client.id}`} className="text-sm">
+                          {client.name} - {client.location}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Botões de Ação */}
+                <div className="flex gap-2 border-t pt-4">
+                  {isEditingManager ? (
+                    <>
+                      <Button 
+                        onClick={handleSaveManager}
+                        disabled={updateUserMutation.isPending}
+                        className="flex-1"
+                        data-testid="button-save-manager"
+                      >
+                        {updateUserMutation.isPending ? 'Salvando...' : 'Salvar Alterações'}
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setIsEditingManager(false)}
+                        className="flex-1"
+                        data-testid="button-cancel-edit-manager"
+                      >
+                        Cancelar
+                      </Button>
+                    </>
+                  ) : (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsViewManagerModalOpen(false)}
+                      className="flex-1"
+                      data-testid="button-close-view-manager"
+                    >
+                      Fechar
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           </TabsContent>
         )}
 

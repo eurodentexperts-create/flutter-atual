@@ -3,6 +3,25 @@
 ## Overview
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application for Euro Dent Experts. It streamlines client management, service orders, budgeting, financial tracking, and deployment, providing a robust solution for efficient automotive service management. The project aims to deliver a comprehensive system that enhances operational efficiency and financial oversight for automotive service businesses.
 
+## Recent Updates (November 2, 2025)
+- **Image Deletion Protection Implemented**: Fixed critical bug that systematically deleted image URLs from database
+  - **Problem**: Images in Service Orders and Budgets were being deleted whenever records were edited, even when images weren't modified
+  - **Root Cause**: Frontend forms send ALL fields on every update (including `images: []` empty array), causing backend to overwrite existing image URLs with empty values
+  - **Timeline of Data Loss**: 
+    - Oct 5: Backup with all 871 Cloudinary image URLs intact
+    - Oct 6-20: Progressive image loss (frontend overwriting with empty arrays on each edit)
+    - Oct 20: Database wiped and restored from Oct 5 backup (images restored)
+    - Oct 20-Nov 2: Images lost AGAIN due to same bug continuing to run
+  - **Solution**: Implemented defensive backend protection in `service-order.service.ts` and `budget.service.ts`
+    - Backend now detects when `images` or `vehicleImage` fields arrive as null, empty string, empty array string `'[]'`, or actual empty arrays
+    - Automatically fetches and preserves existing values instead of overwriting
+    - Logs warnings when potential accidental deletion is detected
+  - **Files Modified**:
+    - `server/services/service-order/service-order.service.ts` (lines 230-254)
+    - `server/services/budget/budget.service.ts` (lines 264-292)
+  - **Impact**: Images are now protected from accidental deletion. Even if frontend sends empty image arrays, backend preserves existing URLs
+  - **Data Restoration**: Successfully restored 224 Service Orders and 63 Budgets with 1,725 unique Cloudinary URLs from October 5 backup
+
 ## Recent Updates (November 1, 2025)
 - **Payment Request Workflow Simplified**: Removed "approved" status that didn't exist in database
   - **Problem**: Flutter app showed "Aprovado" tab but database had zero approved requests

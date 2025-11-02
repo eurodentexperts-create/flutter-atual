@@ -18,6 +18,7 @@ class InvoicesScreen extends StatefulWidget {
 
 class _InvoicesScreenState extends State<InvoicesScreen> {
   final TextEditingController _searchController = TextEditingController();
+  bool _isFiltersExpanded = false;
 
   @override
   void initState() {
@@ -57,44 +58,38 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          _buildSearchBar(context, loc),
-          _buildStatusFilters(context, loc),
-          Expanded(
-            child: Consumer<InvoiceProvider>(
-              builder: (context, provider, child) {
-                if (provider.isLoading) {
-                  return SkeletonLoading.list(itemCount: 5);
-                }
-
-                final invoices = provider.paginatedInvoices;
-
-                if (invoices.isEmpty) {
-                  return _buildEmptyState(context, loc);
-                }
-
-                return RefreshIndicator(
-                  onRefresh: _handleRefresh,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          itemCount: invoices.length,
-                          itemBuilder: (context, index) {
-                            return _buildInvoiceCard(context, invoices[index], loc);
-                          },
-                        ),
-                      ),
-                      _buildPaginationControls(context, provider, loc),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+      body: Consumer<InvoiceProvider>(
+        builder: (context, provider, child) {
+          return Column(
+            children: [
+              _buildSummarySection(context, provider, loc),
+              _buildFiltersSection(context, loc),
+              Expanded(
+                child: provider.isLoading
+                    ? SkeletonLoading.list(itemCount: 5)
+                    : provider.paginatedInvoices.isEmpty
+                        ? _buildEmptyState(context, loc)
+                        : RefreshIndicator(
+                            onRefresh: _handleRefresh,
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: ListView.builder(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    itemCount: provider.paginatedInvoices.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildInvoiceCard(context, provider.paginatedInvoices[index], loc);
+                                    },
+                                  ),
+                                ),
+                                _buildPaginationControls(context, provider, loc),
+                              ],
+                            ),
+                          ),
+              ),
+            ],
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateInvoiceDialog(context),
@@ -104,51 +99,138 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     );
   }
 
-  Widget _buildSearchBar(BuildContext context, AppLocalizations loc) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: TextField(
-        controller: _searchController,
-        decoration: InputDecoration(
-          hintText: loc.filterBySearch,
-          prefixIcon: const Icon(Icons.search, size: 20),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+  Widget _buildSummarySection(BuildContext context, InvoiceProvider provider, AppLocalizations loc) {
+    final allInvoices = provider.allInvoices;
+    final draftCount = allInvoices.where((i) => i.status == 'draft').length;
+    final issuedCount = allInvoices.where((i) => i.status == 'issued').length;
+    final paidCount = allInvoices.where((i) => i.status == 'paid').length;
+    final totalCount = allInvoices.length;
+    
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildCompactStat(
+            icon: Icons.receipt_long,
+            label: loc.allInvoices,
+            value: '$totalCount',
+            color: Colors.blue,
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          isDense: true,
-          suffixIcon: _searchController.text.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear, size: 20),
-                  onPressed: () {
-                    _searchController.clear();
-                    context.read<InvoiceProvider>().setSearchText('');
-                  },
-                )
-              : null,
-        ),
-        onChanged: (value) {
-          context.read<InvoiceProvider>().setSearchText(value);
-        },
+          Container(width: 1, height: 30, color: Colors.grey[300]),
+          _buildCompactStat(
+            icon: Icons.edit_note,
+            label: loc.invoiceStatusDraft,
+            value: '$draftCount',
+            color: Colors.orange,
+          ),
+          Container(width: 1, height: 30, color: Colors.grey[300]),
+          _buildCompactStat(
+            icon: Icons.check_circle,
+            label: loc.invoiceStatusPaid,
+            value: '$paidCount',
+            color: Colors.green,
+          ),
+        ],
       ),
     );
   }
-
-  Widget _buildStatusFilters(BuildContext context, AppLocalizations loc) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: Row(
+  
+  Widget _buildCompactStat({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 16),
+            const SizedBox(width: 4),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.grey[600],
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildFiltersSection(BuildContext context, AppLocalizations loc) {
+    return CollapsibleFilterTray(
+      title: '${loc.search} & ${loc.filters}',
+      isExpanded: _isFiltersExpanded,
+      onToggle: () {
+        setState(() {
+          _isFiltersExpanded = !_isFiltersExpanded;
+        });
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _buildFilterChip(context, loc, 'all', loc.allInvoices),
-          const SizedBox(width: 8),
-          _buildFilterChip(context, loc, 'draft', loc.invoiceStatusDraft),
-          const SizedBox(width: 8),
-          _buildFilterChip(context, loc, 'issued', loc.invoiceStatusIssued),
-          const SizedBox(width: 8),
-          _buildFilterChip(context, loc, 'paid', loc.invoiceStatusPaid),
-          const SizedBox(width: 8),
-          _buildFilterChip(context, loc, 'cancelled', loc.invoiceStatusCancelled),
+          TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: loc.filterBySearch,
+              prefixIcon: const Icon(Icons.search, size: 20),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              isDense: true,
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 20),
+                      onPressed: () {
+                        _searchController.clear();
+                        context.read<InvoiceProvider>().setSearchText('');
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: (value) {
+              context.read<InvoiceProvider>().setSearchText(value);
+            },
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildFilterChip(context, loc, 'all', loc.allInvoices),
+                const SizedBox(width: 8),
+                _buildFilterChip(context, loc, 'draft', loc.invoiceStatusDraft),
+                const SizedBox(width: 8),
+                _buildFilterChip(context, loc, 'issued', loc.invoiceStatusIssued),
+                const SizedBox(width: 8),
+                _buildFilterChip(context, loc, 'paid', loc.invoiceStatusPaid),
+                const SizedBox(width: 8),
+                _buildFilterChip(context, loc, 'cancelled', loc.invoiceStatusCancelled),
+              ],
+            ),
+          ),
         ],
       ),
     );

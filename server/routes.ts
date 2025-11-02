@@ -2329,10 +2329,13 @@ export function registerRoutes(app: Express): Server {
         return value;
       };
 
-      // Filtrar apenas ordens que geraram receita (completed, invoiced, paid)
-      const revenueOrders = serviceOrders.filter(order => 
-        order.status === 'completed' || order.status === 'invoiced' || order.status === 'paid'
-      );
+      // Filtrar todas as ordens com valor válido (faturamento bruto)
+      // Incluir: in_progress, completed, pending_approval, approved, invoiced, paid
+      // Excluir apenas ordens sem valor ou com status específico de exclusão (se existir)
+      const revenueOrders = serviceOrders.filter(order => {
+        const value = getOrderValue(order);
+        return value > 0; // Incluir todas as ordens com valor válido
+      });
       
       const totalRevenue = revenueOrders.reduce((sum, order) => sum + getOrderValue(order), 0);
       const avgTicket = revenueOrders.length > 0 ? totalRevenue / revenueOrders.length : 0;

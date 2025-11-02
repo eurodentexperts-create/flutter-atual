@@ -401,6 +401,27 @@ export class StorageFacade implements IStorage {
     const date = new Date(serviceOrder.date).toLocaleDateString('pt-PT');
     const plateOrChassis = serviceOrder.plate || serviceOrder.chassis || 'N/A';
     
+    // Translation map for vehicle parts
+    const partsTranslation: Record<string, string> = {
+      hood: 'Capô',
+      roof: 'Teto',
+      leftFrontDoor: 'Porta Dianteira Esquerda',
+      rightFrontDoor: 'Porta Dianteira Direita',
+      leftRearDoor: 'Porta Traseira Esquerda',
+      rightRearDoor: 'Porta Traseira Direita',
+      leftFrontFender: 'Para-lama Dianteiro Esquerdo',
+      rightFrontFender: 'Para-lama Dianteiro Direito',
+      leftRearFender: 'Para-lama Traseiro Esquerdo',
+      rightRearFender: 'Para-lama Traseiro Direito',
+      frontBumper: 'Para-choque Dianteiro',
+      rearBumper: 'Para-choque Traseiro',
+      trunk: 'Porta-malas',
+      lowerTrunk: 'Porta-malas Inferior',
+      tailgate: 'Tampa Traseira',
+      leftMudguard: 'Para-lama Esquerdo',
+      rightMudguard: 'Para-lama Direito',
+    };
+    
     let serviceDetails = '';
     if (serviceOrder.serviceType === 'granizo' && serviceOrder.awCount) {
       serviceDetails = `Granizo - ${serviceOrder.awCount} AW`;
@@ -408,7 +429,8 @@ export class StorageFacade implements IStorage {
       const parts = typeof serviceOrder.workedParts === 'string'
         ? JSON.parse(serviceOrder.workedParts)
         : serviceOrder.workedParts;
-      serviceDetails = `Amassado de rua - Peças: ${parts.join(', ')}`;
+      const translatedParts = parts.map((part: string) => partsTranslation[part] || part);
+      serviceDetails = `Amassado de rua - Peças: ${translatedParts.join(', ')}`;
     } else {
       serviceDetails = serviceOrder.serviceType.charAt(0).toUpperCase() + serviceOrder.serviceType.slice(1);
     }

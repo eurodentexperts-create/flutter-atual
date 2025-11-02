@@ -380,6 +380,27 @@ export default function Invoices() {
     });
   };
 
+  // Translation map for vehicle parts
+  const partsTranslation: Record<string, string> = {
+    hood: 'Capô',
+    roof: 'Teto',
+    leftFrontDoor: 'Porta Dianteira Esquerda',
+    rightFrontDoor: 'Porta Dianteira Direita',
+    leftRearDoor: 'Porta Traseira Esquerda',
+    rightRearDoor: 'Porta Traseira Direita',
+    leftFrontFender: 'Para-lama Dianteiro Esquerdo',
+    rightFrontFender: 'Para-lama Dianteiro Direito',
+    leftRearFender: 'Para-lama Traseiro Esquerdo',
+    rightRearFender: 'Para-lama Traseiro Direito',
+    frontBumper: 'Para-choque Dianteiro',
+    rearBumper: 'Para-choque Traseiro',
+    trunk: 'Porta-malas',
+    lowerTrunk: 'Porta-malas Inferior',
+    tailgate: 'Tampa Traseira',
+    leftMudguard: 'Para-lama Esquerdo',
+    rightMudguard: 'Para-lama Direito',
+  };
+
   const generatePreviewDescription = (so: ServiceOrder): string => {
     const date = format(new Date(so.date), 'dd/MM/yyyy', { locale: ptBR });
     const plateOrChassis = so.plate || so.chassis || 'N/A';
@@ -389,7 +410,8 @@ export default function Invoices() {
       serviceDetails = `Granizo - ${so.awCount} AW`;
     } else if (so.serviceType === 'amassado' && so.workedParts) {
       const parts = JSON.parse(so.workedParts);
-      serviceDetails = `Amassado de rua - Peças: ${parts.join(', ')}`;
+      const translatedParts = parts.map((part: string) => partsTranslation[part] || part);
+      serviceDetails = `Amassado de rua - Peças: ${translatedParts.join(', ')}`;
     } else {
       serviceDetails = so.serviceType.charAt(0).toUpperCase() + so.serviceType.slice(1);
     }

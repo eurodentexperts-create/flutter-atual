@@ -1,10 +1,10 @@
-import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
+import { pgTable, text, serial, integer, real, index, timestamp, boolean } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = sqliteTable("users", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   name: text("name").notNull(),
@@ -18,18 +18,18 @@ export const users = sqliteTable("users", {
   city: text("city"),
   country: text("country"), // PT, DE, etc.
   invoiceEmail: text("invoice_email"), // Email for sending invoices
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const clients = sqliteTable("clients", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const clients = pgTable("clients", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   location: text("location").notNull(),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const serviceOrders = sqliteTable("service_orders", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const serviceOrders = pgTable("service_orders", {
+  id: serial("id").primaryKey(),
   clientId: integer("client_id").references(() => clients.id).notNull(),
   technicianId: integer("technician_id").references(() => users.id).notNull(),
   vehicle: text("vehicle").notNull(),
@@ -41,19 +41,19 @@ export const serviceOrders = sqliteTable("service_orders", {
   serviceValue: real("service_value"),
   adminValue: real("admin_value"),
   status: text("status").notNull().default('in_progress'), // 'in_progress', 'completed', 'pending_approval', 'approved', 'invoiced', 'paid'
-  date: integer("date", { mode: 'timestamp' }).notNull(),
+  date: timestamp("date").notNull(),
   images: text("images"), // JSON string
   notes: text("notes"), // Observações/notas sobre a OS
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   clientIdIdx: index('client_id_idx').on(t.clientId),
   technicianIdIdx: index('technician_id_idx').on(t.technicianId),
   statusDateIdx: index('status_date_idx').on(t.status, t.date)
 }));
 
-export const budgets = sqliteTable("budgets", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  date: integer("date", { mode: 'timestamp' }).notNull(),
+export const budgets = pgTable("budgets", {
+  id: serial("id").primaryKey(),
+  date: timestamp("date").notNull(),
   clientId: integer("client_id").references(() => clients.id).notNull(),
   vehicle: text("vehicle").notNull(),
   plate: text("plate"),
@@ -65,63 +65,63 @@ export const budgets = sqliteTable("budgets", {
   totalAW: real("total_aw"),
   status: text("status").notNull().default('draft'), // 'draft', 'sent', 'approved', 'rejected'
   publicToken: text("public_token"), // Unique token for public sharing (no auth required)
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   clientIdIdx: index('client_id_idx').on(t.clientId)
 }));
 
-export const financialRecords = sqliteTable("financial_records", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const financialRecords = pgTable("financial_records", {
+  id: serial("id").primaryKey(),
   type: text("type").notNull(), // 'income', 'expense'
   amount: real("amount").notNull(),
   description: text("description").notNull(),
   category: text("category"), // 'bonus', 'displacement', 'supplies', 'other'
   userId: integer("user_id").references(() => users.id).notNull(), // quem criou o registro
-  date: integer("date", { mode: 'timestamp' }).notNull(),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  date: timestamp("date").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   userIdIdx: index('user_id_idx').on(t.userId)
 }));
 
-export const paymentRequests = sqliteTable("payment_requests", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const paymentRequests = pgTable("payment_requests", {
+  id: serial("id").primaryKey(),
   technicianId: integer("technician_id").references(() => users.id).notNull(),
   serviceOrderIds: text("service_order_ids").notNull(), // JSON array of service order IDs
   totalAmount: real("total_amount").notNull(),
   status: text("status").notNull().default('pending'), // 'pending', 'approved', 'invoiced', 'paid', 'rejected'
-  requestDate: integer("request_date", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  requestDate: timestamp("request_date").notNull().defaultNow(),
   reviewedBy: integer("reviewed_by").references(() => users.id),
-  reviewDate: integer("review_date", { mode: 'timestamp' }),
+  reviewDate: timestamp("review_date"),
   notes: text("notes"),
-  paymentDate: integer("payment_date", { mode: 'timestamp' }),
+  paymentDate: timestamp("payment_date"),
   paymentMethod: text("payment_method"), // 'transfer', 'cash', 'check', 'pix', 'other'
   paymentProof: text("payment_proof"), // Cloudinary URL do comprovante
   paymentNotes: text("payment_notes"),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   technicianIdIdx: index('technician_id_idx').on(t.technicianId),
   reviewedByIdx: index('reviewed_by_idx').on(t.reviewedBy)
 }));
 
-export const auditLogs = sqliteTable("audit_logs", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
   entityType: text("entity_type").notNull(), // 'service_order', 'client', 'user', 'budget', 'financial_record'
   entityId: integer("entity_id").notNull(),
   action: text("action").notNull(), // 'created', 'updated', 'deleted', 'status_changed'
   userId: integer("user_id").references(() => users.id).notNull(),
   changes: text("changes"), // JSON string with old/new values
   description: text("description").notNull(),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => ({
   userIdIdx: index('user_id_idx').on(t.userId),
   entityTypeIdIdx: index('entity_type_id_idx').on(t.entityType, t.entityId)
 }));
 
-export const schedules = sqliteTable("schedules", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const schedules = pgTable("schedules", {
+  id: serial("id").primaryKey(),
   technicianId: integer("technician_id").references(() => users.id).notNull(),
   clientId: integer("client_id").references(() => clients.id).notNull(),
-  date: integer("date", { mode: 'timestamp' }).notNull(), // Data do agendamento
+  date: timestamp("date").notNull(), // Data do agendamento
   period: text("period").notNull(), // 'morning', 'afternoon', 'full_day'
   serviceType: text("service_type").notNull(), // 'amassado', 'granizo', 'outros'
   vehicle: text("vehicle").notNull(), // Veículo a ser atendido
@@ -130,16 +130,16 @@ export const schedules = sqliteTable("schedules", {
   notes: text("notes"), // Observações adicionais
   status: text("status").notNull().default('scheduled'), // 'scheduled', 'confirmed', 'completed', 'cancelled'
   createdBy: integer("created_by").references(() => users.id).notNull(), // quem criou o agendamento
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (t) => ({
   clientIdIdx: index('client_id_idx').on(t.clientId),
   technicianIdIdx: index('technician_id_idx').on(t.technicianId),
   createdByIdx: index('created_by_idx').on(t.createdBy)
 }));
 
-export const companySettings = sqliteTable("company_settings", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const companySettings = pgTable("company_settings", {
+  id: serial("id").primaryKey(),
   companyName: text("company_name").notNull(), // Razão Social
   tradeName: text("trade_name"), // Nome Comercial
   nif: text("nif").notNull(), // NIF da empresa
@@ -175,12 +175,12 @@ export const companySettings = sqliteTable("company_settings", {
   bankName: text("bank_name"),
   iban: text("iban"),
   swift: text("swift"),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const invoices = sqliteTable("invoices", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const invoices = pgTable("invoices", {
+  id: serial("id").primaryKey(),
   invoiceNumber: text("invoice_number").notNull().unique(), // FT FIZ2025/39
   serie: text("serie").notNull().default('FT'), // FT, FR, NC, ND
   year: integer("year").notNull(),
@@ -205,9 +205,9 @@ export const invoices = sqliteTable("invoices", {
   total: real("total").notNull(),
   vatExemptionReason: text("vat_exemption_reason"), // Art.º 40º do CIVA
   // Dates
-  issueDate: integer("issue_date", { mode: 'timestamp' }).notNull(),
-  dueDate: integer("due_date", { mode: 'timestamp' }),
-  paymentDate: integer("payment_date", { mode: 'timestamp' }),
+  issueDate: timestamp("issue_date").notNull(),
+  dueDate: timestamp("due_date"),
+  paymentDate: timestamp("payment_date"),
   // Status
   status: text("status").notNull().default('draft'), // 'draft', 'issued', 'paid', 'cancelled'
   // Portuguese fiscal compliance
@@ -224,8 +224,8 @@ export const invoices = sqliteTable("invoices", {
   internalNotes: text("internal_notes"),
   // Audit
   createdBy: integer("created_by").references(() => users.id).notNull(),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  updatedAt: integer("updated_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (t) => ({
   managerIdIdx: index('manager_id_idx').on(t.managerId),
   createdByIdx: index('created_by_idx').on(t.createdBy)
@@ -441,13 +441,13 @@ export const insertInvoiceSchema = createInsertSchema(invoices).omit({
 });
 
 // Refresh Tokens table for JWT authentication
-export const refreshTokens = sqliteTable("refresh_tokens", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const refreshTokens = pgTable("refresh_tokens", {
+  id: serial("id").primaryKey(),
   token: text("token").notNull().unique(),
   userId: integer("user_id").references(() => users.id).notNull(),
-  expiresAt: integer("expires_at", { mode: 'timestamp' }).notNull(),
-  createdAt: integer("created_at", { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  revokedAt: integer("revoked_at", { mode: 'timestamp' }),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  revokedAt: timestamp("revoked_at"),
 }, (t) => ({
   userIdIdx: index('user_id_idx').on(t.userId)
 }));

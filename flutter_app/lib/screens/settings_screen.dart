@@ -893,15 +893,29 @@ class _ManagersTabState extends State<ManagersTab> {
 
   Future<void> _loadClients() async {
     try {
+      debugPrint('[DEBUG] Loading clients...');
       final response = await ApiService.get('/api/clients');
+      debugPrint('[DEBUG] Clients response: ${response.statusCode}');
+      
+      if (response.statusCode != 200) {
+        throw Exception('Failed to load clients: ${response.statusCode}');
+      }
+      
       final responseData = jsonDecode(response.body);
+      debugPrint('[DEBUG] Response data type: ${responseData.runtimeType}');
+      
       final clientsList = (responseData['data'] ?? responseData) as List;
+      debugPrint('[DEBUG] Clients loaded: ${clientsList.length}');
       
       setState(() {
         _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
       });
     } catch (e) {
+      debugPrint('[ERROR] Failed to load clients: $e');
       // Silently fail - clients list is optional for display
+      setState(() {
+        _clients = [];
+      });
     }
   }
 
@@ -950,9 +964,13 @@ class _ManagersTabState extends State<ManagersTab> {
     }
   }
 
-  void _showManagerForm({Map<String, dynamic>? manager}) {
+  void _showManagerForm({Map<String, dynamic>? manager}) async {
     final l = AppLocalizations.of(context)!;
     debugPrint('[DEBUG] _showManagerForm called. Manager: ${manager != null ? jsonEncode(manager) : 'NULL'}');
+    
+    // Carregar clientes antes de abrir o modal
+    await _loadClients();
+    
     final isEdit = manager != null;
     final nameController = TextEditingController(text: manager?['name'] ?? '');
     final usernameController = TextEditingController(text: manager?['username'] ?? '');

@@ -281,7 +281,7 @@ export default function Invoices() {
     return matchesSearch && matchesStatus;
   });
 
-  // Group service orders by manager
+  // Group service orders by manager and then by client
   const serviceOrdersByManager = approvedServiceOrders.reduce((acc, so) => {
     const managerId = so.managerId;
     if (!acc[managerId]) {
@@ -289,12 +289,26 @@ export default function Invoices() {
         managerName: so.managerName,
         managerFiscalName: so.managerFiscalName,
         managerNif: so.managerNif,
+        clientGroups: {}
+      };
+    }
+    
+    const clientId = so.client.id;
+    if (!acc[managerId].clientGroups[clientId]) {
+      acc[managerId].clientGroups[clientId] = {
+        clientName: so.client.name,
         serviceOrders: []
       };
     }
-    acc[managerId].serviceOrders.push(so);
+    
+    acc[managerId].clientGroups[clientId].serviceOrders.push(so);
     return acc;
-  }, {} as Record<number, { managerName: string; managerFiscalName: string; managerNif: string; serviceOrders: ServiceOrder[] }>);
+  }, {} as Record<number, { 
+    managerName: string; 
+    managerFiscalName: string; 
+    managerNif: string; 
+    clientGroups: Record<number, { clientName: string; serviceOrders: ServiceOrder[] }> 
+  }>);
 
   const handleServiceOrderToggle = (soId: number, managerId: number) => {
     if (selectedManager && selectedManager !== managerId) {
@@ -743,38 +757,50 @@ export default function Invoices() {
                   </p>
                 </div>
 
-                {/* Service Orders grouped by Manager */}
+                {/* Service Orders grouped by Manager and Client */}
                 <div className="space-y-4">
                   {Object.entries(serviceOrdersByManager).map(([managerId, data]) => (
-                    <div key={managerId} className="border rounded-lg p-4">
-                      <h3 className="font-semibold text-lg mb-3 text-gray-900">
+                    <div key={managerId} className="border-2 border-gray-300 rounded-lg p-4">
+                      <h3 className="font-semibold text-lg mb-1 text-gray-900">
                         Gestor: {data.managerName}
                       </h3>
-                      <p className="text-sm text-gray-600 mb-3">
+                      <p className="text-sm text-gray-600 mb-4">
                         {data.managerFiscalName} • NIF: {data.managerNif}
                       </p>
-                      <div className="space-y-2">
-                        {data.serviceOrders.map((so) => (
-                          <div 
-                            key={so.id} 
-                            className={`flex items-start gap-3 p-3 rounded border ${
-                              selectedServiceOrders.includes(so.id) 
-                                ? 'bg-blue-50 border-blue-300' 
-                                : 'bg-gray-50 border-gray-200'
-                            }`}
-                          >
-                            <Checkbox
-                              checked={selectedServiceOrders.includes(so.id)}
-                              onCheckedChange={() => handleServiceOrderToggle(so.id, parseInt(managerId))}
-                              className="mt-1"
-                            />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-900">
-                                {generatePreviewDescription(so)}
-                              </p>
-                              <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
-                              </p>
+                      
+                      {/* Client Groups */}
+                      <div className="space-y-3">
+                        {Object.entries(data.clientGroups).map(([clientId, clientData]) => (
+                          <div key={clientId} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <h4 className="font-medium text-md mb-2 text-gray-800">
+                              Cliente: {clientData.clientName}
+                            </h4>
+                            <div className="space-y-2">
+                              {clientData.serviceOrders.map((so) => (
+                                <div 
+                                  key={so.id} 
+                                  className={`flex items-start gap-3 p-3 rounded border ${
+                                    selectedServiceOrders.includes(so.id) 
+                                      ? 'bg-blue-50 border-blue-300' 
+                                      : 'bg-white border-gray-200'
+                                  }`}
+                                >
+                                  <Checkbox
+                                    checked={selectedServiceOrders.includes(so.id)}
+                                    onCheckedChange={() => handleServiceOrderToggle(so.id, parseInt(managerId))}
+                                    className="mt-1"
+                                    data-testid={`checkbox-so-${so.id}`}
+                                  />
+                                  <div className="flex-1">
+                                    <p className="text-sm font-medium text-gray-900">
+                                      {generatePreviewDescription(so)}
+                                    </p>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                      Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
                           </div>
                         ))}
@@ -901,7 +927,7 @@ export default function Invoices() {
               </div>
             ) : (
               <>
-                {/* Service Orders by Manager */}
+                {/* Service Orders by Manager and Client */}
                 <div className="space-y-4 max-h-96 overflow-y-auto">
                   {Object.entries(
                     editableServiceOrders.reduce((acc, so) => {
@@ -911,41 +937,65 @@ export default function Invoices() {
                           managerName: so.managerName,
                           managerFiscalName: so.managerFiscalName,
                           managerNif: so.managerNif,
+                          clientGroups: {}
+                        };
+                      }
+                      
+                      const clientId = so.client.id;
+                      if (!acc[managerId].clientGroups[clientId]) {
+                        acc[managerId].clientGroups[clientId] = {
+                          clientName: so.client.name,
                           serviceOrders: []
                         };
                       }
-                      acc[managerId].serviceOrders.push(so);
+                      
+                      acc[managerId].clientGroups[clientId].serviceOrders.push(so);
                       return acc;
-                    }, {} as Record<number, { managerName: string; managerFiscalName: string; managerNif: string; serviceOrders: ServiceOrder[] }>)
+                    }, {} as Record<number, { 
+                      managerName: string; 
+                      managerFiscalName: string; 
+                      managerNif: string; 
+                      clientGroups: Record<number, { clientName: string; serviceOrders: ServiceOrder[] }> 
+                    }>)
                   ).map(([managerId, data]) => (
-                    <div key={managerId} className="border rounded-lg p-4">
+                    <div key={managerId} className="border-2 border-gray-300 rounded-lg p-4">
                       <div className="mb-3">
-                        <h3 className="font-semibold text-gray-900">{data.managerFiscalName}</h3>
-                        <p className="text-sm text-gray-600">{data.managerNif}</p>
+                        <h3 className="font-semibold text-lg text-gray-900">Gestor: {data.managerName}</h3>
+                        <p className="text-sm text-gray-600">{data.managerFiscalName} • NIF: {data.managerNif}</p>
                       </div>
                       
-                      <div className="space-y-2">
-                        {data.serviceOrders.map((so) => (
-                          <div 
-                            key={so.id}
-                            className={`flex items-center gap-3 p-3 rounded-lg border ${
-                              selectedServiceOrders.includes(so.id)
-                                ? 'bg-blue-50 border-blue-200'
-                                : 'bg-white border-gray-200'
-                            }`}
-                          >
-                            <Checkbox
-                              checked={selectedServiceOrders.includes(so.id)}
-                              onCheckedChange={() => handleServiceOrderToggle(so.id, Number(managerId))}
-                              data-testid={`checkbox-edit-so-${so.id}`}
-                            />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-900">
-                                {generatePreviewDescription(so)}
-                              </p>
-                              <p className="text-xs text-gray-500 mt-1">
-                                Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
-                              </p>
+                      {/* Client Groups */}
+                      <div className="space-y-3">
+                        {Object.entries(data.clientGroups).map(([clientId, clientData]) => (
+                          <div key={clientId} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <h4 className="font-medium text-md mb-2 text-gray-800">
+                              Cliente: {clientData.clientName}
+                            </h4>
+                            <div className="space-y-2">
+                              {clientData.serviceOrders.map((so) => (
+                                <div 
+                                  key={so.id}
+                                  className={`flex items-center gap-3 p-3 rounded-lg border ${
+                                    selectedServiceOrders.includes(so.id)
+                                      ? 'bg-blue-50 border-blue-200'
+                                      : 'bg-white border-gray-200'
+                                  }`}
+                                >
+                                  <Checkbox
+                                    checked={selectedServiceOrders.includes(so.id)}
+                                    onCheckedChange={() => handleServiceOrderToggle(so.id, Number(managerId))}
+                                    data-testid={`checkbox-edit-so-${so.id}`}
+                                  />
+                                  <div className="flex-1">
+                                    <p className="text-sm font-medium text-gray-900">
+                                      {generatePreviewDescription(so)}
+                                    </p>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                      Técnico: {so.technician?.name || 'N/A'} • Valor: {formatCurrency((so.adminValue || 0).toString())}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
                           </div>
                         ))}

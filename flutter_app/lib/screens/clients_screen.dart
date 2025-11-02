@@ -8,7 +8,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/skeleton_loading.dart';
 import '../widgets/empty_state.dart';
-import 'client_details_screen.dart';
 
 class ClientsScreen extends StatefulWidget {
   const ClientsScreen({super.key});
@@ -377,7 +376,6 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   void _showClientDetailsModal(Client client) {
-    final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('dd/MM/yyyy');
     final createdDate = dateFormat.format(client.createdAt);
     
@@ -437,7 +435,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         trailing: ElevatedButton.icon(
           onPressed: () => _showClientDetailsModal(client),
           icon: const Icon(Icons.visibility, size: 18),
-          label: Text(l10n.view ?? 'Visualizar'),
+          label: const Text('Visualizar'),
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           ),
@@ -498,7 +496,7 @@ class _ClientDetailsModal extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.clientsClientDetails ?? 'Detalhes do Cliente',
+                        'Detalhes do Cliente',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

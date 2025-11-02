@@ -8,6 +8,9 @@ import '../services/api_service.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/financial/kpi_ribbon.dart';
+import '../widgets/financial/collapsible_filter_tray.dart';
+import '../widgets/financial/responsive_chart_container.dart';
 
 class FinancialRecordsScreen extends StatefulWidget {
   const FinancialRecordsScreen({super.key});
@@ -551,55 +554,47 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          SliverAppBar(
-            floating: true,
-            snap: true,
-            pinned: false,
-            title: Text(loc.financialRecordsTitle),
-            actions: [
-              IconButton(
-                icon: Icon(_privacyMode ? Icons.visibility_off : Icons.visibility),
-                onPressed: _togglePrivacyMode,
-                tooltip: _privacyMode 
-                    ? loc.privacyModeHide
-                    : loc.privacyModeShow,
-              ),
-              IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: _loadRecords,
-              ),
-            ],
-            bottom: TabBar(
-              controller: _tabController,
-              tabs: [
-                Tab(
-                  icon: const Icon(Icons.dashboard),
-                  text: loc.financialOverview,
-                ),
-                Tab(
-                  icon: const Icon(Icons.list),
-                  text: loc.financialHistory,
-                ),
-                Tab(
-                  icon: const Icon(Icons.bar_chart),
-                  text: loc.financialAnalytics,
-                ),
-              ],
-            ),
+      appBar: AppBar(
+        title: Text(loc.financialRecordsTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, size: 22),
+            onPressed: _loadRecords,
+            tooltip: loc.refreshing,
           ),
         ],
-        body: _isLoading
-            ? SkeletonLoading.list(itemCount: 5)
-            : TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildOverviewTab(),
-                  _buildListTab(),
-                  _buildChartsTab(),
-                ],
-              ),
+      ),
+      body: Column(
+        children: [
+          KpiRibbon(
+            totalRevenue: _totalRevenue,
+            totalExpenses: _totalExpenses,
+            netIncome: _netIncome,
+            privacyMode: _privacyMode,
+            onPrivacyToggle: _togglePrivacyMode,
+          ),
+          TabBar(
+            controller: _tabController,
+            labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            tabs: [
+              Tab(icon: const Icon(Icons.dashboard, size: 20), text: loc.financialOverview),
+              Tab(icon: const Icon(Icons.list, size: 20), text: loc.financialHistory),
+              Tab(icon: const Icon(Icons.bar_chart, size: 20), text: loc.financialAnalytics),
+            ],
+          ),
+          Expanded(
+            child: _isLoading
+                ? SkeletonLoading.list(itemCount: 5)
+                : TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildOverviewTab(),
+                      _buildListTab(),
+                      _buildChartsTab(),
+                    ],
+                  ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreateRecordDialog(),
@@ -615,49 +610,24 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(
-        padding: AppSpacing.paddingMd,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          _buildSummaryCards(),
-          AppSpacing.vGapLg,
-          
-          Card(
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${loc.chartTrend} (${loc.last6Months})',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  AppSpacing.vGapMd,
-                  SizedBox(
-                    height: 200,
-                    child: _buildTrendLineChart(),
-                  ),
-                ],
-              ),
+          CompactChartCard(
+            title: '${loc.chartTrend} (${loc.last6Months})',
+            icon: Icons.show_chart,
+            iconColor: Colors.blue,
+            child: SizedBox(
+              height: 140,
+              child: _buildTrendLineChart(),
             ),
           ),
-          AppSpacing.vGapMd,
-          
-          Card(
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.chartByCategory,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  AppSpacing.vGapMd,
-                  SizedBox(
-                    height: 200,
-                    child: _buildCategoryPieChart(),
-                  ),
-                ],
-              ),
+          CompactChartCard(
+            title: loc.chartByCategory,
+            icon: Icons.pie_chart,
+            iconColor: Colors.purple,
+            child: SizedBox(
+              height: 140,
+              child: _buildCategoryPieChart(),
             ),
           ),
         ],
@@ -687,73 +657,22 @@ class _FinancialRecordsScreenState extends State<FinancialRecordsScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(
-        padding: AppSpacing.paddingMd,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          Card(
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.revenueVsExpenses,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    loc.chartMonthlyComparison,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                  ),
-                  AppSpacing.vGapMd,
-                  SizedBox(
-                    height: 300,
-                    child: _buildRevenueExpenseLineChart(),
-                  ),
-                ],
-              ),
-            ),
+          ResponsiveChartContainer(
+            title: loc.revenueVsExpenses,
+            aspectRatio: 2.0,
+            child: _buildRevenueExpenseLineChart(),
           ),
-          AppSpacing.vGapMd,
-          
-          Card(
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.chartByCategory,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  AppSpacing.vGapMd,
-                  SizedBox(
-                    height: 300,
-                    child: _buildCategoryBarChart(),
-                  ),
-                ],
-              ),
-            ),
+          ResponsiveChartContainer(
+            title: loc.chartByCategory,
+            aspectRatio: 2.0,
+            child: _buildCategoryBarChart(),
           ),
-          AppSpacing.vGapMd,
-          
-          Card(
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    loc.generalBalance,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  AppSpacing.vGapMd,
-                  SizedBox(
-                    height: 250,
-                    child: _buildIncomeExpensePieChart(),
-                  ),
-                ],
-              ),
-            ),
+          ResponsiveChartContainer(
+            title: loc.generalBalance,
+            aspectRatio: 2.2,
+            child: _buildIncomeExpensePieChart(),
           ),
         ],
       ),

@@ -7,6 +7,7 @@ import '../models/user.dart';
 import '../services/api_service.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
+import '../widgets/financial/collapsible_filter_tray.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 

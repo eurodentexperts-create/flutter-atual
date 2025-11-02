@@ -7,6 +7,7 @@ import '../models/invoice.dart';
 import '../theme/app_spacing.dart';
 import '../utils/toast_utils.dart';
 import '../widgets/skeleton_loading.dart';
+import '../widgets/financial/collapsible_filter_tray.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});

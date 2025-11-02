@@ -56,7 +56,12 @@ function TechnicianDashboard({ user, stats, schedules, myOrders, revenueData, is
   // Calcular estatísticas adicionais a partir das ordens
   const pendingOrders = myOrders?.filter((o: any) => o.status === 'in_progress').length || 0;
   const completedOrders = myOrders?.filter((o: any) => o.status === 'completed').length || 0;
-  const avgTicket = completedOrders > 0 ? myRevenue / completedOrders : 0;
+  
+  // Calcular receita apenas das ordens concluídas
+  const completedRevenue = myOrders?.filter((o: any) => o.status === 'completed')
+    .reduce((sum: number, order: any) => sum + (order.serviceValue || 0), 0) || 0;
+  
+  const avgTicket = completedOrders > 0 ? completedRevenue / completedOrders : 0;
   
   // Tipos de serviço
   const serviceTypes = myOrders?.reduce((acc: any, order: any) => {

@@ -409,7 +409,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Widget _buildPaginationControls(BuildContext context, InvoiceProvider provider, AppLocalizations loc) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         boxShadow: [

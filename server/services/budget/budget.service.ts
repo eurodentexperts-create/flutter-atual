@@ -258,6 +258,31 @@ export class BudgetService extends BaseService {
         return existing || undefined;
       }
       
+      // SECURITY FIX: Preserve images and vehicleImage fields if not explicitly being updated
+      // This prevents accidental deletion when frontend sends empty/null images
+      const fieldsToProtect = ['images', 'vehicleImage'] as const;
+      
+      for (const field of fieldsToProtect) {
+        if (field in sanitizedData) {
+          const value = sanitizedData[field];
+          // If field is null, empty array, or empty string, fetch existing value
+          if (value === null || value === '[]' || value === '') {
+            this.log(`Detected potential accidental ${field} deletion - preserving existing ${field}`, { budgetId: id });
+            const [existing] = await this.db.select({ [field]: budgets[field] })
+              .from(budgets)
+              .where(eq(budgets.id, id));
+            
+            if (existing?.[field]) {
+              // Preserve existing field instead of overwriting with null/empty
+              sanitizedData[field] = existing[field];
+            } else {
+              // No existing data, allow the null/empty update
+              delete sanitizedData[field];
+            }
+          }
+        }
+      }
+      
       await this.db.update(budgets).set(sanitizedData).where(eq(budgets.id, id));
       const [updatedBudget] = await this.db.select().from(budgets).where(eq(budgets.id, id));
       

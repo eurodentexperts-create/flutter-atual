@@ -896,22 +896,33 @@ class _ManagersTabState extends State<ManagersTab> {
       debugPrint('[DEBUG] Loading clients...');
       final response = await ApiService.get('/api/clients');
       debugPrint('[DEBUG] Clients response: ${response.statusCode}');
+      debugPrint('[DEBUG] Clients response body: ${response.body}');
       
-      if (response.statusCode != 200) {
+      if (response.statusCode != 200 && response.statusCode != 304) {
+        debugPrint('[ERROR] Failed to load clients - status: ${response.statusCode}, body: ${response.body}');
         throw Exception('Failed to load clients: ${response.statusCode}');
+      }
+      
+      if (response.body.isEmpty) {
+        debugPrint('[WARN] Empty response body - using empty client list');
+        setState(() {
+          _clients = [];
+        });
+        return;
       }
       
       final responseData = jsonDecode(response.body);
       debugPrint('[DEBUG] Response data type: ${responseData.runtimeType}');
       
-      final clientsList = (responseData['data'] ?? responseData) as List;
+      final clientsList = (responseData is List) ? responseData : (responseData['data'] ?? []) as List;
       debugPrint('[DEBUG] Clients loaded: ${clientsList.length}');
       
       setState(() {
         _clients = clientsList.map((c) => c as Map<String, dynamic>).toList();
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('[ERROR] Failed to load clients: $e');
+      debugPrint('[ERROR] Stack trace: $stackTrace');
       // Silently fail - clients list is optional for display
       setState(() {
         _clients = [];

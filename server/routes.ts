@@ -294,7 +294,10 @@ export function registerRoutes(app: Express): Server {
 
   // Client routes
   app.get("/api/clients", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (!req.isAuthenticated()) {
+      logger.warn('API: Unauthenticated request to /api/clients');
+      return res.sendStatus(401);
+    }
     
     try {
       logger.debug('API: Fetching clients for user', { userId: req.user?.id, role: req.user?.role, query: req.query });

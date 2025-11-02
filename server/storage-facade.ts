@@ -230,7 +230,7 @@ export class StorageFacade implements IStorage {
 
   async getAllAuditLogs(limit?: number): Promise<AuditLog[]> {
     const logs = await auditService.getAll(limit);
-    return logs.map(l => ({ ...l, changes: null })) as any;
+    return logs;
   }
 
   async getFilteredAuditLogs(filters: {

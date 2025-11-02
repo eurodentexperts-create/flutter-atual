@@ -101,7 +101,7 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
     stream.write(`    "schedules": ${JSON.stringify(schedules, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "auditLogs": ${JSON.stringify(auditLogs, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "invoices": ${JSON.stringify(invoices, null, 2).replace(/\n/g, '\n    ')},\n`);
-    stream.write(`    "companySettings": ${JSON.stringify(companySettings, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "companySettings": ${JSON.stringify(companySettings ?? null, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "refreshTokens": ${JSON.stringify(refreshTokensList, null, 2).replace(/\n/g, '\n    ')}\n`);
     
     stream.write('  }\n');

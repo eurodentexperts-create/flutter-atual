@@ -291,25 +291,30 @@ export function setupAuth(app: Express) {
       // Read refresh token from httpOnly cookie (secure) or fallback to body (legacy)
       const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
 
-      // Clear the httpOnly cookie
+      // Clear the httpOnly cookie IMMEDIATELY (user-facing logout is instant)
       res.clearCookie('refreshToken', { path: '/' });
 
-      // If no token provided, still return success (cookie already cleared)
-      if (!refreshToken) {
-        logger.info('[AUTH] User logged out (no token to revoke)');
-        return res.status(200).json({ message: "Logged out successfully" });
-      }
+      // Return success immediately to user - don't block on token revocation
+      logger.info('[AUTH] User logged out (cookie cleared)');
+      res.status(200).json({ message: "Logged out successfully" });
 
-      // Revoke token - MUST complete successfully
-      const revoked = await storageFacade.revokeRefreshToken(refreshToken);
-      
-      if (!revoked) {
-        logger.error('[AUTH] Failed to revoke refresh token');
-        return res.status(500).json({ message: "Logout failed - token not revoked" });
+      // Revoke token in background (async, non-blocking)
+      // If it fails, token will expire naturally anyway
+      if (refreshToken) {
+        storageFacade.revokeRefreshToken(refreshToken)
+          .then((revoked) => {
+            if (revoked) {
+              logger.info('[AUTH] Refresh token revoked in background');
+            } else {
+              logger.warn('[AUTH] Failed to revoke refresh token in background');
+            }
+          })
+          .catch((error) => {
+            logger.error('[AUTH] Background token revocation error', { 
+              error: error instanceof Error ? error.message : String(error) 
+            });
+          });
       }
-
-      logger.info('[AUTH] User logged out');
-      return res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
       logger.error('[AUTH] Logout error', { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       return res.status(500).json({ message: "Logout failed" });

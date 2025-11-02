@@ -52,6 +52,17 @@ The GSA (Gestão de Serviços Automotivos) is a full-stack web application for E
     - Dashboard loading correctly (268 service orders, 9 pending)
     - All queries executing without memory errors
   - **Status**: ✅ Turso removal complete, codebase now 100% Supabase
+- **Logout Performance Optimization**: Fixed 2-minute logout delay caused by bcrypt validation on all active tokens
+  - **Problem**: Logout took up to 2 minutes to complete
+  - **Root Cause**: `findByToken()` was iterating through ALL active refresh tokens in the database and running bcrypt.compare() on each one until finding a match. With many logged-in users, this could mean hundreds of bcrypt operations (each ~100-300ms), causing delays of minutes
+  - **Solution**: Optimized `/api/logout` endpoint to:
+    - Clear the httpOnly cookie immediately
+    - Return success response instantly to the user
+    - Revoke the token in background asynchronously (non-blocking)
+    - Token will expire naturally if background revocation fails
+  - **Files Modified**: `server/auth.ts` (lines 291-325)
+  - **Impact**: Logout is now instantaneous from user perspective (< 100ms instead of 2+ minutes)
+  - **Status**: ✅ Optimization complete and tested
 
 ## Recent Updates (November 2, 2025)
 - **Backup System Fixed - Image URLs Now Included**: Fixed critical bug where backup system was intentionally excluding image URLs

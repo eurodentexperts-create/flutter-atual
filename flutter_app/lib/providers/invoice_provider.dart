@@ -97,6 +97,10 @@ class InvoiceProvider with ChangeNotifier {
           }
         }
         
+        // Replace invalid characters (/, \, :, etc.) with underscores
+        // to avoid creating subdirectories or invalid filenames
+        filename = filename.replaceAll(RegExp(r'[/\\:*?"<>|]'), '_');
+        
         // Save file to device downloads directory
         final directory = await getApplicationDocumentsDirectory();
         final file = File('${directory.path}/$filename');
@@ -138,6 +142,9 @@ class InvoiceProvider with ChangeNotifier {
             filename = filenameMatch.group(1) ?? filename;
           }
         }
+        
+        // Replace invalid characters with underscores
+        filename = filename.replaceAll(RegExp(r'[/\\:*?"<>|]'), '_');
         
         // Save XML file to device documents directory
         final directory = await getApplicationDocumentsDirectory();

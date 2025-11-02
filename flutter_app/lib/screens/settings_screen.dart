@@ -1348,6 +1348,106 @@ class _ManagerDetailsModal extends StatefulWidget {
 }
 
 class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
+  bool _isEditing = false;
+  bool _isSaving = false;
+  
+  late TextEditingController _nameController;
+  late TextEditingController _usernameController;
+  late TextEditingController _passwordController;
+  late TextEditingController _fiscalNameController;
+  late TextEditingController _nifController;
+  late TextEditingController _fiscalAddressController;
+  late TextEditingController _postalCodeController;
+  late TextEditingController _cityController;
+  late TextEditingController _countryController;
+  late TextEditingController _phoneController;
+  late TextEditingController _invoiceEmailController;
+  late List<int> _selectedClientIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.manager['name'] ?? '');
+    _usernameController = TextEditingController(text: widget.manager['username'] ?? '');
+    _passwordController = TextEditingController();
+    _fiscalNameController = TextEditingController(text: widget.manager['fiscalName'] ?? '');
+    _nifController = TextEditingController(text: widget.manager['nif'] ?? '');
+    _fiscalAddressController = TextEditingController(text: widget.manager['fiscalAddress'] ?? '');
+    _postalCodeController = TextEditingController(text: widget.manager['postalCode'] ?? '');
+    _cityController = TextEditingController(text: widget.manager['city'] ?? '');
+    _countryController = TextEditingController(text: widget.manager['country'] ?? 'PT');
+    _phoneController = TextEditingController(text: widget.manager['phone'] ?? '');
+    _invoiceEmailController = TextEditingController(text: widget.manager['invoiceEmail'] ?? '');
+    _selectedClientIds = List.from(widget.clientAccess);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _fiscalNameController.dispose();
+    _nifController.dispose();
+    _fiscalAddressController.dispose();
+    _postalCodeController.dispose();
+    _cityController.dispose();
+    _countryController.dispose();
+    _phoneController.dispose();
+    _invoiceEmailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveChanges() async {
+    final l = AppLocalizations.of(context)!;
+    setState(() => _isSaving = true);
+
+    try {
+      final data = {
+        'name': _nameController.text.trim(),
+        'username': _usernameController.text.trim(),
+        'role': 'manager',
+        'fiscalName': _fiscalNameController.text.trim(),
+        'nif': _nifController.text.trim(),
+        'fiscalAddress': _fiscalAddressController.text.trim(),
+        'postalCode': _postalCodeController.text.trim(),
+        'city': _cityController.text.trim(),
+        'country': _countryController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'invoiceEmail': _invoiceEmailController.text.trim(),
+        'clientAccess': jsonEncode(_selectedClientIds),
+      };
+
+      if (_passwordController.text.isNotEmpty) {
+        data['password'] = _passwordController.text;
+      }
+
+      final response = await ApiService.put('/api/users/${widget.manager['id']}', data);
+      
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Falha ao salvar');
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gestor atualizado com sucesso')),
+        );
+        Navigator.pop(context);
+        // Trigger reload by calling the original onEdit callback
+        widget.onEdit();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao salvar: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -1386,7 +1486,7 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Detalhes do Gestor',
+                        _isEditing ? 'Editar Gestor' : 'Detalhes do Gestor',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -1419,7 +1519,9 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                               backgroundColor: const Color(0xFF2563EB),
                               radius: 40,
                               child: Text(
-                                widget.manager['name'][0].toUpperCase(),
+                                _nameController.text.isNotEmpty 
+                                  ? _nameController.text[0].toUpperCase()
+                                  : widget.manager['name'][0].toUpperCase(),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 32,
@@ -1428,22 +1530,63 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text(
-                              widget.manager['name'],
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
+                            if (_isEditing) ...[
+                              TextField(
+                                controller: _nameController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Nome',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.manager['username'],
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey[600],
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _usernameController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Usuário',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey[600],
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _passwordController,
+                                obscureText: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Nova Senha (deixe em branco para manter)',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                            ] else ...[
+                              Text(
+                                widget.manager['name'],
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.manager['username'],
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -1462,12 +1605,21 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                       ),
                       const SizedBox(height: 12),
                       
-                      _buildInfoRow('NIF', widget.manager['nif'] ?? l.settingsUsersNA),
-                      _buildInfoRow('Razão Social', widget.manager['fiscalName'] ?? l.settingsUsersNA),
-                      _buildInfoRow('Morada', widget.manager['fiscalAddress'] ?? l.settingsUsersNA),
-                      _buildInfoRow('Código Postal', widget.manager['postalCode'] ?? l.settingsUsersNA),
-                      _buildInfoRow('Cidade', widget.manager['city'] ?? l.settingsUsersNA),
-                      _buildInfoRow('País', widget.manager['country'] ?? l.settingsUsersNA),
+                      if (_isEditing) ...[
+                        _buildEditField('NIF', _nifController),
+                        _buildEditField('Razão Social', _fiscalNameController),
+                        _buildEditField('Morada', _fiscalAddressController),
+                        _buildEditField('Código Postal', _postalCodeController),
+                        _buildEditField('Cidade', _cityController),
+                        _buildEditField('País', _countryController),
+                      ] else ...[
+                        _buildInfoRow('NIF', widget.manager['nif'] ?? l.settingsUsersNA),
+                        _buildInfoRow('Razão Social', widget.manager['fiscalName'] ?? l.settingsUsersNA),
+                        _buildInfoRow('Morada', widget.manager['fiscalAddress'] ?? l.settingsUsersNA),
+                        _buildInfoRow('Código Postal', widget.manager['postalCode'] ?? l.settingsUsersNA),
+                        _buildInfoRow('Cidade', widget.manager['city'] ?? l.settingsUsersNA),
+                        _buildInfoRow('País', widget.manager['country'] ?? l.settingsUsersNA),
+                      ],
 
                       const SizedBox(height: 24),
                       const Divider(),
@@ -1483,41 +1635,94 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                       ),
                       const SizedBox(height: 12),
                       
-                      _buildInfoRow('Email Faturas', widget.manager['invoiceEmail'] ?? l.settingsUsersNA),
-                      _buildInfoRow('Telefone', widget.manager['phone'] ?? l.settingsUsersNA),
+                      if (_isEditing) ...[
+                        _buildEditField('Email Faturas', _invoiceEmailController, keyboardType: TextInputType.emailAddress),
+                        _buildEditField('Telefone', _phoneController, keyboardType: TextInputType.phone),
+                      ] else ...[
+                        _buildInfoRow('Email Faturas', widget.manager['invoiceEmail'] ?? l.settingsUsersNA),
+                        _buildInfoRow('Telefone', widget.manager['phone'] ?? l.settingsUsersNA),
+                      ],
 
-                      if (widget.clientAccess.isNotEmpty) ...[
-                        const SizedBox(height: 24),
-                        const Divider(),
-                        const SizedBox(height: 16),
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
 
-                        const Text(
-                          'Acesso aos Clientes',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                      // Client Access
+                      const Text(
+                        'Acesso aos Clientes',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      
+                      if (_isEditing) ...[
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(8),
                           ),
+                          padding: const EdgeInsets.all(12),
+                          constraints: const BoxConstraints(maxHeight: 250),
+                          child: widget.clients.isEmpty
+                              ? const Center(child: Text('Nenhum cliente disponível'))
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: widget.clients.length,
+                                  itemBuilder: (context, index) {
+                                    final client = widget.clients[index];
+                                    final clientId = client['id'] as int;
+                                    final isSelected = _selectedClientIds.contains(clientId);
+                                    
+                                    return CheckboxListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      value: isSelected,
+                                      title: Text('${client['name']} - ${client['location'] ?? 'N/A'}', 
+                                        style: const TextStyle(fontSize: 14)),
+                                      onChanged: (checked) {
+                                        setState(() {
+                                          if (checked == true) {
+                                            _selectedClientIds.add(clientId);
+                                          } else {
+                                            _selectedClientIds.remove(clientId);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  },
+                                ),
                         ),
-                        const SizedBox(height: 12),
-                        
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: widget.clientAccess.map((clientId) {
-                            final client = widget.clients.firstWhere(
-                              (c) => c['id'] == clientId,
-                              orElse: () => {'name': 'Cliente #$clientId'},
-                            );
-                            return Chip(
-                              label: Text(client['name'] ?? l.settingsUsersNA),
-                              backgroundColor: const Color(0xFF2563EB).withOpacity(0.1),
-                              labelStyle: const TextStyle(
-                                color: Color(0xFF2563EB),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                      ] else ...[
+                        if (_selectedClientIds.isEmpty)
+                          Text(
+                            'Nenhum cliente atribuído',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
+                          )
+                        else
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _selectedClientIds.map((clientId) {
+                              final client = widget.clients.firstWhere(
+                                (c) => c['id'] == clientId,
+                                orElse: () => {'name': 'Cliente #$clientId'},
+                              );
+                              return Chip(
+                                label: Text(client['name'] ?? l.settingsUsersNA),
+                                backgroundColor: const Color(0xFF2563EB).withOpacity(0.1),
+                                labelStyle: const TextStyle(
+                                  color: Color(0xFF2563EB),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              );
+                            }).toList(),
+                          ),
                       ],
                     ],
                   ),
@@ -1533,35 +1738,90 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
                     top: BorderSide(color: Colors.grey[200]!),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: widget.onEdit,
-                        icon: const Icon(Icons.edit),
-                        label: Text(l.settingsManagersEdit),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(color: Color(0xFF2563EB)),
-                          foregroundColor: const Color(0xFF2563EB),
-                        ),
+                child: _isEditing
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isSaving ? null : () {
+                                setState(() {
+                                  _isEditing = false;
+                                  // Reset fields
+                                  _nameController.text = widget.manager['name'] ?? '';
+                                  _usernameController.text = widget.manager['username'] ?? '';
+                                  _passwordController.clear();
+                                  _fiscalNameController.text = widget.manager['fiscalName'] ?? '';
+                                  _nifController.text = widget.manager['nif'] ?? '';
+                                  _fiscalAddressController.text = widget.manager['fiscalAddress'] ?? '';
+                                  _postalCodeController.text = widget.manager['postalCode'] ?? '';
+                                  _cityController.text = widget.manager['city'] ?? '';
+                                  _countryController.text = widget.manager['country'] ?? 'PT';
+                                  _phoneController.text = widget.manager['phone'] ?? '';
+                                  _invoiceEmailController.text = widget.manager['invoiceEmail'] ?? '';
+                                  _selectedClientIds = List.from(widget.clientAccess);
+                                });
+                              },
+                              icon: const Icon(Icons.close),
+                              label: const Text('Cancelar'),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                side: const BorderSide(color: Colors.grey),
+                                foregroundColor: Colors.grey[700],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: _isSaving ? null : _saveChanges,
+                              icon: _isSaving 
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Icon(Icons.save),
+                              label: Text(_isSaving ? 'Salvando...' : 'Salvar'),
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                backgroundColor: const Color(0xFF2563EB),
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                setState(() => _isEditing = true);
+                              },
+                              icon: const Icon(Icons.edit),
+                              label: Text(l.settingsManagersEdit),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                side: const BorderSide(color: Color(0xFF2563EB)),
+                                foregroundColor: const Color(0xFF2563EB),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: widget.onDelete,
+                              icon: const Icon(Icons.delete),
+                              label: Text(l.settingsUsersDelete),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                side: const BorderSide(color: Colors.red),
+                                foregroundColor: Colors.red,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: widget.onDelete,
-                        icon: const Icon(Icons.delete),
-                        label: Text(l.settingsUsersDelete),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(color: Colors.red),
-                          foregroundColor: Colors.red,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
           );
@@ -1597,6 +1857,21 @@ class _ManagerDetailsModalState extends State<_ManagerDetailsModal> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildEditField(String label, TextEditingController controller, {TextInputType? keyboardType}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          isDense: true,
+        ),
+        keyboardType: keyboardType,
       ),
     );
   }

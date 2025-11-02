@@ -30,6 +30,29 @@ The GSA (Gestão de Serviços Automotivos) is a full-stack web application for E
   - **Impact**: Production dashboard now fully functional, backup system working without memory constraints
   - **Status**: ✅ Migration complete and tested successfully
 
+## Recent Updates (November 2, 2025 - Turso Cleanup)
+- **Turso Completely Removed from Codebase**: Final cleanup after successful Supabase migration
+  - **Actions Taken**:
+    - Removed `@libsql/client` package dependency
+    - Removed `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` from env-validator.ts
+    - Replaced with `SUPABASE_DATABASE_URL` validation (PostgreSQL URL format)
+    - Archived all Turso migration scripts to `scripts/archive-turso/` folder
+    - Created documentation in `scripts/archive-turso/README.md` explaining migration
+  - **Archived Scripts**:
+    - `create-tables.ts` - Old Turso table creation
+    - `migrate-from-old-db.ts` - Old database migration to Turso
+    - `restore-backup.ts` - Turso backup restoration
+    - `simple-restore.ts` - Turso simple restoration
+    - `verify-restore.ts` - Turso restore verification
+  - **Current Scripts** (Active for Supabase):
+    - `scripts/create-supabase-schema.sql` - PostgreSQL schema definition
+    - `scripts/import-to-supabase.ts` - Data import with validation
+  - **Testing**: Application tested and verified working with Supabase
+    - Login successful (user arf.martelinho)
+    - Dashboard loading correctly (268 service orders, 9 pending)
+    - All queries executing without memory errors
+  - **Status**: ✅ Turso removal complete, codebase now 100% Supabase
+
 ## Recent Updates (November 2, 2025)
 - **Backup System Fixed - Image URLs Now Included**: Fixed critical bug where backup system was intentionally excluding image URLs
   - **Problem**: Methods `getAll()` in service-order.service.ts and budget.service.ts had comments "Exclude images field to avoid memory issues" and forced `images: null`, `vehicleImage: null`

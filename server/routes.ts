@@ -3968,8 +3968,26 @@ export function registerRoutes(app: Express): Server {
       
       const invoice = await storageFacade.createInvoice(invoiceData);
       
+      // Update service orders and payment requests based on invoice status
+      if (status === 'issued') {
+        // Mark service orders as invoiced
+        for (const soId of serviceOrderIds) {
+          await storageFacade.updateServiceOrder(soId, { status: 'invoiced' });
+        }
+        
+        // Mark payment requests as invoiced if they contain these service orders
+        const allPaymentRequests = await storageFacade.getAllPaymentRequests();
+        for (const pr of allPaymentRequests) {
+          const prServiceOrderIds = typeof pr.serviceOrderIds === 'string'
+            ? JSON.parse(pr.serviceOrderIds)
+            : pr.serviceOrderIds;
+          
+          if (Array.isArray(prServiceOrderIds) && prServiceOrderIds.some((id: number) => serviceOrderIds.includes(id))) {
+            await storageFacade.updatePaymentRequest(pr.id, { status: 'invoiced' });
+          }
+        }
+      }
       // For draft invoices, service orders remain in 'approved' status
-      // For issued invoices, service orders are marked as 'invoiced' in storageFacade.createInvoice()
       
       res.status(201).json(invoice);
     } catch (error) {
@@ -4311,11 +4329,27 @@ export function registerRoutes(app: Express): Server {
       // Update invoice status to cancelled
       const updatedInvoice = await storageFacade.updateInvoice(id, { status: 'cancelled' });
       
-      // If invoice was issued, revert service orders back to approved
+      // If invoice was issued, revert service orders and payment requests back to approved
       if (invoice.status === 'issued') {
         const serviceOrderIds = JSON.parse(invoice.serviceOrderIds);
+        
+        // Revert service orders to approved
         for (const orderId of serviceOrderIds) {
           await storageFacade.updateServiceOrder(orderId, { status: 'approved' });
+        }
+        
+        // Revert payment requests to approved if they contain these service orders
+        const allPaymentRequests = await storageFacade.getAllPaymentRequests();
+        for (const pr of allPaymentRequests) {
+          if (pr.status === 'invoiced') {
+            const prServiceOrderIds = typeof pr.serviceOrderIds === 'string'
+              ? JSON.parse(pr.serviceOrderIds)
+              : pr.serviceOrderIds;
+            
+            if (Array.isArray(prServiceOrderIds) && prServiceOrderIds.some((id: number) => serviceOrderIds.includes(id))) {
+              await storageFacade.updatePaymentRequest(pr.id, { status: 'approved' });
+            }
+          }
         }
       }
       

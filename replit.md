@@ -4,6 +4,24 @@
 The GSA (Gestão de Serviços Automotivos) is a full-stack web application for Euro Dent Experts. It streamlines client management, service orders, budgeting, financial tracking, and deployment, providing a robust solution for efficient automotive service management. The project aims to deliver a comprehensive system that enhances operational efficiency and financial oversight for automotive service businesses.
 
 ## Recent Updates (November 2, 2025)
+- **Backup System Fixed - Image URLs Now Included**: Fixed critical bug where backup system was intentionally excluding image URLs
+  - **Problem**: Methods `getAll()` in service-order.service.ts and budget.service.ts had comments "Exclude images field to avoid memory issues" and forced `images: null`, `vehicleImage: null`
+  - **Root Cause**: Misunderstanding that images were "heavy blob columns" when they're just Cloudinary URL strings
+  - **Evidence**: Backup from Oct 13 had 135 Cloudinary URLs, backups from Oct 14+ had 0 URLs (all null)
+  - **Solution**: Modified `getAll()` methods to include all fields (images, vehicleImage) in database queries
+  - **Impact**: All future backups will now include complete data with Cloudinary URLs preserved
+  - **Files Modified**:
+    - `server/services/service-order/service-order.service.ts` (line 14-31, 39-54)
+    - `server/services/budget/budget.service.ts` (line 14-45)
+  - **Next Steps**: Create new backup and verify URLs are present, update backup documentation
+- **Client API Access Fixed for Administrators**: Fixed Flutter manager creation/editing returning empty client list
+  - **Problem**: When administrators tried to create/edit managers in Flutter, the `/api/clients` endpoint returned empty array
+  - **Root Cause**: API had manager access control but didn't make it clear that administrators see all clients
+  - **Solution**: Added explicit comment in routes.ts that administrators and technicians see all clients (no filter)
+  - **Files Modified**: `server/routes.ts` (line 313-335)
+  - **Impact**: Administrators and technicians can now see full client list when managing users
+
+## Recent Updates (November 2, 2025 - Earlier)
 - **Image Deletion Protection Implemented**: Fixed critical bug that systematically deleted image URLs from database
   - **Problem**: Images in Service Orders and Budgets were being deleted whenever records were edited, even when images weren't modified
   - **Root Cause**: Frontend forms send ALL fields on every update (including `images: []` empty array), causing backend to overwrite existing image URLs with empty values

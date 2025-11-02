@@ -203,95 +203,185 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   Widget _buildInvoiceCard(BuildContext context, Invoice invoice, AppLocalizations loc) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: ExpansionTile(
-        leading: Icon(
-          invoice.getStatusIcon(),
-          color: invoice.getStatusColor(),
-          size: 32,
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: invoice.getStatusColor().withOpacity(0.3),
+          width: 1,
         ),
-        title: Text(
-          invoice.invoiceNumber,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(invoice.managerFiscalName),
-            Text(
-              DateFormat('dd/MM/yyyy').format(invoice.issueDate),
-              style: const TextStyle(fontSize: 12),
-            ),
-            Text(
-              '${loc.invoiceTotal}: € ${invoice.total.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-        trailing: Chip(
-          label: Text(
-            invoice.statusDisplayName,
-            style: const TextStyle(fontSize: 11),
-          ),
-          backgroundColor: invoice.getStatusColor().withOpacity(0.2),
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInfoRow(loc, loc.invoiceSerie, invoice.serie),
-                _buildInfoRow(loc, loc.managerNif, invoice.managerNif),
-                _buildInfoRow(loc, loc.invoiceSubtotal, '€ ${invoice.subtotal.toStringAsFixed(2)}'),
-                _buildInfoRow(loc, loc.invoiceVat, '€ ${invoice.vatAmount.toStringAsFixed(2)}'),
-                if (invoice.notes != null && invoice.notes!.isNotEmpty)
-                  _buildInfoRow(loc, loc.invoiceNotes, invoice.notes!),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (invoice.canEdit)
-                      ElevatedButton.icon(
-                        onPressed: () => _showEditInvoiceDialog(context, invoice),
-                        icon: const Icon(Icons.edit, size: 24),
-                        label: Text(loc.edit),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(48, 48),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _showInvoiceDetailsModal(context, invoice),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header: Invoice number + Status badge
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: invoice.getStatusColor().withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            invoice.getStatusIcon(),
+                            color: invoice.getStatusColor(),
+                            size: 24,
+                          ),
                         ),
-                      ),
-                    ElevatedButton.icon(
-                      onPressed: () => _handleDownloadPdf(context, invoice),
-                      icon: const Icon(Icons.download, size: 24),
-                      label: Text(loc.downloadPdfAction),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(48, 48),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                invoice.invoiceNumber,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                invoice.serie,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: invoice.getStatusColor(),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      invoice.statusDisplayName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    if (invoice.canCancel)
-                      ElevatedButton.icon(
-                        onPressed: () => _handleCancelInvoice(context, invoice),
-                        icon: const Icon(Icons.cancel, size: 24),
-                        label: Text(loc.cancelInvoiceAction),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(48, 48),
-                        ),
-                      ),
-                  ],
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              Divider(color: Colors.grey[300], height: 1),
+              const SizedBox(height: 12),
+              
+              // Manager and date
+              Row(
+                children: [
+                  Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      invoice.managerFiscalName,
+                      style: const TextStyle(fontSize: 14),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 8),
+              
+              Row(
+                children: [
+                  Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 6),
+                  Text(
+                    DateFormat('dd/MM/yyyy').format(invoice.issueDate),
+                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              Divider(color: Colors.grey[300], height: 1),
+              const SizedBox(height: 12),
+              
+              // Total amount (highlight)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    loc.invoiceTotal,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '€ ${invoice.total.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2563EB),
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // Quick action button
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _showInvoiceDetailsModal(context, invoice),
+                  icon: const Icon(Icons.visibility, size: 18),
+                  label: Text(loc.view ?? 'Ver Detalhes'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  void _showInvoiceDetailsModal(BuildContext context, Invoice invoice) {
+    final loc = AppLocalizations.of(context)!;
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _InvoiceDetailsModal(
+        invoice: invoice,
+        onEdit: () {
+          Navigator.pop(context);
+          _showEditInvoiceDialog(context, invoice);
+        },
+        onDownload: () async {
+          await _handleDownloadPdf(context, invoice);
+        },
+        onCancel: () {
+          Navigator.pop(context);
+          _handleCancelInvoice(context, invoice);
+        },
       ),
     );
   }
@@ -982,3 +1072,353 @@ class _ExportSaftDialogState extends State<_ExportSaftDialog> {
     );
   }
 }
+
+
+class _InvoiceDetailsModal extends StatelessWidget {
+  final Invoice invoice;
+  final VoidCallback onEdit;
+  final VoidCallback onDownload;
+  final VoidCallback onCancel;
+
+  const _InvoiceDetailsModal({
+    required this.invoice,
+    required this.onEdit,
+    required this.onDownload,
+    required this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (context, scrollController) {
+          return Column(
+            children: [
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+
+              // Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: invoice.getStatusColor().withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        invoice.getStatusIcon(),
+                        color: invoice.getStatusColor(),
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            invoice.invoiceNumber,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.only(top: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: invoice.getStatusColor(),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              invoice.statusDisplayName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 8),
+              const Divider(),
+
+              // Content
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Total amount highlight
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF2563EB), Color(0xFF3B82F6)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              loc.invoiceTotal,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              "€ \${invoice.total.toStringAsFixed(2)}",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Information sections
+                      _buildSectionTitle(loc.invoiceDetails ?? "Detalhes"),
+                      const SizedBox(height: 12),
+                      
+                      _buildDetailRow(
+                        icon: Icons.description,
+                        label: loc.invoiceSerie,
+                        value: invoice.serie,
+                      ),
+                      
+                      _buildDetailRow(
+                        icon: Icons.calendar_today,
+                        label: loc.invoiceIssueDate ?? "Data de Emissão",
+                        value: DateFormat("dd/MM/yyyy").format(invoice.issueDate),
+                      ),
+
+                      const SizedBox(height: 24),
+                      _buildSectionTitle(loc.managerInfo ?? "Informações do Gestor"),
+                      const SizedBox(height: 12),
+                      
+                      _buildDetailRow(
+                        icon: Icons.person,
+                        label: loc.managerName ?? "Nome",
+                        value: invoice.managerFiscalName,
+                      ),
+                      
+                      _buildDetailRow(
+                        icon: Icons.badge,
+                        label: loc.managerNif,
+                        value: invoice.managerNif,
+                      ),
+
+                      const SizedBox(height: 24),
+                      _buildSectionTitle(loc.invoiceBreakdown ?? "Detalhamento"),
+                      const SizedBox(height: 12),
+                      
+                      _buildDetailRow(
+                        icon: Icons.attach_money,
+                        label: loc.invoiceSubtotal,
+                        value: "€ \${invoice.subtotal.toStringAsFixed(2)}",
+                      ),
+                      
+                      _buildDetailRow(
+                        icon: Icons.receipt,
+                        label: loc.invoiceVat,
+                        value: "€ \${invoice.vatAmount.toStringAsFixed(2)}",
+                      ),
+
+                      if (invoice.notes != null && invoice.notes!.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        _buildSectionTitle(loc.invoiceNotes),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[100],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            invoice.notes!,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Action buttons
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  border: Border(
+                    top: BorderSide(color: Colors.grey[300]!),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    // Download button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: onDownload,
+                        icon: const Icon(Icons.download),
+                        label: Text(loc.downloadPdfAction),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 12),
+                    
+                    // Edit and Cancel buttons
+                    Row(
+                      children: [
+                        if (invoice.canCancel)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: onCancel,
+                              icon: const Icon(Icons.cancel, color: Colors.red),
+                              label: Text(
+                                loc.cancelInvoiceAction,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                side: const BorderSide(color: Colors.red),
+                              ),
+                            ),
+                          ),
+                        if (invoice.canEdit && invoice.canCancel)
+                          const SizedBox(width: 12),
+                        if (invoice.canEdit)
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: onEdit,
+                              icon: const Icon(Icons.edit),
+                              label: Text(loc.edit),
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF1F2937),
+      ),
+    );
+  }
+
+  Widget _buildDetailRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2563EB).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 18, color: const Color(0xFF2563EB)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1F2937),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

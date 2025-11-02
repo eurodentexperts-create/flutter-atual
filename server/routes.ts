@@ -4593,13 +4593,19 @@ export function registerRoutes(app: Express): Server {
       const companyVatLabel = companyIsPortugal ? t.vatNumber : t.vatLabel;
       const companyFormattedNif = formatVatNumber(companySettings?.nif || '', companyCountry);
       
-      doc.fontSize(8).font('Helvetica-Bold').text(t.from, issuerColX, currentY, { width: issuerWidth });
-      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12, { width: issuerWidth });
-      doc.fontSize(8).font('Helvetica');
-      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24, { width: issuerWidth });
-      doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, currentY + 36, { width: issuerWidth });
-      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48, { width: issuerWidth });
-      doc.text(`${companyCountry}`, issuerColX, currentY + 60, { width: issuerWidth });
+      let issuerY = currentY;
+      doc.fontSize(7).font('Helvetica-Bold').text(t.from, issuerColX, issuerY, { width: issuerWidth });
+      issuerY += 10;
+      doc.fontSize(8).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, issuerY, { width: issuerWidth, lineGap: 2 });
+      issuerY += 14;
+      doc.fontSize(7).font('Helvetica');
+      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, issuerY, { width: issuerWidth });
+      issuerY += 11;
+      doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, issuerY, { width: issuerWidth, lineGap: 1 });
+      issuerY += 13;
+      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, issuerY, { width: issuerWidth });
+      issuerY += 11;
+      doc.text(`${companyCountry}`, issuerColX, issuerY, { width: issuerWidth });
 
       // COLUMN 3 - Receptor (Cliente/Gestor) - LARGURA LIMITADA
       const managerCountry = invoice.managerCountry || 'PT';
@@ -4607,14 +4613,20 @@ export function registerRoutes(app: Express): Server {
       const managerVatLabel = managerIsPortugal ? t.vatNumber : t.vatLabel;
       const managerFormattedNif = formatVatNumber(invoice.managerNif || '', managerCountry);
       
-      doc.fontSize(8).font('Helvetica-Bold').text(t.to, receptorColX, currentY, { width: receptorWidth });
-      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12, { width: receptorWidth });
-      doc.fontSize(8).font('Helvetica');
-      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24, { width: receptorWidth });
-      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: receptorWidth });
-      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48, { width: receptorWidth });
+      let receptorY = currentY;
+      doc.fontSize(7).font('Helvetica-Bold').text(t.to, receptorColX, receptorY, { width: receptorWidth });
+      receptorY += 10;
+      doc.fontSize(8).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, receptorY, { width: receptorWidth, lineGap: 2 });
+      receptorY += 14;
+      doc.fontSize(7).font('Helvetica');
+      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, receptorY, { width: receptorWidth });
+      receptorY += 11;
+      doc.text(`${invoice.managerAddress}`, receptorColX, receptorY, { width: receptorWidth, lineGap: 1 });
+      receptorY += 13;
+      doc.text(`${invoice.managerCity || ''}`, receptorColX, receptorY, { width: receptorWidth });
+      receptorY += 11;
       if (invoice.managerEmail) {
-        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60, { width: receptorWidth });
+        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, receptorY, { width: receptorWidth });
       }
 
       // COLUMN 4 - QR Code and ATCUD - POSIÇÃO FIXA

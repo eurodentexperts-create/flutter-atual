@@ -18,6 +18,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   late AnimationController _textController;
   late AnimationController _glowController;
   late AnimationController _pulseController;
+  late AnimationController _headlightController;
   
   late Animation<double> _logoScale;
   late Animation<double> _logoOpacity;
@@ -26,6 +27,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   late Animation<double> _textSlide;
   late Animation<double> _glowOpacity;
   late Animation<double> _pulseScale;
+  late Animation<double> _headlightFlash;
 
   @override
   void initState() {
@@ -47,6 +49,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     );
     
     _pulseController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    
+    // Controlador para o flash dos faróis (2 piscadas)
+    _headlightController = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
@@ -100,6 +108,21 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       ),
     );
     
+    // Animação de flash: 0 (off) -> 1 (on) -> 0 (off) -> 1 (on) -> 0 (off)
+    _headlightFlash = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 1.0), weight: 1),
+      TweenSequenceItem(tween: Tween<double>(begin: 1.0, end: 0.0), weight: 1),
+      TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 0.0), weight: 1),
+      TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 1.0), weight: 1),
+      TweenSequenceItem(tween: Tween<double>(begin: 1.0, end: 0.0), weight: 1),
+      TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 0.0), weight: 1),
+    ]).animate(
+      CurvedAnimation(
+        parent: _headlightController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _preloadAssets();
       _startAnimations();
@@ -112,8 +135,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
         const AssetImage('assets/images/logo.png'),
         context,
       );
+      await precacheImage(
+        const AssetImage('assets/images/splash_car.png'),
+        context,
+      );
     } catch (e) {
-      debugPrint('Error preloading logo: $e');
+      debugPrint('Error preloading assets: $e');
     }
   }
 
@@ -121,7 +148,11 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     await Future.delayed(const Duration(milliseconds: 300));
     _logoController.forward();
     
-    await Future.delayed(const Duration(milliseconds: 2200));
+    // Iniciar flash dos faróis após 1 segundo
+    await Future.delayed(const Duration(milliseconds: 1000));
+    _headlightController.forward();
+    
+    await Future.delayed(const Duration(milliseconds: 1200));
     _textController.forward();
     _glowController.repeat(reverse: true);
     
@@ -161,6 +192,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     _textController.dispose();
     _glowController.dispose();
     _pulseController.dispose();
+    _headlightController.dispose();
     super.dispose();
   }
 
@@ -169,214 +201,274 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     final l = AppLocalizations.of(context)!;
     
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1565C0),
-              Color(0xFF0D47A1),
-              Color(0xFF01579B),
-            ],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _glowController,
-                builder: (context, child) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: Alignment.center,
-                        radius: 1.0,
-                        colors: [
-                          Colors.amber.withOpacity(_glowOpacity.value * 0.15),
-                          Colors.transparent,
-                        ],
-                      ),
+      body: Stack(
+        children: [
+          // Background: Imagem do carro
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/splash_car.png',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                debugPrint('Error loading background car image: $error');
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF0D3B47),
+                        Color(0xFF071C24),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                );
+              },
+            ),
+          ),
+          
+          // Overlay azul semi-transparente (mais leve)
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF1565C0).withOpacity(0.3),
+                    const Color(0xFF0D47A1).withOpacity(0.4),
+                    const Color(0xFF01579B).withOpacity(0.5),
+                  ],
+                ),
               ),
             ),
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedBuilder(
-                    animation: Listenable.merge([_logoController, _glowController, _pulseController]),
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: _logoScale.value * _pulseScale.value,
-                        child: Transform.rotate(
-                          angle: _logoRotation.value,
-                          child: Opacity(
-                            opacity: _logoOpacity.value,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Container(
-                                  width: 300,
-                                  height: 300,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.amber.withOpacity(_glowOpacity.value * 0.5),
-                                        blurRadius: 80,
-                                        spreadRadius: 25,
-                                      ),
-                                      BoxShadow(
-                                        color: Colors.white.withOpacity(_glowOpacity.value * 0.2),
-                                        blurRadius: 40,
-                                        spreadRadius: 10,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  width: 260,
-                                  height: 260,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.12),
-                                    border: Border.all(
-                                      color: Colors.amber.withOpacity(0.4),
-                                      width: 3,
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.all(22),
-                                  child: Image.asset(
-                                    'assets/images/logo.png',
-                                    fit: BoxFit.contain,
-                                    cacheWidth: 512,
-                                    cacheHeight: 512,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      debugPrint('Error loading logo: $error');
-                                      return const Icon(
-                                        Icons.directions_car,
-                                        size: 120,
-                                        color: Colors.white,
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+          ),
+          
+          // Flash dos faróis (posicionado na área dos faróis direitos)
+          AnimatedBuilder(
+            animation: _headlightController,
+            builder: (context, child) {
+              return Positioned(
+                right: MediaQuery.of(context).size.width * 0.15,
+                bottom: MediaQuery.of(context).size.height * 0.35,
+                child: Opacity(
+                  opacity: _headlightFlash.value,
+                  child: Container(
+                    width: 120,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          Colors.amber.withOpacity(0.9),
+                          Colors.orange.withOpacity(0.7),
+                          Colors.yellow.withOpacity(0.3),
+                          Colors.transparent,
+                        ],
+                        stops: const [0.0, 0.3, 0.6, 1.0],
+                      ),
+                      borderRadius: BorderRadius.circular(40),
+                    ),
                   ),
-                  const SizedBox(height: 50),
-                  AnimatedBuilder(
-                    animation: _textController,
-                    builder: (context, child) {
-                      return Transform.translate(
-                        offset: Offset(0, _textSlide.value),
+                ),
+              );
+            },
+          ),
+          
+          // Glow radial no centro
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _glowController,
+              builder: (context, child) {
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.center,
+                      radius: 1.0,
+                      colors: [
+                        Colors.amber.withOpacity(_glowOpacity.value * 0.1),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          
+          // Conteúdo principal (Logo e texto)
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedBuilder(
+                  animation: Listenable.merge([_logoController, _glowController, _pulseController]),
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: _logoScale.value * _pulseScale.value,
+                      child: Transform.rotate(
+                        angle: _logoRotation.value,
                         child: Opacity(
-                          opacity: _textOpacity.value,
-                          child: Column(
+                          opacity: _logoOpacity.value,
+                          child: Stack(
+                            alignment: Alignment.center,
                             children: [
-                              Text(
-                                l.appNameUppercase,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 3,
-                                  shadows: [
-                                    Shadow(
-                                      color: Colors.black45,
-                                      offset: Offset(0, 4),
-                                      blurRadius: 8,
+                              Container(
+                                width: 300,
+                                height: 300,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.amber.withOpacity(_glowOpacity.value * 0.5),
+                                      blurRadius: 80,
+                                      spreadRadius: 25,
                                     ),
-                                    Shadow(
-                                      color: Colors.amber,
-                                      offset: Offset(0, 0),
-                                      blurRadius: 20,
+                                    BoxShadow(
+                                      color: Colors.white.withOpacity(_glowOpacity.value * 0.2),
+                                      blurRadius: 40,
+                                      spreadRadius: 10,
                                     ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 16),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                                width: 260,
+                                height: 260,
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.amber.withOpacity(0.25),
-                                      Colors.amber.withOpacity(0.15),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(25),
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withOpacity(0.12),
                                   border: Border.all(
-                                    color: Colors.amber.withOpacity(0.5),
-                                    width: 2,
+                                    color: Colors.amber.withOpacity(0.4),
+                                    width: 3,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.amber.withOpacity(0.3),
-                                      blurRadius: 15,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
                                 ),
-                                child: Text(
-                                  l.appTagline,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w400,
-                                    letterSpacing: 1.5,
-                                  ),
+                                padding: const EdgeInsets.all(22),
+                                child: Image.asset(
+                                  'assets/images/logo.png',
+                                  fit: BoxFit.contain,
+                                  cacheWidth: 512,
+                                  cacheHeight: 512,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    debugPrint('Error loading logo: $error');
+                                    return const Icon(
+                                      Icons.directions_car,
+                                      size: 120,
+                                      color: Colors.white,
+                                    );
+                                  },
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 90),
-                  AnimatedBuilder(
-                    animation: _textController,
-                    builder: (context, child) {
-                      return Opacity(
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 50),
+                AnimatedBuilder(
+                  animation: _textController,
+                  builder: (context, child) {
+                    return Transform.translate(
+                      offset: Offset(0, _textSlide.value),
+                      child: Opacity(
                         opacity: _textOpacity.value,
                         child: Column(
                           children: [
-                            SizedBox(
-                              width: 35,
-                              height: 35,
-                              child: CircularProgressIndicator(
-                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
-                                strokeWidth: 3.5,
-                                backgroundColor: Colors.white.withOpacity(0.2),
+                            Text(
+                              l.appNameUppercase,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 3,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black45,
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8,
+                                  ),
+                                  Shadow(
+                                    color: Colors.amber,
+                                    offset: Offset(0, 0),
+                                    blurRadius: 20,
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text(
-                              l.loadingMessage,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.8),
-                                fontSize: 13,
-                                letterSpacing: 1,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.amber.withOpacity(0.25),
+                                    Colors.amber.withOpacity(0.15),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(
+                                  color: Colors.amber.withOpacity(0.5),
+                                  width: 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.amber.withOpacity(0.3),
+                                    blurRadius: 15,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                l.appTagline,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: 1.5,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 90),
+                AnimatedBuilder(
+                  animation: _textController,
+                  builder: (context, child) {
+                    return Opacity(
+                      opacity: _textOpacity.value,
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            width: 35,
+                            height: 35,
+                            child: CircularProgressIndicator(
+                              valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
+                              strokeWidth: 3.5,
+                              backgroundColor: Colors.white.withOpacity(0.2),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l.loadingMessage,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 13,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

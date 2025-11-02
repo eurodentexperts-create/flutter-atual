@@ -728,80 +728,79 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
     }
     
     return Scaffold(
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          SliverAppBar(
-            floating: true,
-            snap: true,
-            pinned: false,
-            title: _isSearchVisible
-                ? TextField(
-                    controller: _searchController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: loc.search,
-                      border: InputBorder.none,
-                      hintStyle: TextStyle(color: Colors.grey[400]),
-                    ),
-                    style: const TextStyle(color: Colors.white),
-                    onChanged: (value) {
-                      setState(() {
-                        _searchText = value;
-                        _currentPage = 1;
-                      });
-                    },
-                  )
-                : Text(loc.paymentManagement),
-            actions: [
-              IconButton(
-                icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
-                onPressed: () {
+      appBar: AppBar(
+        title: _isSearchVisible
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: loc.search,
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(color: Colors.grey[400]),
+                ),
+                style: const TextStyle(color: Colors.white),
+                onChanged: (value) {
                   setState(() {
-                    _isSearchVisible = !_isSearchVisible;
-                    if (!_isSearchVisible) {
-                      _searchController.clear();
-                      _searchText = '';
-                      _currentPage = 1;
-                    }
+                    _searchText = value;
+                    _currentPage = 1;
                   });
                 },
-              ),
-              IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: _loadData,
-              ),
-            ],
-            bottom: _currentUser?.role == 'technician'
-                ? null
-                : TabBar(
-                    controller: _tabController,
-                    isScrollable: true,
-                    tabs: [
-                      Tab(text: loc.pendingRequests),
-                      Tab(text: loc.invoicedRequests),
-                      Tab(text: loc.paidRequests),
-                      Tab(text: loc.rejectedRequests),
-                    ],
-                  ),
+              )
+            : Text(loc.paymentManagement),
+        actions: [
+          IconButton(
+            icon: Icon(_isSearchVisible ? Icons.close : Icons.search, size: 22),
+            onPressed: () {
+              setState(() {
+                _isSearchVisible = !_isSearchVisible;
+                if (!_isSearchVisible) {
+                  _searchController.clear();
+                  _searchText = '';
+                  _currentPage = 1;
+                }
+              });
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh, size: 22),
+            onPressed: _loadData,
           ),
         ],
-        body: Stack(
-          children: [
-            _currentUser?.role == 'technician'
-                ? _buildTechnicianView()
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _buildTabContent('pending'),
-                      _buildTabContent('invoiced'),
-                      _buildTabContent('paid'),
-                      _buildTabContent('rejected'),
-                    ],
-                  ),
-            if (_isCreateRequestOpen) _buildCreateRequestDialog(),
-            if (_isDetailDialogOpen && _selectedPaymentRequest != null) _buildDetailDialog(),
-          ],
-        ),
+      ),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              if (_currentUser?.role != 'technician')
+                TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  tabs: [
+                    Tab(icon: const Icon(Icons.pending, size: 20), text: loc.pendingRequests),
+                    Tab(icon: const Icon(Icons.receipt, size: 20), text: loc.invoicedRequests),
+                    Tab(icon: const Icon(Icons.check_circle, size: 20), text: loc.paidRequests),
+                    Tab(icon: const Icon(Icons.cancel, size: 20), text: loc.rejectedRequests),
+                  ],
+                ),
+              Expanded(
+                child: _currentUser?.role == 'technician'
+                    ? _buildTechnicianView()
+                    : TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildTabContent('pending'),
+                          _buildTabContent('invoiced'),
+                          _buildTabContent('paid'),
+                          _buildTabContent('rejected'),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+          if (_isCreateRequestOpen) _buildCreateRequestDialog(),
+          if (_isDetailDialogOpen && _selectedPaymentRequest != null) _buildDetailDialog(),
+        ],
       ),
       floatingActionButton: _currentUser?.role == 'technician'
           ? FloatingActionButton.extended(
@@ -852,103 +851,63 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
   Widget _buildFiltersSection() {
     final loc = AppLocalizations.of(context)!;
     
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
+    return CollapsibleFilterTray(
+      title: loc.filters,
+      isExpanded: _isFiltersExpanded,
+      onToggle: () {
+        setState(() {
+          _isFiltersExpanded = !_isFiltersExpanded;
+        });
+      },
+      child: Row(
         children: [
-          InkWell(
-            onTap: () {
-              setState(() {
-                _isFiltersExpanded = !_isFiltersExpanded;
-              });
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue[200]!),
+          Expanded(
+            child: DropdownButtonFormField<String>(
+              value: _filterPeriod,
+              decoration: InputDecoration(
+                labelText: loc.filterPeriod,
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                isDense: true,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.filter_list, color: Colors.blue[700], size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        loc.filters,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.blue[700],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Icon(
-                    _isFiltersExpanded ? Icons.expand_less : Icons.expand_more,
-                    color: Colors.blue[700],
-                  ),
-                ],
-              ),
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
+                DropdownMenuItem(value: 'today', child: Text(loc.periodToday)),
+                DropdownMenuItem(value: 'week', child: Text(loc.periodWeek)),
+                DropdownMenuItem(value: 'month', child: Text(loc.periodMonth)),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  _filterPeriod = value!;
+                  _currentPage = 1;
+                });
+              },
             ),
           ),
-          if (_isFiltersExpanded)
-            Card(
-              margin: const EdgeInsets.only(top: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: _filterPeriod,
-                        decoration: InputDecoration(
-                          labelText: loc.filterPeriod,
-                          border: const OutlineInputBorder(),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        ),
-                        items: [
-                          DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
-                          DropdownMenuItem(value: 'today', child: Text(loc.periodToday)),
-                          DropdownMenuItem(value: 'week', child: Text(loc.periodWeek)),
-                          DropdownMenuItem(value: 'month', child: Text(loc.periodMonth)),
-                        ],
-                        onChanged: (value) {
-                          setState(() {
-                            _filterPeriod = value!;
-                            _currentPage = 1;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (_currentUser?.role == 'administrator')
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          value: _filterTechnician,
-                          decoration: InputDecoration(
-                            labelText: loc.technician,
-                            border: const OutlineInputBorder(),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          ),
-                          items: [
-                            DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
-                            ..._technicians.map((tech) => DropdownMenuItem(
-                              value: tech.id.toString(),
-                              child: Text(tech.name),
-                            )),
-                          ],
-                          onChanged: (value) {
-                            setState(() {
-                              _filterTechnician = value!;
-                              _currentPage = 1;
-                            });
-                          },
-                        ),
-                      ),
-                  ],
+          const SizedBox(width: 8),
+          if (_currentUser?.role == 'administrator')
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                value: _filterTechnician,
+                decoration: InputDecoration(
+                  labelText: loc.technician,
+                  border: const OutlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  isDense: true,
                 ),
+                items: [
+                  DropdownMenuItem(value: 'all', child: Text(loc.periodAll)),
+                  ..._technicians.map((tech) => DropdownMenuItem(
+                    value: tech.id.toString(),
+                    child: Text(tech.name),
+                  )),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    _filterTechnician = value!;
+                    _currentPage = 1;
+                  });
+                },
               ),
             ),
         ],
@@ -1030,7 +989,7 @@ class _PaymentManagementScreenState extends State<PaymentManagementScreen>
       children: [
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             itemCount: paginated.length,
             itemBuilder: (context, index) => _buildPaymentRequestCard(paginated[index]),
           ),

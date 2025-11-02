@@ -43,28 +43,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(loc.invoicesTitle),
-            Text(
-              loc.invoicesSubtitle,
-              style: const TextStyle(fontSize: 12),
-            ),
-          ],
-        ),
+        title: Text(loc.invoicesTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.download, size: 24),
+            icon: const Icon(Icons.download, size: 22),
             tooltip: loc.exportSaftAction,
             onPressed: () => _showExportSaftDialog(context),
-            padding: const EdgeInsets.all(12),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh, size: 24),
+            icon: const Icon(Icons.refresh, size: 22),
             tooltip: loc.refreshing,
             onPressed: _handleRefresh,
-            padding: const EdgeInsets.all(12),
           ),
         ],
       ),
@@ -91,7 +80,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     children: [
                       Expanded(
                         child: ListView.builder(
-                          padding: AppSpacing.horizontalMd,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           itemCount: invoices.length,
                           itemBuilder: (context, index) {
                             return _buildInvoiceCard(context, invoices[index], loc);
@@ -117,23 +106,24 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Widget _buildSearchBar(BuildContext context, AppLocalizations loc) {
     return Padding(
-      padding: AppSpacing.paddingMd,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
           hintText: loc.filterBySearch,
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search, size: 20),
           border: OutlineInputBorder(
-            borderRadius: AppSpacing.borderRadiusMd,
+            borderRadius: BorderRadius.circular(8),
           ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          isDense: true,
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 24),
+                  icon: const Icon(Icons.clear, size: 20),
                   onPressed: () {
                     _searchController.clear();
                     context.read<InvoiceProvider>().setSearchText('');
                   },
-                  padding: const EdgeInsets.all(12),
                 )
               : null,
         ),
@@ -147,17 +137,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   Widget _buildStatusFilters(BuildContext context, AppLocalizations loc) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: AppSpacing.horizontalMd,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
           _buildFilterChip(context, loc, 'all', loc.allInvoices),
-          AppSpacing.hGapSm,
+          const SizedBox(width: 8),
           _buildFilterChip(context, loc, 'draft', loc.invoiceStatusDraft),
-          AppSpacing.hGapSm,
+          const SizedBox(width: 8),
           _buildFilterChip(context, loc, 'issued', loc.invoiceStatusIssued),
-          AppSpacing.hGapSm,
+          const SizedBox(width: 8),
           _buildFilterChip(context, loc, 'paid', loc.invoiceStatusPaid),
-          AppSpacing.hGapSm,
+          const SizedBox(width: 8),
           _buildFilterChip(context, loc, 'cancelled', loc.invoiceStatusCancelled),
         ],
       ),

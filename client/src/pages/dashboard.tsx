@@ -35,7 +35,7 @@ interface DashboardStats {
 const COLORS = ['#3B82F6', '#10B981', '#F59E0B'];
 
 // Componente para Dashboard do Técnico
-function TechnicianDashboard({ user, stats, schedules }: any) {
+function TechnicianDashboard({ user, stats, schedules, myOrders, revenueData, isLoadingRevenue, revenuePeriod, setRevenuePeriod }: any) {
   const { t } = useTranslation();
   const [showValues, setShowValues] = useState(() => {
     // Recuperar preferência do localStorage
@@ -49,9 +49,44 @@ function TechnicianDashboard({ user, stats, schedules }: any) {
   }, [showValues]);
   
   // Dados específicos do técnico
-  const myOrders = stats?.myOrders || 0;
+  const totalOrders = stats?.myOrders || 0;
   const myRevenue = stats?.myRevenue || 0;
   const completedThisWeek = stats?.completedThisWeek || 0;
+  
+  // Calcular estatísticas adicionais a partir das ordens
+  const pendingOrders = myOrders?.filter((o: any) => o.status === 'in_progress').length || 0;
+  const completedOrders = myOrders?.filter((o: any) => o.status === 'completed').length || 0;
+  const avgTicket = completedOrders > 0 ? myRevenue / completedOrders : 0;
+  
+  // Tipos de serviço
+  const serviceTypes = myOrders?.reduce((acc: any, order: any) => {
+    acc[order.serviceType] = (acc[order.serviceType] || 0) + 1;
+    return acc;
+  }, {}) || {};
+  
+  const serviceTypesData = [
+    { name: t('serviceOrders.serviceTypes.amassado'), value: serviceTypes.amassado || 0 },
+    { name: t('serviceOrders.serviceTypes.granizo'), value: serviceTypes.granizo || 0 },
+    { name: t('serviceOrders.serviceTypes.outros'), value: serviceTypes.outros || 0 },
+  ].filter(item => item.value > 0);
+  
+  // Top clientes
+  const clientStats = myOrders?.reduce((acc: any, order: any) => {
+    const clientName = order.client?.name || 'Desconhecido';
+    if (!acc[clientName]) {
+      acc[clientName] = { name: clientName, count: 0, revenue: 0 };
+    }
+    acc[clientName].count += 1;
+    acc[clientName].revenue += order.serviceValue || 0;
+    return acc;
+  }, {}) || {};
+  
+  const topClients = Object.values(clientStats)
+    .sort((a: any, b: any) => b.count - a.count)
+    .slice(0, 5);
+  
+  // Ordens recentes (últimas 5)
+  const recentOrders = myOrders?.slice(0, 5) || [];
   
   // Função para mascarar valores
   const formatValue = (value: number) => {
@@ -136,48 +171,282 @@ function TechnicianDashboard({ user, stats, schedules }: any) {
       )}
 
       {/* Cards de performance pessoal - otimizado para desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 lg:gap-4">
         <Card className="border-l-4 border-l-blue-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <Target className="h-4 w-4 text-blue-500" />
-              <span className="text-sm font-medium">Meus Serviços</span>
+              <span className="text-sm font-medium">Total</span>
             </div>
-            <p className="text-2xl font-bold">{myOrders}</p>
-            <p className="text-xs text-muted-foreground">Total de ordens</p>
+            <p className="text-2xl font-bold">{totalOrders}</p>
+            <p className="text-xs text-muted-foreground">Ordens</p>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-green-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Euro className="h-4 w-4 text-green-500" />
-              <span className="text-sm font-medium">{t('dashboard.myRevenue')}</span>
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <span className="text-sm font-medium">Concluídos</span>
+            </div>
+            <p className="text-2xl font-bold">{completedOrders}</p>
+            <p className="text-xs text-muted-foreground">{totalOrders > 0 ? Math.round((completedOrders / totalOrders) * 100) : 0}% do total</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-yellow-500">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="h-4 w-4 text-yellow-500" />
+              <span className="text-sm font-medium">Em Progresso</span>
+            </div>
+            <p className="text-2xl font-bold">{pendingOrders}</p>
+            <p className="text-xs text-muted-foreground">Ativos</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-emerald-500">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Euro className="h-4 w-4 text-emerald-500" />
+              <span className="text-sm font-medium">Receita Total</span>
             </div>
             <p className="text-2xl font-bold">{formatValue(myRevenue)}</p>
-            <p className="text-xs text-muted-foreground">{t('dashboard.totalGenerated')}</p>
+            <p className="text-xs text-muted-foreground">Gerado</p>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-purple-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="h-4 w-4 text-purple-500" />
-              <span className="text-sm font-medium">{t('dashboard.thisWeek')}</span>
+              <Star className="h-4 w-4 text-purple-500" />
+              <span className="text-sm font-medium">Ticket Médio</span>
             </div>
-            <p className="text-2xl font-bold">{completedThisWeek}</p>
-            <p className="text-xs text-muted-foreground">{t('dashboard.servicesCompleted')}</p>
+            <p className="text-2xl font-bold">{formatValue(avgTicket)}</p>
+            <p className="text-xs text-muted-foreground">Por serviço</p>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-orange-500">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Calendar className="h-4 w-4 text-orange-500" />
-              <span className="text-sm font-medium">{t('dashboard.upcoming')}</span>
+              <TrendingUp className="h-4 w-4 text-orange-500" />
+              <span className="text-sm font-medium">Esta Semana</span>
             </div>
-            <p className="text-2xl font-bold">{tomorrowSchedules.length}</p>
-            <p className="text-xs text-muted-foreground">{t('dashboard.appointmentsTomorrow')}</p>
+            <p className="text-2xl font-bold">{completedThisWeek}</p>
+            <p className="text-xs text-muted-foreground">Finalizados</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Gráfico de evolução e distribuição */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Gráfico de evolução de produtividade */}
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5" />
+                  {t('dashboard.myProductivity')}
+                </CardTitle>
+                <CardDescription>{t('dashboard.revenueEvolution')}</CardDescription>
+              </div>
+              <Select value={revenuePeriod} onValueChange={setRevenuePeriod}>
+                <SelectTrigger className="w-full sm:w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7">{t('dashboard.periods.sevenDays')}</SelectItem>
+                  <SelectItem value="15">{t('dashboard.periods.fifteenDays')}</SelectItem>
+                  <SelectItem value="30">{t('dashboard.periods.thirtyDays')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              {isLoadingRevenue ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={Array.isArray(revenueData) ? revenueData : []}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="day" 
+                      tickFormatter={(value) => {
+                        const dayCodes = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+                        if (dayCodes.includes(value)) {
+                          return t(`common.days.short.${value}`);
+                        }
+                        return value;
+                      }}
+                    />
+                    <YAxis />
+                    <Tooltip 
+                      formatter={(value, name, props: any) => [
+                        formatCurrency(Number(value)), 
+                        t('dashboard.revenue'),
+                        `${props?.payload?.orders || 0} ${t('dashboard.ordersText')}`
+                      ]}
+                      labelFormatter={(label) => {
+                        const dayCodes = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+                        if (dayCodes.includes(label)) {
+                          return t(`common.days.short.${label}`);
+                        }
+                        return label;
+                      }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="value" 
+                      stroke="#3B82F6" 
+                      strokeWidth={3}
+                      dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Distribuição de tipos de serviço */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Wrench className="h-5 w-5" />
+              {t('dashboard.serviceDistribution')}
+            </CardTitle>
+            <CardDescription>Tipos de serviços realizados</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {serviceTypesData.length > 0 ? (
+              <>
+                <div className="h-48">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={serviceTypesData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={40}
+                        outerRadius={80}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {serviceTypesData.map((entry: any, index: number) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-4">
+                  {serviceTypesData.map((item: any, index: number) => (
+                    <div key={item.name} className="text-center">
+                      <div 
+                        className="w-4 h-4 rounded-full mx-auto mb-1" 
+                        style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                      />
+                      <div className="text-sm font-medium">{item.value}</div>
+                      <div className="text-xs text-muted-foreground">{item.name}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="h-48 flex items-center justify-center text-muted-foreground">
+                <div className="text-center">
+                  <Wrench className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">Nenhum serviço realizado ainda</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Top Clientes e Ordens Recentes */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Top Clientes */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Top Clientes
+            </CardTitle>
+            <CardDescription>Clientes mais atendidos</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {topClients.length > 0 ? (
+              <div className="space-y-3">
+                {topClients.map((client: any, index: number) => (
+                  <div key={client.name} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white font-bold">
+                        {index + 1}
+                      </div>
+                      <div>
+                        <div className="font-medium">{client.name}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {client.count} {client.count === 1 ? 'serviço' : 'serviços'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-green-600">{formatValue(client.revenue)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-muted-foreground">
+                <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Nenhum cliente atendido ainda</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Ordens Recentes */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Ordens Recentes
+            </CardTitle>
+            <CardDescription>Últimos serviços registrados</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {recentOrders.length > 0 ? (
+              <div className="space-y-3">
+                {recentOrders.map((order: any) => (
+                  <div key={order.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                    <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                      <ClipboardList className="h-5 w-5 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium">{order.vehicle}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {order.client?.name} • {t(`serviceOrders.serviceTypes.${order.serviceType}`)}
+                      </div>
+                    </div>
+                    <Badge variant={order.status === 'completed' ? 'default' : 'secondary'}>
+                      {t(`serviceOrders.status.${order.status}`)}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-muted-foreground">
+                <Activity className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Nenhuma ordem registrada</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -547,6 +816,13 @@ export default function Dashboard() {
     gcTime: 0
   });
 
+  // Buscar todas as ordens do técnico para dashboard rico
+  const { data: myOrders } = useQuery({
+    queryKey: ['/api/service-orders'],
+    enabled: user?.role === 'technician',
+    staleTime: 60000,
+  });
+
   if (isLoading) {
     return (
       <div className="p-4 space-y-6 pb-24">
@@ -574,7 +850,12 @@ export default function Dashboard() {
         <TechnicianDashboard 
           user={user} 
           stats={stats} 
-          schedules={schedules} 
+          schedules={schedules}
+          myOrders={myOrders}
+          revenueData={revenueData}
+          isLoadingRevenue={isLoadingRevenue}
+          revenuePeriod={revenuePeriod}
+          setRevenuePeriod={setRevenuePeriod}
         />
       ) : (
         <AdminDashboard 

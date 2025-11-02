@@ -20,8 +20,8 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
   const [users, clients, serviceOrders, budgets, financialRecords, paymentRequests, schedules, auditLogs] = await Promise.all([
     storageFacade.getAllUsers(),
     storageFacade.getAllClients(),
-    storageFacade.getAllServiceOrders(),
-    storageFacade.getAllBudgets(),
+    storageFacade.getAllServiceOrdersForBackup(),
+    storageFacade.getAllBudgetsForBackup(),
     storageFacade.getAllFinancialRecords(),
     storageFacade.getAllPaymentRequests(),
     storageFacade.getAllSchedules(),

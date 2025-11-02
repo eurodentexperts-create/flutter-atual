@@ -100,6 +100,15 @@ export class StorageFacade implements IStorage {
     })) as any;
   }
 
+  async getAllServiceOrdersForBackup(): Promise<(ServiceOrder & { client: Client; technician: User })[]> {
+    const orders = await serviceOrderService.getAllForBackup();
+    return orders.filter(o => o.client && o.technician).map(order => ({
+      ...order,
+      client: order.client as Client,
+      technician: order.technician as User,
+    })) as any;
+  }
+
   async getAllServiceOrdersPaginated(params: PaginationParams): Promise<PaginatedResponse<ServiceOrder & { client: Client; technician: User }>> {
     const result = await serviceOrderService.getAllPaginated(params);
     return {
@@ -166,6 +175,11 @@ export class StorageFacade implements IStorage {
 
   async getAllBudgets(): Promise<(Budget & { client: Client })[]> {
     const budgets = await budgetService.getAll();
+    return budgets.map(b => ({ ...b, client: b.client! })) as any;
+  }
+
+  async getAllBudgetsForBackup(): Promise<(Budget & { client: Client })[]> {
+    const budgets = await budgetService.getAllForBackup();
     return budgets.map(b => ({ ...b, client: b.client! })) as any;
   }
 

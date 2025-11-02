@@ -4564,58 +4564,63 @@ export function registerRoutes(app: Express): Server {
       const qrImageData = Buffer.from(qrCodeDataURL.split(',')[1], 'base64');
 
       // HEADER SECTION - 4 columns layout: LOGO - EMISSOR - RECEPTOR - QR CODE
+      // Layout fixo: Logo (X=40) | De: (X=150) | Para: (X=325) | QR (X=490)
       const pageWidth = doc.page.width - 80; // Total usable width (minus margins)
-      const logoColX = 40;
-      const issuerColX = 155;    // Mais espaço após logo
-      const receptorColX = 330;   // Mais espaço após emissor
-      const qrColX = 495;         // Mais espaço após receptor
+      const logoColX = 40;        // FIXO - Logo position
+      const logoWidth = 100;      // Logo ocupa 100px
+      const issuerColX = 150;     // De: começa em X=150
+      const issuerWidth = 165;    // De: largura máxima 165px (até X=315)
+      const receptorColX = 325;   // Para: começa em X=325 
+      const receptorWidth = 155;  // Para: largura máxima 155px (até X=480)
+      const qrColX = 490;         // FIXO - QR Code position
+      const qrWidth = 75;         // QR Code largura
       let currentY = 30;
 
-      // COLUMN 1 - Logo from attached_assets - aligned at top
+      // COLUMN 1 - Logo from attached_assets - POSIÇÃO FIXA
       const logoPath = './attached_assets/logo.png';
       try {
         if (existsSync(logoPath)) {
           const logoBuffer = readFileSync(logoPath);
-          doc.image(logoBuffer, logoColX, currentY, { fit: [110, 110] });
+          doc.image(logoBuffer, logoColX, currentY, { fit: [logoWidth, 110] });
         }
       } catch (logoError) {
         logger.error('PDF Error loading logo', { error: logoError instanceof Error ? logoError.message : String(logoError), stack: logoError instanceof Error ? logoError.stack : undefined });
       }
       
-      // COLUMN 2 - Issuer (Emitente) details - from company settings
+      // COLUMN 2 - Issuer (Emitente) details - LARGURA LIMITADA
       const companyCountry = companySettings?.country || 'PT';
       const companyIsPortugal = companyCountry.toUpperCase().startsWith('PT') || companyCountry.toUpperCase() === 'PORTUGAL';
       const companyVatLabel = companyIsPortugal ? t.vatNumber : t.vatLabel;
       const companyFormattedNif = formatVatNumber(companySettings?.nif || '', companyCountry);
       
-      doc.fontSize(8).font('Helvetica-Bold').text(t.from, issuerColX, currentY);
-      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12, { width: 160 });
+      doc.fontSize(8).font('Helvetica-Bold').text(t.from, issuerColX, currentY, { width: issuerWidth });
+      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12, { width: issuerWidth });
       doc.fontSize(8).font('Helvetica');
-      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24, { width: 160 });
-      doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, currentY + 36, { width: 160 });
-      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48, { width: 160 });
-      doc.text(`${companyCountry}`, issuerColX, currentY + 60, { width: 160 });
+      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24, { width: issuerWidth });
+      doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, currentY + 36, { width: issuerWidth });
+      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48, { width: issuerWidth });
+      doc.text(`${companyCountry}`, issuerColX, currentY + 60, { width: issuerWidth });
 
-      // COLUMN 3 - Receptor (Cliente/Gestor) - from invoice data
+      // COLUMN 3 - Receptor (Cliente/Gestor) - LARGURA LIMITADA
       const managerCountry = invoice.managerCountry || 'PT';
       const managerIsPortugal = managerCountry.toUpperCase().startsWith('PT') || managerCountry.toUpperCase() === 'PORTUGAL';
       const managerVatLabel = managerIsPortugal ? t.vatNumber : t.vatLabel;
       const managerFormattedNif = formatVatNumber(invoice.managerNif || '', managerCountry);
       
-      doc.fontSize(8).font('Helvetica-Bold').text(t.to, receptorColX, currentY);
-      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12, { width: 150 });
+      doc.fontSize(8).font('Helvetica-Bold').text(t.to, receptorColX, currentY, { width: receptorWidth });
+      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12, { width: receptorWidth });
       doc.fontSize(8).font('Helvetica');
-      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24, { width: 150 });
-      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: 150 });
-      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48, { width: 150 });
+      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24, { width: receptorWidth });
+      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: receptorWidth });
+      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48, { width: receptorWidth });
       if (invoice.managerEmail) {
-        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60, { width: 150 });
+        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60, { width: receptorWidth });
       }
 
-      // COLUMN 4 - QR Code and ATCUD
-      doc.fontSize(8).font('Helvetica').text(`ATCUD:`, qrColX, currentY, { width: 60 });
-      doc.fontSize(7).text(`${invoice.atcud || 'N/A'}`, qrColX, currentY + 10, { width: 60 });
-      doc.image(qrImageData, qrColX, currentY + 25, { width: 70, height: 70 });
+      // COLUMN 4 - QR Code and ATCUD - POSIÇÃO FIXA
+      doc.fontSize(8).font('Helvetica').text(`ATCUD:`, qrColX, currentY, { width: qrWidth });
+      doc.fontSize(7).text(`${invoice.atcud || 'N/A'}`, qrColX, currentY + 10, { width: qrWidth });
+      doc.image(qrImageData, qrColX, currentY + 25, { width: qrWidth, height: qrWidth });
 
       // Footer for header section - position below QR code
       currentY = 130;

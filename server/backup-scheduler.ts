@@ -7,6 +7,7 @@ import { storageFacade } from './storage-facade';
 import { log as logger } from './utils/logger';
 import { serviceOrderService } from './services';
 import { budgetService } from './services';
+import { createPostgreSQLBackup } from '../scripts/pg-backup';
 
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
@@ -29,13 +30,15 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
     stream.write(`  "timestamp": "${timestamp}",\n`);
     stream.write('  "data": {\n');
     
-    const [users, clients, financialRecords, paymentRequests, schedules, auditLogs] = await Promise.all([
+    const [users, clients, financialRecords, paymentRequests, schedules, auditLogs, invoices, companySettings] = await Promise.all([
       storageFacade.getAllUsers(),
       storageFacade.getAllClients(),
       storageFacade.getAllFinancialRecords(),
       storageFacade.getAllPaymentRequests(),
       storageFacade.getAllSchedules(),
       storageFacade.getAllAuditLogs(),
+      storageFacade.getAllInvoices(),
+      storageFacade.getCompanySettings(),
     ]);
     
     const usersWithoutPasswords = users.map(({ password, ...user }) => user);
@@ -96,7 +99,9 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
     stream.write(`    "financialRecords": ${JSON.stringify(financialRecords, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "paymentRequests": ${JSON.stringify(paymentRequests, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "schedules": ${JSON.stringify(schedules, null, 2).replace(/\n/g, '\n    ')},\n`);
-    stream.write(`    "auditLogs": ${JSON.stringify(auditLogs, null, 2).replace(/\n/g, '\n    ')}\n`);
+    stream.write(`    "auditLogs": ${JSON.stringify(auditLogs, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "invoices": ${JSON.stringify(invoices, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "companySettings": ${JSON.stringify(companySettings, null, 2).replace(/\n/g, '\n    ')}\n`);
     
     stream.write('  }\n');
     stream.write('}\n');
@@ -170,8 +175,35 @@ export function initializeBackupScheduler() {
   cron.schedule('30 23 * * *', async () => {
     try {
       logger.info('Running scheduled backup at 23:30');
-      await createBackup();
-      logger.info('Scheduled backup completed successfully');
+      
+      // Run both JSON and PostgreSQL backups in parallel for speed
+      const [jsonResult, pgResult] = await Promise.allSettled([
+        createBackup().then(result => {
+          logger.info('JSON backup completed successfully', result);
+          return result;
+        }),
+        createPostgreSQLBackup().then(result => {
+          logger.info('PostgreSQL backup completed successfully', result);
+          return result;
+        })
+      ]);
+      
+      // Check results
+      if (jsonResult.status === 'rejected') {
+        logger.error('JSON backup failed', { error: jsonResult.reason });
+      }
+      
+      if (pgResult.status === 'rejected') {
+        logger.error('PostgreSQL backup failed', { error: pgResult.reason });
+      }
+      
+      if (jsonResult.status === 'fulfilled' && pgResult.status === 'fulfilled') {
+        logger.info('All scheduled backups completed successfully');
+      } else if (jsonResult.status === 'fulfilled' || pgResult.status === 'fulfilled') {
+        logger.warn('Some backups failed, but at least one succeeded');
+      } else {
+        logger.error('All backups failed!');
+      }
       
       // Run rotation after backup to clean up old files
       await rotateBackups();
@@ -182,5 +214,5 @@ export function initializeBackupScheduler() {
     timezone: 'America/Sao_Paulo'
   });
   
-  logger.info('Backup scheduler initialized - daily backups at 23:30');
+  logger.info('Backup scheduler initialized - daily dual backups (JSON + PostgreSQL) at 23:30');
 }

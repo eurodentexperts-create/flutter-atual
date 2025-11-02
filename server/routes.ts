@@ -3402,9 +3402,66 @@ export function registerRoutes(app: Express): Server {
     if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
     
     try {
+      logger.info('Manual backup requested by administrator', { username: req.user!.username });
+      
+      // Import both backup functions
       const { createBackup } = await import('./backup-scheduler');
-      const result = await createBackup();
-      res.status(201).json(result);
+      const { createPostgreSQLBackup } = await import('../scripts/pg-backup');
+      
+      // Run both backups in parallel
+      const [jsonResult, pgResult] = await Promise.allSettled([
+        createBackup(),
+        createPostgreSQLBackup()
+      ]);
+      
+      // Build response
+      const response: any = {
+        timestamp: new Date().toISOString(),
+        backups: []
+      };
+      
+      if (jsonResult.status === 'fulfilled') {
+        response.backups.push({
+          type: 'json',
+          status: 'success',
+          ...jsonResult.value
+        });
+      } else {
+        response.backups.push({
+          type: 'json',
+          status: 'failed',
+          error: jsonResult.reason instanceof Error ? jsonResult.reason.message : String(jsonResult.reason)
+        });
+      }
+      
+      if (pgResult.status === 'fulfilled') {
+        response.backups.push({
+          type: 'postgresql',
+          status: 'success',
+          ...pgResult.value
+        });
+      } else {
+        response.backups.push({
+          type: 'postgresql',
+          status: 'failed',
+          error: pgResult.reason instanceof Error ? pgResult.reason.message : String(pgResult.reason)
+        });
+      }
+      
+      // Determine overall success
+      const allSucceeded = jsonResult.status === 'fulfilled' && pgResult.status === 'fulfilled';
+      const someSucceeded = jsonResult.status === 'fulfilled' || pgResult.status === 'fulfilled';
+      
+      if (allSucceeded) {
+        logger.info('All manual backups completed successfully');
+        res.status(201).json(response);
+      } else if (someSucceeded) {
+        logger.warn('Some manual backups failed');
+        res.status(207).json(response); // 207 Multi-Status
+      } else {
+        logger.error('All manual backups failed');
+        res.status(500).json(response);
+      }
     } catch (error) {
       logger.error("Error creating backup", { error: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
       res.status(500).json({ message: "Failed to create backup" });

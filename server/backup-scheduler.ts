@@ -1,14 +1,17 @@
 import cron from 'node-cron';
-import { promises as fs } from 'fs';
+import { promises as fs, createWriteStream } from 'fs';
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { storageFacade } from './storage-facade';
 import { log as logger } from './utils/logger';
+import { serviceOrderService } from './services';
+import { budgetService } from './services';
 
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
 const ROTATION_SCRIPT = path.join(process.cwd(), 'scripts/backup-rotation.sh');
+const BATCH_SIZE = 50;
 
 export async function createBackup(): Promise<{ filename: string; size: number; timestamp: string }> {
   await fs.mkdir(BACKUPS_DIR, { recursive: true });
@@ -17,45 +20,115 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
   const filename = `backup-${timestamp.replace(/:/g, '-').replace(/\./g, '-')}.json`;
   const filepath = path.join(BACKUPS_DIR, filename);
   
-  const [users, clients, serviceOrders, budgets, financialRecords, paymentRequests, schedules, auditLogs] = await Promise.all([
-    storageFacade.getAllUsers(),
-    storageFacade.getAllClients(),
-    storageFacade.getAllServiceOrdersForBackup(),
-    storageFacade.getAllBudgetsForBackup(),
-    storageFacade.getAllFinancialRecords(),
-    storageFacade.getAllPaymentRequests(),
-    storageFacade.getAllSchedules(),
-    storageFacade.getAllAuditLogs(),
-  ]);
+  logger.info('Starting streaming backup', { filename });
   
-  const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+  const stream = createWriteStream(filepath, { encoding: 'utf8' });
   
-  const backupData = {
-    timestamp,
-    data: {
-      users: usersWithoutPasswords,
-      clients,
-      serviceOrders,
-      budgets,
-      financialRecords,
-      paymentRequests,
-      schedules,
-      auditLogs,
-    },
-  };
-  
-  const content = JSON.stringify(backupData, null, 2);
-  await fs.writeFile(filepath, content, 'utf8');
-  
-  const stats = await fs.stat(filepath);
-  
-  logger.info('Backup created', { filename, size: stats.size });
-  
-  return {
-    filename,
-    size: stats.size,
-    timestamp,
-  };
+  try {
+    stream.write('{\n');
+    stream.write(`  "timestamp": "${timestamp}",\n`);
+    stream.write('  "data": {\n');
+    
+    const [users, clients, financialRecords, paymentRequests, schedules, auditLogs] = await Promise.all([
+      storageFacade.getAllUsers(),
+      storageFacade.getAllClients(),
+      storageFacade.getAllFinancialRecords(),
+      storageFacade.getAllPaymentRequests(),
+      storageFacade.getAllSchedules(),
+      storageFacade.getAllAuditLogs(),
+    ]);
+    
+    const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+    
+    stream.write(`    "users": ${JSON.stringify(usersWithoutPasswords, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "clients": ${JSON.stringify(clients, null, 2).replace(/\n/g, '\n    ')},\n`);
+    
+    logger.info('Streaming service orders in batches...');
+    stream.write('    "serviceOrders": [\n');
+    let page = 1;
+    let hasMore = true;
+    let totalSO = 0;
+    let isFirstSO = true;
+    
+    while (hasMore) {
+      const result = await serviceOrderService.getAllPaginatedForBackup({ page, limit: BATCH_SIZE });
+      
+      for (const order of result.data) {
+        if (!isFirstSO) stream.write(',\n');
+        const orderJson = JSON.stringify(order, null, 2).replace(/\n/g, '\n      ');
+        stream.write(`      ${orderJson}`);
+        isFirstSO = false;
+        totalSO++;
+      }
+      
+      hasMore = result.pagination.hasNext;
+      page++;
+      logger.info(`Streamed SO batch ${page-1}`, { count: result.data.length, total: totalSO });
+    }
+    
+    stream.write('\n    ],\n');
+    
+    logger.info('Streaming budgets in batches...');
+    stream.write('    "budgets": [\n');
+    page = 1;
+    hasMore = true;
+    let totalBudgets = 0;
+    let isFirstBudget = true;
+    
+    while (hasMore) {
+      const result = await budgetService.getAllPaginatedForBackup({ page, limit: BATCH_SIZE });
+      
+      for (const budget of result.data) {
+        if (!isFirstBudget) stream.write(',\n');
+        const budgetJson = JSON.stringify(budget, null, 2).replace(/\n/g, '\n      ');
+        stream.write(`      ${budgetJson}`);
+        isFirstBudget = false;
+        totalBudgets++;
+      }
+      
+      hasMore = result.pagination.hasNext;
+      page++;
+      logger.info(`Streamed budgets batch ${page-1}`, { count: result.data.length, total: totalBudgets });
+    }
+    
+    stream.write('\n    ],\n');
+    
+    stream.write(`    "financialRecords": ${JSON.stringify(financialRecords, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "paymentRequests": ${JSON.stringify(paymentRequests, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "schedules": ${JSON.stringify(schedules, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "auditLogs": ${JSON.stringify(auditLogs, null, 2).replace(/\n/g, '\n    ')}\n`);
+    
+    stream.write('  }\n');
+    stream.write('}\n');
+    
+    await new Promise((resolve, reject) => {
+      stream.end((err: Error | undefined) => {
+        if (err) reject(err);
+        else resolve(undefined);
+      });
+    });
+    
+    const stats = await fs.stat(filepath);
+    
+    logger.info('Streaming backup completed', { 
+      filename, 
+      size: stats.size,
+      serviceOrders: totalSO,
+      budgets: totalBudgets
+    });
+    
+    return {
+      filename,
+      size: stats.size,
+      timestamp,
+    };
+  } catch (error) {
+    stream.destroy();
+    try {
+      await fs.unlink(filepath);
+    } catch {}
+    throw error;
+  }
 }
 
 /**

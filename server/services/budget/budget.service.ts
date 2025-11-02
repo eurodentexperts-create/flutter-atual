@@ -137,6 +137,57 @@ export class BudgetService extends BaseService {
     }
   }
 
+  async getAllPaginatedForBackup(params: PaginationParams): Promise<PaginatedResponse<BudgetWithClient>> {
+    try {
+      // Count total records
+      const [countResult] = await this.db.select({ count: sql<number>`count(*)` })
+        .from(budgets);
+      const total = Number(countResult.count);
+
+      // Fetch paginated data WITH images and vehicleImage for backup
+      const offset = (params.page - 1) * params.limit;
+      const paginatedBudgets = await this.db
+        .select({
+          id: budgets.id,
+          date: budgets.date,
+          clientId: budgets.clientId,
+          vehicle: budgets.vehicle,
+          plate: budgets.plate,
+          chassis: budgets.chassis,
+          vehicleDamage: budgets.vehicleDamage,
+          vehicleImage: budgets.vehicleImage,
+          images: budgets.images,
+          totalValue: budgets.totalValue,
+          totalAW: budgets.totalAW,
+          status: budgets.status,
+          publicToken: budgets.publicToken,
+          createdAt: budgets.createdAt,
+          client: {
+            id: clients.id,
+            name: clients.name,
+            location: clients.location,
+            createdAt: clients.createdAt,
+          }
+        })
+        .from(budgets)
+        .innerJoin(clients, eq(budgets.clientId, clients.id))
+        .orderBy(desc(budgets.createdAt))
+        .limit(params.limit)
+        .offset(offset);
+
+      const mappedBudgets = paginatedBudgets.map(budget => ({
+        ...budget,
+        client: budget.client
+      }));
+
+      this.log('Budgets fetched for backup (paginated)', { page: params.page, limit: params.limit, total });
+      return createPaginatedResponse(mappedBudgets, total, params);
+    } catch (error) {
+      this.logError('Error getting paginated budgets for backup', error);
+      throw error;
+    }
+  }
+
   async getById(id: number): Promise<BudgetWithClient | undefined> {
     try {
       const [budget] = await this.db

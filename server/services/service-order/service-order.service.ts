@@ -169,6 +169,67 @@ export class ServiceOrderService extends BaseService {
     }
   }
 
+  async getAllPaginatedForBackup(params: PaginationParams): Promise<PaginatedResponse<ServiceOrderWithRelations>> {
+    try {
+      // Count total records
+      const [countResult] = await this.db.select({ count: sql<number>`count(*)` })
+        .from(serviceOrders);
+      const total = Number(countResult.count);
+
+      // Fetch paginated data WITH images
+      const offset = (params.page - 1) * params.limit;
+      const orders = await this.db.select({
+        id: serviceOrders.id,
+        clientId: serviceOrders.clientId,
+        technicianId: serviceOrders.technicianId,
+        vehicle: serviceOrders.vehicle,
+        plate: serviceOrders.plate,
+        chassis: serviceOrders.chassis,
+        serviceType: serviceOrders.serviceType,
+        workedParts: serviceOrders.workedParts,
+        serviceValue: serviceOrders.serviceValue,
+        adminValue: serviceOrders.adminValue,
+        awCount: serviceOrders.awCount,
+        status: serviceOrders.status,
+        date: serviceOrders.date,
+        notes: serviceOrders.notes,
+        createdAt: serviceOrders.createdAt,
+        images: serviceOrders.images,
+        technician: users,
+        client: clients,
+      }).from(serviceOrders)
+        .leftJoin(users, eq(serviceOrders.technicianId, users.id))
+        .leftJoin(clients, eq(serviceOrders.clientId, clients.id))
+        .orderBy(desc(serviceOrders.createdAt))
+        .limit(params.limit)
+        .offset(offset);
+
+      const mappedOrders = orders.map((row) => {
+        if (!row.technician || !row.client) {
+          const { technician, client, ...orderData} = row;
+          return {
+            ...orderData,
+            technician: null,
+            client: null,
+          };
+        }
+        const { password, ...safeTech } = row.technician;
+        const { technician, client, ...orderData } = row;
+        return {
+          ...orderData,
+          technician: safeTech as any,
+          client: row.client,
+        };
+      });
+
+      this.log('Service orders fetched for backup (paginated)', { page: params.page, limit: params.limit, total });
+      return createPaginatedResponse(mappedOrders, total, params);
+    } catch (error) {
+      this.logError('Error getting paginated service orders for backup', error);
+      throw error;
+    }
+  }
+
   async getById(id: number): Promise<ServiceOrderWithRelations | undefined> {
     try {
       // Include all fields including images for single record

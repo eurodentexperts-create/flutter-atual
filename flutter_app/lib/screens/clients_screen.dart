@@ -376,132 +376,295 @@ class _ClientsScreenState extends State<ClientsScreen> {
     );
   }
 
-  Widget _buildClientCard(Client client, AppLocalizations l10n) {
-    // Format the creation date
+  void _showClientDetailsModal(Client client) {
+    final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('dd/MM/yyyy');
     final createdDate = dateFormat.format(client.createdAt);
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _ClientDetailsModal(
+        client: client,
+        createdDate: createdDate,
+        onEdit: () {
+          Navigator.pop(context);
+          _showClientDialog(client: client);
+        },
+        onDelete: () {
+          Navigator.pop(context);
+          _deleteClient(client);
+        },
+      ),
+    );
+  }
 
+  Widget _buildClientCard(Client client, AppLocalizations l10n) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ClientDetailsScreen(clientId: client.id),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: CircleAvatar(
+          backgroundColor: AppColors.primary,
+          child: Text(
+            client.name[0].toUpperCase(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
             ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+        ),
+        title: Text(
+          client.name,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          client.location,
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.grey[600],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: ElevatedButton.icon(
+          onPressed: () => _showClientDetailsModal(client),
+          icon: const Icon(Icons.visibility, size: 18),
+          label: Text(l10n.view ?? 'Visualizar'),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClientDetailsModal extends StatelessWidget {
+  final Client client;
+  final String createdDate;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _ClientDetailsModal({
+    required this.client,
+    required this.createdDate,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) {
+          return Column(
             children: [
-              // Header row
-              Row(
-                children: [
-                  // Client avatar
-                  CircleAvatar(
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      client.name[0].toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+
+              // Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.clientsClientDetails ?? 'Detalhes do Cliente',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  
-                  // Client name and location
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          client.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+
+              const Divider(),
+
+              // Content
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Client avatar and name
+                      Center(
+                        child: Column(
                           children: [
-                            Icon(
-                              Icons.location_on,
-                              size: 14,
-                              color: Colors.grey[600],
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
+                            CircleAvatar(
+                              backgroundColor: AppColors.primary,
+                              radius: 40,
                               child: Text(
-                                client.location,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey[600],
+                                client.name[0].toUpperCase(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 32,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              client.name,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                  
-                  // Action buttons
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit, size: 24),
-                        onPressed: () => _showClientDialog(client: client),
-                        tooltip: l10n.edit,
-                        iconSize: 24,
-                        padding: const EdgeInsets.all(12),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, size: 24, color: Colors.red),
-                        onPressed: () => _deleteClient(client),
-                        tooltip: l10n.delete,
-                        iconSize: 24,
-                        padding: const EdgeInsets.all(12),
+
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
+
+                      // Information sections
+                      _buildInfoRow(
+                        icon: Icons.location_on,
+                        label: l10n.clientsLocation,
+                        value: client.location,
                       ),
+                      
+                      const SizedBox(height: 16),
+                      
+                      _buildInfoRow(
+                        icon: Icons.calendar_today,
+                        label: '${l10n.clientsClientSince}',
+                        value: createdDate,
+                      ),
+
+                      const SizedBox(height: 16),
+                      
+                      _buildInfoRow(
+                        icon: Icons.badge,
+                        label: 'ID',
+                        value: client.id.toString(),
+                      ),
+
+                      const SizedBox(height: 32),
                     ],
                   ),
-                ],
+                ),
               ),
-              
-              // Client since date
-              const SizedBox(height: 8),
-              Divider(color: Colors.grey[300], height: 1),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today,
-                    size: 14,
-                    color: Colors.grey[600],
+
+              // Action buttons
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  border: Border(
+                    top: BorderSide(color: Colors.grey[300]!),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${l10n.clientsClientSince}: $createdDate',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onDelete,
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        label: Text(
+                          l10n.delete,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          side: const BorderSide(color: Colors.red),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit),
+                        label: Text(l10n.edit),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }

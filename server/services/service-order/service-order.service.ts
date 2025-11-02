@@ -228,8 +228,13 @@ export class ServiceOrderService extends BaseService {
       // This prevents accidental deletion when frontend sends empty/null images
       if ('images' in sanitizedData) {
         const imageValue = sanitizedData.images;
-        // If images is null, empty array, or empty string, fetch existing value
-        if (imageValue === null || imageValue === '[]' || imageValue === '') {
+        // Check if value is empty: null, empty string, empty array string, or actual empty array
+        const isEmpty = imageValue === null || 
+                       imageValue === '' || 
+                       imageValue === '[]' ||
+                       (Array.isArray(imageValue) && imageValue.length === 0);
+        
+        if (isEmpty) {
           this.log('Detected potential accidental images deletion - preserving existing images', { id });
           const [existing] = await this.db.select({ images: serviceOrders.images })
             .from(serviceOrders)

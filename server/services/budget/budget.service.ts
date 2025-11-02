@@ -265,8 +265,13 @@ export class BudgetService extends BaseService {
       for (const field of fieldsToProtect) {
         if (field in sanitizedData) {
           const value = sanitizedData[field];
-          // If field is null, empty array, or empty string, fetch existing value
-          if (value === null || value === '[]' || value === '') {
+          // Check if value is empty: null, empty string, empty array string, or actual empty array
+          const isEmpty = value === null || 
+                         value === '' || 
+                         value === '[]' ||
+                         (Array.isArray(value) && value.length === 0);
+          
+          if (isEmpty) {
             this.log(`Detected potential accidental ${field} deletion - preserving existing ${field}`, { budgetId: id });
             const [existing] = await this.db.select({ [field]: budgets[field] })
               .from(budgets)

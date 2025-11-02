@@ -4566,9 +4566,9 @@ export function registerRoutes(app: Express): Server {
       // HEADER SECTION - 4 columns layout: LOGO - EMISSOR - RECEPTOR - QR CODE
       const pageWidth = doc.page.width - 80; // Total usable width (minus margins)
       const logoColX = 40;
-      const issuerColX = 140;
-      const receptorColX = 310;
-      const qrColX = 480;
+      const issuerColX = 155;    // Mais espaço após logo
+      const receptorColX = 330;   // Mais espaço após emissor
+      const qrColX = 495;         // Mais espaço após receptor
       let currentY = 30;
 
       // COLUMN 1 - Logo from attached_assets - aligned at top
@@ -4589,12 +4589,12 @@ export function registerRoutes(app: Express): Server {
       const companyFormattedNif = formatVatNumber(companySettings?.nif || '', companyCountry);
       
       doc.fontSize(8).font('Helvetica-Bold').text(t.from, issuerColX, currentY);
-      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12);
+      doc.fontSize(9).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, currentY + 12, { width: 160 });
       doc.fontSize(8).font('Helvetica');
-      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24);
+      doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, currentY + 24, { width: 160 });
       doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, currentY + 36, { width: 160 });
-      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48);
-      doc.text(`${companyCountry}`, issuerColX, currentY + 60);
+      doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, currentY + 48, { width: 160 });
+      doc.text(`${companyCountry}`, issuerColX, currentY + 60, { width: 160 });
 
       // COLUMN 3 - Receptor (Cliente/Gestor) - from invoice data
       const managerCountry = invoice.managerCountry || 'PT';
@@ -4603,26 +4603,26 @@ export function registerRoutes(app: Express): Server {
       const managerFormattedNif = formatVatNumber(invoice.managerNif || '', managerCountry);
       
       doc.fontSize(8).font('Helvetica-Bold').text(t.to, receptorColX, currentY);
-      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12);
+      doc.fontSize(9).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, currentY + 12, { width: 150 });
       doc.fontSize(8).font('Helvetica');
-      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24);
-      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: 160 });
-      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48);
+      doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, currentY + 24, { width: 150 });
+      doc.text(`${invoice.managerAddress}`, receptorColX, currentY + 36, { width: 150 });
+      doc.text(`${invoice.managerCity || ''}`, receptorColX, currentY + 48, { width: 150 });
       if (invoice.managerEmail) {
-        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60);
+        doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, currentY + 60, { width: 150 });
       }
 
       // COLUMN 4 - QR Code and ATCUD
-      doc.fontSize(8).font('Helvetica').text(`ATCUD:`, qrColX, currentY);
-      doc.fontSize(7).text(`${invoice.atcud || 'N/A'}`, qrColX, currentY + 10, { width: 70 });
-      doc.image(qrImageData, qrColX, currentY + 25, { width: 75, height: 75 });
+      doc.fontSize(8).font('Helvetica').text(`ATCUD:`, qrColX, currentY, { width: 60 });
+      doc.fontSize(7).text(`${invoice.atcud || 'N/A'}`, qrColX, currentY + 10, { width: 60 });
+      doc.image(qrImageData, qrColX, currentY + 25, { width: 70, height: 70 });
 
       // Footer for header section - position below QR code
       currentY = 130;
       doc.fontSize(7).font('Helvetica').fillColor('#999999');
       // Date and Original text below the QR code (QR ends at Y=115, so text at Y=148 and Y=158)
-      doc.text(`${t.date} ${new Date(invoice.issueDate).toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'pt-PT')}`, qrColX, currentY + 18, { width: 75, align: 'center' });
-      doc.text(t.original, qrColX, currentY + 28, { width: 75, align: 'center' });
+      doc.text(`${t.date} ${new Date(invoice.issueDate).toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'pt-PT')}`, qrColX, currentY + 18, { width: 70, align: 'center' });
+      doc.text(t.original, qrColX, currentY + 28, { width: 70, align: 'center' });
 
       // Horizontal line separator - move down to after the date/original text
       currentY = currentY + 40;

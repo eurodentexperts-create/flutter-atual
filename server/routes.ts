@@ -4596,15 +4596,20 @@ export function registerRoutes(app: Express): Server {
       let issuerY = currentY;
       doc.fontSize(7).font('Helvetica-Bold').text(t.from, issuerColX, issuerY, { width: issuerWidth });
       issuerY += 10;
-      doc.fontSize(8).font('Helvetica-Bold').text(companySettings?.companyName || 'N/A', issuerColX, issuerY, { width: issuerWidth, lineGap: 2 });
-      issuerY += 14;
+      
+      // Nome da empresa - calcular altura com base no comprimento do texto
+      const companyName = companySettings?.companyName || 'N/A';
+      const companyNameHeight = Math.ceil(doc.fontSize(8).widthOfString(companyName) / issuerWidth) * 10; // Altura aproximada
+      doc.fontSize(8).font('Helvetica-Bold').text(companyName, issuerColX, issuerY, { width: issuerWidth, lineGap: 1 });
+      issuerY += Math.max(12, companyNameHeight + 4); // Espaço dinâmico
+      
       doc.fontSize(7).font('Helvetica');
       doc.text(`${companyVatLabel} ${companyFormattedNif}`, issuerColX, issuerY, { width: issuerWidth });
-      issuerY += 11;
+      issuerY += 10;
       doc.text(`${companySettings?.fiscalAddress || ''}`, issuerColX, issuerY, { width: issuerWidth, lineGap: 1 });
-      issuerY += 13;
+      issuerY += 12;
       doc.text(`${companySettings?.postalCode || ''}, ${companySettings?.city || ''}`, issuerColX, issuerY, { width: issuerWidth });
-      issuerY += 11;
+      issuerY += 10;
       doc.text(`${companyCountry}`, issuerColX, issuerY, { width: issuerWidth });
 
       // COLUMN 3 - Receptor (Cliente/Gestor) - LARGURA LIMITADA
@@ -4616,15 +4621,20 @@ export function registerRoutes(app: Express): Server {
       let receptorY = currentY;
       doc.fontSize(7).font('Helvetica-Bold').text(t.to, receptorColX, receptorY, { width: receptorWidth });
       receptorY += 10;
-      doc.fontSize(8).font('Helvetica-Bold').text(invoice.managerFiscalName, receptorColX, receptorY, { width: receptorWidth, lineGap: 2 });
-      receptorY += 14;
+      
+      // Nome do gestor - calcular altura com base no comprimento do texto
+      const managerName = invoice.managerFiscalName;
+      const managerNameHeight = Math.ceil(doc.fontSize(8).widthOfString(managerName) / receptorWidth) * 10; // Altura aproximada
+      doc.fontSize(8).font('Helvetica-Bold').text(managerName, receptorColX, receptorY, { width: receptorWidth, lineGap: 1 });
+      receptorY += Math.max(12, managerNameHeight + 4); // Espaço dinâmico
+      
       doc.fontSize(7).font('Helvetica');
       doc.text(`${managerVatLabel} ${managerFormattedNif}`, receptorColX, receptorY, { width: receptorWidth });
-      receptorY += 11;
+      receptorY += 10;
       doc.text(`${invoice.managerAddress}`, receptorColX, receptorY, { width: receptorWidth, lineGap: 1 });
-      receptorY += 13;
+      receptorY += 12;
       doc.text(`${invoice.managerCity || ''}`, receptorColX, receptorY, { width: receptorWidth });
-      receptorY += 11;
+      receptorY += 10;
       if (invoice.managerEmail) {
         doc.text(`${t.email} ${invoice.managerEmail}`, receptorColX, receptorY, { width: receptorWidth });
       }

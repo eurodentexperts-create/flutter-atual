@@ -122,6 +122,20 @@ export class RefreshTokenService extends BaseService {
       return false;
     }
   }
+
+  async getAll(): Promise<RefreshToken[]> {
+    try {
+      const tokens = await this.db
+        .select()
+        .from(refreshTokens);
+      
+      this.log('All refresh tokens retrieved', { count: tokens.length });
+      return tokens;
+    } catch (error) {
+      this.logError('Error getting all refresh tokens', error);
+      return [];
+    }
+  }
 }
 
 export const refreshTokenService = new RefreshTokenService();

@@ -475,6 +475,10 @@ export class StorageFacade implements IStorage {
   async deleteRefreshToken(token: string): Promise<boolean> {
     return await refreshTokenService.deleteToken(token);
   }
+
+  async getAllRefreshTokens(): Promise<RefreshToken[]> {
+    return await refreshTokenService.getAll();
+  }
 }
 
 export const storageFacade = new StorageFacade();

@@ -30,7 +30,7 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
     stream.write(`  "timestamp": "${timestamp}",\n`);
     stream.write('  "data": {\n');
     
-    const [users, clients, financialRecords, paymentRequests, schedules, auditLogs, invoices, companySettings] = await Promise.all([
+    const [users, clients, financialRecords, paymentRequests, schedules, auditLogs, invoices, companySettings, refreshTokensList] = await Promise.all([
       storageFacade.getAllUsers(),
       storageFacade.getAllClients(),
       storageFacade.getAllFinancialRecords(),
@@ -39,11 +39,11 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
       storageFacade.getAllAuditLogs(),
       storageFacade.getAllInvoices(),
       storageFacade.getCompanySettings(),
+      storageFacade.getAllRefreshTokens(),
     ]);
     
-    const usersWithoutPasswords = users.map(({ password, ...user }) => user);
-    
-    stream.write(`    "users": ${JSON.stringify(usersWithoutPasswords, null, 2).replace(/\n/g, '\n    ')},\n`);
+    // NOTE: Users include HASHED passwords (bcrypt), not plain text - safe to backup
+    stream.write(`    "users": ${JSON.stringify(users, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "clients": ${JSON.stringify(clients, null, 2).replace(/\n/g, '\n    ')},\n`);
     
     logger.info('Streaming service orders in batches...');
@@ -101,7 +101,8 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
     stream.write(`    "schedules": ${JSON.stringify(schedules, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "auditLogs": ${JSON.stringify(auditLogs, null, 2).replace(/\n/g, '\n    ')},\n`);
     stream.write(`    "invoices": ${JSON.stringify(invoices, null, 2).replace(/\n/g, '\n    ')},\n`);
-    stream.write(`    "companySettings": ${JSON.stringify(companySettings, null, 2).replace(/\n/g, '\n    ')}\n`);
+    stream.write(`    "companySettings": ${JSON.stringify(companySettings, null, 2).replace(/\n/g, '\n    ')},\n`);
+    stream.write(`    "refreshTokens": ${JSON.stringify(refreshTokensList, null, 2).replace(/\n/g, '\n    ')}\n`);
     
     stream.write('  }\n');
     stream.write('}\n');

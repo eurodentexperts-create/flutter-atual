@@ -307,7 +307,7 @@ export function registerRoutes(app: Express): Server {
         qb.addSearchFilter([clients.name, clients.location], req.query.search as string);
       }
       
-      // Apply manager access control
+      // Apply manager access control (administrators and technicians see all clients)
       if (req.user!.role === 'manager') {
         let allowedClientIds: number[] = [];
         try {
@@ -324,10 +324,12 @@ export function registerRoutes(app: Express): Server {
           qb.addCustomFilter(inArray(clients.id, allowedClientIds));
           logger.debug('Manager client access applied', { allowedClientIds });
         } else {
-          // No access
+          // Manager without clientAccess configured - return empty list
+          logger.debug('Manager has no clientAccess configured - returning empty list');
           return res.json([]);
         }
       }
+      // Administrators and technicians see all clients (no filter applied)
       
       // Apply pagination
       qb.addPagination(req.query.page as string, req.query.limit as string);

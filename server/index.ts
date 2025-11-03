@@ -7,8 +7,7 @@ import csrf from "csurf";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeBackupScheduler } from "./backup-scheduler";
-import { db } from "./db";
-import { sql } from "drizzle-orm";
+import { db, client } from "./db";
 import { apiLimiter, csrfTokenRateLimiter } from "./middleware/rate-limit";
 import { sanitizeForLog } from "./utils/log-sanitizer";
 import { initializeSentry, Sentry } from "./config/sentry";
@@ -209,7 +208,7 @@ async function runATCUDMigration() {
 
     for (const migration of migrations) {
       try {
-        await db.run(sql.raw(migration));
+        await client.unsafe(migration);
       } catch (error: any) {
         // Ignore "duplicate column" errors
         if (!error.message?.includes('duplicate column') && !error.message?.includes('already exists')) {

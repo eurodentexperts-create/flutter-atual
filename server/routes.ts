@@ -4762,13 +4762,25 @@ export function registerRoutes(app: Express): Server {
       doc.font('Helvetica').fillColor('#000000');
 
       items.forEach((item: any) => {
+        const rowStartY = currentY;
         doc.fontSize(8);
-        doc.text(item.description, leftColX + 5, currentY, { width: 340 });
-        doc.text(`€${item.unitPrice.toFixed(2)}`, leftColX + 360, currentY);
-        doc.text(`€${item.totalPrice.toFixed(2)}`, leftColX + 460, currentY);
         
-        currentY += 20;
-        doc.strokeColor('#E5E7EB').lineWidth(0.5).moveTo(leftColX, currentY - 5).lineTo(leftColX + pageWidth, currentY - 5).stroke();
+        // Calculate height needed for description
+        const descriptionHeight = doc.heightOfString(item.description, { width: 340 });
+        
+        // Render description
+        doc.text(item.description, leftColX + 5, currentY, { width: 340 });
+        
+        // Render prices aligned to top of row
+        doc.text(`€${item.unitPrice.toFixed(2)}`, leftColX + 360, rowStartY);
+        doc.text(`€${item.totalPrice.toFixed(2)}`, leftColX + 460, rowStartY);
+        
+        // Advance Y based on actual description height + padding
+        currentY += Math.max(descriptionHeight, 15) + 10;
+        
+        // Draw separator line
+        doc.strokeColor('#E5E7EB').lineWidth(0.5).moveTo(leftColX, currentY).lineTo(leftColX + pageWidth, currentY).stroke();
+        currentY += 5;
       });
 
       // TOTALS SECTION - Add more vertical space

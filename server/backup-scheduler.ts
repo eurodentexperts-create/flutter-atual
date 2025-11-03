@@ -184,23 +184,26 @@ async function hasDataChangedSinceLastBackup(): Promise<boolean> {
       SELECT GREATEST(
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM users),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM clients),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM service_orders),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM budgets),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM service_orders),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM budgets),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM financial_records),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM payment_requests),
         (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM schedules),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM audit_logs),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM audit_logs),
         (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM invoices),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM refresh_tokens)
       ) as latest_modification
     `;
     
     const result = await db.execute(query);
-    // Drizzle with postgres.js returns result with rows property
-    const latestModification = (result as any).rows?.[0]?.latest_modification as Date;
+    // Drizzle with postgres.js returns result as array-like object
+    const latestModification = (result as any)[0]?.latest_modification as Date;
     
     if (!latestModification) {
-      logger.warn('Could not determine latest modification - will create backup');
+      logger.warn('Could not determine latest modification - will create backup', {
+        rows: (result as any).rows,
+        firstRow: (result as any).rows?.[0]
+      });
       return true;
     }
     
@@ -291,20 +294,20 @@ export async function checkIfBackupNeeded(): Promise<{ needed: boolean; reason: 
       SELECT GREATEST(
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM users),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM clients),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM service_orders),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM budgets),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM service_orders),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM budgets),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM financial_records),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM payment_requests),
         (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM schedules),
-        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM audit_logs),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM audit_logs),
         (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM invoices),
         (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM refresh_tokens)
       ) as latest_modification
     `;
     
     const result = await db.execute(query);
-    // Drizzle with postgres.js returns result with rows property
-    const latestModification = (result as any).rows?.[0]?.latest_modification as Date;
+    // Drizzle with postgres.js returns result as array-like object
+    const latestModification = (result as any)[0]?.latest_modification as Date;
     
     return {
       needed: hasChanges,

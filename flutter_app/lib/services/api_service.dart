@@ -71,12 +71,58 @@ class ApiService {
   static Future<void> saveCsrfCookie(String csrfCookie) async {
     await _storage.write(key: 'csrfCookie', value: csrfCookie);
   }
+  
+  // Cookie Jar - stores ALL cookies received from server
+  static Future<Map<String, String>> getAllCookies() async {
+    final cookiesJson = await _storage.read(key: 'cookieJar');
+    if (cookiesJson == null || cookiesJson.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(cookiesJson);
+      return Map<String, String>.from(decoded);
+    } catch (e) {
+      return {};
+    }
+  }
+  
+  static Future<void> saveCookie(String cookieName, String cookieValue) async {
+    final cookies = await getAllCookies();
+    cookies[cookieName] = cookieValue;
+    await _storage.write(key: 'cookieJar', value: jsonEncode(cookies));
+  }
+  
+  static Future<void> saveCookiesFromResponse(http.Response response) async {
+    final setCookieHeader = response.headers['set-cookie'];
+    if (setCookieHeader == null) return;
+    
+    // Split multiple cookies (can be comma-separated)
+    final cookieStrings = setCookieHeader.split(RegExp(r',(?=[^;]+;)'));
+    
+    for (final cookieString in cookieStrings) {
+      final parts = cookieString.split(';');
+      if (parts.isEmpty) continue;
+      
+      // CRITICAL FIX: Store only the value, not name=value
+      final cookiePair = parts[0].trim().split('=');
+      if (cookiePair.length >= 2) {
+        final name = cookiePair[0];
+        // Join remaining parts in case value contains '='
+        final value = cookiePair.sublist(1).join('=');
+        await saveCookie(name, value);
+      }
+    }
+  }
+  
+  static String _buildCookieHeader(Map<String, String> cookies) {
+    // Build proper cookie header: name1=value1; name2=value2
+    return cookies.entries.map((e) => '${e.key}=${e.value}').join('; ');
+  }
 
   static Future<void> clearTokens() async {
     await _storage.delete(key: 'accessToken');
     await _storage.delete(key: 'refreshToken');
     await _storage.delete(key: 'csrfToken');
     await _storage.delete(key: 'csrfCookie');
+    await _storage.delete(key: 'cookieJar');
   }
   
   static String? _extractCookieFromResponse(http.Response response, String cookieName) {
@@ -109,10 +155,13 @@ class ApiService {
         await saveCsrfToken(token);
         Logger.log('CSRF token saved successfully', tag: 'API');
         
+        // CRITICAL FIX: Save ALL cookies from response to cookie jar
+        await saveCookiesFromResponse(response);
+        
         final csrfCookie = _extractCookieFromResponse(response, '_csrf');
         if (csrfCookie != null) {
-          await saveCsrfCookie(csrfCookie);
-          Logger.log('CSRF cookie saved successfully', tag: 'API');
+          await saveCsrfCookie(csrfCookie); // Keep for legacy compatibility
+          Logger.log('CSRF cookie saved to jar successfully', tag: 'API');
         } else {
           Logger.log('No CSRF cookie found in response', tag: 'API');
         }
@@ -139,20 +188,22 @@ class ApiService {
     
     if (includeCsrf) {
       var csrfToken = await getCsrfToken();
-      var csrfCookie = await getCsrfCookie();
       
-      if (csrfToken == null || csrfToken.isEmpty || csrfCookie == null || csrfCookie.isEmpty) {
+      if (csrfToken == null || csrfToken.isEmpty) {
         csrfToken = await _fetchCsrfToken();
-        csrfCookie = await getCsrfCookie();
       }
       
       if (csrfToken != null && csrfToken.isNotEmpty) {
         headers['X-CSRF-Token'] = csrfToken;
       }
-      
-      if (csrfCookie != null && csrfCookie.isNotEmpty) {
-        headers['Cookie'] = csrfCookie;
-      }
+    }
+    
+    // CRITICAL FIX: Load cookies AFTER fetching CSRF to include fresh cookies
+    final allCookies = await getAllCookies();
+    
+    // Build complete cookie header from all stored cookies
+    if (allCookies.isNotEmpty) {
+      headers['Cookie'] = _buildCookieHeader(allCookies);
     }
 
     return headers;
@@ -201,14 +252,19 @@ class ApiService {
         headers: headers,
       ).timeout(_timeout);
 
+      // Save cookies from response
+      await saveCookiesFromResponse(response);
+
       if (response.statusCode == 401 && includeAuth) {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth);
-          return await http.get(
+          final retryResponse = await http.get(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
           ).timeout(_timeout);
+          await saveCookiesFromResponse(retryResponse);
+          return retryResponse;
         }
       }
 
@@ -237,6 +293,9 @@ class ApiService {
         
         Logger.log('POST $endpoint - response: ${response.statusCode}', tag: 'API');
         
+        // Save cookies from response
+        await saveCookiesFromResponse(response);
+        
         // Retry with new CSRF token if invalid
         if (response.statusCode == 403 && response.body.contains('csrf')) {
           Logger.log('POST $endpoint - 403 CSRF error, retrying', tag: 'API');
@@ -248,6 +307,7 @@ class ApiService {
               headers: newHeaders,
               body: jsonEncode(body),
             ).timeout(_timeout);
+            await saveCookiesFromResponse(response);
           }
         }
 
@@ -260,6 +320,7 @@ class ApiService {
               headers: newHeaders,
               body: jsonEncode(body),
             ).timeout(_timeout);
+            await saveCookiesFromResponse(response);
           }
         }
 
@@ -279,22 +340,27 @@ class ApiService {
     return _retryRequest(() async {
       final needsCsrf = includeAuth;
       final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-      final response = await http.put(
+      var response = await http.put(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
         body: jsonEncode(body),
       ).timeout(_timeout);
+      
+      // Save cookies from response
+      await saveCookiesFromResponse(response);
       
       // Retry with new CSRF token if invalid
       if (response.statusCode == 403 && response.body.contains('csrf')) {
         final newCsrfToken = await _fetchCsrfToken();
         if (newCsrfToken.isNotEmpty) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.put(
+          response = await http.put(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
             body: jsonEncode(body),
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -302,11 +368,13 @@ class ApiService {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.put(
+          response = await http.put(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
             body: jsonEncode(body),
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -322,22 +390,27 @@ class ApiService {
     return _retryRequest(() async {
       final needsCsrf = includeAuth;
       final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-      final response = await http.patch(
+      var response = await http.patch(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
         body: jsonEncode(body),
       ).timeout(_timeout);
+      
+      // Save cookies from response
+      await saveCookiesFromResponse(response);
       
       // Retry with new CSRF token if invalid
       if (response.statusCode == 403 && response.body.contains('csrf')) {
         final newCsrfToken = await _fetchCsrfToken();
         if (newCsrfToken.isNotEmpty) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.patch(
+          response = await http.patch(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
             body: jsonEncode(body),
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -345,11 +418,13 @@ class ApiService {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.patch(
+          response = await http.patch(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
             body: jsonEncode(body),
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -361,20 +436,25 @@ class ApiService {
     return _retryRequest(() async {
       final needsCsrf = includeAuth;
       final headers = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-      final response = await http.delete(
+      var response = await http.delete(
         Uri.parse('$baseUrl$endpoint'),
         headers: headers,
       ).timeout(_timeout);
+      
+      // Save cookies from response
+      await saveCookiesFromResponse(response);
       
       // Retry with new CSRF token if invalid
       if (response.statusCode == 403 && response.body.contains('csrf')) {
         final newCsrfToken = await _fetchCsrfToken();
         if (newCsrfToken.isNotEmpty) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.delete(
+          response = await http.delete(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -382,10 +462,12 @@ class ApiService {
         final refreshed = await refreshAccessToken();
         if (refreshed) {
           final newHeaders = await getHeaders(includeAuth: includeAuth, includeCsrf: needsCsrf);
-          return await http.delete(
+          response = await http.delete(
             Uri.parse('$baseUrl$endpoint'),
             headers: newHeaders,
           ).timeout(_timeout);
+          await saveCookiesFromResponse(response);
+          return response;
         }
       }
 
@@ -398,11 +480,21 @@ class ApiService {
       final refreshToken = await getRefreshToken();
       if (refreshToken == null) return false;
 
+      // CRITICAL: Send cookies with refresh request
+      final allCookies = await getAllCookies();
+      final headers = {'Content-Type': 'application/json'};
+      if (allCookies.isNotEmpty) {
+        headers['Cookie'] = _buildCookieHeader(allCookies);
+      }
+
       final response = await http.post(
         Uri.parse('$baseUrl/api/auth/refresh'),
-        headers: {'Content-Type': 'application/json'},
+        headers: headers,
         body: jsonEncode({'refreshToken': refreshToken}),
       );
+
+      // Save cookies from refresh response
+      await saveCookiesFromResponse(response);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -552,6 +644,9 @@ class ApiService {
       final streamedResponse = await request.send().timeout(_timeout);
       final response = await http.Response.fromStream(streamedResponse);
       
+      // Save cookies from response
+      await saveCookiesFromResponse(response);
+      
       // Handle 401 - try to refresh token
       if (response.statusCode == 401) {
         final refreshed = await refreshAccessToken();
@@ -565,7 +660,9 @@ class ApiService {
             await http.MultipartFile.fromPath('image', imageFile.path),
           );
           final retryStreamedResponse = await retryRequest.send().timeout(_timeout);
-          return await http.Response.fromStream(retryStreamedResponse);
+          final retryResponse = await http.Response.fromStream(retryStreamedResponse);
+          await saveCookiesFromResponse(retryResponse);
+          return retryResponse;
         }
       }
       

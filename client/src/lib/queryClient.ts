@@ -1,7 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { getApiUrl } from "./api-config";
 
-async function throwIfResNotOk(res: Response) {
+async function throwIfResNotOk(res: Response, shouldRetryOn401 = false) {
   if (!res.ok) {
     let errorMessage: string;
     
@@ -21,7 +21,10 @@ async function throwIfResNotOk(res: Response) {
       case 400:
         throw new Error(errorMessage || 'Dados inválidos. Verifique as informações enviadas.');
       case 401:
-        throw new Error('Sessão expirada. Faça login novamente.');
+        // Signal to caller that refresh might help
+        const error = new Error('Sessão expirada. Faça login novamente.') as Error & { shouldRetryOn401?: boolean };
+        error.shouldRetryOn401 = shouldRetryOn401;
+        throw error;
       case 403:
         throw new Error(errorMessage || 'Você não tem permissão para esta ação.');
       case 404:
@@ -75,16 +78,71 @@ function resetCsrfToken() {
   csrfToken = null;
 }
 
+// Refresh token logic
+let isRefreshing = false;
+let refreshPromise: Promise<boolean> | null = null;
+
+async function refreshAccessToken(): Promise<boolean> {
+  // If already refreshing, wait for that promise
+  if (isRefreshing && refreshPromise) {
+    return refreshPromise;
+  }
+
+  isRefreshing = true;
+  refreshPromise = (async () => {
+    try {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (!refreshToken) {
+        return false;
+      }
+
+      const fullUrl = getApiUrl('/api/auth/refresh');
+      const res = await fetch(fullUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refreshToken }),
+        credentials: 'include'
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('accessToken', data.accessToken);
+        if (data.refreshToken) {
+          localStorage.setItem('refreshToken', data.refreshToken);
+        }
+        return true;
+      }
+
+      // Refresh failed, clear tokens
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      return false;
+    } catch (error) {
+      console.error('[Auth] Token refresh failed:', error);
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      return false;
+    } finally {
+      isRefreshing = false;
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
 export async function apiRequest(
   url: string,
   method: string,
   data?: unknown | undefined,
   responseType: 'json' | 'blob' = 'json'
 ): Promise<Response> {
-  const token = localStorage.getItem('accessToken');
   const needsCsrf = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method.toUpperCase());
   
-  const makeRequest = async (retryCount = 0): Promise<Response> => {
+  const makeRequest = async (retryCount = 0, hasRefreshed = false): Promise<Response> => {
+    const token = localStorage.getItem('accessToken');
     const headers: Record<string, string> = {};
     
     if (data) {
@@ -115,6 +173,16 @@ export async function apiRequest(
       credentials: 'include'
     });
 
+    // Handle 401: Try to refresh token before failing
+    if (res.status === 401 && !hasRefreshed) {
+      console.warn('[Auth] 401 detected, attempting token refresh...');
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        console.log('[Auth] Token refreshed successfully, retrying request');
+        return makeRequest(retryCount, true);
+      }
+    }
+
     // Retry once on CSRF error (invalid/expired token)
     if (res.status === 403 && needsCsrf && retryCount === 0) {
       // Clone response to read it without consuming
@@ -127,7 +195,7 @@ export async function apiRequest(
           // Wait a bit for cookie to sync
           await new Promise(resolve => setTimeout(resolve, 100));
           // Retry with fresh token
-          return makeRequest(1);
+          return makeRequest(1, hasRefreshed);
         }
       } catch {
         // If we can't read the error, just proceed with normal error handling
@@ -142,33 +210,47 @@ export async function apiRequest(
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
-export const getQueryFn: <T>(options: {
+export const getQueryFn = <T,>(options: {
   on401: UnauthorizedBehavior;
-}) => QueryFunction<T> =
-  ({ on401: unauthorizedBehavior }) =>
+}): QueryFunction<T> =>
   async ({ queryKey }) => {
     const url = queryKey[0] as string;
-    const token = localStorage.getItem('accessToken');
-    const headers: Record<string, string> = {};
     
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
+    const makeRequest = async (hasRefreshed = false): Promise<T> => {
+      const token = localStorage.getItem('accessToken');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
 
-    const fullUrl = getApiUrl(url);
+      const fullUrl = getApiUrl(url);
 
-    const res = await fetch(fullUrl, {
-      method: 'GET',
-      headers,
-      credentials: 'include'
-    });
+      const res = await fetch(fullUrl, {
+        method: 'GET',
+        headers,
+        credentials: 'include'
+      });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
-    }
+      // Handle 401: Try to refresh token before failing
+      if (res.status === 401 && !hasRefreshed) {
+        console.warn('[Auth] 401 in query, attempting token refresh...');
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          console.log('[Auth] Token refreshed, retrying query');
+          return makeRequest(true);
+        }
+      }
 
-    await throwIfResNotOk(res);
-    return await res.json();
+      if (options.on401 === "returnNull" && res.status === 401) {
+        return null as T;
+      }
+
+      await throwIfResNotOk(res);
+      return await res.json();
+    };
+
+    return makeRequest();
   };
 
 export const queryClient = new QueryClient({

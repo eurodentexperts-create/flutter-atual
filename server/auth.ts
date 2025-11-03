@@ -155,10 +155,11 @@ export function setupAuth(app: Express) {
       });
 
       // Set refresh token as httpOnly cookie for security
+      // CRITICAL FIX: Changed sameSite to 'lax' for compatibility with native clients (Flutter/Capacitor)
       res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'lax', // Changed from 'strict' - allows cookies in native mobile clients
         maxAge: JWT_REFRESH_EXPIRY_DAYS * 24 * 60 * 60 * 1000, // 30 days in milliseconds
         path: '/',
       });
@@ -249,10 +250,11 @@ export function setupAuth(app: Express) {
       });
 
       // Update httpOnly cookie with new refresh token
+      // CRITICAL FIX: Changed sameSite to 'lax' for compatibility with native clients (Flutter/Capacitor)
       res.cookie('refreshToken', result.newRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'lax', // Changed from 'strict' - allows cookies in native mobile clients
         maxAge: JWT_REFRESH_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
         path: '/',
       });

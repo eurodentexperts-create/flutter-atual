@@ -100,11 +100,12 @@ app.use("/api", apiLimiter);
 
 // SECURITY (SEC-004): CSRF protection - ENABLED for production readiness
 // Protects against Cross-Site Request Forgery attacks
+// CRITICAL FIX: Changed sameSite from 'strict' to 'lax' for compatibility with native clients (Flutter/Capacitor)
 const csrfProtection = csrf({ 
   cookie: { 
     httpOnly: true, 
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict' 
+    sameSite: 'lax' // Changed from 'strict' - allows cookies in native mobile clients
   } 
 });
 

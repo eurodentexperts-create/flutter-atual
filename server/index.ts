@@ -127,8 +127,8 @@ app.use('/api', (req, res, next) => {
   // - /auth/refresh: Called automatically on page load (before CSRF token available)
   // - /public/: Public budget sharing
   // - /csrf-token: Token endpoint itself
-  // - /payment-requests: Already protected by JWT authentication
-  const exemptPrefixes = ['/public/', '/csrf-token', '/auth/', '/payment-requests'];
+  // - /payment-requests, /invoices: Already protected by JWT authentication
+  const exemptPrefixes = ['/public/', '/csrf-token', '/auth/', '/payment-requests', '/invoices'];
   const exemptExact = ['/login', '/logout'];
   
   const isExemptPrefix = exemptPrefixes.some(prefix => req.path.startsWith(prefix));

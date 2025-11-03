@@ -117,12 +117,20 @@ export async function apiRequest(
 
     // Retry once on CSRF error (invalid/expired token)
     if (res.status === 403 && needsCsrf && retryCount === 0) {
-      const errorText = await res.text();
-      if (errorText.includes('csrf') || errorText.includes('CSRF')) {
-        console.warn('[CSRF] Invalid token detected, resetting and retrying...');
-        resetCsrfToken();
-        // Retry with fresh token
-        return makeRequest(1);
+      // Clone response to read it without consuming
+      const clonedRes = res.clone();
+      try {
+        const errorText = await clonedRes.text();
+        if (errorText.toLowerCase().includes('csrf')) {
+          console.warn('[CSRF] Invalid token detected, resetting and retrying...');
+          resetCsrfToken();
+          // Wait a bit for cookie to sync
+          await new Promise(resolve => setTimeout(resolve, 100));
+          // Retry with fresh token
+          return makeRequest(1);
+        }
+      } catch {
+        // If we can't read the error, just proceed with normal error handling
       }
     }
 

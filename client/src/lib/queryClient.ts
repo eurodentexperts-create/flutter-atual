@@ -82,44 +82,55 @@ export async function apiRequest(
   responseType: 'json' | 'blob' = 'json'
 ): Promise<Response> {
   const token = localStorage.getItem('accessToken');
-  const headers: Record<string, string> = {};
-  
-  if (data) {
-    headers["Content-Type"] = "application/json";
-  }
-  
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  // CSRF protection: Add token for state-changing requests
   const needsCsrf = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method.toUpperCase());
-  if (needsCsrf) {
-    try {
-      const csrf = await getCsrfToken();
-      headers["X-CSRF-Token"] = csrf;
-    } catch (error) {
-      console.error('[CSRF] Failed to add token to request:', error);
-      // Continue without CSRF token - server will reject if required
+  
+  const makeRequest = async (retryCount = 0): Promise<Response> => {
+    const headers: Record<string, string> = {};
+    
+    if (data) {
+      headers["Content-Type"] = "application/json";
     }
-  }
+    
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
 
-  const fullUrl = getApiUrl(url);
+    // CSRF protection: Add token for state-changing requests
+    if (needsCsrf) {
+      try {
+        const csrf = await getCsrfToken();
+        headers["X-CSRF-Token"] = csrf;
+      } catch (error) {
+        console.error('[CSRF] Failed to add token to request:', error);
+        // Continue without CSRF token - server will reject if required
+      }
+    }
 
-  const res = await fetch(fullUrl, {
-    method,
-    headers,
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: 'include'
-  });
+    const fullUrl = getApiUrl(url);
 
-  // Reset CSRF token on 403 (invalid/expired token)
-  if (res.status === 403 && needsCsrf) {
-    resetCsrfToken();
-  }
+    const res = await fetch(fullUrl, {
+      method,
+      headers,
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: 'include'
+    });
 
-  await throwIfResNotOk(res);
-  return res;
+    // Retry once on CSRF error (invalid/expired token)
+    if (res.status === 403 && needsCsrf && retryCount === 0) {
+      const errorText = await res.text();
+      if (errorText.includes('csrf') || errorText.includes('CSRF')) {
+        console.warn('[CSRF] Invalid token detected, resetting and retrying...');
+        resetCsrfToken();
+        // Retry with fresh token
+        return makeRequest(1);
+      }
+    }
+
+    await throwIfResNotOk(res);
+    return res;
+  };
+
+  return makeRequest();
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";

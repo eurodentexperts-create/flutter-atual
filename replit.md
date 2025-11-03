@@ -116,6 +116,73 @@ Preferred communication style: Simple, everyday language.
 
 **Status**: Implementação completa do redesign do módulo financeiro Flutter ✅
 
+### Session Management & Cookie Handling Fixes (03 Nov 2025) - COMPLETO ✅
+
+**Problema**: Sistema enfrentando loopings infinitos de autenticação em web e Flutter devido a gerenciamento inadequado de cookies e tokens.
+
+**Causas Identificadas**:
+1. **Flutter**: Cookie Jar não preservava `refreshToken` e `_csrf` cookies corretamente
+2. **Flutter**: Cookies corrompidos com valores duplicados (_csrf=_csrf=...)
+3. **Flutter**: Cookies carregados antes de fetch CSRF, resultando em headers sem cookie fresh
+4. **Web**: Cliente não tentava refresh antes de surfacing 401, causando loops
+5. **Server**: Cookie `sameSite: 'strict'` incompatível com clientes nativos (Flutter/Capacitor)
+
+**Soluções Implementadas**:
+
+1. **Flutter Cookie Jar System** (`flutter_app/lib/services/api_service.dart`):
+   - ✅ Implementado sistema de Cookie Jar persistente com secure storage
+   - ✅ `saveCookiesFromResponse()`: Extrai e armazena cookies sem duplicação (name → value)
+   - ✅ `_buildCookieHeader()`: Reconstrói headers corretamente (name=value; name2=value2)
+   - ✅ `_fetchCsrfToken()`: Salva cookies no jar via `saveCookiesFromResponse()`
+   - ✅ Todos os métodos HTTP (GET, POST, PUT, PATCH, DELETE) salvam cookies das responses
+   - ✅ `refreshAccessToken()`: Envia todos os cookies e salva novos após refresh
+   - ✅ `getHeaders()`: Carrega cookies DEPOIS de fetch CSRF para incluir valores frescos
+   - ✅ `clearTokens()`: Limpa cookie jar completo no logout
+
+2. **Web Client Refresh Flow** (`client/src/lib/queryClient.ts`):
+   - ✅ Função `refreshAccessToken()` com single-flight pattern (evita múltiplas chamadas simultâneas)
+   - ✅ `apiRequest()`: Tenta refresh antes de falhar com 401
+   - ✅ `getQueryFn()`: Tenta refresh antes de falhar com 401
+   - ✅ Tokens atualizados no localStorage após refresh bem-sucedido
+   - ✅ Queries não retentam requests após refresh failure (evita loops)
+
+3. **Cookie Configuration** (`server/index.ts`, `server/auth.ts`):
+   - ✅ CSRF cookie: `sameSite: 'lax'` (compatível com native clients)
+   - ✅ Refresh token cookies: `sameSite: 'lax'` em login e refresh
+   - ✅ Mantidas proteções: `httpOnly: true`, `secure: production`, `path: '/'`
+
+**Fluxos Corrigidos**:
+
+**Flutter - Primeira requisição com CSRF**:
+1. `getHeaders(includeCsrf: true)` → CSRF não existe
+2. `_fetchCsrfToken()` → recebe token + cookie → salva no jar
+3. `getAllCookies()` → carrega jar com `_csrf` fresh
+4. Header construído: `Cookie: _csrf=abc123` + `X-CSRF-Token: abc123`
+5. Requisição enviada com AMBOS (cookie + header)
+
+**Flutter - Requisições subsequentes**:
+1. `getHeaders(includeCsrf: true)` → CSRF existe
+2. `getAllCookies()` → carrega jar (com `_csrf` + `refreshToken`)
+3. Header construído: `Cookie: _csrf=abc; refreshToken=xyz`
+4. Requisição enviada com todos os cookies preservados
+
+**Web - Token expirado (após 15min)**:
+1. Query/Mutation recebe 401
+2. `refreshAccessToken()` chamado automaticamente (single-flight)
+3. POST /api/auth/refresh com cookies
+4. Recebe novo accessToken → salva localStorage → retry original request
+5. SEM LOOP (no retry on refresh failure)
+
+**Arquivos Modificados**:
+- `flutter_app/lib/services/api_service.dart`
+- `client/src/lib/queryClient.ts`
+- `server/index.ts` (CSRF cookie config)
+- `server/auth.ts` (refreshToken cookie config)
+
+**Validação**: Architect-reviewed ✅ - Sistema livre de loopings de sessão
+
+**Status**: Implementação completa e pronta para produção ✅
+
 ## System Architecture
 
 ### UI/UX Decisions

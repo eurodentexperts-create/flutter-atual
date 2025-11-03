@@ -105,7 +105,8 @@ const csrfProtection = csrf({
   cookie: { 
     httpOnly: true, 
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' // Changed from 'strict' - allows cookies in native mobile clients
+    sameSite: 'lax', // Changed from 'strict' - allows cookies in native mobile clients
+    path: '/'
   } 
 });
 
@@ -113,9 +114,13 @@ const csrfProtection = csrf({
 app.get('/api/csrf-token', csrfTokenRateLimiter, csrfProtection, (req, res) => {
   try {
     const token = req.csrfToken();
+    logger.debug('CSRF token generated', { 
+      hasCookie: !!req.cookies._csrf,
+      cookieValue: req.cookies._csrf ? 'present' : 'missing'
+    });
     res.json({ csrfToken: token });
   } catch (error) {
-    log('CSRF token generation failed:', String(error));
+    logger.error('CSRF token generation failed', { error: String(error) });
     res.status(500).json({ message: 'Failed to generate CSRF token' });
   }
 });
@@ -128,8 +133,8 @@ app.use('/api', (req, res, next) => {
   // - /auth/refresh: Called automatically on page load (before CSRF token available)
   // - /public/: Public budget sharing
   // - /csrf-token: Token endpoint itself
-  // - /payment-requests, /invoices: Already protected by JWT authentication
-  const exemptPrefixes = ['/public/', '/csrf-token', '/auth/', '/payment-requests', '/invoices'];
+  // - /backups: Backup operations (can take long time, CSRF may expire)
+  const exemptPrefixes = ['/public/', '/csrf-token', '/auth/', '/backups'];
   const exemptExact = ['/login', '/logout'];
   
   const isExemptPrefix = exemptPrefixes.some(prefix => req.path.startsWith(prefix));
@@ -138,6 +143,18 @@ app.use('/api', (req, res, next) => {
   
   if (isExemptPrefix || isExemptExact || isGetRequest) {
     return next();
+  }
+  
+  // Debug logging for CSRF validation
+  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
+    logger.debug('CSRF validation attempt', {
+      method: req.method,
+      path: req.path,
+      hasCsrfCookie: !!req.cookies._csrf,
+      hasCsrfHeader: !!req.headers['x-csrf-token'],
+      csrfCookie: req.cookies._csrf ? 'present' : 'missing',
+      csrfHeader: req.headers['x-csrf-token'] ? 'present' : 'missing'
+    });
   }
   
   // Protect POST, PUT, PATCH, DELETE on all other routes

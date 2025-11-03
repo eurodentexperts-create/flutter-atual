@@ -49,33 +49,54 @@ async function throwIfResNotOk(res: Response, shouldRetryOn401 = false) {
 
 // CSRF token cache
 let csrfToken: string | null = null;
+let csrfFetchPromise: Promise<string> | null = null;
 
 async function getCsrfToken(): Promise<string> {
-  if (csrfToken) return csrfToken;
-  
-  try {
-    const fullUrl = getApiUrl('/api/csrf-token');
-    const res = await fetch(fullUrl, {
-      method: 'GET',
-      credentials: 'include'
-    });
-    
-    if (!res.ok) {
-      throw new Error('Failed to fetch CSRF token');
-    }
-    
-    const data = await res.json();
-    csrfToken = data.csrfToken;
-    return csrfToken as string;
-  } catch (error) {
-    console.error('[CSRF] Failed to get token:', error);
-    throw error;
+  // Return cached token if valid
+  if (csrfToken) {
+    console.log('[CSRF] Using cached token');
+    return csrfToken;
   }
+  
+  // If already fetching, return same promise (prevent concurrent requests)
+  if (csrfFetchPromise) {
+    console.log('[CSRF] Token fetch already in progress, waiting...');
+    return csrfFetchPromise;
+  }
+  
+  csrfFetchPromise = (async () => {
+    try {
+      console.log('[CSRF] Fetching new token from server...');
+      const fullUrl = getApiUrl('/api/csrf-token');
+      const res = await fetch(fullUrl, {
+        method: 'GET',
+        credentials: 'include'
+      });
+      
+      if (!res.ok) {
+        throw new Error(`Failed to fetch CSRF token: ${res.status} ${res.statusText}`);
+      }
+      
+      const data = await res.json();
+      csrfToken = data.csrfToken;
+      console.log('[CSRF] Token fetched and cached successfully');
+      return csrfToken as string;
+    } catch (error) {
+      console.error('[CSRF] Failed to get token:', error);
+      throw error;
+    } finally {
+      csrfFetchPromise = null;
+    }
+  })();
+  
+  return csrfFetchPromise;
 }
 
 // Reset CSRF token on 403 Forbidden (token expired/invalid)
 function resetCsrfToken() {
+  console.log('[CSRF] Resetting cached token');
   csrfToken = null;
+  csrfFetchPromise = null;
 }
 
 // Refresh token logic
@@ -158,6 +179,7 @@ export async function apiRequest(
       try {
         const csrf = await getCsrfToken();
         headers["X-CSRF-Token"] = csrf;
+        console.log('[CSRF] Added token to request', { method, url: url.substring(0, 50) });
       } catch (error) {
         console.error('[CSRF] Failed to add token to request:', error);
         // Continue without CSRF token - server will reject if required

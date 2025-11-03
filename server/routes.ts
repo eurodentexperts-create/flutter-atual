@@ -3438,11 +3438,21 @@ export function registerRoutes(app: Express): Server {
       }
       
       if (pgResult.status === 'fulfilled') {
-        response.backups.push({
-          type: 'postgresql',
-          status: 'success',
-          ...pgResult.value
-        });
+        // Check if backup was skipped due to version mismatch
+        if (pgResult.value.filename === 'skipped-version-mismatch') {
+          response.backups.push({
+            type: 'postgresql',
+            status: 'skipped',
+            reason: 'pg_dump version mismatch (non-fatal)',
+            ...pgResult.value
+          });
+        } else {
+          response.backups.push({
+            type: 'postgresql',
+            status: 'success',
+            ...pgResult.value
+          });
+        }
       } else {
         response.backups.push({
           type: 'postgresql',

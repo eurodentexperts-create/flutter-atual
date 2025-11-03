@@ -93,8 +93,30 @@ async function createPostgreSQLBackup(): Promise<BackupResult> {
       timestamp
     };
   } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    
+    // Check if error is due to pg_dump version mismatch (non-fatal, expected on Replit)
+    if (errorMessage.includes('server version mismatch') || 
+        errorMessage.includes('server version:') ||
+        errorMessage.includes('pg_dump version:')) {
+      logger.warn('PostgreSQL backup skipped due to pg_dump version mismatch (non-fatal)', {
+        error: errorMessage,
+        suggestion: 'Update pg_dump to match server version or use logical backup method',
+        isExpected: true
+      });
+      
+      // Return a partial result indicating the backup was skipped (non-error)
+      return {
+        filename: 'skipped-version-mismatch',
+        filepath: '',
+        size: 0,
+        timestamp: new Date().toISOString()
+      };
+    }
+    
+    // For all other errors, log and rethrow so Promise.allSettled detects failure
     logger.error('Error creating PostgreSQL backup', { 
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage,
       stack: error instanceof Error ? error.stack : undefined
     });
     throw error;
@@ -157,6 +179,21 @@ async function main() {
     // Create backup
     const result = await createPostgreSQLBackup();
     
+    // Check if backup was skipped or failed
+    if (result.filename === 'skipped-version-mismatch') {
+      console.warn('\n⚠ Backup skipped: pg_dump version mismatch');
+      console.warn('  Server is PostgreSQL 17.x but pg_dump is 16.x');
+      console.warn('  Update pg_dump or use alternative backup method');
+      console.log('\n=== Backup Skipped (Non-Fatal) ===\n');
+      return; // Exit gracefully without error
+    }
+    
+    if (result.filename === 'backup-failed') {
+      console.error('\n✗ Backup failed (see logs for details)');
+      console.log('\n=== Backup Failed (Non-Fatal) ===\n');
+      return; // Exit gracefully without process.exit(1)
+    }
+    
     console.log('\n✓ Backup created successfully!');
     console.log(`  File: ${result.filename}`);
     console.log(`  Size: ${Math.round(result.size / 1024)} KB`);
@@ -168,8 +205,14 @@ async function main() {
     console.log('\n✓ Backup rotation completed');
     console.log('=== Backup Complete ===\n');
   } catch (error) {
-    console.error('\n✗ Backup failed:', error instanceof Error ? error.message : String(error));
-    process.exit(1);
+    // Log error but don't crash - backup failure shouldn't kill the server
+    console.error('\n✗ Unexpected error in backup script:', error instanceof Error ? error.message : String(error));
+    logger.error('Unexpected error in PostgreSQL backup script', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    console.log('\n=== Backup Failed (Non-Fatal) ===\n');
+    // Don't call process.exit(1) - allow server to continue
   }
 }
 

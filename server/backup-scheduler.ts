@@ -196,6 +196,8 @@ export function initializeBackupScheduler() {
       
       if (pgResult.status === 'rejected') {
         logger.error('PostgreSQL backup failed', { error: pgResult.reason });
+      } else if (pgResult.status === 'fulfilled' && pgResult.value.filename === 'skipped-version-mismatch') {
+        logger.warn('PostgreSQL backup skipped due to version mismatch (non-fatal)');
       }
       
       if (jsonResult.status === 'fulfilled' && pgResult.status === 'fulfilled') {

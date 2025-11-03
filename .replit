@@ -32,6 +32,10 @@ localPort = 35787
 externalPort = 4200
 
 [[ports]]
+localPort = 36271
+externalPort = 8008
+
+[[ports]]
 localPort = 36531
 externalPort = 3001
 
@@ -75,3 +79,6 @@ author = "agent"
 task = "shell.exec"
 args = "bun run dev"
 waitForPort = 5000
+
+[agent]
+integrations = ["google-drive:1.0.0"]

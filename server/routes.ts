@@ -3410,6 +3410,7 @@ export function registerRoutes(app: Express): Server {
       // Import both backup functions
       const { createBackup } = await import('./backup-scheduler');
       const { createPostgreSQLBackup } = await import('../scripts/pg-backup');
+      const { uploadBackupToGoogleDrive } = await import('./utils/google-drive');
       
       // Run both backups in parallel
       const [jsonResult, pgResult] = await Promise.allSettled([
@@ -3459,6 +3460,56 @@ export function registerRoutes(app: Express): Server {
           status: 'failed',
           error: pgResult.reason instanceof Error ? pgResult.reason.message : String(pgResult.reason)
         });
+      }
+      
+      // Upload successful backups to Google Drive
+      const driveUploads: Promise<any>[] = [];
+      
+      if (jsonResult.status === 'fulfilled') {
+        const path = await import('path');
+        const backupsDir = path.join(process.cwd(), 'backups');
+        const jsonFilePath = path.join(backupsDir, jsonResult.value.filename);
+        
+        driveUploads.push(
+          uploadBackupToGoogleDrive(jsonFilePath, jsonResult.value.filename)
+            .then(result => {
+              logger.info('Manual JSON backup uploaded to Google Drive', result);
+              return { type: 'json', googleDrive: result };
+            })
+            .catch(error => {
+              logger.error('Failed to upload manual JSON backup to Google Drive', { error });
+              return { type: 'json', googleDrive: { error: error instanceof Error ? error.message : String(error) } };
+            })
+        );
+      }
+      
+      if (pgResult.status === 'fulfilled' && pgResult.value.filename !== 'skipped-version-mismatch') {
+        driveUploads.push(
+          uploadBackupToGoogleDrive(pgResult.value.filepath, pgResult.value.filename)
+            .then(result => {
+              logger.info('Manual PostgreSQL backup uploaded to Google Drive', result);
+              return { type: 'postgresql', googleDrive: result };
+            })
+            .catch(error => {
+              logger.error('Failed to upload manual PostgreSQL backup to Google Drive', { error });
+              return { type: 'postgresql', googleDrive: { error: error instanceof Error ? error.message : String(error) } };
+            })
+        );
+      }
+      
+      // Wait for Google Drive uploads
+      if (driveUploads.length > 0) {
+        const driveResults = await Promise.all(driveUploads);
+        
+        // Add Google Drive info to response
+        driveResults.forEach(driveResult => {
+          const backup = response.backups.find((b: any) => b.type === driveResult.type);
+          if (backup) {
+            backup.googleDrive = driveResult.googleDrive;
+          }
+        });
+        
+        logger.info('Manual backup Google Drive uploads completed');
       }
       
       // Determine overall success

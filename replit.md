@@ -223,10 +223,50 @@ Preferred communication style: Simple, everyday language.
   - Replit: https://eurodentexpert2.replit.app
   - Custom domain: https://eurodentexperts.com
 
+### Google Drive Backup Integration (03 Nov 2025) - COMPLETO ✅
+
+**Objetivo**: Configurar backup automático para Google Drive como camada extra de segurança.
+
+**Implementação**:
+
+1. **Integração Google Drive** (`server/utils/google-drive.ts`):
+   - ✅ Cliente autenticado via Replit Connectors (gerenciamento automático de tokens)
+   - ✅ `getOrCreateBackupFolder()`: Cria/busca pasta "GSA_Backups" no Drive
+   - ✅ `uploadBackupToGoogleDrive()`: Upload de arquivos JSON e SQL para o Drive
+   - ✅ `cleanOldBackupsFromDrive()`: Mantém apenas últimos 30 backups no Drive
+
+2. **Backup Automático Diário** (`server/backup-scheduler.ts`):
+   - ✅ 23:30 horário de Brasília
+   - ✅ Cria backups locais (JSON + PostgreSQL)
+   - ✅ Upload automático para Google Drive após backup bem-sucedido
+   - ✅ Rotação automática no Drive (mantém 30 backups)
+
+3. **Backup Manual** (`server/routes.ts`):
+   - ✅ POST /api/backups com upload automático para Drive
+   - ✅ Response inclui informação de upload (fileId, webViewLink)
+
+**Estrutura no Google Drive**:
+```
+GSA_Backups/
+├── backup-2025-11-03T23-30-00.json
+├── postgres-backup-2025-11-03T23-30-00.sql
+├── backup-2025-11-02T23-30-00.json
+└── ...
+```
+
+**Benefícios**:
+- Backup duplo: local (Replit) + nuvem (Google Drive)
+- Proteção contra perda de dados
+- Histórico de 30 dias no Drive
+- Upload automático sem intervenção manual
+
+**Status**: Implementação completa e pronta para produção ✅
+
 ## External Dependencies
 
 - **Database**: Supabase (PostgreSQL)
 - **Image CDN**: Cloudinary
+- **Backup Storage**: Google Drive (via Replit Connectors)
 - **UI Components**: shadcn/ui
 - **Build Tools**: Vite, TypeScript, Tailwind CSS
 - **Deployment Platform**: Replit Deployments

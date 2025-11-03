@@ -8,6 +8,7 @@ import { log as logger } from './utils/logger';
 import { serviceOrderService } from './services';
 import { budgetService } from './services';
 import { createPostgreSQLBackup } from '../scripts/pg-backup';
+import { uploadBackupToGoogleDrive, cleanOldBackupsFromDrive } from './utils/google-drive';
 
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
@@ -208,7 +209,53 @@ export function initializeBackupScheduler() {
         logger.error('All backups failed!');
       }
       
-      // Run rotation after backup to clean up old files
+      // Upload successful backups to Google Drive
+      logger.info('Starting Google Drive upload for backups');
+      const driveUploads: Promise<any>[] = [];
+      
+      if (jsonResult.status === 'fulfilled') {
+        const jsonFilePath = path.join(BACKUPS_DIR, jsonResult.value.filename);
+        driveUploads.push(
+          uploadBackupToGoogleDrive(jsonFilePath, jsonResult.value.filename)
+            .then(result => {
+              logger.info('JSON backup uploaded to Google Drive', result);
+              return { type: 'json', ...result };
+            })
+            .catch(error => {
+              logger.error('Failed to upload JSON backup to Google Drive', { error });
+              return { type: 'json', error };
+            })
+        );
+      }
+      
+      if (pgResult.status === 'fulfilled' && pgResult.value.filename !== 'skipped-version-mismatch') {
+        driveUploads.push(
+          uploadBackupToGoogleDrive(pgResult.value.filepath, pgResult.value.filename)
+            .then(result => {
+              logger.info('PostgreSQL backup uploaded to Google Drive', result);
+              return { type: 'postgresql', ...result };
+            })
+            .catch(error => {
+              logger.error('Failed to upload PostgreSQL backup to Google Drive', { error });
+              return { type: 'postgresql', error };
+            })
+        );
+      }
+      
+      // Wait for all uploads to complete
+      if (driveUploads.length > 0) {
+        await Promise.all(driveUploads);
+        logger.info('Google Drive uploads completed');
+        
+        // Clean old backups from Google Drive
+        await cleanOldBackupsFromDrive(30).catch(error => {
+          logger.error('Failed to clean old backups from Google Drive', { error });
+        });
+      } else {
+        logger.warn('No backups to upload to Google Drive');
+      }
+      
+      // Run rotation after backup to clean up old local files
       await rotateBackups();
     } catch (error) {
       logger.error('Error during scheduled backup', { error });
@@ -217,5 +264,5 @@ export function initializeBackupScheduler() {
     timezone: 'America/Sao_Paulo'
   });
   
-  logger.info('Backup scheduler initialized - daily dual backups (JSON + PostgreSQL) at 23:30');
+  logger.info('Backup scheduler initialized - daily dual backups (JSON + PostgreSQL) at 23:30 with Google Drive sync');
 }

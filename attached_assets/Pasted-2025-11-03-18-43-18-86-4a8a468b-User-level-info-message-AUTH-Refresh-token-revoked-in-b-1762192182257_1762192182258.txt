@@ -1,0 +1,81 @@
+2025-11-03 18:43:18.86
+4a8a468b
+User
+{"level":"info","message":"[AUTH] Refresh token revoked in background","metadata":{},"timestamp":"2025-11-03 17:43:18"}
+
+2025-11-03 18:43:19.14
+4a8a468b
+User
+5:43:19 PM [express] GET /api/user 401 in 0ms :: {"message":"Not authenticated"}
+2025-11-03 18:43:19.34
+4a8a468b
+User
+5:43:19 PM [express] POST /api/auth/refresh 400 in 0ms :: {"message":"Refresh token is required"}
+2025-11-03 18:43:28.32
+4a8a468b
+User
+[2025-11-03T17:43:28.328Z] [RefreshTokenService] Refresh token created (hashed) {
+2025-11-03 18:43:28.32
+4a8a468b
+User
+userId: 16,
+2025-11-03 18:43:28.32
+4a8a468b
+User
+}
+2025-11-03 18:43:28.32
+4a8a468b
+User
+{"level":"info","message":"[AUTH] User logged in successfully","metadata":{"username":"kayky"},"timestamp":"2025-11-03 17:43:28"}
+2025-11-03 18:43:28.32
+4a8a468b
+User
+5:43:28 PM [express] POST /api/login 200 in 873ms :: {"user":{"id":16,"username":"kayky","name":"Kay…
+2025-11-03 18:43:30.12
+4a8a468b
+User
+5:43:30 PM [express] GET /api/dashboard-stats 200 in 724ms :: {"totalOrders":257,"pendingOrders":9,"…
+2025-11-03 18:43:30.16
+4a8a468b
+User
+5:43:30 PM [express] GET /api/service-orders 200 in 734ms :: [{"id":499,"clientId":8,"technicianId":…
+2025-11-03 18:43:30.19
+4a8a468b
+User
+5:43:30 PM [express] GET /api/dashboard-revenue-data 200 in 778ms :: [{"day":"tue","dayCode":"tue","…
+2025-11-03 18:43:31.79
+4a8a468b
+User
+5:43:31 PM [express] GET /api/finances/records 200 in 1ms :: []
+2025-11-03 18:43:32.08
+4a8a468b
+User
+5:43:32 PM [express] GET /api/clients 304 in 287ms :: [{"id":16,"name":"Homelland ","location":"Görw…
+2025-11-03 18:43:32.53
+4a8a468b
+User
+5:43:32 PM [express] GET /api/finances/service-orders 200 in 725ms :: [{"id":499,"clientId":8,"techn…
+2025-11-03 18:43:32.53
+4a8a468b
+User
+5:43:32 PM [express] GET /api/finances/summary 200 in 742ms :: {"totalRevenue":21179.66,"totalExpens…
+2025-11-03 18:43:33.89
+4a8a468b
+User
+5:43:33 PM [express] GET /api/payment-requests 200 in 434ms :: [{"id":71,"technicianId":16,"serviceO…
+2025-11-03 18:43:38.23
+4a8a468b
+User
+5:43:38 PM [express] GET /api/schedules 200 in 8808ms :: [{"id":55,"technicianId":16,"clientId":5,"d…
+2025-11-03 18:47:29.04
+4a8a468b
+User
+5:47:29 PM [express] GET /api/payment-requests 304 in 1203ms :: [{"id":71,"technicianId":16,"service…
+2025-11-03 18:47:29.58
+4a8a468b
+User
+5:47:29 PM [express] GET /api/finances/service-orders 304 in 1725ms :: [{"id":499,"clientId":8,"tech…
+2025-11-03 18:48:29.68
+4a8a468b
+User
+5:48:29 PM [express] POST /api/login 401 in 397ms :: {"message":"Invalid credentials"}

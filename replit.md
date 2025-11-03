@@ -152,7 +152,9 @@ Preferred communication style: Simple, everyday language.
 - **Deployment**: Replit Deployments with auto-scaling.
 - **Database Strategy**: Supabase (PostgreSQL) for production with 2GB work_mem and Session Pooler.
 - **Platform**: Web application and Flutter mobile app.
-- **Production URL**: https://eurodentexpert.replit.app
+- **Production URLs**: 
+  - Replit: https://eurodentexpert2.replit.app
+  - Custom domain: https://eurodentexperts.com
 
 ## External Dependencies
 

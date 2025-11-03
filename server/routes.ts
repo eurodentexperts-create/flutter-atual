@@ -3400,6 +3400,21 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Check if backup is needed (testing endpoint)
+  app.get("/api/backups/check", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });
+    
+    try {
+      const { checkIfBackupNeeded } = await import('./backup-scheduler');
+      const result = await checkIfBackupNeeded();
+      res.json(result);
+    } catch (error) {
+      logger.error("Error checking backup status", { error: error instanceof Error ? error.message : String(error) });
+      res.status(500).json({ message: "Failed to check backup status" });
+    }
+  });
+
   app.post("/api/backups", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (req.user!.role !== 'administrator') return res.status(403).json({ message: "Administrator access required" });

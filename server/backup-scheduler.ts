@@ -9,6 +9,8 @@ import { serviceOrderService } from './services';
 import { budgetService } from './services';
 import { createPostgreSQLBackup } from '../scripts/pg-backup';
 import { uploadBackupToGoogleDrive, cleanOldBackupsFromDrive } from './utils/google-drive';
+import { db } from './db';
+import { sql } from 'drizzle-orm';
 
 const execAsync = promisify(exec);
 const BACKUPS_DIR = path.join(process.cwd(), 'backups');
@@ -139,6 +141,88 @@ export async function createBackup(): Promise<{ filename: string; size: number; 
 }
 
 /**
+ * Check if any data has changed since the last backup
+ * Returns true if there are new/modified records, false otherwise
+ */
+async function hasDataChangedSinceLastBackup(): Promise<boolean> {
+  try {
+    // Get the most recent backup file date
+    const files = await fs.readdir(BACKUPS_DIR);
+    const backupFiles = files.filter(f => f.startsWith('backup-') && f.endsWith('.json'));
+    
+    if (backupFiles.length === 0) {
+      logger.info('No previous backup found - will create first backup');
+      return true; // No backup exists, should create one
+    }
+    
+    // Extract timestamps from filenames (format: backup-YYYY-MM-DDTHH-MM-SS-SSSZ.json)
+    const timestamps = backupFiles.map(filename => {
+      // Convert filename back to ISO format
+      const match = filename.match(/backup-(.+)\.json$/);
+      if (!match) return null;
+      const isoString = match[1].replace(/-/g, (match, offset) => {
+        // Replace first 2 hyphens with '-', then 'T', then ':' for time parts
+        if (offset < 11) return '-'; // Date part: YYYY-MM-DD
+        if (offset === 10) return 'T'; // Separator
+        if (offset < 17) return ':'; // Time part: HH:MM:SS
+        return '.'; // Milliseconds separator
+      });
+      return new Date(isoString);
+    }).filter(d => d && !isNaN(d.getTime())) as Date[];
+    
+    if (timestamps.length === 0) {
+      logger.warn('Could not parse backup timestamps - will create backup');
+      return true;
+    }
+    
+    const lastBackupDate = new Date(Math.max(...timestamps.map(d => d.getTime())));
+    logger.info('Last backup date', { lastBackupDate: lastBackupDate.toISOString() });
+    
+    // Query database for the most recent modification across all tables
+    // We check createdAt and updatedAt fields from all major tables
+    const query = sql`
+      SELECT GREATEST(
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM users),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM clients),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM service_orders),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM budgets),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM financial_records),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM payment_requests),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM schedules),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM audit_logs),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM invoices),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM refresh_tokens)
+      ) as latest_modification
+    `;
+    
+    const result = await db.execute(query);
+    // Drizzle with postgres.js returns result with rows property
+    const latestModification = (result as any).rows?.[0]?.latest_modification as Date;
+    
+    if (!latestModification) {
+      logger.warn('Could not determine latest modification - will create backup');
+      return true;
+    }
+    
+    logger.info('Latest data modification', { latestModification });
+    
+    // If any data was modified after the last backup, we need a new backup
+    const hasChanges = new Date(latestModification) > lastBackupDate;
+    
+    logger.info('Data change check result', { 
+      hasChanges,
+      lastBackupDate: lastBackupDate.toISOString(),
+      latestModification: new Date(latestModification).toISOString()
+    });
+    
+    return hasChanges;
+  } catch (error) {
+    logger.error('Error checking for data changes - will create backup to be safe', { error });
+    return true; // On error, create backup to be safe
+  }
+}
+
+/**
  * Run backup rotation script to clean up old backups
  * This keeps only the last 30 daily backups and 1 backup per month for 12 months
  */
@@ -172,11 +256,85 @@ async function rotateBackups(): Promise<void> {
   }
 }
 
+// Export the check function for testing/API use
+export async function checkIfBackupNeeded(): Promise<{ needed: boolean; reason: string; lastBackup?: string; latestChange?: string }> {
+  const hasChanges = await hasDataChangedSinceLastBackup();
+  
+  // Get more detailed info for response
+  try {
+    const files = await fs.readdir(BACKUPS_DIR);
+    const backupFiles = files.filter(f => f.startsWith('backup-') && f.endsWith('.json'));
+    
+    if (backupFiles.length === 0) {
+      return {
+        needed: true,
+        reason: 'No previous backup found'
+      };
+    }
+    
+    const timestamps = backupFiles.map(filename => {
+      const match = filename.match(/backup-(.+)\.json$/);
+      if (!match) return null;
+      const isoString = match[1].replace(/-/g, (match, offset) => {
+        if (offset < 11) return '-';
+        if (offset === 10) return 'T';
+        if (offset < 17) return ':';
+        return '.';
+      });
+      return new Date(isoString);
+    }).filter(d => d && !isNaN(d.getTime())) as Date[];
+    
+    const lastBackupDate = new Date(Math.max(...timestamps.map(d => d.getTime())));
+    
+    // Get latest modification from DB
+    const query = sql`
+      SELECT GREATEST(
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM users),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM clients),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM service_orders),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM budgets),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM financial_records),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM payment_requests),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM schedules),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM audit_logs),
+        (SELECT COALESCE(MAX(GREATEST(created_at, updated_at)), '1970-01-01'::timestamp) FROM invoices),
+        (SELECT COALESCE(MAX(created_at), '1970-01-01'::timestamp) FROM refresh_tokens)
+      ) as latest_modification
+    `;
+    
+    const result = await db.execute(query);
+    // Drizzle with postgres.js returns result with rows property
+    const latestModification = (result as any).rows?.[0]?.latest_modification as Date;
+    
+    return {
+      needed: hasChanges,
+      reason: hasChanges ? 'Data has changed since last backup' : 'No changes detected since last backup',
+      lastBackup: lastBackupDate.toISOString(),
+      latestChange: latestModification ? new Date(latestModification).toISOString() : undefined
+    };
+  } catch (error) {
+    return {
+      needed: true,
+      reason: 'Error checking backup status - will create backup to be safe'
+    };
+  }
+}
+
 export function initializeBackupScheduler() {
   // Daily backup at 23:30 (Brazil timezone)
   cron.schedule('30 23 * * *', async () => {
     try {
-      logger.info('Running scheduled backup at 23:30');
+      logger.info('Running scheduled backup check at 23:30');
+      
+      // Check if any data has changed since last backup
+      const hasChanges = await hasDataChangedSinceLastBackup();
+      
+      if (!hasChanges) {
+        logger.info('No data changes detected since last backup - skipping backup to save storage');
+        return; // Skip backup if no changes
+      }
+      
+      logger.info('Data changes detected - proceeding with backup');
       
       // Run both JSON and PostgreSQL backups in parallel for speed
       const [jsonResult, pgResult] = await Promise.allSettled([

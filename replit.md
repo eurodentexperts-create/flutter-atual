@@ -37,6 +37,7 @@ Preferred communication style: Simple, everyday language.
 - **File Uploads**: Cloudinary integration for multiple image uploads per budget with validation and compression.
 - **Invoice Workflow**: Draft functionality, numbering, and observations field.
 - **Mobile Application Modules**: Full feature parity with the web for Service Orders, Budgets, Clients, Scheduling, Financial (payments, invoices), Settings, and a comprehensive Reports module (Analytics Dashboard, Detailed Reports, Audit Trail) with advanced filtering and export capabilities.
+- **Intelligent Backup System**: Automated daily backups (23:30 Brazil time) with change detection. System queries latest modification timestamps across all tables and skips backups when no data has changed since last backup, optimizing Google Drive storage usage. Includes JSON + PostgreSQL dual backups with Cloudinary links preserved.
 
 ### System Design Choices
 - **Deployment**: Replit Deployments with auto-scaling.

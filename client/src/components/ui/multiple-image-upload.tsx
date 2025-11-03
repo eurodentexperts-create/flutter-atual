@@ -57,6 +57,20 @@ export function MultipleImageUpload({
         console.log('[uploadToCloudinary] No token found - authentication will fail');
       }
       
+      // Get CSRF token for state-changing requests
+      try {
+        const csrfResponse = await fetch(getApiUrl('/api/csrf-token'), {
+          credentials: 'include',
+        });
+        if (csrfResponse.ok) {
+          const csrfData = await csrfResponse.json();
+          headers['X-CSRF-Token'] = csrfData.csrfToken;
+          console.log('[uploadToCloudinary] CSRF token added');
+        }
+      } catch (csrfError) {
+        console.error('[uploadToCloudinary] Failed to get CSRF token:', csrfError);
+      }
+      
       const apiUrl = getApiUrl('/api/upload-image');
       console.log('[uploadToCloudinary] API URL:', apiUrl);
       

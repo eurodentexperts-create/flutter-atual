@@ -116,9 +116,14 @@ Preferred communication style: Simple, everyday language.
 
 **Status**: Implementação completa do redesign do módulo financeiro Flutter ✅
 
-### Session Management & Cookie Handling Fixes (03 Nov 2025) - COMPLETO ✅
+### CSRF Token and Session Management Fixes (03 Nov 2025) - EM ANDAMENTO 🔧
 
-**Problema**: Sistema enfrentando loopings infinitos de autenticação em web e Flutter devido a gerenciamento inadequado de cookies e tokens.
+**Problemas Identificados**:
+1. ~~Loopings infinitos de autenticação em web e Flutter~~ ✅ RESOLVIDO
+2. CSRF token validation failures (invalid csrf token) ✅ RESOLVIDO
+3. Token refresh failing silently after long operations 🔧 EM DIAGNÓSTICO
+
+**Problema Atual**: Sistema enfrentando falhas de refresh após operações longas (backup manual 40-50s).
 
 **Causas Identificadas**:
 1. **Flutter**: Cookie Jar não preservava `refreshToken` e `_csrf` cookies corretamente

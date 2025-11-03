@@ -106,6 +106,7 @@ let refreshPromise: Promise<boolean> | null = null;
 async function refreshAccessToken(): Promise<boolean> {
   // If already refreshing, wait for that promise
   if (isRefreshing && refreshPromise) {
+    console.log('[Auth] Refresh already in progress, waiting...');
     return refreshPromise;
   }
 
@@ -114,9 +115,11 @@ async function refreshAccessToken(): Promise<boolean> {
     try {
       const refreshToken = localStorage.getItem('refreshToken');
       if (!refreshToken) {
+        console.error('[Auth] No refresh token found in localStorage');
         return false;
       }
 
+      console.log('[Auth] Calling refresh endpoint...');
       const fullUrl = getApiUrl('/api/auth/refresh');
       const res = await fetch(fullUrl, {
         method: 'POST',
@@ -127,21 +130,25 @@ async function refreshAccessToken(): Promise<boolean> {
         credentials: 'include'
       });
 
+      console.log('[Auth] Refresh response:', res.status, res.statusText);
+
       if (res.ok) {
         const data = await res.json();
         localStorage.setItem('accessToken', data.accessToken);
         if (data.refreshToken) {
           localStorage.setItem('refreshToken', data.refreshToken);
         }
+        console.log('[Auth] Token refresh successful');
         return true;
       }
 
       // Refresh failed, clear tokens
+      console.warn('[Auth] Refresh failed with status:', res.status);
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       return false;
     } catch (error) {
-      console.error('[Auth] Token refresh failed:', error);
+      console.error('[Auth] Token refresh exception:', error);
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       return false;

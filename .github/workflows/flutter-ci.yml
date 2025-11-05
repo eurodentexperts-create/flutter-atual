@@ -111,7 +111,7 @@ jobs:
       # Step 10: Upload de relatório de cobertura (se testes foram executados)
       - name: Upload coverage report
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage-report
           path: flutter_app/coverage/
@@ -142,7 +142,7 @@ jobs:
       # Step 14: Upload de relatório de cobertura do backend
       - name: Upload backend coverage report
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: backend-coverage-report
           path: coverage/

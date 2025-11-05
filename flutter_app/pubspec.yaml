@@ -37,7 +37,7 @@ dependencies:
   
   # Image Picker
   image_picker: ^1.0.0
-  fluttertoast: ^8.2.5
+  fluttertoast: ^9.0.0
   
   # PDF Generation & Reports
   pdf: ^3.10.0

@@ -18,14 +18,14 @@ dependencies:
   provider: ^6.1.1
   
   # HTTP & API
-  http: ^1.1.2
+  http: ^1.5.0
   
   # Environment Variables
   flutter_dotenv: ^5.1.0
   
   # Local Storage
   flutter_secure_storage: ^9.0.0
-  shared_preferences: ^2.2.2
+  shared_preferences: ^2.5.3
   
   # Internationalization
   flutter_localizations:
@@ -36,13 +36,13 @@ dependencies:
   table_calendar: ^3.0.9
   
   # Image Picker
-  image_picker: ^1.0.0
+  image_picker: ^1.2.0
   fluttertoast: ^8.2.5
   
   # PDF Generation & Reports
   pdf: ^3.10.0
-  printing: ^5.11.0
-  path_provider: ^2.1.0
+  printing: ^5.14.2
+  path_provider: ^2.1.5
   fl_chart: ^0.66.0
   excel: ^2.1.0
   share_plus: ^7.0.0
@@ -54,7 +54,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
 
 dependency_overrides:
   vector_math: ^2.1.4

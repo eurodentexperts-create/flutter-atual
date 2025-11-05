@@ -21,7 +21,7 @@ dependencies:
   http: ^1.1.2
   
   # Environment Variables
-  flutter_dotenv: ^5.1.0
+  flutter_dotenv: ^6.0.0
   
   # Local Storage
   flutter_secure_storage: ^9.0.0
